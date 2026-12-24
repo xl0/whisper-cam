@@ -80,3 +80,35 @@ Checks behind `docs/power.md`; numpy only, run from the repository root.
   after changing those parts.**
 - `python3 agent-loop/power/beats.py`: which mixing products of the converters' frequencies can fall
   in 0-100 kHz over tolerance, also against the microphone clock.
+
+## app/
+The app's checks live with it, in `app/` (build and use: `app/README.md`).
+
+- `ctest --test-dir BUILD`, or its two parts: `BUILD/ui_test` (keys and screen, no service, under
+  1 s) and `python3 app/test_e2e.py BUILD [--keep DIR]` (scene with two leaks, `wcamd`, keys, files
+  and screenshot; 30 s, Vulkan). **Run after any change to `app/` or the engine's interface.**
+- `BUILD/wcamctl` drives a running `wcamd` by key names and writes the screen as SVG
+  (`shot:FILE.svg`; view it, or `inkscape FILE.svg -o FILE.png`). `wcamctl mock PAGE FILE.svg` draws a
+  page with no service.
+
+## qt/
+A Debian trixie tree with Qt 6.8 (QML), g++, cmake and Vulkan in `.local/qt/` (1.7 GB with the
+packages), for the screen app without root or containers. Needs `apt`, `dpkg-deb`, `gpg`, `bwrap`.
+
+- `agent-loop/qt/setup.sh`: installs the versions of `packages.lock` from deb.debian.org, signatures
+  checked against Debian's archive key (fingerprint pinned in the script). `--lock` moves to the
+  newest. Debian drops old versions from the mirror at point releases: keep `.local/qt/debs/`.
+  No maintainer scripts run.
+- `agent-loop/qt/run.sh [--net] COMMAND...`: in the tree; repo read-only at `/repo`, `/build`
+  (`.local/qt/build/`) writable, no network. Software rendering only (llvmpipe, lavapipe).
+- `agent-loop/qt/hello/run.sh [--seconds N] [--shot /build/x.png] [--no-video] [--no-map]`: builds
+  and runs the proof: a synthetic key, 1280x720 YUV420 frames of our own through a `QVideoSink` at
+  30/s, a 320x200 float map over them, CPU time, screenshot. Copy its way of running headless:
+  - Qt's `offscreen` platform draws with the software renderer, which shows **no video**. Use
+    `eglfs` without a display (the variables in that script) and `QQuickRenderControl`; so the
+    scene's root is an `Item`, not a `Window`.
+  - llvmpipe, 2 threads, busy machine: 38-48 ms of CPU per frame, of which the thread that drives Qt
+    about 1 ms; without the map 28-33, without video 13-16. This is software rasterising: it says
+    little about the device's CPU and nothing about its GPU.
+- Not in the tree: `qsb` (package `qt6-shader-baker`; own shaders, so the map is coloured on the
+  CPU), SDL2 (build `host/` with `-DWCAM_VIEWER=OFF`), Python (`test.py`, `test_e2e.py`).
