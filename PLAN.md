@@ -19,6 +19,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   The camera may be USB.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
+- Battery: an 18 V power tool pack (5 cells in series, 15-21 V) in a dock, with a converter to 12 V.
+  Many people own one. USB-C runs the camera and, wanted, charges the pack.
 - The device runs plain Linux with one full-screen touch app, not Android. Reversible: the engine
   (capture and beamforming) is a library with a small interface and does not know about the
   screen, so a move to Android would replace only the app around it.
@@ -38,8 +40,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/test-plan.md`, `docs/tile-requirements.md`
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
       Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
-- [ ] Power, proposed in `docs/device.md` 2: a USB-C power bank for the first build, then an NP-F
-      pack on the same 6-12.6 V input. Waits for the user
+- [ ] Rework power in `docs/device.md` 2 for the 18 V tool battery: which brand's dock first,
+      protection, 12 V converter, USB-C input, charging
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
