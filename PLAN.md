@@ -86,12 +86,15 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [x] App: functions, toolkit, structure, start-up: `docs/app.md`
-- [ ] Controls: `docs/app.md` "Controls", the key board in `docs/controls-board.md`
+- [ ] Controls: `docs/app.md` "Controls". The key board is proposed in `docs/controls-board.md`; its key
+      count and codes follow the app. Measure the ultrasound of its switches before choosing them
 - [ ] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
-- [ ] App's screen in Qt 6: needs a place to install Qt; podman does not run in the agent's sandbox
+- [ ] App's screen in Qt 6, built in a Debian tree under `.local/` (`agent-loop/qt/`)
 - [ ] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception
-- [ ] Requirements of the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
+- [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
+- [ ] Have both read by a separate reader against the datasheets, as was done with the power design
+- [ ] Draw them, once the KiCad framework is usable
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
       verify which channel is which with an off-axis source; an adjustable PDM sample point;
       a decimator with a proper FIR; the port through the board shifts the resonance

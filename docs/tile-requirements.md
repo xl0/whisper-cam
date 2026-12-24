@@ -42,7 +42,7 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Circuit
 
-- **Per microphone**: 100 nF C0G at VDD, about 1 mm away. No class 2 ceramic within 10 mm of any
+- **Per microphone**: 100 nF C0G at VDD, 1206 (none smaller is stocked), about 1 mm away. No class 2 ceramic within 10 mm of any
   microphone [S] datasheet.
 - **Clock**: 2 x LMK1C1104 at VMIC (3.3 V tolerant input at any supply [S][lmk]), one per 8 lines:
   buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. 15 ohm in series at each

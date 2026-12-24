@@ -47,10 +47,10 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
 | Run time | 2.4 h on 2 Ah, 5.9 h on 5 Ah (13.0 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
 | Weight | 1.6 kg with 2 Ah, 1.85 with 5 Ah | 1.5 kg | [dev §6] | estimated |
-| Size | about 230 x 175 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
+| Size | about 230 x 182 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
 | Temperature | limited by the screen: 0-60 C (outdoor screen -20..70) | -20..+50 C | [dev §3]; host and pack not checked | open |
-| Cost, one unit, no pack | $827 (128), $870 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
+| Cost, one unit, no pack | $1,050 (128), $1,100 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
 
 The reference also has, and we have **not designed**: leak-rate estimate, PRPD, audio monitoring,
 off-screen source marks, 4-channel analog input, fill lights, GPS and mobile data; thermal is an
@@ -74,13 +74,15 @@ flowchart TD
   MIC -->|"PDM, 2 per line, 9.6 Mbit/s, 1.8 V"| FPGA
   FPGA <-->|"RGMII 125 MHz DDR, 2.5 V"| PHY
   PHY <-->|"GbE UDP, 527 Mbit/s at 128 mics"| HOST
-  CAM -->|"USB, MJPEG 1080p30"| HOST
+  KEYS["key board and grip controls"]
+  CAM <-->|"USB and its 5 V, MJPEG 1080p30"| HOST
+  KEYS <-->|"USB keyboard"| HOST
   HOST -->|"HDMI 1280x800 60 Hz"| LCD
   LCD -->|"USB touch"| HOST
   SRC -->|"15-21 V"| PWR
-  PWR -->|"12 V, 0.4 A typ, 1 A peak"| HOST
+  PWR -->|"12 V, 0.5 A typ, 1.15 A peak"| HOST
+  PWR <-->|"UART, host on, JTAG"| HOST
   PWR -->|"5 V"| LCD
-  PWR -->|"5 V"| CAM
   PWR -->|"5 V, 2.2 V; LDOs on the array board"| FPGA
 ```
 
@@ -92,27 +94,31 @@ at 128 (527 on the wire, 48,000 packets/s), 799 at 208 (858, 80,000) [gw; 128 he
 | Board | On it | Notes |
 |---|---|---|
 | **Array** | 208 mic footprints, port holes; ECP5-25F (caBGA256), flash, 24 MHz; 13 clock buffers; 1.8 V LDO; PHY and jack | front face bare and flat, all parts behind; FPGA outside the disc; camera hole 15-16 mm |
-| **Carrier** | fuse-to-rail protection, HUSB238 (USB-C PD), all bucks, INA226, STM32G031, audio, sensors | brand-neutral; behind the array |
+| **Carrier** | fuse-to-rail protection, HUSB238 (USB-C PD), all bucks, INA226, STM32G031 | brand-neutral; behind the array; sound comes from the host's headphone jack |
+| **Keys** | 15 soft keys round the screen, 2 knobs, STM32F072 as a USB keyboard; trigger and stick on a small grip board | quiet switches: clicks are ultrasound |
 | **Host** | Dragon Q6A 8 GB (SBC, about 85 x 56 mm); later CM-Q64, when sold | mainline Linux; closed boot firmware accepted [host §3] |
 | **Dock** | bought terminals, pack latch, fuse in the + lead; cell guard if the pack has taps | DeWalt first, if its contacts check out [dev §2]; printed part |
 
+What to draw: [`array-board.md`](array-board.md), [`carrier-board.md`](carrier-board.md),
+[`controls-board.md`](controls-board.md), [`power.md`](power.md).
+
 - **Array, mechanics** (proposed): 1.0 mm board, 0.8 mm non-plated hole per microphone, ground ring
-  opened to 1.2 mm [mic "Choice"]; about 145 mm; held at the rim and four inner points [dev §6].
-  Front: 0.5 mm steel, 2.5 mm holes, 32 rayl mesh, 0.3 mm gasket [dev §7]. Temperature sensor:
-  needed [arr §5], not placed.
+  opened to 1.2 mm [mic "Choice"]; 145 mm disc with the FPGA on a tab below, 172.5 mm tall; held at
+  the rim and four inner points [dev §6].
+  Front: 0.5 mm steel, 2.5 mm holes, 32 rayl mesh, 0.3 mm gasket [dev §7].
 - **128 build**: rows of csv with `fit` <= 128: 64 data lines, 46 of the 52 clock nets, all 13
   buffers. The gateware does not read unfitted data lines; give each line a pull footprint. Per four microphones: a
   clock resistor and a removable supply link [`architecture-options.md` §7.3].
-- **Connectors**: array to carrier: power and a JTAG header. The PHY sits next to the FPGA on
-  the array board, so its 125 MHz bus crosses no connector; Ethernet goes to the host by cable. Carrier to host: 12 V into `J21`; MCU
-  signals (undefined). Host: USB camera and touch, HDMI, RJ45. Dock to carrier: pack + and -, and,
-  from a dock with a cell guard, thermistor and guard output (to the eFuse) [dev §2.7].
+- **Connectors**: array to carrier: power, JTAG and the temperature sensor on one ribbon. The PHY
+  sits next to the FPGA on the array board, so its 125 MHz bus crosses no connector; Ethernet goes to
+  the host by cable. Carrier to host: 12 V into `J21`; UART, host on and JTAG to the 40-pin header.
+  Host: USB camera, touch and keys, HDMI, RJ45. Dock to carrier: pack +, pack -, thermistor.
 
 | Supply | From | Load, typical / peak | Basis |
 |---|---|---|---|
 | Pack 15-21 V | 5 A fuse, TPS26600 (2.23 A, off below 15.4 V) | 0.7 A / 1.5 A | 13.0 / 25 W [dev §2] |
-| 12 V | TPS62933F, 3 A | 0.42 / 1.0 A | host 5 / 12 W |
-| 5 V | TPS62933F, 3 A | screen 0.6 / 0.8 (1000 nit: 1.5), camera 0.2 / 0.3 A | also feeds the small rails |
+| 12 V | TPS62933F, 3 A | 0.5 / 1.15 A | host 5 / 12 W, and over its USB the camera, 1 / 1.5 W |
+| 5 V | TPS62933F, 3 A | screen 0.6 / 0.8 A (1000 nit: 1.5) | also feeds the small rails |
 | 1.8 V mics, clocks | LDO from 2.2 V, on the array | 128: 0.24 / 0.26 A; 208: 0.39 / 0.42 A, plus buffers | 1.85 typ, 2 max mA each |
 | 2.5 V, FPGA aux, RGMII | LDO on the array | 0.07 / 0.15 A | `power.md` 2 |
 | 1.1 V core, 3.3 V | LDOs on the array, from 2.2 V and 5 V (`power.md` 2) | FPGA + PHY 1.0 / 1.3 W in all | [dev §2.1]; split open |

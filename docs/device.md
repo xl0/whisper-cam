@@ -18,11 +18,11 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 | Front | 0.5 mm laser-cut steel, 2.5 mm holes, hydrophobic mesh, 0.3 mm gasket sheet | about $30 [E] | Bare board face and mesh only | about $10 [E] |
 | Thermal (option) | TOPDON TC001, 256 x 192, USB [S:therm] | about $180 [S:therm] | FLIR Lepton 3.5 + PureThermal 3, 160 x 120 [S:therm] | about $292 [S:therm] |
 
-- **One unit: about $827 with 128 microphones, $870 with 208, without a pack** (section 8); two
+- **One unit: about $1,050 with 128 microphones, $1,100 with 208, without a pack** (section 8); two
   packs and a charger add $125-170. The outdoor screen adds $51.
 - **Power: 13.0 W typical (128), 14.0 W with the screen at full, 25 W peak**, converters included.
   **2.4 h on a 2 Ah pack, 5.9 h on 5 Ah**.
-- **About 230 x 175 x 65 mm plus a grip with the pack at its foot; 1.6 kg with a 2 Ah pack, 1.85 kg
+- **About 230 x 182 x 65 mm plus a grip with the pack at its foot; 1.6 kg with a 2 Ah pack, 1.85 kg
   with 5 Ah** [E] (reference: 270 x 190 x 51, 1.5 kg). Either screen fits.
 
 ## 2. Power
@@ -348,9 +348,9 @@ frequencies is not published.
 Rules for the later layout:
 - The array board gets 5 V and 2.2 V and has linear regulators only, 60 dB rejection at 100 kHz on
   the microphone rail (`power.md` 2). Ferrite and film or C0G/polymer capacitors after them.
-- **No Class 2 ceramic near microphones** (their datasheet says so), and none with ripple on it on
-  the array board: they are loudspeakers. Molded inductors on the carrier, saturation well above
-  peak.
+- **No Class 2 ceramic within 10 mm of a microphone** (their datasheet warns of it): they are
+  loudspeakers. The regulators' and the FPGA's sit on the array board's tab. Molded inductors on the
+  carrier, saturation well above peak.
 - All bucks and protection on the carrier, the cell guard on the dock, the pack in the grip: all
   behind the array, never on it.
 - No fan, no vibrator, no buzzer.
@@ -367,9 +367,9 @@ flowchart LR
 
 - **Make**: two-part shell, MJF PA12 ordered as a service, or FDM PETG/ASA at home; heat-set
   inserts; front plate laser-cut; dock and grip printed. No machining needed for one unit.
-- **Size** [E]: width set by the screen (199 for the wider one + walls), height by the array (132 mm
-  disc, about 145 mm board) plus the heatsink, depth by camera behind the array plus the screen:
-  about **230 x 175 x 65 mm** without the grip. The pack no longer sits inside.
+- **Size** [E]: width set by the screen (199 for the wider one + walls), height by the array board
+  (172.5 mm with the FPGA's tab, plus walls), depth by camera behind the array plus the screen:
+  about **230 x 182 x 65 mm** without the grip. The pack no longer sits inside.
 - **Weight** [E]: screen 400 g, the rest of the body 720 g, dock and grip 100 g: **1.2 kg bare**,
   plus about 0.43 kg (2 Ah) [s:dww] or 0.62 kg (5 Ah) [S:ts]: **1.6 / 1.85 kg**. Leave room for a
   right-angle HDMI and USB plug behind the screen.
@@ -429,31 +429,29 @@ is in the table.
 
 ## 8. Cost of one unit
 
-Replaces the estimates in `architecture-options.md` 9 (option A). No shipping, duty, tools or
-USB-C charger (30 W or more, about $20). Boards come in fives at least: the spares are not counted.
+Replaces the estimates in `architecture-options.md` 9 (option A). No tools or USB-C charger (30 W or
+more, about $20); shipping and duty on the boards only. **Boards are counted at half an order of five
+with two assembled**: the first unit alone costs about $475 more, and leaves a second set [C].
 
 | Item | 128 mics | 208 mics | Basis |
 |---|---|---|---|
-| Microphones, SPH0655 | 61 | 99 | $99 per 208 (arch); 128 at the same unit price [C] |
-| FPGA | 24 | 24 | arch |
-| Clocks, FPGA rails, flash, passives | 40 | 40 | [E], arch |
-| Boards and assembly: array, carrier | 125 | 130 | [E], arch |
+| Array board, with its parts (microphones $61 or $99, FPGA $24) | 300 | 347 | [E] `array-board.md` 11 |
+| Carrier, with its parts | 130 | 130 | [E] `carrier-board.md` 9 |
+| Keys: two small boards 60, rubber mat 40, knobs 10 | 110 | 110 | [E] `controls-board.md` 7 |
 | Host: Dragon Q6A 8 GB | 184 | 184 | third party; EUR 121 where out of stock (`host-options.md`) |
 | Storage (SD, UFS or NVMe) | 20 | 20 | [E] |
 | Screen | 74 | 74 | [S:ws8]; outdoor screen +$51 [S:4ddk] |
 | Camera | 66 | 66 | [S:welec], converted [E] |
 | DeWalt dock: terminals, cell guard, fuse, printed part | 18 | 18 | [s:dwt] [S:lc] [E] |
-| Protection, PD, converters, regulators, MCU | 24 | 24 | `power.md` 8: ICs sourced; inductors, passives [E] |
-| PHY, connectors, sensors, audio | 41 | 41 | [E]; RTL8211FD +$1 [S:lc] |
 | Cables: HDMI, USB | 15 | 15 | [E] |
 | Heatsink and heat path | 20 | 20 | [E] |
 | Printed case and grip | 65 | 65 | [E] |
 | Front plate, mesh, gasket | 30 | 30 | [E] |
 | Inserts, grommets, straps, tripod insert | 20 | 20 | [E] |
-| **Total, pack and charger owned** | **827** | **870** | |
-| With 2 x 5 Ah and charger (+$125-170) | 952-997 | 995-1,040 | [s:dwkit] |
-| Makita LXT dock instead (-$8) | 819 | 862 | [C, E] |
-| With thermal option, pack owned (+$180) | 1,007 | 1,050 | [S:therm] |
+| **Total, pack and charger owned** | **1,052** | **1,099** | |
+| With 2 x 5 Ah and charger (+$125-170) | 1,177-1,222 | 1,224-1,269 | [s:dwkit] |
+| Makita LXT dock instead (-$8) | 1,044 | 1,091 | [C, E] |
+| With thermal option, pack owned (+$180) | 1,232 | 1,279 | [S:therm] |
 
 Screen, host and dock are $276 of it.
 

@@ -27,6 +27,9 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/array.md`](docs/array.md) | Simulated: how many microphones, where, what they can tell apart, and the compute |
 | [`docs/device.md`](docs/device.md) | Screen, camera, battery, case and front, with cost and power of one unit |
 | [`docs/power.md`](docs/power.md) | Rails, protection, start-up and shutdown, with component values. Reviewed on paper, never built |
+| [`docs/array-board.md`](docs/array-board.md) | What to draw: microphones, FPGA and Ethernet. Not reviewed yet |
+| [`docs/carrier-board.md`](docs/carrier-board.md) | What to draw: power, control, connectors. Not reviewed yet |
+| [`docs/controls-board.md`](docs/controls-board.md) | Keys round the screen, knobs, trigger and stick: a proposal |
 | [`docs/app.md`](docs/app.md) | The touch app: what it must do, which toolkit, start-up |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |

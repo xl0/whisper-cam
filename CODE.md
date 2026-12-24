@@ -27,6 +27,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
 - `docs/app.md`: functions of the touch app, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.
+- `docs/array-board.md`, `docs/carrier-board.md`, `docs/controls-board.md`: what to draw for each board:
+  circuits, values, connectors with pin tables, layout rules, test points. Rails stay in `power.md`.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.

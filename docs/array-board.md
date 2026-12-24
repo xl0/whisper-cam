@@ -1,0 +1,249 @@
+# Array board: what to draw
+Schematic and layout rules of the microphone board. **Nothing built, routed or measured**; not to be
+drawn until KiCad work resumes. **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
+Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks and signals:
+`../gateware/README.md`; rails: `power.md` 2; other board: `carrier-board.md`.
+
+## 1. Board
+- **Outline** [E]: disc of radius 72.5 mm about the array centre, plus a tab below it, x +-60, down to
+  y = -100 (front view), for FPGA, PHY, jack, LDOs, connector. About **145 x 172.5 mm**.
+- **4 layers, 1.0 mm, ENIG** (JLC04101H-3313 or the current 4-layer 1.0 mm controlled stack [E]).
+  **All parts on the back**; the front (sound side) has copper under mask only. No panel of ours, no
+  wash, no ultrasonic cleaning, at most 3 reflows [S] mic.
+- Back: parts, signals. In1: **unbroken ground**. In2: supply pours (1V8_A, 1V8_B, 1V8_LOG, 3V3,
+  2V5, 1V1, 2V2, 5V). Front: signals (mostly mic clocks and data) with ground fill.
+- **Four layers suffice** [E, nothing routed]: caBGA256 balls used by the mics are 29, 27, 25, 20, 16
+  per ring from the outside [C]; rings 0-1 leave on the back, the rest on the front; about 15 m of
+  mic trace uses a sixth of the area. If a side jams: move balls (`wiring.py`, 64 unused), then 6.
+- **Holes**: 0.8 mm non-plated under each mic (208, fitted or not); 16 mm camera hole at (0, 0).
+  Mounting, 2.7 mm non-plated, soft grommets [E]: inner (37.5, 19.25), (-36.25, 24.5),
+  (-35.75, -31.75), (17, -44.75), 6.9-7.7 mm from the nearest port; rim (30.7, 62.9), (-55.9, 42.1),
+  (-53.2, -45.5), (62.9, -30.7), 9-11 mm [C]; two in the tab's lower corners.
+- **JLCPCB** [S][jlc]: via 0.45 pad / 0.25 drill (surcharge below 0.45), track 0.09, non-plated hole
+  to copper 0.2, BGA pad 0.25 or more. So: 0.4 mm ball pads, dog-bone vias, 0.127 track, 0.11 space
+  in the BGA (one track between pads or vias [C]). No via in pad.
+- **At the limit**: a 0.8 mm hole in a ring opened to 1.2 mm ID leaves exactly 0.2 mm, before drill
+  tolerance. Ask the fab; the tile tries it first (`tile-requirements.md`).
+
+## 2. Microphones, clocks, their supply
+**Per position** (208): SPH0655LM4H-1. Pins: 1 DATA, 2 SELECT, 3 ground ring, 4 CLOCK, 5 VDD [S].
+Land: pads 0.725 x 0.522, ring ID 1.2 (opened) / OD 1.625 [S] mic.
+- VDD: its group's supply; **100 nF C0G, 1206**, about 1 mm from pin 5. C0G of 100 nF is not stocked
+  below 1206; a courtyard check of all 208 positions finds no cap on a neighbouring mic [C, caps
+  only; resistors and traces not checked]. No class 2 ceramic within 10 mm [S].
+- SELECT: hard wired from csv `select`: 1 to the group's VDD, 0 to ground.
+- CLOCK: net `MCLK<clock>` (csv `clock` = 4 x buffer + output). DATA: net `PDM<line>`.
+
+**Per group of four** (52 clock nets): 15 ohm in series at the buffer output; a **0 ohm 0402 supply
+link** from the 1.8 V pour to the four VDD pins (and their SELECTs).
+**Buffers**, 13 x LMK1C1104PWR (TSSOP-8) [S][lmk]: 1 CLKIN, 2 1G, 3 Y0, 4 GND, 5 Y2, 6 VDD, 7 Y3,
+8 Y1. Buffer b's Yn drives csv clock 4b+n. 1G to VDD. At VDD: 100 nF C0G 1206, no ferrite, no
+class 2 [E; TI suggests ferrite + 10 uF + 1 uF + 0.1 uF: not by microphones]. Place at the csv
+`buffer_x_mm, buffer_y_mm`, outputs towards the patch, at least 2 mm from any port.
+
+**Clock from the FPGA**: `pdm_clk[b]` - 33 ohm at the **FPGA** end (source) - buffer CLKIN. LVCMOS18,
+`SLEWRATE=FAST`.
+**Data**, each of 104 lines: mics - trace - **0 ohm 0402 at the FPGA end** (22-47 if it rings) - ball
+`data_ball`. Unfitted pull-down footprint (0402) on the ball side; **no pull on fitted lines**.
+
+**1.8 V**: two TPS7A2018 in the tab, from 2V2, EN to IN, 1 uF in and out, a ferrite footprint before
+each. `1V8_A`: buffers 0-5 (96 mics; 66 in the 128 build) and, through a ferrite, `1V8_LOG` (FPGA
+banks 0, 1, 6, 7). `1V8_B`: buffers 6-12 (112; 62). Worst regulator about 0.25 of 0.3 A [C].
+
+**128 build**: rows with `fit` <= 128. Leave out 80 mics and their caps; on clock nets **27, 33, 35,
+38, 41, 42** also the 15 ohm and the link. All 13 buffers fitted. Fit 100 k pull-downs on the 40
+unfitted lines only.
+
+## 3. FPGA: LFE5U-25F-7BG256I
+At (0, -82), back face, turned 90 degrees (`wiring.py`). Balls [S][lat]:
+
+| Supply | Balls | Voltage | At the balls [S][lat] |
+|---|---|---|---|
+| VCC | G6 G7 G9 L8 L9 L10 | 1V1 | 3 x 10 uF + 100 nF each |
+| VCCAUX (PLLs too: no separate pin) | G11 L7 | 2V5 via 120 ohm bead | 10 uF + 100 nF each |
+| VCCIO0, 1 | F6 F7, F10 F11 | 1V8_LOG | per bank 10 uF + 100 nF per ball |
+| VCCIO6, 7 | J6 J7, H6 H7 | 1V8_LOG | the same |
+| VCCIO2 | H11 J11 | 2V5 | the same |
+| VCCIO3 | K11 L11 | 3V3 | the same |
+| VCCIO8 | L6 | 3V3 | 1 uF + 100 nF |
+
+GND: A1 A16 D2 D15 F8 F9 G8 G10 H1 H8 H9 H10 H16 J8 J9 J10 K6 K7 K8 K9 K10 N2 N15 T1 T5 T12 T16.
+Sequence and LDOs: `power.md` 2. Unused I/O: open.
+
+**Configuration: master SPI**, x1 (CFG[2:0] = 010) [S][lat].
+
+| Signal, ball | Circuit (pulls to 3V3) |
+|---|---|
+| CFG2 R10, CFG1 P10, CFG0 N10 | 0 ohm to GND; 4.7 k up; 0 ohm to GND |
+| PROGRAMN R9; INITN T9; DONE P9 | 4.7 k up each; test point each |
+| CCLK/MCLK N9 | 1 k up; 33 ohm at the ball to flash CLK (6) |
+| CSSPIN N8; SN R8 | 4.7 k up, to flash /CS (1); 4.7 k up |
+| D0/MOSI T8; D1/MISO T7 | 10 k up; flash DI (5), DO (2) |
+| IO2 M7; IO3 N7 | flash /WP (3), /HOLD (7), 4.7 k up each (quad possible later) |
+| TCK T10 | 4.7 k **down** |
+| TDI R11; TMS T11; TDO M10 | 4.7 k up each |
+
+**Flash**: W25Q128JVSIQ, SOIC-8 208 mil, VCC pin 8 on 3V3, 4 GND, 100 nF + 1 uF. 16 Mbit would do (a
+bitstream is at most 5.4 Mbit [S][lat]).
+**24 MHz**: TAITIEN OXETGLJANF 3.3 V oscillator (1 OE, 2 GND, 3 OUT, 4 VDD [E, confirm]); OE up; VDD
+from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
+**LED**: **R16** - 1 k - green LED - GND (on while streaming).
+**Signals**: mic balls in `array-208-wiring.csv` (clocks of buffers 0-12: A10 A6 B8 B1 D10 D4 E12 F1
+J4 K3 M1 R2 R3). `clk125` L16, `clk_osc` P11. RGMII in section 5.
+
+## 4. Reprogramming in the closed case
+**The host writes the flash over JTAG, through the carrier ribbon**: GPIO bit-bang
+(`openFPGALoader -c libgpiod --pins TDI:TDO:TCK:TMS`, needs its libgpiod build [S][ofl]; **untried
+on the Q6A**). JTAG works whatever the configuration pins and flash hold [S][lat], so **it cannot
+brick and needs no golden image**. Time: minutes [E]. Over Ethernet was rejected: needs gateware that
+does not exist, and a bad image would cut the only path.
+
+**74LVC125APW (Nexperia)** between connector and FPGA, VCC 3V3, 100 nF. Its `Ioff` keeps every pin
+high-impedance with VCC = 0 [S][lvc]; TI's SN74LVC125A states no `Ioff`: do not substitute it.
+Gates, input pin to output pin: 2-3 J1 TCK to T10; 5-6 J1 TMS to T11; 9-8 J1 TDI to R11; 12-11 TDO
+M10 - 330 ohm - J1. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak: the Q6A's level translators
+drive weakly [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **47 k up to 3V3**: off
+unless the host asks.
+**J2, bench JTAG** (FPGA side; works while the buffer is off): 2 x 5, 1.27 mm, ARM layout: 1 3V3,
+2 TMS, 3 GND, 4 TCK, 5 GND, 6 TDO, 7 n/c, 8 TDI, 9 GND, 10 n/c.
+
+## 5. Ethernet
+**RTL8211FD-CG to an RJ45 jack with magnetics (HR911130C), patch cable to the Q6A.** A link without
+magnetics was rejected: the PHY's line driver is voltage mode, capacitive coupling is unproven with
+it [E]; a transformer gives no DC path to a powered host, a standard cable, and a laptop at
+bring-up. The jack is through-hole, in the tab, outside the front plate (pins show in front); solder
+by hand or as JLC's THT option. 13.3 mm tall behind the board [S].
+
+**PHY** (QFN-40; EPAD 41 to GND with vias) [S][rtl]:
+
+| Pins | Connection |
+|---|---|
+| 1,2 / 4,5 / 6,7 / 9,10 MDI0-3 +,- | jack P2,P3 / P4,P7 / P5,P6 / P8,P9, 100 ohm pairs [S][jack] |
+| jack P1 (centre taps) | 100 nF to GND [E] |
+| jack P10, shield tabs | 1 nF 2 kV in parallel with 1 M to GND; 0 ohm footprint [E] |
+| jack LEDs 11-14 | open |
+| 20 TXC; 18,17,16,15 TXD0-3; 19 TXCTL | B15; B16 C14 C15 C16; D14 |
+| 27 RXC; 25,24,23,22 RXD0-3; 26 RXCTL | K16; D16 E14 E15 E16; F12 (22 ohm footprint in RXC, at PHY) |
+| 12 PHYRSTB | F13, **4.7 k down** |
+| 13 MDC; 14 MDIO | 4.7 k down; 1.5 k up to 3V3 [S]; test point each |
+| 31 INTB; 32-34 LEDs | open; straps below |
+| 35 CLKOUT 125 MHz | 22 ohm - L16 |
+| 36,37 XTAL | 25 MHz crystal (ESR <= 50 ohm, +-50 ppm), 15 pF C0G each to GND [C] |
+| 39 RSET | 2.49 k 1 % to GND (**[E] reference designs; not in our datasheet**) |
+| 29; 11, 40 | DVDD33: 3V3; AVDD33: 3V3 via ferrite; 100 nF each, 4.7 uF |
+| 28 DVDD_RG | 2V5, 100 nF + 1 uF |
+| 30 LDO_OUT; 3, 8, 38; 21 | 1V0 net: LDO_OUT to AVDD10 and DVDD10 only; 100 nF each, 1 uF at 30 |
+
+**Straps**, 4.7 k each [S]: CFG_EXT (32) and CFG_LDO0 (33) to 3V3; CFG_LDO1 (34) down (external 2.5 V
+I/O); TXDLY (24), RXDLY (25) to 2V5 (PHY adds both delays); PLLOFF (23) down; PHYAD: 22 to 2V5, 27 and
+26 down (address 1). `pins.py` sets `PULLMODE=NONE` on the RGMII inputs: the default pull-down would
+load the strap pull-ups when the PHY samples them.
+No series resistors on TX (short bus); each direction's group length-matched +-2 mm [E].
+## 6. Connector, temperature, currents
+**J1** to the carrier: 2 x 10, 2.54 mm shrouded box header, straight ribbon, 20 cm or less.
+
+| Pin | Signal | Pin | Signal |
+|---|---|---|---|
+| 1, 2 | 5V | 11 | TMS |
+| 3, 4 | GND | 12 | TDI |
+| 5, 6 | 2V2 | 13 | TDO |
+| 7, 8 | GND | 14 | nJTAG_EN |
+| 9 | TCK | 15; 16, 17 | GND; SCL, SDA |
+| 10 | GND | 18; 19, 20 | 3V3_MCU; GND |
+
+10 uF X5R at 5V and at 2V2 on arrival.
+
+| Rail at J1 | Typ / peak | Per pin, peak |
+|---|---|---|
+| 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from `power.md`] | 0.46 A |
+| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.24 A |
+
+Cable drop about 40 mV [E]; the mic LDOs need 2.0 V in (200 mV dropout maximum [S]): 0.16 V spare.
+The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at 93 C/W [C]: give its pad copper and vias.
+
+**Temperature**: TMP102AIDRLR at the rim near (-69, 0), away from FPGA and PHY. 1 SCL, 2 GND,
+3 ALERT (open), 4 ADD0 (GND: 0x48), 5 V+ = **3V3_MCU**, 6 SDA; 100 nF. Read by the carrier's MCU on
+its I2C1 (pull-ups there), so it never loads the bus when the array is off. Inputs stand 4 V
+unpowered [S][tmp].
+
+## 7. Every net off a chip: power-up, reset, blank FPGA, carrier off
+
+| Driver to receiver | Held by | Result |
+|---|---|---|
+| FPGA clock to buffer | FPGA tri-state while blank; buffer's 300 k down [S] | low |
+| Buffer to mic CLOCK | follows CLKIN | low: mics asleep, DATA high-Z |
+| Mic DATA to banks 0, 1, 6, 7 | mics and banks on 1.8 V from one 2V2 rail | floats until clocks run. Banks 6, 7 clamp [S][lat]: both LDOs must rise together (EN to IN) |
+| FPGA to PHY TX | PHY in reset | harmless |
+| PHY RXC, RXD, RXCTL to bank 2 | DVDD_RG and VCCIO2 one rail | no back-feed |
+| PHY CLKOUT to L16 | both 3V3 | level not given; a 3.3 V bank reads either |
+| `phy_rst_n` | 4.7 k down beats the blank FPGA | PHY held until the gateware releases it |
+| Oscillator to P11 | same 3V3 (ferrite) | no back-feed |
+| Flash DO, CSSPIN, DONE, INITN | 3V3 pull-ups | flash deselected in reset |
+| '125 to JTAG pins | OE up to its own VCC | high-Z at power-up and down [S][lvc] |
+| Host to J1 JTAG, array off | '125 `Ioff` | no path into 3V3; `nJTAG_EN` sees 47 k to a dead rail |
+| TMP102 | MCU's rail and bus | independent of array power |
+| Powered host on the cable, array off | transformer | no DC path into the PHY [S][jack] |
+| Ribbon plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
+
+Host ground reaches the array twice (ribbon, cable shield): hence the 1 nF || 1 M at the jack.
+## 8. Test points
+1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
+the 13 buffer inputs. Clock nets and data lines are probed on their series resistors.
+## 9. Layout rules, most important first
+1. Mic land, port and ring exactly; nothing on the front; no copper, mask opening or via into a port.
+2. Ground unbroken under mics, clocks, data, RGMII; a ground via by each signal via.
+3. Mic cap at the pin; class 2 ceramics at least 10 mm from every port (FPGA's and LDOs' in the tab).
+4. LDOs, FPGA, PHY, jack, connector in the tab; nothing that switches on this board.
+5. Buffers by their patch, 15 ohm at the output; clock traces 50-60 ohm, not beside data for more
+   than 20 mm at under 0.3 mm [E]. No length matching of mic traces.
+6. RGMII and MDI short; MDI pairs over unbroken ground, jack within 25 mm of the PHY.
+7. Keep 3 mm around mounting holes and any gasket land free of parts.
+
+## 10. Parts (LCSC, 2026-12-24: price of one, stock)
+
+| Part (qty) | LCSC, $, stock | Alternative |
+|---|---|---|
+| SPH0655LM4H-1-8 (208; 128) | C22376158, 0.76 (0.55 at 30), 1843 | SPH0641LU4H-1 C2879853, 2.19, 2133 |
+| 100 nF C0G 1206 1206N104J500CT | C170182, 0.16 (0.11 at 150), 75000 | C97946 (Murata), 0.21, 65000 |
+| LMK1C1104PWR (13) | C1855734, 1.43 (1.04 at 30), 9246 | LMK1C1104DQFR C3613454, other land |
+| LFE5U-25F-7BG256I | C1550762, 24.27, 738 | -6BG256I C5272996, 39.8, **7** |
+| W25Q128JVSIQ | C97521, 2.10, assembly 74000, shop 0 | W25Q32JVSSIQ C179173, 1.51, 610 |
+| RTL8211FD-CG | C2687133, 2.33, 10677 | RTL8211FDI-CG C692886, 4.03, 5133 |
+| HR911130C | C50933, 2.82, 8144 | HR911130A C54408, 2.49, vertical |
+| 25 MHz X322525MOB4SI | C9006, 0.09, 77000 | C7473036, 0.07, 1520 |
+| 24 MHz OXETGLJANF-24MHZ | C295524, 0.63, 2296 | C390803, 0.40, 4460 |
+| TPS7A2018PDBVR (2) | C963430, 0.25, 29390 | TPS7A2018PDQNR C36996449, other land |
+| TLV75801PDRVR | C2876308, 0.30, 290 | TLV75801PDBVR C2877852, other land |
+| TLV75725PDBVR; TLV75733PDYDR | C2872563, 0.23; C22399950, 0.30 | C507271; clone C55114419 |
+| 74LVC125APW,118 | C6059, 0.15, 100000 | 74LVC125ABQ C282343, other land |
+| TMP102AIDRLR | C99269, 0.59, 25902 | TMP112AIDRLR C28927, 0.69 |
+| BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
+| J1 DC3-2.54-20PAS | C2977593, 0.12, 9665 | BH254V-20P C492444, 0.18 |
+| J2 X1270WVS-2x05B | C2962219, 0.62, 8017 | any 1.27 mm 2 x 5 |
+| 0402: 0, 15, 22, 33, 330 ohm | C17168, C25083, C25092, C25105, C25104 | any 1 % |
+| 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k | C11702, C25867, C25884, C25900, C25744 | any 1 % |
+| 47 k, 100 k, 1 M | C25792, C25741, C26083 | any 1 % |
+| 100 nF, 1 uF 0402; 10 uF 0603; 15 pF C0G | C1525, C52923, C1691, C1548 | same ratings |
+
+## 11. Cost: 5 boards, 2 assembled, 128 build [E, no quote]
+About **$600, or $300 a working board**: two boards' parts and spares 280 (each 128: mics 61, FPGA 24,
+caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, 4 layers, ENIG 60-100; assembly (setup, stencil,
+some 20 extended parts, X-ray, hand-soldered jack) 150-200; shipping and duty 50-100.
+
+## 12. Open, and what decides it
+- Hole, ring, thickness, mic part, data series value: the tile; a scope at bring-up.
+- PDM timing at 1.8 V and 4.8 MHz (`design.md` risk 2): offset scan on the first board.
+- FPGA below the disc (172.5 mm tall) or beside it (`FPGA_AT`, rerun `wiring.py`): the case.
+- Ceramics with ripple 10-20 mm from mics: listen; add polymer footprints if heard.
+- 4 layers, trace widths: routing. RSET, CLKOUT level, oscillator pins: reference design, scope.
+- JTAG bit-bang on the Q6A: a Q6A and any ECP5 board. Flash stock: the order.
+
+[jlc]: https://jlcpcb.com/capabilities/pcb-capabilities
+[lmk]: https://www.ti.com/lit/ds/symlink/lmk1c1104.pdf
+[lat]: datasheets/ECP5-hardware.md
+[ofl]: https://github.com/trabucayre/openFPGALoader/blob/master/src/cable.hpp
+[lvc]: datasheets/74LVC125A.md
+[tmp]: datasheets/TMP102.md
+[rtl]: datasheets/RTL8211F.md
+[jack]: datasheets/HR911130C.md
+[q6a]: datasheets/Q6A-headers.md

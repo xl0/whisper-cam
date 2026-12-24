@@ -20,7 +20,8 @@ flowchart TD
   E --> M
   M -->|"INA226"| B12["TPS62933F 12 V"] --> P12["TPS25947, 13.4 V"] --> Q["Q6A J21"]
   M --> B5["TPS62933F 5 V"] --> P5["TPS25947, 5.5 V"]
-  P5 --> S["screen, camera, thermal"]
+  P5 --> S["screen"]
+  Q -->|"USB"| K["camera, touch, keys, thermal"]
   P5 --> A33["array: LDOs 3.3, 2.5"]
   P5 --> B22["TPS62A02A 2.2 V"] --> A18["array: LDOs 1.8, 1.1"]
 ```
@@ -47,8 +48,10 @@ flowchart TD
 - **PHY straps**, each through 4.7k [S:rtl]: `CFG_EXT`, `CFG_LDO0` to 3.3 V, `CFG_LDO1` to ground
   (external 2.5 V I/O); `TXDLY`, `RXDLY` to 2.5 V. RTL8211FD is 0-70 C: FDI if hotter.
 - **Connector**: 2 x 5 V, 2 x 2.2 V, 4 x GND (plus JTAG). **Capacitors**: LDO 1 uF in; TPS7A20 1 uF
-  out, TLV75x 10 uF out; 0.1 uF at each supply pin [E]; no Class 2 bulk ceramic near microphones.
-  TLV75801: 10k / 10k, 1.10 V [S]. Under 50 K rise on every LDO at 50 C [C].
+  out, TLV75x 10 uF out; 0.1 uF at each supply pin [E]; no Class 2 ceramic within 10 mm of a microphone.
+  TLV75801: 10k / 10k, 1.10 V [S].
+- **Heat at 50 C** [C]: under 50 K rise, but for the 3.3 V LDO, which also carries the 2.5 V: 0.47 A,
+  0.8 W at peak, 48-74 K at 60-93 C/W, limit 125 C. Its pad needs copper on two layers and vias.
 
 ## 3. Carrier, part by part (schematic values)
 
@@ -202,7 +205,7 @@ and USB; 1 uF 50 V in, 2.2 uF out. In Stop mode when off.
 | PA1 | pack voltage: `UVLO` node through 1 M, 10 nF at the pin (x 0.0712) |
 | PA4, PA5, PA6 | `TH` to ground 4.7 M / 820 k, 10 nF; pack eFuse output 470 k / 68 k; VBUS 470 k / 82 k |
 | PC6 | pack eFuse `SHDN` through 33 k (open drain); **driven low first thing at every boot** |
-| PA2, PA3, PA7 | UART to 40-pin 10 and 8 (1 k each, ground 6); host on: 100 k from the Q6A's 3.3 V (pin 1) |
+| PA2, PA3, PA7 | UART to 40-pin 18 and 16 (UART6, 1 k each, ground 14; 8 and 10 are the boot console); host on: 100 k from the Q6A's 3.3 V (pin 1), 1 M to ground |
 | PB0, PB1 | 12 V and 5 V converter `EN` |
 | PC14, PA15 | rail eFuse signals (in); USB off (out, `OV1`; PC13-15 must not source current [S]) |
 | PB3, PB4 | NTC test current (2N7002, 2.2 k from `TH`); host power key (2N7002 on `J21` pin 3); **both gates 100 k down** |
