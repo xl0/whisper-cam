@@ -20,14 +20,14 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
-
 - No KiCad work until the new agent framework for it is usable. Everything else goes on.
 
 ## TODO
 
 - [ ] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`
-- [ ] Test and calibration plan, and what the 32-microphone tile must carry: `docs/test-plan.md`
-
+- [ ] Test and calibration plan, and what the 32-microphone tile must carry:
+      `docs/test-plan.md`, `docs/tile-requirements.md`
+- [ ] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
