@@ -7,7 +7,11 @@ module io_ecp5 #(
     parameter GROUPS = (LINES + 7) / 8,
     parameter CLOCKS = GROUPS,      // copies of the PDM clock
     parameter MIC_START = 144000,
-    parameter RX_DELAY = 0,         // DELAYG steps of 25 ps on RXD and RX_CTL
+    // DELAYG steps of 25 ps on RXD and RX_CTL. The clock reaches the I/O registers late: without a
+    // delay they need 3.0 ns of hold (ECP5 datasheet, table 3.22), and a PHY gives 1.2. 39 is
+    // Lattice's SCLK_CENTERED, for a PHY that delays RXC: 0.52 ns of setup and of hold are enough.
+    // The simulation has no such delays, and nextpnr does not check them.
+    parameter RX_DELAY = 39,
     parameter COEF_DIR = "coef"
 ) (
     input  wire              clk,         // 96 MHz
@@ -58,24 +62,14 @@ module io_ecp5 #(
         for (i = 0; i < 4; i = i + 1) begin : rgmii
             wire d;
             ODDRX1F tx (.D0(txd[i]), .D1(txd[i+4]), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_txd[i]));
-            if (RX_DELAY != 0) begin : dly
-                DELAYG #(.DEL_MODE("SCLK_ALIGNED"), .DEL_VALUE(RX_DELAY)) u (.A(rgmii_rxd[i]), .Z(d));
-            end else begin : dly
-                assign d = rgmii_rxd[i];
-            end
+            DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) dly (.A(rgmii_rxd[i]), .Z(d));
             IDDRX1F rx (.D(d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rxd[i]), .Q1(rxd[i+4]));
         end
     endgenerate
     ODDRX1F u_txc (.D0(1'b1), .D1(1'b0), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_txc));
     ODDRX1F u_txctl (.D0(tx_en), .D1(tx_en), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_tx_ctl));
     wire rx_ctl_d;
-    generate
-        if (RX_DELAY != 0) begin : ctl_dly
-            DELAYG #(.DEL_MODE("SCLK_ALIGNED"), .DEL_VALUE(RX_DELAY)) u (.A(rgmii_rx_ctl), .Z(rx_ctl_d));
-        end else begin : ctl_dly
-            assign rx_ctl_d = rgmii_rx_ctl;
-        end
-    endgenerate
+    DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_rxctl_dly (.A(rgmii_rx_ctl), .Z(rx_ctl_d));
     IDDRX1F u_rxctl (.D(rx_ctl_d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rx_ctl[0]), .Q1(rx_ctl[1]));
 
     core #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_core (

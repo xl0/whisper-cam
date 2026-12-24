@@ -104,7 +104,9 @@ its bank's voltage (nextpnr and ecppack do not check), and `run.py channels` com
 - Data lines: **no pull** on fitted ones, the line must hold its level between drivers. Clocks go to
   **non-inverting** buffers.
 - RGMII at 2.5 V: the PHY's `DVDD_RG` on the same rail, strapped for an external supply; it adds both
-  clock delays. `PHYRSTB` is a 3.3 V input of the PHY and reads 2.5 V.
+  clock delays. RXD and RX_CTL also pass a delay in the FPGA (`RX_DELAY`, `io_ecp5.v`): without it
+  the I/O registers need 3.0 ns of hold, and the PHY gives 1.2. Neither simulation nor place and route
+  would notice. `PHYRSTB` is a 3.3 V input of the PHY and reads 2.5 V.
 - No MDIO, I2C or host SPI. Trace lengths and what they do to the timing: `../docs/fpga-fit.md`.
 
 ## Sampling point

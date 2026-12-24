@@ -166,7 +166,8 @@ the default is also the last setting allowed, and it leaves about 5 ns beyond a 
   latency of the input DDR cell was not confirmed against Lattice's documentation; one clock of
   difference moves the sampling point by 10.4 ns. Scan the sampling point first at bring-up.
 - **I/O timing.** nextpnr has no input or output delay constraints. Every PDM and RGMII signal is
-  registered in its I/O cell (the build checks the count), but pad delays are not analysed.
+  registered in its I/O cell (the build checks the count), but pad delays are not analysed. RGMII
+  receive was checked by hand against the ECP5 datasheet (table 3.22), and needed `RX_DELAY`.
   Crossings between the three clocks are not analysed either.
 - **The PHY**: RGMII with a real part and its delay straps.
 - **Pins**: the array board's are a first assignment. A moved ball needs a new place and route; 104
