@@ -28,7 +28,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - The device runs plain Linux with one full-screen touch app, not Android. Reversible: the engine
   (capture and beamforming) is a library with a small interface and does not know about the
   screen, so a move to Android would replace only the app around it.
-- Phones get a web page served by the camera, not an app of their own.
+- Phones get a web page served by the camera, not an app of their own, over the camera's own Wi-Fi
+  only: no joining of other networks.
+- The key layout of the bezel is good enough to go on with, not final: no work that would fix it.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 - Nothing is ordered until the design is complete.
 - No KiCad work until the new agent framework for it is usable. Everything else goes on.
@@ -96,8 +98,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time,
       time to export a 5 minute clip, a real USB stick
 - [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
-- [ ] App, later: H.264 export, as phones do not play the present video; phone page (to decide: whose
-      Wi-Fi, how access is protected); scene bands from real leaks
+- [ ] Phone page: view, capture, download. Wi-Fi off until asked for on the screen, which then shows
+      a QR code to join
+- [ ] App, later: H.264 export, as phones do not play the present video; scene bands from real leaks
+- [ ] Key layout, second round, after more use of `app/qt/try.sh --bezel`. Then the key board's firmware
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
