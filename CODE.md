@@ -16,6 +16,9 @@ No design files yet: research stage.
 - `docs/array.md`: array layout, partial builds, tolerances, beamforming method, all simulated.
   `docs/array-208.csv`: the proposed positions, with the build each belongs to, and which
   microphones share data and clock.
+- `host/`: the host software (C++17, Vulkan compute): engine library behind `src/engine/engine.h`, no
+  window system in it; viewer and headless clients; `sim.py` makes scenes as recordings in the
+  gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.

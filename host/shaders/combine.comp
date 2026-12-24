@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: MIT
+// Second stage: at every direction, the block beams of its tile with the phases of their centres.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+#include "sum.glsl"
+
+void main() {
+    Bin b = bins[pc.bin];
+    // one workgroup = a few whole tiles: they read the same block beams
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= b.nx * b.ny) return;
+    uint area = pc.tile * pc.tile, c = id / area, t = id % area;
+    uint ix = c % (b.nx / pc.tile) * pc.tile + t % pc.tile, iy = c / (b.nx / pc.tile) * pc.tile + t / pc.tile;
+    uint point = iy * b.nx + ix;
+    vec2 u = direction(ix, iy, b.nx, b.ny);
+    clear_sums();
+    for (uint n = 0; n < pc.blocks; n++) {
+        float phase = b.k * path(blk[n].xy, blk[n].z, u);
+        uint x = b.z_offset + (c * pc.blocks + n) * GROUPS * 2;
+        ADD(z, x, phase);
+    }
+    store_beam(pc.bin, point);
+}

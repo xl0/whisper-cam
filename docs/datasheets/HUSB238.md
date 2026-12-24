@@ -28,11 +28,14 @@ sha256 7fbef8cb3b31e5372d69c5a0724644a1c322d0612140b39108cd3e8594854c65.
 - It takes the highest source PDO with voltage <= VSET **and current >= ISET**.
 - VIN and GATE -0.3 to 30 V; other listed pins 6 V.
 
+- Ours: VSET 10k (12 V), ISET 16.5k (2.5 A): 12 V if offered, else 9 V; the input rail is
+  6-12.6 V (`device.md` 2.4).
+
 ## Easy to get wrong
 
 - A large ISET skips small chargers and can fall to 5 V.
 - The BQ25798 has its own D+/D- detection: connect the pair to one of the two only.
-- The charger's input limit does not follow the contract: a resistor sets a safe floor, the
+- With a BQ25798 (built-in pack only): the charger's input limit does not follow the contract: a resistor sets a safe floor, the
   host raises it after reading the contract over I2C.
 - Variants differ in mismatch behaviour and OTP; we mean `_002DD` (try next PDO).
 

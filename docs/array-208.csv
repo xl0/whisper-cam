@@ -1,4 +1,4 @@
-# 208 positions; fit = smallest build with this microphone (64, 96, 128, 208); pair = shared data line; clock = shared clock net
+# 208 positions, seen from the front (the sound side), +y up; fit = smallest build with this microphone (64, 96, 128, 208); pair = shared data line; clock = shared clock net
 # x_mm,y_mm,fit,pair,clock
 9.97,-0.79,208,67,44
 5.42,8.40,64,29,44

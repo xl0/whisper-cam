@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MIT
+// Interpolate every bin's beams onto the output grid and add the powers over the band. The
+// functional root is raised to nu only after interpolation: smoother before.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+
+vec4 cubic(float t) {     // weights of the 4 neighbours, a = -0.75
+    const float a = -0.75;
+    vec4 d = abs(vec4(t + 1.0, t, 1.0 - t, 2.0 - t));
+    vec4 near = ((a + 2.0) * d - (a + 3.0)) * d * d + 1.0;
+    vec4 far = ((a * d - 5.0 * a) * d + 8.0 * a) * d - 4.0 * a;
+    return vec4(far.x, near.y, near.z, far.w);
+}
+
+void main() {
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= pc.out_nx * pc.out_ny) return;
+    vec2 at = vec2(id % pc.out_nx, id / pc.out_nx) / vec2(pc.out_nx - 1, pc.out_ny - 1);
+    float das = 0.0, func = 0.0;
+    float n = float(pc.mics);
+    for (uint i = pc.bin; i < pc.bin_end; i++) {
+        Bin b = bins[i];
+        vec2 f = at * vec2(b.nx - 1, b.ny - 1);
+        ivec2 base = ivec2(floor(f));
+        vec4 wx = cubic(f.x - base.x), wy = cubic(f.y - base.y);
+        vec2 v = vec2(0);
+        for (int j = 0; j < 4; j++) {
+            int y = clamp(base.y + j - 1, 0, int(b.ny) - 1);
+            vec2 row = vec2(0);
+            for (int l = 0; l < 4; l++)
+                row += wx[l] * beam[b.out_offset + y * int(b.nx) + clamp(base.x + l - 1, 0, int(b.nx) - 1)];
+            v += wy[j] * row;
+        }
+        das += (v.x - b.trace) / (n * (n - 1.0));     // diagonal removed: no noise pedestal
+        func += b.func_scale * pow(max(v.y, 0.0), pc.nu);
+    }
+    map_out[id] = vec2(das, func);
+}

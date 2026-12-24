@@ -14,6 +14,7 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | Document | Contents |
 |---|---|
 | [`PLAN.md`](PLAN.md) | Intent, decisions, to-do list |
+| [`host/`](host/README.md) | The camera's software: runs today on a simulated array, with a viewer |
 | [`docs/CRY8124.md`](docs/CRY8124.md) | Published specifications of the reference, its siblings and its competitors |
 | [`docs/teardown/`](docs/teardown/README.md) | What is inside it, from [The Signal Path's teardown](https://youtu.be/kRz14Y0_JNc) |
 | [`docs/fcc/`](docs/fcc/README.md) | What its FCC filings show, and those of its 64-microphone sibling |

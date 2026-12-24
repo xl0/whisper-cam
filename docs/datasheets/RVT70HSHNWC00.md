@@ -1,6 +1,7 @@
 # Riverdi RVT70HSHNWC00(-B): 7 in 1024 x 600 IPS HDMI display with capacitive touch
 
-Our screen: order the **-B** (optically bonded).
+Not our screen any more (`8DP-CAPLCD.md`, `4DHDMI-80.md`): kept as the industrial fallback. If
+used, order the **-B** (optically bonded).
 
 Source: `RVT70HSHNWC00.pdf`, Riverdi datasheet Rev 1.1 (2021-04-16), 16 p, **for the air-bonded
 part, not -B**: https://datasheet.octopart.com/RVT70HSHNWC00-Riverdi-datasheet-155733691.pdf
@@ -22,7 +23,7 @@ Riverdi's current revision (1.6 by search) returned 404.
 Current, mA, backlight 0 / 50 / 100 %: at 7 V 295 / 500 / 755; at 12 V 175 / 300 / 430 (2.1 /
 3.6 / 5.2 W); at 5 V USB-C 355 / 620 / 925 (1.8 / 3.1 / 4.6 W). Backlight alone 2.6 W max.
 
-## What the design relies on
+## What a design using it relies on
 
 - Powered from a 5 V rail through the touch USB-C, with the data pairs passed on to the host.
   A 2S pack goes below the 7 V the power jack needs.

@@ -1,0 +1,301 @@
+// SPDX-License-Identifier: MIT
+// The viewer: the map over the camera picture (or a test picture), the spectrum with its band
+// selector, peak markers, and large buttons for a touch screen. A client of engine.h only.
+#include <SDL.h>
+#include <fstream>
+#include <memory>
+#include "app.h"
+#include "camera.h"
+#include "canvas.h"
+
+namespace {
+constexpr int   W = 1280, H = 800, VW = 880, VH = 640;    // window; picture with the map
+constexpr float FOCAL = 410;                              // px: the picture spans +-47 x +-38 degrees
+constexpr float FOCI[] = {0, 5, 2, 1, 0.75f, 0.5f, 0.35f};     // metres, 0 = far
+constexpr float FTOP = 100000;                            // right end of the spectrum, Hz
+
+struct Button { int x, y, w, h; const char* label; char key; };
+const Button BUTTONS[] = {
+    {896, 480, 180, 64, "MAP", 'm'},        {1084, 480, 180, 64, "SELF CHECK", 'c'},
+    {896, 556, 180, 64, "RANGE -", '-'},    {1084, 556, 180, 64, "RANGE +", '+'},
+    {896, 632, 180, 64, "FOCUS NEARER", 'n'}, {1084, 632, 180, 64, "FARTHER", 'f'},
+    {896, 708, 180, 64, "FULL BAND", 'a'},  {1084, 708, 180, 64, "PAUSE", ' '},
+};
+
+std::string fmt(const char* f, double a, double b = 0) {
+    char s[96];
+    snprintf(s, sizeof s, f, a, b);
+    return s;
+}
+
+uint32_t colour(float t) {      // 0..1: blue, cyan, yellow, red, white
+    static const uint32_t stops[] = {0x1030a0, 0x00b0d0, 0xf0e020, 0xf03010, 0xffffff};
+    t = std::clamp(t, 0.f, 1.f) * 4;
+    const int i = std::min(int(t), 3);
+    return Canvas::mix(stops[i], stops[i + 1], t - i);
+}
+
+float db(float v) { return 10 * std::log10(std::max(v, 1e-20f)); }
+
+struct Viewer {
+    Canvas c{W, H};
+    Settings s;
+    bool  functional = false, paused = false, quit = false;
+    float range[2] = {15, 30};          // dB shown: levels, functional
+    int   focus = 0;
+    std::vector<uint32_t> camera;       // latest frame
+    int   cw = 0, ch = 0;
+    double hfov = 70, rate = 0;
+
+    void test_picture() {
+        for (int y = 0; y < VH; y++) c.rect(0, y, VW, 1, Canvas::mix(0x303844, 0x14161a, float(y) / VH));
+        for (int a = -45; a <= 45; a += 15) {
+            const float t = std::tan(a * float(M_PI) / 180);
+            const int x = VW / 2 + int(t * FOCAL), y = VH / 2 - int(t * FOCAL);
+            c.line(x, 0, x, VH - 1, 0x505a68);
+            c.text(x + 3, VH - 18, fmt("%.0f", a), 0x8090a0);
+            if (y >= 0 && y < VH && a >= -30 && a <= 30) {
+                c.line(0, y, VW - 1, y, 0x505a68);
+                c.text(4, y - 18, fmt("%.0f", a), 0x8090a0);
+            }
+        }
+        c.text(8, 8, "TEST PICTURE (NO CAMERA)", 0x8090a0);
+    }
+
+    void camera_picture() {
+        const float f = float(cw / 2 / std::tan(hfov * M_PI / 360));
+        for (int y = 0; y < VH; y++)
+            for (int x = 0; x < VW; x++) {
+                const int i = int(cw / 2 + (x - VW / 2) / FOCAL * f), j = int(ch / 2 + (y - VH / 2) / FOCAL * f);
+                c.px[size_t(y) * W + x] = i >= 0 && j >= 0 && i < cw && j < ch ? camera[size_t(j) * cw + i] : 0;
+            }
+    }
+
+    void overlay(const Result& r) {
+        const auto& map = functional ? r.functional : r.levels;
+        std::vector<float> d(map.size());
+        for (size_t i = 0; i < d.size(); i++) d[i] = db(map[i]);
+        const float top = *std::max_element(d.begin(), d.end()), floor = top - range[functional];
+        for (int y = 0; y < VH; y++)
+            for (int x = 0; x < VW; x++) {
+                const float tx = (x - VW / 2) / FOCAL, ty = (VH / 2 - y) / FOCAL;
+                const float n = 1 / std::sqrt(1 + tx * tx + ty * ty);
+                const float fx = (tx * n / r.span_x + 1) / 2 * (r.nx - 1), fy = (ty * n / r.span_y + 1) / 2 * (r.ny - 1);
+                if (fx < 0 || fy < 0 || fx >= r.nx - 1 || fy >= r.ny - 1) continue;
+                const int i = int(fx), j = int(fy);
+                const float a = fx - i, b = fy - j;
+                const float* p = &d[size_t(j) * r.nx + i];
+                const float v = (p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[r.nx] * (1 - a) + p[r.nx + 1] * a) * b;
+                if (v <= floor) continue;
+                auto& q = c.px[size_t(y) * W + x];
+                q = Canvas::mix(q, colour((v - floor) / range[functional]), std::min((v - floor) / 3, 1.f) * 0.7f);
+            }
+        // the colour scale
+        for (int i = 0; i < 200; i++) c.rect(VW - 28, 230 - i, 14, 1, colour(i / 199.f));
+        c.text(VW - 40, 12, fmt("%.0f", top), 0xffffff);
+        c.text(VW - 40, 236, fmt("%.0f", floor), 0xffffff);
+    }
+
+    void markers(const std::vector<Peak>& peaks) {
+        int n = 0;
+        for (const auto& p : peaks) {
+            const float uz = std::sqrt(std::max(1 - p.ux * p.ux - p.uy * p.uy, 0.01f));
+            const int x = VW / 2 + int(p.ux / uz * FOCAL), y = VH / 2 - int(p.uy / uz * FOCAL);
+            c.circle(x, y, 12, 0xffffff);
+            c.circle(x, y, 13, 0);
+            const std::string label = std::to_string(++n) + ": " + fmt("%.0f DB", p.level);
+            const int lx = std::min(x + 16, VW - 12 * int(label.size()) - 44), ly = std::clamp(y - 7, 2, VH - 16);
+            c.text(lx + 2, ly + 2, label, 0);
+            c.text(lx, ly, label, 0xffffff);
+        }
+    }
+
+    int x_of(float hz) const { return 40 + int(hz / FTOP * (VW - 64)); }
+    float hz_of(int x) const { return std::clamp((x - 40) * FTOP / (VW - 64), 0.f, FTOP); }
+
+    void spectrum(const Result& r) {
+        const int top = VH + 8, bottom = H - 24;
+        c.rect(0, VH, VW, H - VH, 0x101216);
+        c.rect(x_of(s.band_lo), top, std::max(x_of(s.band_hi) - x_of(s.band_lo), 2), bottom - top, 0x243a54);
+        float max = -200;
+        for (float v : r.spectrum) max = std::max(max, db(v));
+        const float high = std::ceil(max / 10) * 10, low = high - 60;
+        for (float level = low; level <= high; level += 20) {
+            const int y = bottom - int((level - low) / 60 * (bottom - top));
+            c.line(40, y, VW - 8, y, 0x303640);
+            c.text(2, y - 4, fmt("%.0f", level), 0x707880, 1);
+        }
+        int px = 0, py = 0;
+        for (size_t b = 0; b < r.spectrum.size(); b++) {
+            const int x = x_of(r.bin0_hz + float(b) * r.bin_hz);
+            const int y = bottom - int(std::clamp((db(r.spectrum[b]) - low) / 60, 0.f, 1.f) * (bottom - top));
+            if (b) c.line(px, py, x, y, 0x40e080);
+            px = x;
+            py = y;
+        }
+        for (int k = 0; k <= 100; k += 10) c.text(x_of(k * 1000.f) - 6, bottom + 6, fmt("%.0f", k), 0x8090a0);
+        c.text(VW - 40, top, "KHZ", 0x8090a0, 1);
+    }
+
+    void panel(const Result& r, const Status& st, const std::vector<Peak>& peaks) {
+        c.rect(VW, 0, W - VW, H, 0x1a1d23);
+        int y = 14;
+        auto line = [&](const std::string& t, uint32_t colour = 0xd0d8e0) {
+            c.text(VW + 16, y, t, colour);
+            y += 22;
+        };
+        line(functional ? "SHARPENED MAP" : "LEVEL MAP", 0xffffff);
+        line(fmt("BAND %.1f - %.1f KHZ", r.band_lo / 1e3, r.band_hi / 1e3));
+        line(s.focus > 0 ? fmt("FOCUS %.2f M", s.focus) : "FOCUS FAR");
+        line(fmt("RANGE %.0f DB", range[functional]));
+        y += 8;
+        line("PEAK  AZ   EL   DBFS", 0x8090a0);
+        for (size_t i = 0; i < 5; i++) {
+            char t[64] = "";
+            if (i < peaks.size())
+                snprintf(t, sizeof t, "%zu   %4.0f %4.0f  %6.1f", i + 1, std::asin(peaks[i].ux) * 180 / M_PI,
+                         std::asin(peaks[i].uy) * 180 / M_PI, peaks[i].level);
+            line(t);
+        }
+        y += 8;
+        line(fmt("%.0f MICS  %.0f MAPS/S", st.channels, rate), 0x8090a0);
+        line(fmt("GPU %.1f MS  CPU %.1f MS", r.gpu_s * 1e3, r.cpu_s * 1e3), 0x8090a0);
+        line("LOST PACKETS " + std::to_string(st.lost), st.lost ? 0xf0a030 : 0x8090a0);
+        std::string bad;
+        for (int m : st.bad) bad += " " + std::to_string(m);
+        if (!bad.empty()) line("DEAD PAIRS:" + bad.substr(0, 20), 0xf0a030);
+        if (s.check) {
+            std::string suspects;
+            for (size_t i = 0; i < r.agreement.size(); i++)
+                if (r.agreement[i] < 0.6f) suspects += " " + std::to_string(i);
+            if (r.check_bins == 0) line("CHECK: NEEDS A SOURCE", 0x8090a0);
+            else if (suspects.empty()) line("CHECK: CHANNELS AGREE", 0x40e080);
+            else line("CHECK MICS:" + suspects.substr(0, 20), 0xf04030);
+        }
+        for (const auto& b : BUTTONS) {
+            const bool on = (b.key == 'c' && s.check) || (b.key == ' ' && paused) || (b.key == 'm' && functional);
+            c.rect(b.x, b.y, b.w, b.h, on ? 0x2a6090 : 0x333a46);
+            c.text(b.x + (b.w - 12 * int(std::string(b.label).size())) / 2, b.y + b.h / 2 - 7, b.label, 0xffffff);
+        }
+    }
+
+    void draw(const Result& r, const Status& st) {
+        if (camera.empty()) test_picture();
+        else camera_picture();
+        overlay(r);
+        const auto peaks = find_peaks(r, functional, range[functional], 5);
+        markers(peaks);
+        spectrum(r);
+        panel(r, st, peaks);
+    }
+
+    void key(char k) {
+        float& g = range[functional];
+        if (k == 'q') quit = true;
+        if (k == 'm') functional = !functional;
+        if (k == 'c') s.check = !s.check;
+        if (k == '-') g = std::max(g - 5, 5.f);
+        if (k == '+' || k == '=') g = std::min(g + 5, 60.f);
+        if (k == 'n') s.focus = FOCI[focus = std::min(focus + 1, int(std::size(FOCI)) - 1)];
+        if (k == 'f') s.focus = FOCI[focus = std::max(focus - 1, 0)];
+        if (k == 'a') { s.band_lo = 2000; s.band_hi = FTOP; }
+        if (k == ' ') paused = !paused;
+    }
+};
+}
+
+int view(const Options& o) {
+    const bool shot = !o.screenshot.empty();
+    Config config = o.config;
+    if (shot) config.realtime = config.file.empty();    // from a file: consecutive windows
+    Engine engine(config);
+    Viewer v;
+    v.s = config.settings;
+    v.functional = o.functional;
+    v.hfov = o.hfov;
+    for (int i = 0; i < int(std::size(FOCI)); i++)
+        if (FOCI[i] == v.s.focus) v.focus = i;
+    std::unique_ptr<Camera> camera;
+    if (!o.camera.empty()) camera.reset(new Camera(o.camera));
+    Result r;
+    engine.start();
+    auto check = [&] {
+        const Status s = engine.status();
+        if (!s.error.empty()) throw std::runtime_error(s.error);
+        return s;
+    };
+
+    if (shot) {
+        for (int i = 0; i < o.maps;) {
+            if (engine.next(r, 200)) i++;
+            if (check().ended) break;
+        }
+        if (!r.number) throw std::runtime_error("no maps");
+        v.rate = 25;
+        v.draw(r, check());
+        std::ofstream f(o.screenshot, std::ios::binary);
+        f << "P6\n" << W << " " << H << "\n255\n";
+        for (uint32_t p : v.c.px) f.put(char(p >> 16)).put(char(p >> 8)).put(char(p));
+        if (!f) throw std::runtime_error("cannot write " + o.screenshot);
+        return 0;
+    }
+
+    if (SDL_Init(SDL_INIT_VIDEO)) throw std::runtime_error(SDL_GetError());
+    SDL_Window* window = SDL_CreateWindow("wcam", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, W, H,
+                                          SDL_WINDOW_RESIZABLE);
+    SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, -1, 0) : nullptr;
+    if (!renderer) throw std::runtime_error(SDL_GetError());
+    SDL_RenderSetLogicalSize(renderer, W, H);       // mouse and touch arrive in these coordinates
+    SDL_Texture* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB888, SDL_TEXTUREACCESS_STREAMING, W, H);
+    int drag = -1;
+    uint32_t last = SDL_GetTicks();
+    while (!v.quit) {
+        SDL_Event e;
+        bool changed = false;
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT) v.quit = true;
+            if (e.type == SDL_TEXTINPUT) v.key(e.text.text[0]), changed = true;
+            if (e.type == SDL_MOUSEBUTTONDOWN) {
+                changed = true;
+                for (const auto& b : BUTTONS)
+                    if (e.button.x >= b.x && e.button.x < b.x + b.w && e.button.y >= b.y && e.button.y < b.y + b.h)
+                        v.key(b.key);
+                if (e.button.x < VW && e.button.y >= VH) drag = e.button.x;
+            }
+            if (e.type == SDL_MOUSEBUTTONUP && drag >= 0) {
+                // drag across the spectrum to select a band; a tap selects 4 kHz around it
+                float lo = v.hz_of(std::min(drag, e.button.x)), hi = v.hz_of(std::max(drag, e.button.x));
+                if (hi - lo < 1000) { lo -= 2000; hi += 2000; }
+                v.s.band_lo = std::clamp(lo, 2000.f, FTOP - 500);
+                v.s.band_hi = std::clamp(hi, v.s.band_lo + 500, FTOP);
+                drag = -1;
+                changed = true;
+            }
+        }
+        if (changed) engine.configure(v.s);
+        const uint64_t before = r.number;
+        Result fresh = r;
+        const bool got = !v.paused && engine.next(fresh, 30);
+        if (got) r = std::move(fresh);
+        if (camera && camera->grab(v.camera)) v.cw = camera->width, v.ch = camera->height, changed = true;
+        const Status st = check();
+        if (got) {
+            const uint32_t now = SDL_GetTicks();
+            v.rate += 0.1 * (double(r.number - before) * 1000 / std::max(now - last, 1u) - v.rate);
+            last = now;
+        }
+        if (r.number && (got || changed)) {
+            v.draw(r, st);
+            SDL_UpdateTexture(texture, nullptr, v.c.px.data(), W * 4);
+            SDL_RenderClear(renderer);
+            SDL_RenderCopy(renderer, texture, nullptr, nullptr);
+            SDL_RenderPresent(renderer);
+        } else if (!got)
+            SDL_Delay(10);
+    }
+    SDL_DestroyTexture(texture);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 0;
+}

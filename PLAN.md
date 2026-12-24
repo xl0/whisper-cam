@@ -28,11 +28,17 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 
 ## TODO
 
-- [ ] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`
+- [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
+- [ ] Focus: the sharpened map hides a source at 1.5 m when focused far (15 dB below a far one: gone).
+      Several distances at once, or automatic focus; each distance costs another map
+- [ ] One table from position to channel, data line and clock net, used by board, gateware and host.
+      The host assumes an order now. FPGA clocks: 13, each through a 1:4 buffer to 4 groups of 4
 - [x] Test and calibration plan, and what the 32-microphone tile must carry:
       `docs/test-plan.md`, `docs/tile-requirements.md`
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
       Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
+- [ ] Power, proposed in `docs/device.md` 2: a USB-C power bank for the first build, then an NP-F
+      pack on the same 6-12.6 V input. Waits for the user
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
@@ -46,7 +52,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
 - [x] One array board with 208 positions, 132 mm across: `docs/array-208.csv`, which also says which
       positions to fit for 64, 96 and 128. Proposed for the first build: 128
-- [x] Wider band: 2-100 kHz live is feasible on paper on the QCS6490, about 8 % of its FP16 peak
+- [x] Wider band: 2-100 kHz live should take 40-60 % of the QCS6490's GPU, if it is as efficient as
+      the laptop GPU measured
 - [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
       Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
 - [ ] When a Dragon Q6A is at hand, measure: a real matrix product on the open driver, power over 30 minutes,

@@ -249,6 +249,11 @@ the noise limit, against the exact map (16 scenes per level: +-1 dB).
 - **Where the work is**: 2-50 kHz costs 46 GMAC/s directly, 9 in two stages. The top octave is 7/8 of the
   total. Fitting 128 instead of 208 brings two-stage from 67 to 52, 64 to 40.
 
+**Measured since** (`host/README.md`, a laptop GPU): the two-stage kernel reaches 15 % of peak in FP32
+and 21 % in FP16. If the QCS6490 did as well, the full band would take 40-60 % of its GPU: the poor
+kernel allowed for below, so a second focus distance does not fit.
+Two-stage also puts the peaks of the functional map up to 7 dB low, so it does not rank sources.
+
 **On the QCS6490** (peak 404 GMAC/s FP32, 790 FP16, half the published GFLOPS): two-stage is 8 % of FP16
 peak, so a poor kernel (20 % of peak) still leaves half the GPU. The exact matched map (44 % of peak) does
 not fit at the usual 20-40 %. So the bigger budget **does not make the exact full band affordable, but

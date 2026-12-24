@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: MIT
+// One window of samples in, two maps out. Everything about grids, groups and blocks is in here.
+#pragma once
+#include <memory>
+#include <string>
+#include <vector>
+#include "array.h"
+#include "dsp.h"
+#include "engine.h"
+#include "vk.h"
+
+class Beamformer {
+public:
+    Beamformer(const Array& array, const Settings& s, const std::string& calibration);
+    // window: WINDOW samples x array.size() channels. dead: channels to leave out.
+    void process(const int16_t* window, const std::vector<bool>& dead, Result& out);
+    void set(const Settings& s);                 // band, focus, check
+    const Settings& settings() const { return cfg; }
+    const std::string& device() const { return vk->name; }
+    void reset_check();
+
+private:
+    struct Geometry {                            // of the live channels, grouped by block
+        std::vector<bool>  dead;
+        std::vector<int>   channel;              // live channel numbers in block order
+        std::vector<int>   first, count;         // blocks
+    };
+    void build(const std::vector<bool>& dead);
+    void self_check(const std::vector<cf>& u, const std::vector<float>& lambda, Result& out);
+
+    Array    array;
+    Settings cfg;
+    std::unique_ptr<Vk> vk;
+    std::vector<std::complex<float>> correct;
+    std::vector<int> nx, ny;                     // per bin
+    int      out_nx, out_ny;
+    Geometry geo;
+    int      lo = 0, hi = NBINS;               // the band, in bins
+    Buffer   b_mics, b_snap, b_weight, b_bins, b_beam, b_z, b_blocks, b_out, r_out, r_beam;
+    VkPipeline p_direct, p_blocks, p_combine, p_resample;
+    std::vector<cf>    spec;
+    std::vector<float> check_sum, check_weight;
+    size_t   beam_points = 0;
+};

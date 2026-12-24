@@ -26,3 +26,31 @@ and a GPU.
   --steps 1500`, then `subsets.py a.csv docs/array-208.csv --tries 2 --refine 1200`.
 - A new study: a function in `study.py`, its expectation in the docstring first.
 - Trap: a layout optimised up to `--q` has high sidelobes just beyond it. Judge at `q` or below.
+
+## The gateware
+Its loop lives with it, in `gateware/`; no hardware needed. Once: `sh gateware/scripts/fetch-tools.sh`.
+
+- `python3 gateware/sim/run.py [TEST ...]`: Verilator, whole design, pins to packets; about 5
+  minutes for all. Tests are listed in `TESTS`. **Run after any change to `rtl/`, `coef/` or the host
+  parser**, one at a time: two runs share `build/sim/`.
+- `python3 gateware/scripts/build.py [--mics N ...] [--seeds N ...]`: resources and maximum clock per
+  seed, 4 jobs, a few minutes. One seed proves little: clocks spread by 10-15 % over seeds.
+- Timing failures: `critical_paths` in `gateware/build/<mics>-25k/seed<N>.json`.
+- Results and what is untested: `docs/fpga-fit.md`.
+
+## calibration/
+`/usr/bin/python3 -B agent-loop/calibration/selfcal.py` (numpy, 35 s, 3 threads). Self-calibration of
+the 208 array from a broadband source at roughly known places: phase error against places, echoes,
+signal-to-noise, resonance spread, temperature, exchanged channels. Imports `array/sim.py`. Behind
+"Array calibration" in `docs/test-plan.md`. A new case: a keyword of `World`, a `row()` in `main()`.
+
+## host/
+The host software's checks live with it, in `host/` (build and use: `host/README.md`).
+
+- `python3 host/test.py [case...] [--fp16] [--device llvmpipe]`: maps of simulated scenes against
+  `array/sim.py`, and the swapped-channel self-check; 30 s on a GPU. **Run after any change to the
+  engine or shaders.** A new case: an entry in `CASES`.
+- `python3 host/bench.py`: time per map by kernel and build, with the GPU clock. On a shared GPU
+  trust the fastest map, not the median.
+- `wcam play FILE --wait` with `wcam live --port 0 --fpga 127.0.0.1`: the stream over loopback,
+  reporting lost packets.

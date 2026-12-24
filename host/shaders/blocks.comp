@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+// First stage: the beams of compact blocks of microphones, about their centres, on every tile-th
+// direction.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+#include "sum.glsl"
+
+void main() {
+    Bin b = bins[pc.bin];
+    uint cnx = b.nx / pc.tile, cny = b.ny / pc.tile;
+    uint id = gl_GlobalInvocationID.x;
+    if (id >= cnx * cny * pc.blocks) return;
+    // one workgroup = neighbouring directions of one block: they read the same snapshots
+    uint n = id / (cnx * cny), c = id % (cnx * cny);
+    vec2 u = direction(c % cnx * pc.tile + pc.tile / 2, c / cnx * pc.tile + pc.tile / 2, b.nx, b.ny);
+    vec4 centre = blk[n];
+    float base = path(centre.xy, centre.z, u);
+    uint range = floatBitsToUint(centre.w);
+    clear_sums();
+    for (uint m = range & 0xffff; m < (range & 0xffff) + (range >> 16); m++) {
+        float phase = b.k * (path(mic[m].xy, mic[m].z, u) - base);
+        uint x = (pc.bin * pc.mics + m) * GROUPS * 2;
+        ADD(snap, x, phase);
+    }
+    [[unroll]] for (uint g = 0; g < GROUPS; g++) {
+        z[b.z_offset + (c * pc.blocks + n) * GROUPS * 2 + 2 * g] = yr[g];
+        z[b.z_offset + (c * pc.blocks + n) * GROUPS * 2 + 2 * g + 1] = yi[g];
+    }
+}

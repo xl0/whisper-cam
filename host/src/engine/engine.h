@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: MIT
+// The engine's whole interface: capture (or playback), calibration, beamforming and recording.
+// No window system, no SDL, its own Vulkan device; results are copied out. Clients: the viewer
+// and the headless commands in ../app/.
+#pragma once
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+struct Settings {
+    bool  two_stage = true;
+    bool  exact_grid = false;     // every bin on the output grid: the reference, slow
+    bool  fp16 = false;
+    int   snaps = 20;             // per bin and map; 4 to 32, a multiple of 4
+    float band_lo = 2000, band_hi = 100000;   // Hz
+    float focus = 0;              // metres; 0 = far field
+    float nu = 16;                // exponent of the functional map
+    bool  check = false;          // run the microphone self-check (reads all beams back)
+    int   threads = 4;            // CPU side
+    std::string device;           // Vulkan: index or part of the name; empty = best
+};
+
+struct Config {
+    std::string array_csv;        // microphone positions
+    int         mics = 208;
+    std::string calibration;      // CSV "channel,freq_hz,gain_db,phase_deg"; empty = none
+    std::string file;             // play this recording; empty = receive from the network
+    bool        realtime = true;  // false (files only): consecutive windows, one per next()
+    int         port = 0;         // UDP port to receive on; 0 = any
+    std::string fpga;             // address to send start and stop to; empty = send nothing
+    Settings    settings;
+};
+
+// Grids are in direction cosines as the camera sees them (+x right, +y up):
+// ux = -span_x..span_x over nx points, uy likewise; value at [iy * nx + ix].
+struct Result {
+    uint64_t number = 0;          // of this map, from 1
+    uint64_t time = 0;            // first sample of its window, 96 MHz ticks of the array
+    int      nx = 0, ny = 0;
+    float    span_x = 0, span_y = 0;
+    std::vector<float> levels;        // band power, re int16 full scale squared
+    std::vector<float> functional;    // the same, sharpened; do not read levels off it
+    std::vector<float> spectrum;      // mean power of a microphone per bin, all bins
+    float    bin0_hz = 0, bin_hz = 0;
+    float    band_lo = 0, band_hi = 0;    // Hz actually mapped
+    std::vector<float> agreement;     // self-check, per channel: 1 = as expected; empty if off
+    int      check_bins = 0;          // how many bins the self-check has used
+    double   cpu_s = 0, gpu_s = 0;
+    double   gpu_beam_s = 0;          // of gpu_s: the beams; the rest is resampling and copies
+    double   gmac = 0;                // of the beamforming: complex MACs x 4
+};
+
+struct Status {
+    std::string device;           // Vulkan device
+    bool     fp16 = false;
+    int      channels = 0;
+    uint64_t packets = 0, lost = 0, rejected = 0;
+    uint64_t fpga_dropped = 0;
+    uint64_t skipped = 0;         // map periods that passed without a map
+    std::vector<int> bad;         // channels the array reports as bad; left out of the maps
+    bool     ended = false;       // unpaced playback reached the end
+    std::string error;            // set if the engine stopped by itself
+};
+
+struct Peak {
+    float ux, uy;                 // direction cosines
+    float level;                  // of the levels map there, dB re full scale
+    float strength;               // of the map searched, dB below its maximum (<= 0)
+};
+// Local maxima of one map within range_db of its maximum, strongest first.
+std::vector<Peak> find_peaks(const Result& r, bool functional, float range_db, int max = 8);
+
+class Engine {
+public:
+    explicit Engine(const Config& c);      // opens the device and the source; throws on failure
+    ~Engine();
+    void start();
+    void stop();
+    void configure(const Settings& s);     // band, focus, check; takes effect on the next map
+    // Waits for a map newer than out.number. false: none within the timeout, or the end.
+    bool next(Result& out, int timeout_ms);
+    Status status() const;
+    void   record(double seconds);             // keep the next packets, in memory
+    bool   recording() const;
+    size_t save(const std::string& path);      // write them; returns the packet count
+
+    static std::vector<std::string> devices();
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> p;
+};

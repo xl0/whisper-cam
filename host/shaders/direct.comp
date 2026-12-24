@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+// One stage: every microphone at every direction.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "common.glsl"
+#include "sum.glsl"
+
+void main() {
+    Bin b = bins[pc.bin];
+    uint point = gl_GlobalInvocationID.x;
+    if (point >= b.nx * b.ny) return;
+    vec2 u = direction(point % b.nx, point / b.nx, b.nx, b.ny);
+    clear_sums();
+    for (uint m = 0; m < pc.mics; m++) {
+        float phase = b.k * path(mic[m].xy, mic[m].z, u);
+        uint x = (pc.bin * pc.mics + m) * GROUPS * 2;
+        ADD(snap, x, phase);
+    }
+    store_beam(pc.bin, point);
+}
