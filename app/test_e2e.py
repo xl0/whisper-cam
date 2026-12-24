@@ -12,6 +12,7 @@ import io
 import os
 import re
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -90,6 +91,187 @@ class Rig:
             print(r.stdout, r.stderr, (self.work / "wcamd.log").read_text(), sep="\n")
             raise SystemExit(f"wcamctl failed at {steps}")
         return r.stdout
+
+
+def word(s):
+    return "".join("%%%02X" % c if c <= 32 or c in b"%+" else chr(c) for c in s.encode()).encode("latin1") or b"%00"
+
+
+def unword(b):
+    return re.sub(rb"%([0-9A-F]{2})", lambda m: bytes([int(m[1], 16)]) if m[1] != b"00" else b"", b).decode()
+
+
+class Client:
+    """The protocol itself, for what wcamctl cannot send or show."""
+
+    def __init__(self, path, *subscribe):
+        self.sock = socket.socket(socket.AF_UNIX)
+        self.sock.connect(str(path))
+        self.sock.settimeout(0.05)
+        self.data = b""
+        if subscribe:
+            self.send("sub", *subscribe)
+
+    def send(self, *words, blob=b""):
+        line = b" ".join(word(str(w)) for w in words) + (b" +%d" % len(blob) if blob else b"")
+        self.sock.sendall(line + b"\n" + blob)
+
+    def read(self, seconds):
+        """What arrives in this time: [(words, payload)]."""
+        got, end = [], time.time() + seconds
+        while True:
+            try:
+                self.data += self.sock.recv(1 << 20)
+            except socket.timeout:
+                pass
+            while b"\n" in self.data:
+                line, rest = self.data.split(b"\n", 1)
+                words = line.split(b" ")
+                size = int(words.pop()[1:]) if words[-1].startswith(b"+") else 0
+                if len(rest) < size:
+                    break
+                got.append(([unword(w) for w in words], rest[:size]))
+                self.data = rest[size:]
+            if time.time() > end:
+                return got
+
+
+def of(messages, verb):
+    return [m for m in messages if m[0][0] == verb]
+
+
+def later(rig):
+    """The service's part of report pictures, the phrase file and playing clips."""
+    work, data = rig.work, rig.work / "data" / "captures"
+    phrases, played = rig.work / "data" / "phrases.txt", work / "played.pcm"
+    rig.stop()
+    rig.env.update(SDL_AUDIODRIVER="disk", SDL_DISKAUDIOFILE=str(played))    # "sound" into a file
+    phrases.write_text("# mine\n\n  gas leak \nventil \u00fc\n")
+    rig.start()
+    c = Client(rig.sock)
+    first = c.read(0.5)
+    check([m[0] for m in of(first, "phrases")] == [["phrases", "gas leak", "ventil \u00fc"]], f"phrases {of(first, 'phrases')}")
+
+    def phrase_state():
+        got = c.read(1.0)
+        words = [w for w in of(got, "state")[-1][0] if w.startswith("phrases=")]
+        lists = of(got, "phrases")
+        return words[0][8:], (lists[-1][0][1:] if lists else None)
+
+    for text, why in (("x" * 41 + "\n", "line 1 is over 40 characters"), ("ok\n" * 33, "over 32 phrases"),
+                      ("# nothing\n", "no phrase in it"), ("a\n" + "# pad\n" * 800, "over 4096 bytes"),
+                      (b"fine\n\xff\xfe\n", "line 2 is not UTF-8")):
+        phrases.write_bytes(text if isinstance(text, bytes) else text.encode())
+        state, got = phrase_state()
+        check(state == why and got == [], f"phrase file: {why!r}, got {state!r} {got}")
+    phrases.write_text("\u00e9" * 40 + "\n")          # 40 characters, 80 bytes: allowed
+    state, got = phrase_state()
+    check(state == "" and got == ["\u00e9" * 40], f"forty characters: {state!r}")
+    phrases.chmod(0)
+    state, got = phrase_state()
+    check(state == "cannot be read" or os.geteuid() == 0, f"unreadable: {state!r}")
+    phrases.unlink()
+    phrases.mkdir()
+    state, _ = phrase_state()
+    check(state == "not a file", f"a directory: {state!r}")
+    phrases.rmdir()
+    state, got = phrase_state()
+    check(state == "" and got == [], f"no file, no complaint: {state!r} {got}")
+
+    # --- the report picture, drawn by a client
+    report = data / "0001" / "report.jpg"
+    c.send("show", "0001")
+    check([m[1] for m in of(c.read(0.5), "previewstill")] == [b""], "none drawn yet")
+    c.send("annotate", "0001", "an older note", blob=b"stale")
+    c.read(0.3)
+    check(not report.exists(), "a picture of an older note is refused")
+    drawn = b"\xff\xd8" + os.urandom(300000) + b"\xff\xd9"       # larger than one read of the socket
+    c.send("annotate", "0001", "leak at flange", blob=drawn)
+    c.read(0.5)
+    check(report.exists() and report.read_bytes() == drawn, "the report picture is stored")
+    c.send("show", "0001")
+    c.send("export", "0001")
+    got = c.read(0.5)
+    check([m[1] for m in of(got, "previewstill")] == [drawn], "and shown")
+    check((work / "usb" / "0001" / "report.jpg").read_bytes() == drawn, "and exported")
+    c.send("note", "0001", "leak at flange")
+    check(not of(c.read(0.3), "changed") and report.exists(), "the same note changes nothing")
+    c.send("note", "0001", "other")
+    got = c.read(0.5)
+    check([m[0] for m in of(got, "changed")] == [["changed", "0001"]] and not report.exists(), "a new note: draw again")
+
+    # --- a clip with what is listened to
+    c.send("audio", 1)
+    c.read(0.5)
+    c.send("rec", 1)
+    c.read(2.5)
+    c.send("rec", 0)
+    saved = of(c.read(0.5), "saved")
+    c.send("audio", 0)
+    clip = data / saved[0][0][1]
+    name = clip.name
+    log = [l.split() for l in (clip / "log").read_text().split("\n") if l]
+    sound = [l for l in log if l[0] == "audio"]
+    seconds = float(pairs(clip / "meta")["seconds"])
+    size = (clip / "audio.pcm").stat().st_size
+    check(sound and abs(size / 96000 - seconds) < 0.6, f"sound in the clip: {size / 96000:.2f} s of {seconds}")
+    pcm = np.fromfile(clip / "audio.pcm", np.int16)
+    check(np.abs(pcm).max() > 100, "and it is not silence")
+    check(all(len(l) == 5 and float(l[4]) >= 0 for l in log if l[0] == "map"), "maps are logged with their threshold")
+
+    # --- played
+    c.read(0.5)
+    before = played.stat().st_size
+    check(np.abs(np.fromfile(played, np.int16)[before // 2 - 4000:]).max() == 0, "quiet before playing")
+    c.send("show", name)
+    got = c.read(0.5)
+    check([m[0][1:] for m in of(got, "playing")][-1][1:] == ["0", of(got, "playing")[-1][0][3], "0"], "opened, standing")
+    length = float(of(got, "playing")[-1][0][3])
+    check(abs(length - seconds) < 0.4 and of(got, "preview") and of(got, "previewmap"), f"first picture and map, {length} s")
+    c.send("play", name, 0, 1)
+    got = c.read(1.2)
+    at = [float(m[0][2]) for m in of(got, "playing")]
+    check(len(at) >= 8 and at == sorted(at) and 0.8 < at[-1] < 1.5, f"the position runs: {at}")
+    pictures = {m[1] for m in of(got, "preview")}
+    check(len(pictures) >= 7 and len(of(got, "previewmap")) >= 7, f"{len(pictures)} pictures in 1.2 s of 10/s")
+    heard = np.fromfile(played, np.int16)[before // 2:]
+    check(heard.size and np.abs(heard).max() > 20, "the clip's sound is played")
+    c.send("play", name, at[-1], 0)
+    got = c.read(0.4)
+    check(of(got, "playing")[-1][0][4] == "0" and not of(c.read(0.5), "playing"), "paused: it stands")
+    c.send("play", name, 1.5, 0)
+    got = c.read(0.5)
+    frames = [l for l in log if l[0] == "frame" and float(l[1]) <= 1.5]
+    video = (clip / "video.mjpeg").read_bytes()
+    want = video[int(frames[-1][2]):][:int(frames[-1][3])]
+    check([m[1] for m in of(got, "preview")] == [want], "a step shows the frame of that time")
+    c.send("play", name, length - 0.3, 1)
+    got = c.read(1.0)
+    last = of(got, "playing")[-1][0]
+    check(last[4] == "0" and abs(float(last[2]) - length) < 0.01, f"stops at its end: {last}")
+    c.send("play", "0001", 0, 1)
+    check(not of(c.read(0.3), "playing"), "a picture is not played")
+    c.send("play", name, 0, 1)
+    c.read(0.3)
+    c.send("delete", name)
+    c.read(0.3)
+    check(not of(c.read(0.5), "playing") and not clip.exists(), "deleted while playing")
+
+    # --- a clip cut off in mid write still plays
+    c.send("audio", 1)
+    c.send("rec", 1)
+    c.read(2.2)
+    rig.stop(signal.SIGKILL)
+    cut = max(data.iterdir(), key=lambda d: int(d.name))
+    os.truncate(cut / "audio.pcm", (cut / "audio.pcm").stat().st_size // 2)
+    with open(cut / "log", "a") as f:
+        f.write("frame 99.0 0 10\nframe 1.0 99999999 5")
+    rig.start()
+    c = Client(rig.sock)
+    c.send("play", cut.name, 0, 1)
+    got = c.read(1.0)
+    check(of(got, "preview") and 1 < float(of(got, "playing")[-1][0][3]) < 100 and rig.daemon.poll() is None,
+          f"the cut clip plays: {of(got, 'playing')[-1:]}")
 
 
 def images(svg):
@@ -208,6 +390,7 @@ def main():
         rig = Rig(args.build.resolve(), work, args.device)
         try:
             run(rig)
+            later(rig)
         finally:
             rig.stop()
     print(f"{checks} checks, {failed} failed")

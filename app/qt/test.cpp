@@ -2,6 +2,7 @@
 // The screen without a screen: the real View and QML, rendered into a framebuffer through
 // QQuickRenderControl, with real key and mouse events; screenshots against what ui-core says.
 //   ui_qt_test OUT_DIR              against a fake service in this process: the edges
+//   ui_qt_test OUT_DIR --captures   the same: report pictures, playing a clip, the phrase file
 //   ui_qt_test OUT_DIR --soak S     the same stream for S seconds, watching memory and CPU
 //   ui_qt_test OUT_DIR --real SOCK  against a running wcamd on a scene with two leaks (./test)
 // Needs eglfs without a display (./test sets it): Qt's software renderer draws no video.
@@ -228,7 +229,7 @@ static QImage page(Stage& s, const QString& name) {
     for (const auto& k : want.knob) has(k.text), has(k.value);
     for (const auto& m : want.markers)
         if (m.selected) has(m.text);
-    has(want.title), has(want.entry), has(want.hints);
+    has(want.title), has(want.entry), has(want.hints), has(want.clip_time);
     if (want.picture) has(want.blank);
 
     for (int k = 0; k < SOFT_KEYS; k++) {
@@ -299,6 +300,9 @@ public:
             client = server.nextPendingConnection();
             connect(client, &QLocalSocket::readyRead, this, &Fake::receive);
             send({"hello", "1"});
+            Msg words{"phrases"};
+            words.words.insert(words.words.end(), phrases.begin(), phrases.end());
+            send(words);
             for (const auto& [k, v] : settings) send({"set", k, v});
             tick(true);
         });
@@ -341,6 +345,27 @@ public:
         m.blob.assign(reinterpret_cast<const char*>(v.data()), v.size() * sizeof(float));
         return m;
     }
+    // a capture's files, as `get` gives them
+    std::string meta(const std::string& note) const {
+        std::string o;
+        const std::pair<const char*, std::string> lines[] = {
+            {"kind", "picture"}, {"when", "2026-12-24 14:03:11"}, {"note", note}, {"band_lo", "20000"},
+            {"band_hi", "30000"}, {"focus", "auto"}, {"range", "10"}, {"floor", "off"}, {"map", "sharp"},
+            {"sources", "1,-0.33,0.12,-31,1,0,-1 2,0.27,-0.08,-38,0.5,0,-1"}, {"selected", "1"}, {"nx", "49"},
+            {"ny", "41"}, {"span_x", "0.73"}, {"span_y", "0.62"}, {"threshold", "1e-9"}};
+        for (const auto& [k, v] : lines) o += encode({k, v});
+        return o;
+    }
+    void play_step(double dt) {
+        if (playing.empty()) return;
+        if (run) pos = std::min(pos + dt, LENGTH);
+        if (pos >= LENGTH) run = false;
+        Msg p{"preview", playing};
+        p.blob = clip_frames.empty() ? picture : clip_frames[std::min(int(pos), 9)];
+        send(p);
+        send(map_msg({"previewmap", playing}));
+        send({"playing", playing, fmt(pos), fmt(LENGTH), run ? "1" : "0"});
+    }
     void sources_now() {
         Msg m{"sources"};
         m.words.insert(m.words.end(), sources.begin(), sources.end());
@@ -360,6 +385,11 @@ public:
                               {"item", "0008", "clip", "11:02", "bearing noise, checked, ok"}};
     std::string picture;
     bool silent = false, maps = true, frames = true;
+    static constexpr double LENGTH = 10;                        // of the clip 0008
+    std::string playing, note = "leak at flange", camera_shot, report, annotated_note;
+    std::vector<std::string> clip_frames, phrases;              // a frame for each second: its grey says which
+    double pos = 0;
+    bool run = false;
 
 private:
     void receive() {
@@ -376,11 +406,30 @@ private:
                 send({"items"});
                 for (const auto& i : items) send(i);
                 send({"itemsend"});
+            } else if (m.verb() == "show" && m.str(1) == "0008") {
+                playing = "0008", pos = 0, run = false;
+                play_step(0);
             } else if (m.verb() == "show") {
+                playing.clear();
                 Msg p{"preview", m.str(1)};
                 p.blob = picture;
                 send(p);
                 send(map_msg({"previewmap", m.str(1)}));
+                Msg still{"previewstill", m.str(1)};
+                if (m.str(1) == "0007") still.blob = report;
+                send(still);
+            } else if (m.verb() == "play") {
+                playing = m.str(1), pos = m.num(2), run = m.str(3) == "1";
+                play_step(0);
+            } else if (m.verb() == "get") {
+                Msg f{"file", m.str(1), m.str(2)};
+                if (m.str(2) == "meta") f.blob = meta(note);
+                if (m.str(2) == "picture.jpg") f.blob = camera_shot;
+                if (m.str(2) == "map.bin") f.blob = map_msg({"x"}).blob;
+                send(f);
+            } else if (m.verb() == "annotate") {
+                annotated_note = m.str(2);
+                report = m.blob;
             } else if (m.verb() == "select") {
                 send({"spectrum", "beam", "0", "0"});
             }
@@ -390,6 +439,7 @@ private:
         if (silent) return;                         // a hung service
         n++;
         if (frames && state["camera"] == "1") frame(picture);
+        if (run) play_step(0.033);
         if (!all && n % 3) return;
         Msg st{"state"};
         for (const auto& [k, v] : state) st.words.push_back(k + "=" + v);
@@ -647,6 +697,7 @@ static void edges_and_pages(const QString& out) {
     s.wait(2400);
     i = page(s, "hung");
     check(s.says("alert NO SERVICE") && hot_spot(i).x() < 0, "hung: the warning, no map");
+    check(s.says("status BATT --") && !s.says("BATT 72"), "hung: the battery's last value is not shown");
     s.tap(B5);
     check(s.view.interface().page() == Page::setup, "hung: the keys still work");
     s.tap(B3);
@@ -725,6 +776,149 @@ static void edges_and_pages(const QString& out) {
     other.stop();
 }
 
+// --- report pictures, playing a clip, the phrase file ---
+
+static void captures(const QString& out) {
+    const QString sock = out + "/captures.sock";
+    Fake fake(sock);
+    fake.picture = jpeg(TJSAMP_420, false);
+    fake.camera_shot = jpeg(TJSAMP_422, true, 1920, 1080);
+    fake.map_at(-0.33f, 0.12f);
+    for (int n = 0; n < 10; n++) {                            // grey 40 + 20 n
+        std::vector<uint8_t> grey(640 * 360, uint8_t(40 + 20 * n));
+        unsigned char* o = nullptr;
+        unsigned long size = 0;
+        tjhandle tj = tjInitCompress();
+        if (tjCompress2(tj, grey.data(), 640, 0, 360, TJPF_GRAY, &o, &size, TJSAMP_GRAY, 90, 0)) qFatal("no JPEG");
+        fake.clip_frames.emplace_back(reinterpret_cast<char*>(o), size);
+        tjFree(o);
+        tjDestroy(tj);
+    }
+    Stage s(sock, out);
+    fake.start();
+    check(s.until([&] { return s.screen().markers.size() == 3; }), "connected");
+
+    // --- a saved capture gets its report picture
+    fake.send({"saved", "0007"});
+    check(s.until([&] { return !fake.report.empty(); }), "a report picture is sent");
+    check(fake.annotated_note == "leak at flange", "with the note it shows");
+    QImage r;
+    check(r.loadFromData(reinterpret_cast<const uchar*>(fake.report.data()), int(fake.report.size()), "JPEG"),
+          "it is a JPEG");
+    r = r.convertToFormat(QImage::Format_RGB32);
+    r.save(out + "/report.png");
+    const double k = 1920.0 / PICTURE.w;                     // its pixels to a screen pixel
+    const int h = 1080;
+    check(r.width() == 1920 && r.height() > h + 100 && r.height() < h + 300,
+          QString("the camera's size, with lines under it: %1 x %2").arg(r.width()).arg(r.height()));
+    auto at = [&](float ux, float uy) { return (pixel(ux, uy) - QPointF(PICTURE.x, PICTURE.y)) * k; };
+    check(near(r, 100, 100, 220, 30, 30) && near(r, 1820, 100, 30, 200, 30) && near(r, 100, h - 100, 30, 60, 220),
+          "the camera picture, the right way round");
+    // the map's colour, around the loud source and nowhere in its mirror places
+    auto colour = [&](QPointF c, int reach) {
+        double sx = 0, sy = 0, n = 0;
+        for (int y = int(c.y()) - reach; y < c.y() + reach; y++)
+            for (int x = int(c.x()) - reach; x < c.x() + reach; x++) {
+                const QColor q = r.pixelColor(x, y);
+                if (q.red() > 150 && q.green() < 120 && q.blue() < 120) sx += x, sy += y, n++;
+            }
+        return n > 100 ? QPointF(sx / n, sy / n) : QPointF(-1, -1);
+    };
+    const QPointF loud = at(-0.33f, 0.12f), hot = colour(loud, 120);
+    check(distance(hot, loud) < 12, QString("the map at %1,%2, the sound at %3,%4").arg(hot.x()).arg(hot.y())
+                                        .arg(loud.x()).arg(loud.y()));
+    check(colour(at(0.33f, 0.12f), 80).x() < 0 && colour(at(-0.33f, -0.12f), 80).x() < 0, "no map elsewhere");
+    for (const auto& [ux, uy, radius] : {std::tuple(-0.33f, 0.12f, 28), std::tuple(0.27f, -0.08f, 17)}) {
+        const QPointF c = at(ux, uy) + QPointF(0, radius * k);         // the bottom of its ring
+        const QColor q = r.pixelColor(int(c.x()), int(c.y()));
+        check(q.red() > 200 && q.green() > 200 && q.blue() > 200, QString("a ring at %1,%2").arg(c.x()).arg(c.y()));
+        check(drawn(r, QRectF(at(ux, uy) + QPointF((radius + 12) * k, -10), QSizeF(120, 20))), "with its level");
+    }
+    check(drawn(r, QRectF(20, h + 10, 600, r.height() - h - 20)), "lines under the picture");
+    int cyan = 0;
+    for (int y = h; y < r.height(); y++)
+        for (int x = 0; x < 600; x++) {
+            const QColor q = r.pixelColor(x, y);
+            cyan += q.green() > 150 && q.blue() > 150 && q.red() < 130;
+        }
+    check(cyan > 200, "the note among them");
+
+    // --- the gallery shows it; the range knob the map itself; a new note, a new picture
+    s.tap(B1);
+    s.wait(200);
+    s.tap(TU);                                                // from the clip to 0007
+    check(s.until([&] { return s.screen().still; }), "the gallery shows the report picture");
+    s.wait(500);
+    QImage i = page(s, "report-gallery");
+    const double scale = double(PICTURE.h - 46) / r.height();            // fitted under the title
+    const int left = PICTURE.x + int((PICTURE.w - r.width() * scale) / 2);
+    check(near(i, left + int(100 * scale), PICTURE.y + 46 + int(200 * scale), 220, 30, 30), "its camera picture there");
+    s.tap(KR_CW);
+    s.wait(300);
+    check(!s.screen().still && s.screen().map, "range: the map itself");
+    page(s, "report-range");
+    s.tap(KR_PUSH);
+    check(s.screen().still, "push: the report picture again");
+    fake.note = "other";
+    fake.report.clear();
+    fake.send({"changed", "0007"});
+    check(s.until([&] { return !fake.report.empty() && fake.annotated_note == "other"; }), "drawn again with the new note");
+
+    // --- a clip
+    s.tap(TD);
+    check(s.until([&] { return s.screen().clip_len > 0; }), "the clip is open");
+    s.wait(300);
+    i = page(s, "clip");
+    auto grey = [&] { return s.image().pixelColor(PICTURE.x + 100, PICTURE.y + 300).red(); };
+    check(std::abs(grey() - 40) < 8 && s.says("key L1 PLAY") && s.says("clip 0:00 / 0:10"), "standing at its start");
+    check(distance(hot_spot(i), pixel(-0.33f, 0.12f)) < 6, "with its map");
+    s.tap(L1);
+    check(fake.count("play 0008 0 1") == 1, "L1 plays");
+    check(s.until([&] { return s.view.interface().model().clip_pos > 2.2; }), "the position runs");
+    s.wait(100);
+    check(grey() > 70, "and the picture changes");
+    page(s, "clip-playing");
+    check(s.says("key L1 PAUSE"), "L1 pauses");
+    s.tap(TP);
+    s.wait(200);
+    check(!fake.run && s.says("key L1 PLAY"), "SELECT pauses");
+    const double was = fake.pos;
+    s.tap(TR);
+    s.tap(TR);
+    check(std::abs(fake.pos - was - 2) < 0.01, "stick right: on");
+    s.tap(TL);
+    check(std::abs(fake.pos - was - 1) < 0.01, "stick left: back");
+    s.click({CLIP_BAR.x + CLIP_BAR.w * 0.75, CLIP_BAR.y + CLIP_BAR.h / 2.0});
+    s.wait(400);
+    check(std::abs(fake.pos - 7.5) < 0.05 && std::abs(grey() - 180) < 10,
+          QString("a touch on the bar: %1 s, grey %2").arg(fake.pos).arg(grey()));
+    i = s.shot("clip-75");
+    const int y = CLIP_BAR.y + CLIP_BAR.h / 2;
+    check(near(i, CLIP_BAR.x + CLIP_BAR.w * 7 / 10, y, 27, 127, 146) && near(i, CLIP_BAR.x + CLIP_BAR.w * 9 / 10, y, 27, 33, 39),
+          "the bar is filled to there");
+    s.tap(B3);
+    check(fake.playing.empty(), "leaving the gallery stops it");
+
+    // --- the owner's phrases, and a file that cannot be used
+    const std::string longest = "compressed air leak at the flange, unit7";          // 40 characters
+    fake.phrases = {longest, "W\xc3\xbc" "rmetauscher", "ok"};
+    Msg words{"phrases"};
+    words.words.insert(words.words.end(), fake.phrases.begin(), fake.phrases.end());
+    fake.send(words);
+    fake.send({"saved", "0007"});
+    s.wait(200);
+    s.tap(L3);
+    s.tap(TP);
+    check(s.screen().rows.size() == 3 && s.screen().entry == "leak at flange " + longest + "_", "the file's phrases");
+    page(s, "phrases");
+    s.tap(B3);
+    fake.state["phrases"] = "line 3 is over 40 characters";
+    check(s.until([&] { return s.says("alert PHRASE FILE NOT USED: line 3 is over 40 characters [caution]"); }),
+          "a caution says why");
+    page(s, "phrases-bad");
+    fake.stop();
+}
+
 static void soak(const QString& out, int seconds) {
     const QString sock = out + "/fake.sock";
     Fake fake(sock);
@@ -798,7 +992,7 @@ static void real(const QString& out, const QString& sock) {
     page(s, "real-note");
     s.tap(L3);
     s.tap(B1);
-    check(s.until([&] { return s.says("leak at flange") && !s.view.interface().model().preview.empty(); }), "gallery");
+    check(s.until([&] { return s.says("leak at flange") && s.screen().still; }), "gallery: the report picture");
     s.wait(500);
     page(s, "real-gallery");
     s.tap(R4);
@@ -809,6 +1003,19 @@ static void real(const QString& out, const QString& sock) {
     s.tap(B3);
     s.tap(B3);                                          // out of the freeze
     check(s.until([&] { return s.says("status LIVE"); }), "live");
+
+    // --- a clip with what is listened to, and its playing
+    s.tap(TP), s.wait(500);                            // listen
+    s.tap(L4), s.wait(2500), s.tap(L4);
+    s.tap(TP);
+    s.tap(B1);
+    check(s.until([&] { return s.screen().clip_len > 1.5; }), "the clip is open");
+    s.tap(L1);
+    check(s.until([&] { return s.view.interface().model().clip_pos > 1; }), "it plays");
+    s.wait(200);
+    i = page(s, "real-clip");
+    check(hot_spot(i).x() > 0, "with its map");
+    check(s.until([&] { return !s.view.interface().model().clip_run; }, 15000) && s.says("key L1 PLAY"), "to its end");
 }
 
 int main(int argc, char** argv) {
@@ -822,6 +1029,7 @@ int main(int argc, char** argv) {
     const QString out = args[1];
     if (args.value(2) == "--soak") soak(out, args.value(3).toInt());
     else if (args.value(2) == "--real") real(out, args.value(3));
+    else if (args.value(2) == "--captures") captures(out);
     else edges_and_pages(out);
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;

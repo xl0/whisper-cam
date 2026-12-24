@@ -40,10 +40,10 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 | "Possible reflection", "out of view" | `echo_of`, `extra`, `outside` | done; "out" may be behind |
 | Level readout | dB re full scale | "dB (rel.)" until a sensitivity constant exists |
 | Freeze, other band or focus on a frozen scene | `freeze`, `history` | done |
-| Picture with note | none | done, raw picture + map + note; annotated JPEG not done |
-| Video, 5 min max | none | done: camera MJPEG + map log; playing it back not done |
+| Picture with note | none | done: raw picture + map + note, and a picture with all of it drawn in (by the screen) |
+| Video, 5 min max | none | done: camera MJPEG + map log + listened sound; played in the gallery, without source markers |
 | Raw audio with a capture (option), 1 s before the press | `record(seconds, before)`, `save` | done |
-| Gallery: view, delete, export to USB | none | done for stills; a clip shows its first frame |
+| Gallery: view, play, delete, export to USB | none | done; an exported clip needs our software |
 | Listen to a source, shifted to audible; its spectrum | `listen`, `audio`, `heard` | done; never heard on a sound card |
 | Settings | `configure` | done; brightness does nothing yet (DDC, untested) |
 | Battery, temperature, shutdown | none | not done: UART to the MCU (`power.md` 5), protocol to write |
@@ -99,7 +99,7 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 
 | Control | Live | Setup | Gallery | Note |
 |---|---|---|---|---|
-| L1 | FREEZE | | | SPELL / PHRASES |
+| L1 | FREEZE | | PLAY / PAUSE (a clip) | SPELL / PHRASES |
 | L2 | CAPTURE | | | DELETE CHAR (repeats) |
 | L3 | NOTE (on the last capture) | | NOTE | DONE |
 | L4 | REC | | | SPACE |
@@ -118,9 +118,9 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 | KR turn / push | range, or what a key lent it / reset | value / default | map range / reset | - / done |
 | trigger half | freeze, again: live | go live | go live | done, go live |
 | trigger full (or half held 0.6 s) | capture | | | |
-| stick left, right | source to the left, right | value | | delete, space |
+| stick left, right | source to the left, right | value | a clip: 1 s back, on (repeats) | delete, space |
 | stick up, down | band wider, narrower | row | older, newer | letter or phrase |
-| SELECT | listen on, off | next value | note | add |
+| SELECT | listen on, off | next value | note; a clip: play, pause | add |
 
 - **Knob lent**: after FOCUS, MIN LEVEL or VOLUME the right knob sets that; the key lights. Push,
   the key again, or 8 s of rest give it back to the range.
@@ -138,7 +138,7 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 | Level | Texts |
 |---|---|
 | Warning (red) | no service; engine stopped; no sound data; battery 5 %; storage full |
-| Caution (amber) | battery 15 %; storage low; no camera; sound data lost; N microphones off; settings not saved; nothing to freeze or capture yet |
+| Caution (amber) | battery 15 %; storage low; no camera; sound data lost; N microphones off; settings not saved; phrase file not used (and why); nothing to freeze or capture yet |
 | Advisory (cyan) | saved N; possible reflection; source out of view |
 
 ### The picture, 1280 x 800
@@ -176,8 +176,9 @@ As built (`../app/qt/`), differing from the drawing above:
 - A warning is a filled red bar, a caution an amber frame: told apart without colour too.
 - What the service no longer vouches for is taken away (picture, map, markers), not left standing.
 
-In Setup the middle is a list; in Gallery the chosen capture with its map, three list lines below;
-in the note, the text and the wheel.
+In Setup the middle is a list; in Gallery the chosen capture (a picture as it is exported, drawn in;
+turning RANGE shows the map itself, its push goes back), a clip's position bar and three list lines
+below; in the note, the text and the wheel.
 
 ### Tasks, in key presses
 
@@ -202,9 +203,9 @@ in the note, the text and the wheel.
 - **Touch is an extra**, and each use has keys: tap a marker (stick left, right); drag on the
   spectrum (band knob, NARROW, WIDEN, SCENE); tap a label (its key); tap a line of a list, which in
   a note adds that phrase or letter. A phone or a USB keyboard can type notes too.
-- **Text**: a list of nine phrases, and a wheel of letters and digits, turned by knob or stick. Free
-  text this way is slow (about 2-6 steps a letter [E]): meant for a tag number. Phrases belong in a
-  file the user can edit (not done).
+- **Text**: a list of phrases, and a wheel of letters and digits, turned by knob or stick. Free
+  text this way is slow (about 2-6 steps a letter [E]): meant for a tag number. The phrases are the
+  owner's: a text file on the camera, nine built in without one (`../app/README.md` "Files").
 
 ### Keys click in ultrasound
 
@@ -290,7 +291,8 @@ wcamd <-- the same, through a web server --> phone browser
 - **GPU sharing**: beamforming may hold 40-60 % of the GPU. Long compute submissions could make the
   UI miss frames; how Turnip and this GPU preempt is not known. Test first; split the work if needed.
 - **Recordings** are made by the service: camera JPEGs as they come (about 4.5 MB/s, 1.3 GB for 5 min
-  [E]) plus a log of maps and settings. An annotated still is the UI's to add (not done).
+  [E]) plus a log of maps and the listened sound. The annotated still is drawn by the UI, which has the
+  fonts, and stored by the service: one drawing for gallery, export and, later, the phone.
 
 **Phone page.** The service serves it on the camera's own hotspot (Wi-Fi driver out of tree today
 [S:host]).

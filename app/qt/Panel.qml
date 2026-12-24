@@ -42,7 +42,9 @@ Rectangle {
         VideoOutput {
             objectName: "video"
             anchors.fill: parent
-            fillMode: VideoOutput.Stretch
+            // the report picture whole, under the title; the camera's stretched as the map expects
+            anchors.topMargin: root.s.still ? 46 : 0
+            fillMode: root.s.still ? VideoOutput.PreserveAspectFit : VideoOutput.Stretch
             visible: root.s.picture && root.s.blank === ""
         }
         MapItem { anchors.fill: parent }
@@ -151,6 +153,27 @@ Rectangle {
             text: root.s.spectrumOf
             color: root.dim
             font.pixelSize: 15
+        }
+    }
+
+    // --- a clip's position ---
+    Item {
+        readonly property var box: root.geo.clipBar
+        visible: root.s.clipLen > 0
+        x: box.x; y: box.y; width: box.w; height: box.h
+        Rectangle { anchors.fill: parent; radius: 4; color: "#1b2127"; border { color: "#66737f"; width: 1 } }
+        Rectangle { width: parent.width * root.s.clipPos / Math.max(root.s.clipLen, 0.01); height: parent.height; radius: 4; color: "#1b7f92" }
+        Rectangle {
+            x: parent.width * root.s.clipPos / Math.max(root.s.clipLen, 0.01) - 3
+            y: -3
+            width: 6; height: parent.height + 6
+            color: root.white
+        }
+        T {
+            x: parent.width + 16
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.s.clipTime
+            font { pixelSize: 20; bold: true }
         }
     }
 

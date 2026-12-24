@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "view.h"
+#include "report.h"
 #include <QCoreApplication>
 #include <QKeyEvent>
 #include <QPainter>
@@ -67,7 +68,8 @@ QVariantMap convert(const Screen& s) {
             {"alerts", texts(s.alerts)}, {"markers", markers}, {"list", list}, {"rows", rows},
             {"title", str(s.title)}, {"entry", str(s.entry)}, {"hints", str(s.hints)},
             {"picture", s.picture}, {"spectrum", s.spectrum}, {"blank", str(s.blank)},
-            {"spectrumOf", str(s.spectrum_of)}, {"bandLo", s.band_lo}, {"bandHi", s.band_hi}};
+            {"spectrumOf", str(s.spectrum_of)}, {"bandLo", s.band_lo}, {"bandHi", s.band_hi},
+            {"still", s.still}, {"clipPos", s.clip_pos}, {"clipLen", s.clip_len}, {"clipTime", str(s.clip_time)}};
 }
 
 }
@@ -272,8 +274,22 @@ void View::receive() {
     in.append(b.constData(), size_t(b.size()));
     Msg m;
     while (decode(in, m)) u.message(m, now());
+    draw_reports();
     flush();
     refresh();
+}
+void View::draw_reports() {
+    ui::Still still;
+    if (!u.take_still(still)) return;
+    // off the GUI thread: a picture of 1920 x 1080 takes tens of ms
+    drawing.start([this, still = std::move(still)] {
+        std::string jpeg = draw_report(still);
+        QMetaObject::invokeMethod(this, [this, still, jpeg = std::move(jpeg)] {
+            u.still_done(still, jpeg);
+            flush();
+            refresh();
+        });
+    });
 }
 void View::flush() {
     for (const auto& m : u.take())
@@ -297,10 +313,10 @@ void View::refresh() {
     if (!sink) return;
     const Model& m = u.model();
     const bool live = s.page == Page::live, video = s.picture && s.blank.empty();
-    const QString picture = !video ? "" : QString("%1 %2").arg(live).arg(live ? m.frame_serial : m.preview_serial);
+    const QString picture = !video ? "" : QString("%1 %2 %3").arg(live).arg(s.still).arg(live ? m.frame_serial : m.preview_serial);
     if (picture != picture_of) {
         picture_of = picture;
-        if (video) decoder.decode(live ? m.frame : m.preview);
+        if (video) decoder.decode(live ? m.frame : s.still ? m.still : m.preview);
         else {
             decoder.clear();
             sink->setVideoFrame(QVideoFrame());
@@ -432,6 +448,7 @@ QVariantMap View::layout() const {
     cap(TR, "▶", 1049, 974, 90, 42);
     cap(TD, "▼", 955, 1020, 90, 42);
     return {{"width", WIDTH}, {"height", HEIGHT}, {"picture", rect(PICTURE)}, {"spectrum", rect(SPECTRUM)},
+            {"clipBar", rect(CLIP_BAR)},
             {"hints", rect(HINTS)}, {"status", rect(STATUS_BAR)}, {"soft", soft}, {"knob", knob},
             {"spectrumTop", SpectrumItem::TOP_HZ},
             {"bezelWidth", W}, {"bezelHeight", H}, {"screenX", LEFT}, {"screenY", TOP}, {"keys", keys}};

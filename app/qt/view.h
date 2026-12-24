@@ -7,6 +7,7 @@
 #include <QPointer>
 #include <QQuickItem>
 #include <QQuickPaintedItem>
+#include <QThreadPool>
 #include <QTimer>
 #include <QVariant>
 #include <QVideoFrame>
@@ -78,7 +79,10 @@ class View : public QObject {
     Q_PROPERTY(bool bezel READ bezel CONSTANT)
 public:
     View(const QString& socket, bool bezel);
-    ~View() override { socket.disconnect(this); }      // closing it must not call back into what is gone
+    ~View() override {
+        socket.disconnect(this);                       // closing it must not call back into what is gone
+        drawing.waitForDone();
+    }
     // The scene (Scene.qml), with this object as its `view`; the caller puts it in a window, sends the
     // window's events here (installEventFilter) and gives the item the window's size.
     QQuickItem* create(QQmlEngine& engine);
@@ -106,6 +110,7 @@ private:
     void receive();
     void lost();
     void flush();                                      // ui-core's messages to the service
+    void draw_reports();                               // the report pictures ui-core wants
 
     ui::Ui u;
     QString path;
@@ -117,6 +122,7 @@ private:
     int from_x = 0, from_y = 0;
     QVariantMap shown;
     Decoder decoder;
+    QThreadPool drawing;
     QPointer<QVideoSink> sink;
     QPointer<MapItem> map;
     QPointer<SpectrumItem> spectrum;

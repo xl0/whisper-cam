@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <ctime>
 #include <deque>
 #include <future>
@@ -20,6 +21,7 @@
 #include <stdexcept>
 #include "camera.h"
 #include "engine.h"
+#include "player.h"
 #include "proto.h"
 #include "store.h"
 
@@ -43,6 +45,8 @@ constexpr double FREEZE_GUARD = 0.03;      // s before a key press at which "the
 constexpr double SOURCE_HELD = 1.5;        // s a source stays listed after it was last heard
 constexpr float  SAME_SOURCE = 0.09f;      // in direction cosines: about 5 deg
 constexpr double CLIP_MOST = 300;          // s
+constexpr size_t PAYLOAD_MOST = 8 << 20;   // bytes a client may send as one message
+constexpr double SOUND_AHEAD = 0.2;        // s of a playing clip's sound given to the sound card early
 constexpr size_t BACKLOG = 4 << 20;        // bytes a slow client may have waiting before frames are dropped
 
 volatile sig_atomic_t stopping = 0;
@@ -88,6 +92,7 @@ public:
             if (settings.count(k)) settings[k] = v;
         camera = open_camera(o.camera);
         start_engine();
+        load_phrases();
         if (opt.audio) {
             SDL_AudioSpec want{};
             want.freq = AUDIO_RATE;
@@ -117,9 +122,11 @@ public:
             take_frame(now);
             take_map(now);
             take_audio();
+            play_on(now);
             finish_raw();
             if (now >= next_state) {
                 next_state = now + 0.1;
+                load_phrases();
                 broadcast(state_msg(now));
                 send_spectrum();
             }
@@ -166,6 +173,17 @@ private:
 
     std::unique_ptr<Clip> clip;
     std::string clip_id;
+
+    // a clip being played to one client; its sound goes to the sound card
+    std::unique_ptr<Player> player;
+    std::string play_id;
+    Pairs play_meta;
+    int play_fd = -1;
+    bool play_run = false;
+    double play_pos = 0, play_wall = 0, play_told = 0;
+
+    Phrases phrases;
+    std::string phrases_seen;              // of the file: to read it again when it changes
     std::string raw_path;                 // where the raw audio being recorded goes
     std::future<void> saver;
 
@@ -271,7 +289,7 @@ private:
         const std::string wire = encode(m.msg);
         for (auto& c : clients)
             if (c.maps && c.out.size() < BACKLOG) c.out += wire;
-        if (clip && !result.frozen) clip->map(result.host_time, m.msg.blob);
+        if (clip && !result.frozen) clip->map(result.host_time, m.msg.blob, result.threshold);
         maps.push_back(std::move(m));
         while (maps.size() > 50) maps.pop_front();
         broadcast(sources_msg());
@@ -358,16 +376,121 @@ private:
         float s[2048];
         double t = 0;
         const size_t n = engine->audio(s, std::size(s), 0, &t);
-        if (!n || !audio_on || !speaker) return;
-        const float v = std::strtof(settings.at("volume").c_str(), nullptr) / 10;
-        for (size_t i = 0; i < n; i++) {
-            float gain = v * v;
+        if (!n || !audio_on) return;
+        for (size_t i = 0; i < n; i++)
             for (double c : clicks)
-                if (t && t + double(i) / AUDIO_RATE > c - 0.01 && t + double(i) / AUDIO_RATE < c + CLICK_AFTER) gain = 0;
-            s[i] *= gain;
+                if (t && t + double(i) / AUDIO_RATE > c - 0.01 && t + double(i) / AUDIO_RATE < c + CLICK_AFTER) s[i] = 0;
+        // a clip has what is listened to, as loud as it was heard by the array, not by the volume
+        if (clip && (!t || t >= clip->start())) {
+            std::string pcm(n * 2, 0);
+            for (size_t i = 0; i < n; i++) {
+                const int16_t x = int16_t(std::lround(std::clamp(s[i], -1.f, 1.f) * 32767));
+                std::memcpy(&pcm[i * 2], &x, 2);
+            }
+            clip->audio(t ? t : now_s(), pcm);
         }
-        if (SDL_GetQueuedAudioSize(speaker) < AUDIO_RATE / 5 * sizeof(float))
+        if (!play_run) speak(s, n, 0.2);             // a playing clip has the sound card
+    }
+    // `most`: s of sound that may wait in the sound card; more is dropped.
+    void speak(float* s, size_t n, double most) {
+        if (!speaker) return;
+        const float v = std::strtof(settings.at("volume").c_str(), nullptr) / 10;
+        for (size_t i = 0; i < n; i++) s[i] *= v * v;
+        if (SDL_GetQueuedAudioSize(speaker) < AUDIO_RATE * most * sizeof(float))
             SDL_QueueAudio(speaker, s, Uint32(n * sizeof(float)));
+    }
+
+    // --- playing a clip ---
+    Client* player_client() {
+        for (auto& c : clients)
+            if (c.fd == play_fd && !c.dead) return &c;
+        return nullptr;
+    }
+    void stop_play() {
+        if (play_run && speaker) SDL_ClearQueuedAudio(speaker);
+        player.reset();
+        play_id.clear();
+        play_run = false;
+    }
+    // id "": stop. Else the clip at `pos`, running or standing.
+    void play(Client& c, const std::string& id, double pos, bool run) {
+        if (id.empty() || !store.has(id) || (clip && id == clip_id)) return stop_play();
+        if (id != play_id) {
+            stop_play();
+            Pairs p = read_pairs(store.path(id) + "/meta");
+            if (p["kind"] != "clip") return;
+            player = std::make_unique<Player>(store.path(id));
+            play_id = id;
+            play_meta = std::move(p);
+        }
+        if (speaker && (play_run || run)) SDL_ClearQueuedAudio(speaker);
+        play_fd = c.fd;
+        play_pos = std::clamp(pos, 0.0, player->length());
+        play_run = run && play_pos < player->length();
+        play_wall = now_s();
+        player->seek(play_pos);
+        give(c);
+        tell_position(c);
+    }
+    void tell_position(Client& c) {
+        play_told = now_s();
+        c.out += encode({"playing", play_id, fmt(play_pos), fmt(player->length()), play_run ? "1" : "0"});
+    }
+    // The picture and map of the position, as the gallery's preview.
+    void give(Client& c) {
+        if (c.out.size() >= BACKLOG) return;         // a slow one misses pictures
+        Msg picture{"preview", play_id};
+        if (player->frame(play_pos, picture.blob)) c.out += encode(picture);
+        std::string floats;
+        double threshold = 0;
+        if (player->map(play_pos, floats, threshold)) {
+            Msg map{"previewmap", play_id, play_meta["nx"], play_meta["ny"], play_meta["span_x"], play_meta["span_y"],
+                    threshold < 0 ? play_meta["threshold"] : fmt(threshold)};
+            map.blob = std::move(floats);
+            c.out += encode(map);
+        }
+    }
+    void play_on(double now) {
+        if (!player) return;
+        Client* c = player_client();
+        if (!c) return stop_play();
+        if (!play_run) return;
+        play_pos = std::min(play_pos + now - play_wall, player->length());
+        play_wall = now;
+        give(*c);
+        std::string pcm;
+        double at = 0;
+        while (player->audio(play_pos + SOUND_AHEAD, pcm, at)) {
+            std::vector<float> s(pcm.size() / 2);
+            for (size_t i = 0; i < s.size(); i++) {
+                int16_t x;
+                std::memcpy(&x, &pcm[i * 2], 2);
+                s[i] = x / 32767.f;
+            }
+            speak(s.data(), s.size(), SOUND_AHEAD + 0.3);
+        }
+        const bool end = play_pos >= player->length();
+        if (end) play_run = false;                   // what is queued plays out
+        if (end || now - play_told >= 0.1) tell_position(*c);
+    }
+
+    // --- the owner's phrases ---
+    void load_phrases() {
+        struct stat st {};
+        const std::string seen = stat(store.phrases_path().c_str(), &st)
+                                     ? std::to_string(errno)
+                                     : std::to_string(st.st_mtim.tv_sec) + " " + std::to_string(st.st_mtim.tv_nsec) + " " +
+                                           std::to_string(st.st_size) + " " + std::to_string(st.st_mode);
+        if (seen == phrases_seen) return;
+        phrases_seen = seen;
+        phrases = read_phrases(store.phrases_path());
+        if (!phrases.error.empty()) fprintf(stderr, "wcamd: %s: %s\n", store.phrases_path().c_str(), phrases.error.c_str());
+        broadcast(phrases_msg());
+    }
+    Msg phrases_msg() const {
+        Msg m{"phrases"};
+        m.words.insert(m.words.end(), phrases.list.begin(), phrases.list.end());
+        return m;
     }
     void send_spectrum() {
         auto send = [&](const char* which, const std::vector<float>& linear, float bin0, float bin) {
@@ -396,7 +519,8 @@ private:
               kv("nomap", !frozen && now - last_map_at > 1 ? "1" : "0"),
               kv("lost", now < lost_until ? "1" : "0"),
               kv("bad", std::to_string(engine ? engine->status().bad.size() : 0)),
-              kv("error", engine_error)};
+              kv("error", engine_error),
+              kv("phrases", phrases.error)};
         // The battery comes from the microcontroller over UART (power.md 5); that link is to be written.
         if (sim_batt >= 0) m.words.push_back(kv("batt", std::to_string(sim_batt)));
         return m;
@@ -523,6 +647,7 @@ private:
         }
         Pairs p = meta("clip");
         if (!maps.empty()) add_grid(p, maps.back().msg);
+        stop_play();
         clip_id = store.new_clip(p);
         clip = std::make_unique<Clip>(store.path(clip_id), now_s());
     }
@@ -533,6 +658,7 @@ private:
         try {
             Pairs p = read_pairs(store.path(clip_id) + "/meta");
             p["seconds"] = fmt(seconds, 4);
+            if (!p.count("nx") && !maps.empty()) add_grid(p, maps.back().msg);   // started before the first map
             write_pairs(store.path(clip_id) + "/meta", p);
         } catch (const std::exception& e) { fprintf(stderr, "wcamd: %s\n", e.what()); }
         broadcast({"saved", clip_id});
@@ -548,19 +674,18 @@ private:
     void show(Client& c, const std::string& id) {
         if (!store.has(id)) return;
         Pairs p = read_pairs(store.path(id) + "/meta");
-        const bool is_clip = p["kind"] == "clip";
+        if (p["kind"] == "clip") return play(c, id, 0, false);        // standing at its start
+        stop_play();
         const size_t cells = size_t(std::atoi(p["nx"].c_str())) * std::atoi(p["ny"].c_str());
         Msg picture{"preview", id};
-        if (is_clip) {                          // its first frame
-            picture.blob = read_file(store.path(id) + "/video.mjpeg", 4 << 20);
-            const size_t end = picture.blob.find("\xff\xd9");
-            if (end != std::string::npos) picture.blob.resize(end + 2);
-        } else
-            picture.blob = read_file(store.path(id) + "/picture.jpg");
+        picture.blob = read_file(store.path(id) + "/picture.jpg");
         c.out += encode(picture);
         Msg map{"previewmap", id, p["nx"], p["ny"], p["span_x"], p["span_y"], p["threshold"]};
-        map.blob = read_file(store.path(id) + (is_clip ? "/maps.bin" : "/map.bin"), cells * 8);
+        map.blob = read_file(store.path(id) + "/map.bin", cells * 8);
         c.out += encode(map);
+        Msg still{"previewstill", id};                                // empty: the client is to draw it
+        still.blob = read_file(store.path(id) + "/report.jpg", PAYLOAD_MOST);
+        c.out += encode(still);
     }
 
     // --- clients ---
@@ -588,13 +713,13 @@ private:
         for (size_t i = 0; i < clients.size(); i++) {
             Client& c = clients[i];
             if (p[i + 1].revents & (POLLIN | POLLHUP | POLLERR)) {
-                char b[4096];
+                char b[65536];
                 const ssize_t n = recv(c.fd, b, sizeof b, MSG_DONTWAIT);
                 if (n > 0) c.in.append(b, size_t(n));
                 else c.dead = true;
                 Msg m;
                 while (decode(c.in, m)) handle(c, m);
-                if (c.in.size() > 65536) c.dead = true;
+                if (c.in.size() > PAYLOAD_MOST) c.dead = true;
             }
             if (!c.out.empty()) {
                 const ssize_t n = send(c.fd, c.out.data(), c.out.size(), MSG_DONTWAIT | MSG_NOSIGNAL);
@@ -616,6 +741,7 @@ private:
             for (const auto& [k, v] : settings) c.out += encode({"set", k, v});
             c.out += encode(state_msg(now_s()));
             c.out += encode(sources_msg());
+            c.out += encode(phrases_msg());
         }
     }
     void handle(Client& c, const Msg& m) {
@@ -650,9 +776,21 @@ private:
             else if (v == "show") show(c, m.str(1));
             else if (v == "note" && store.has(m.str(1))) {
                 Pairs p = read_pairs(store.path(m.str(1)) + "/meta");
-                p["note"] = m.str(2);
-                write_pairs(store.path(m.str(1)) + "/meta", p);
-            } else if (v == "delete" && !(clip && m.str(1) == clip_id)) store.erase(m.str(1));
+                if (p["note"] != m.str(2)) {
+                    p["note"] = m.str(2);
+                    unlink((store.path(m.str(1)) + "/report.jpg").c_str());        // it has the old note
+                    write_pairs(store.path(m.str(1)) + "/meta", p);
+                    if (p["kind"] == "picture") broadcast({"changed", m.str(1)});
+                }
+            } else if (v == "annotate" && store.has(m.str(1)) && !m.blob.empty()) {
+                Pairs p = read_pairs(store.path(m.str(1)) + "/meta");
+                if (p["kind"] == "picture" && p["note"] == m.str(2))     // drawn from what is still so
+                    write_file(store.path(m.str(1)) + "/report.jpg", m.blob);
+            } else if (v == "play") play(c, m.str(1), m.num(2), m.str(3) == "1");
+            else if (v == "delete" && !(clip && m.str(1) == clip_id)) {
+                if (m.str(1) == play_id) stop_play();
+                store.erase(m.str(1));
+            }
             else if (v == "export" && store.has(m.str(1))) {
                 if (opt.export_dir.empty()) tell("caution", "NO DRIVE TO EXPORT TO");
                 else {
@@ -661,7 +799,8 @@ private:
                 }
             } else if (v == "get" && store.has(m.str(1))) {      // a whole file, for downloads
                 const std::string name = m.str(2);
-                for (const char* known : {"meta", "picture.jpg", "map.bin", "raw.wcr", "video.mjpeg", "maps.bin", "log"})
+                for (const char* known : {"meta", "picture.jpg", "report.jpg", "map.bin", "raw.wcr", "video.mjpeg",
+                                          "maps.bin", "audio.pcm", "log"})
                     if (name == known) {
                         Msg f{"file", m.str(1), name};
                         f.blob = read_file(store.path(m.str(1)) + "/" + name);

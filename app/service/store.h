@@ -15,13 +15,23 @@ void write_pairs(const std::string& path, const Pairs& p);          // throws
 void write_file(const std::string& path, const std::string& data);  // whole or not at all; throws
 std::string read_file(const std::string& path, size_t most = SIZE_MAX);
 
-// DIR/settings and DIR/captures/NNNN/: meta, and picture.jpg + map.bin (+ raw.wcr) for a picture,
-// video.mjpeg + maps.bin + log for a clip.
+// The owner's note phrases, DIR/phrases.txt: UTF-8, one a line; empty lines and lines from # are not
+// phrases. No file: no phrases and no error. A file that cannot be used as it is gives none, and why.
+constexpr size_t PHRASE_CHARS = 40, PHRASES_MOST = 32, PHRASE_FILE_MOST = 4096;
+struct Phrases {
+    std::vector<std::string> list;
+    std::string error;
+};
+Phrases read_phrases(const std::string& path);
+
+// DIR/settings, DIR/phrases.txt and DIR/captures/NNNN/: meta, and picture.jpg + map.bin (+ raw.wcr,
+// report.jpg) for a picture, video.mjpeg + maps.bin + log (+ audio.pcm) for a clip.
 class Store {
 public:
     explicit Store(const std::string& dir);                  // makes it; drops what was half written
     Pairs settings() const { return read_pairs(dir + "/settings"); }
     void settings(const Pairs& p) const { write_pairs(dir + "/settings", p); }
+    std::string phrases_path() const { return dir + "/phrases.txt"; }
 
     // A new picture appears complete or not at all. files: name -> content. Returns the id.
     std::string picture(const Pairs& meta, const Pairs& files);
@@ -45,14 +55,16 @@ public:
     Clip(const std::string& dir, double start);
     ~Clip();                                                  // syncs and closes
     void frame(double t, const std::string& jpeg);
-    void map(double t, const std::string& floats);
+    void map(double t, const std::string& floats, double threshold);
+    void audio(double t, const std::string& pcm);             // 16 bit, 48 kHz, mono
     void line(const std::string& text);
     void sync(double now);                                    // once a second; throws if writing failed
     double start() const { return start_; }
 private:
     void append(int fd, const std::string& data);
-    int video, maps, log;
-    size_t video_at = 0, maps_at = 0;
+    std::string dir;
+    int video, maps, log, sound = -1;                         // the sound file once there is sound
+    size_t video_at = 0, maps_at = 0, sound_at = 0;
     double start_, synced;
     bool failed = false;
 };

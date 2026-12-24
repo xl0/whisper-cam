@@ -8,7 +8,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 qt_add_library(wcam_view STATIC)
 qt_add_qml_module(wcam_view URI Wcam VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Wcam
-    SOURCES view.cpp view.h
+    SOURCES view.cpp view.h report.cpp report.h
     QML_FILES Scene.qml Panel.qml Bezel.qml)
 target_include_directories(wcam_view PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(wcam_view PUBLIC ui_core Qt6::Quick Qt6::Multimedia Qt6::Network PRIVATE ${TURBOJPEG})

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "store.h"
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 #include <algorithm>
@@ -61,6 +62,48 @@ static std::string lines(const Pairs& p) {
     return s;
 }
 void write_pairs(const std::string& path, const Pairs& p) { write_file(path, lines(p)); }
+
+static bool utf8(const std::string& s) {
+    for (size_t i = 0; i < s.size();) {
+        const unsigned char c = s[i];
+        const int n = c < 0x80 ? 1 : c >= 0xc2 && c < 0xe0 ? 2 : (c & 0xf0) == 0xe0 ? 3 : c >= 0xf0 && c < 0xf5 ? 4 : 0;
+        if (!n || i + n > s.size()) return false;
+        for (int k = 1; k < n; k++)
+            if ((s[i + k] & 0xc0) != 0x80) return false;
+        i += size_t(n);
+    }
+    return true;
+}
+
+Phrases read_phrases(const std::string& path) {
+    struct stat st;
+    if (stat(path.c_str(), &st)) return errno == ENOENT ? Phrases{} : Phrases{{}, "cannot be read"};
+    if (!S_ISREG(st.st_mode)) return {{}, "not a file"};          // a pipe would hang the service
+    if (size_t(st.st_size) > PHRASE_FILE_MOST) return {{}, "over " + std::to_string(PHRASE_FILE_MOST) + " bytes"};
+    std::ifstream f(path, std::ios::binary);
+    if (!f) return {{}, "cannot be read"};
+    Phrases p;
+    int number = 0;
+    for (std::string line; std::getline(f, line);) {
+        const std::string where = "line " + std::to_string(++number);
+        if (number == 1 && line.rfind("\xef\xbb\xbf", 0) == 0) line.erase(0, 3);     // an editor's mark
+        const size_t a = line.find_first_not_of(" \t\r"), b = line.find_last_not_of(" \t\r");
+        if (a == std::string::npos || line[a] == '#') continue;
+        line = line.substr(a, b - a + 1);
+        if (!utf8(line)) return {{}, where + " is not UTF-8"};
+        size_t chars = 0;
+        for (unsigned char c : line) {
+            if (c < ' ' || c == 0x7f) return {{}, where + " has a control character"};
+            chars += (c & 0xc0) != 0x80;
+        }
+        if (chars > PHRASE_CHARS) return {{}, where + " is over " + std::to_string(PHRASE_CHARS) + " characters"};
+        p.list.push_back(line);
+    }
+    if (f.bad()) return {{}, "cannot be read"};
+    if (p.list.size() > PHRASES_MOST) return {{}, "over " + std::to_string(PHRASES_MOST) + " phrases"};
+    if (p.list.empty()) return {{}, "no phrase in it"};
+    return p;
+}
 
 static bool is_id(const std::string& id) {
     return id.size() >= 4 && id.find_first_not_of("0123456789") == std::string::npos;
@@ -131,13 +174,14 @@ static int append_file(const std::string& path) {
     if (fd < 0) throw std::runtime_error("cannot write " + path);
     return fd;
 }
-Clip::Clip(const std::string& dir, double start)
-    : video(append_file(dir + "/video.mjpeg")), maps(append_file(dir + "/maps.bin")),
+Clip::Clip(const std::string& d, double start)
+    : dir(d), video(append_file(dir + "/video.mjpeg")), maps(append_file(dir + "/maps.bin")),
       log(append_file(dir + "/log")), start_(start), synced(start) {
     sync_path(dir);
 }
 Clip::~Clip() {
-    for (int fd : {video, maps, log}) {
+    for (int fd : {video, maps, sound, log}) {
+        if (fd < 0) continue;
         fdatasync(fd);
         close(fd);
     }
@@ -150,16 +194,24 @@ void Clip::frame(double t, const std::string& jpeg) {
     line("frame " + fmt_time(t - start_) + " " + std::to_string(video_at) + " " + std::to_string(jpeg.size()));
     video_at += jpeg.size();
 }
-void Clip::map(double t, const std::string& floats) {
+void Clip::map(double t, const std::string& floats, double threshold) {
     append(maps, floats);
-    line("map " + fmt_time(t - start_) + " " + std::to_string(maps_at) + " " + std::to_string(floats.size()));
+    line("map " + fmt_time(t - start_) + " " + std::to_string(maps_at) + " " + std::to_string(floats.size()) + " " +
+         fmt(threshold));
     maps_at += floats.size();
+}
+void Clip::audio(double t, const std::string& pcm) {
+    if (sound < 0) sound = append_file(dir + "/audio.pcm");
+    append(sound, pcm);
+    line("audio " + fmt_time(t - start_) + " " + std::to_string(sound_at) + " " + std::to_string(pcm.size()));
+    sound_at += pcm.size();
 }
 void Clip::line(const std::string& text) { append(log, text + "\n"); }
 void Clip::sync(double now) {
     if (now - synced >= 1) {
         synced = now;
-        for (int fd : {video, maps, log}) failed |= fdatasync(fd) != 0;    // the log after what it points to
+        for (int fd : {video, maps, sound, log})                 // the log after what it points to
+            if (fd >= 0) failed |= fdatasync(fd) != 0;
     }
     if (failed) throw std::runtime_error("cannot write the clip");
 }

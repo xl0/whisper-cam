@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Headless test of the screen: builds wcam-ui in the Qt tree (agent-loop/qt), runs it against a fake
 # service, and against a real wcamd running outside the tree.
-#   app/qt/test [HOST_BUILD]   HOST_BUILD: a build of app/ on this machine (wcamd); without it only
-#                              the fake. Screenshots and logs: .local/qt/build/ui-test/
+#   app/qt/test                ui-core's test and two runs against fake services, side by side
+#   app/qt/test HOST_BUILD     HOST_BUILD: a build of app/ on this machine: the run against its wcamd
+#   (screenshots and logs: .local/qt/build/ui-test/)
 #   app/qt/test --soak S       S seconds of streaming and key presses, watching memory
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -28,10 +29,18 @@ if [ "${1:-}" = --soak ]; then
     run /build/ui/qt/ui_qt_test /build/ui-test --soak "${2:-180}"
     exit
 fi
-"$tree" /build/ui/ui_test
-run /build/ui/qt/ui_qt_test /build/ui-test
+if [ $# -eq 0 ]; then
+    "$tree" /build/ui/ui_test
+    run /build/ui/qt/ui_qt_test /build/ui-test --captures >"$out/captures.log" 2>&1 &
+    other=$!
+    status=0
+    run /build/ui/qt/ui_qt_test /build/ui-test || status=1
+    wait $other || status=1
+    echo "--- captures, clips, phrases"
+    grep -E "FAILED|pixel|checks" "$out/captures.log" || { cat "$out/captures.log"; status=1; }
+    exit $status
+fi
 
-[ $# -gt 0 ] || exit 0
 host=$(cd "$1" && pwd)
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 rm -rf "$out/real" && mkdir -p "$out/real"

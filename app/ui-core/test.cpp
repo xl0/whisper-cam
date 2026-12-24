@@ -510,6 +510,145 @@ static void view() {
     }
 }
 
+// A capture's report picture: asked for, described, handed back.
+static void report() {
+    Rig r;
+    r.send({"saved", "0005"});
+    CHECK(r.last("get") == "get 0005 map.bin" && r.count("get") == 3);
+    Still s;
+    CHECK(!r.u.take_still(s));
+    const std::string meta = encode({"kind", "picture"}) + encode({"when", "2026-12-24 14:03:11"}) +
+        encode({"note", "leak at flange"}) + encode({"band_lo", "20000"}) + encode({"band_hi", "30000"}) +
+        encode({"focus", "1.5"}) + encode({"range", "14"}) + encode({"floor", "-60"}) + encode({"map", "level"}) +
+        encode({"sources", "1,-0.3,0.1,-40,1,0,-1 3,0.25,-0.1,-30,0,0,-1"}) + encode({"selected", "3"}) +
+        encode({"nx", "2"}) + encode({"ny", "2"}) + encode({"span_x", "0.5"}) + encode({"span_y", "0.5"}) +
+        encode({"threshold", "0"});
+    auto file = [&](const std::string& id, const char* name, const std::string& data) {
+        Msg f{"file", id, name};
+        f.blob = data;
+        r.send(f);
+    };
+    file("0005", "meta", meta);
+    file("0005", "picture.jpg", "jpeg bytes");
+    CHECK(!r.u.take_still(s));
+    file("0005", "map.bin", std::string(32, 0));
+    CHECK(r.u.take_still(s) && !r.u.take_still(s));
+    CHECK(s.id == "0005" && s.picture == "jpeg bytes" && s.note == "leak at flange");
+    CHECK(s.lines.size() == 3 && s.lines[0] == "2026-12-24 14:03:11   capture 0005");
+    CHECK(s.lines[1] == "BAND 20-30 kHz   FOCUS 1.5 m   RANGE 14 dB   MIN -60 dB   levels dB (rel.)");
+    CHECK(s.lines[2] == "leak at flange");
+    CHECK(s.screen.map && s.screen.range_db == 14 && s.screen.floor_db == -60);
+    CHECK(s.model.map.nx == 2 && s.model.map.levels.size() == 4 && s.model.settings.at("map") == "level");
+    CHECK(s.screen.markers.size() == 2 && s.screen.markers[0].text == "-40 dB  ~1 m" && s.screen.markers[1].selected);
+    float x, y;
+    project(-0.3f, 0.1f, x, y);
+    CHECK(std::abs(s.screen.markers[0].x - x) < 0.01f && std::abs(s.screen.markers[0].y - y) < 0.01f);
+    r.u.still_done(s, "drawn");
+    r.collect();
+    CHECK(r.last("annotate") == "annotate 0005 leak at flange" && r.sent.back().blob == "drawn");
+
+    // a new note: made again; a clip has none; one that never comes does not stop the next
+    r.send({"changed", "0005"});
+    CHECK(r.count("get") == 6);
+    r.send({"saved", "0006"});
+    CHECK(r.count("get") == 6);                                     // one at a time
+    r.wait(11);
+    CHECK(r.last("get") == "get 0006 map.bin");
+    file("0006", "meta", encode({"kind", "clip"}));
+    file("0006", "picture.jpg", "");
+    file("0006", "map.bin", "");
+    CHECK(!r.u.take_still(s));
+    r.send({"saved", "0007"});
+    CHECK(r.last("get") == "get 0007 map.bin");
+
+    // the gallery shows it; the range knob asks for the map itself, its push for the picture again
+    Rig g;
+    g.go(Page::gallery);
+    CHECK(!g.u.screen(g.t).still);
+    g.send({"preview", "0002"});
+    const int gets = g.count("get");
+    g.send({"previewstill", "0002"});
+    CHECK(g.count("get") == gets);                                  // the one of "saved" is under way
+    Msg still{"previewstill", "0002"};
+    still.blob = "drawn";
+    g.send(still);
+    CHECK(g.u.screen(g.t).still && !g.u.screen(g.t).map && g.u.model().still == "drawn");
+    g.tap(KR_CW);
+    CHECK(!g.u.screen(g.t).still && g.u.screen(g.t).map);
+    g.tap(KR_PUSH);
+    CHECK(g.u.screen(g.t).still);
+}
+
+// Playing a clip: the service does it; the keys say what, the screen says where it is.
+static void clips() {
+    Rig r;
+    r.go(Page::gallery);
+    r.send({"items"});
+    r.send({"item", "0001", "picture", "12:00", ""});
+    r.send({"item", "0002", "clip", "12:01", ""});
+    r.send({"itemsend"});
+    CHECK(r.u.screen(r.t).soft[L1].text.empty());                   // not until the service has it open
+    r.send({"playing", "0002", "0", "20", "0"});
+    Screen s = r.u.screen(r.t);
+    CHECK(s.soft[L1].text == "PLAY" && s.clip_len == 20 && s.clip_time == "0:00 / 0:20");
+    r.tap(L1);
+    CHECK(r.last("play") == "play 0002 0 1");
+    r.send({"playing", "0002", "7", "20", "1"});
+    CHECK(r.u.screen(r.t).soft[L1].text == "PAUSE" && r.u.screen(r.t).soft[L1].lit);
+    r.tap(TP);
+    CHECK(r.last("play") == "play 0002 7 0");
+    r.tap(TR);
+    CHECK(r.last("play") == "play 0002 8 0");
+    r.tap(TL);
+    r.tap(TL);
+    CHECK(r.last("play") == "play 0002 6 0");
+    r.down(TR);                                                     // held: it goes on stepping
+    r.wait(REPEAT_AFTER + 2 * REPEAT_EVERY + 0.05);
+    r.up(TR);
+    CHECK(r.u.model().clip_pos >= 9);
+    r.u.touch(CLIP_BAR.x + CLIP_BAR.w / 2, CLIP_BAR.y + 5, r.t);
+    r.collect();
+    CHECK(r.last("play") == "play 0002 10 0");
+    r.send({"playing", "0002", "20", "20", "0"});
+    r.tap(L1);
+    CHECK(r.last("play") == "play 0002 0 1");                       // at the end: from the start
+    r.tap(TU);                                                      // to the picture: no bar, no PLAY
+    CHECK(r.u.screen(r.t).soft[L1].text.empty() && r.u.screen(r.t).clip_len == 0);
+    r.tap(TP);
+    CHECK(r.u.page() == Page::note);                                // there SELECT is the note
+    r.tap(B3);
+    r.tap(TD);
+    r.send({"playing", "0002", "0", "20", "0"});
+    r.tap(B3);
+    CHECK(r.u.page() == Page::live && r.last("play") == "play  0 0");
+    for (int i = 0; i < 3; i++)
+        for (int j = i + 1; j < 3; j++) CHECK(row_rect(Page::gallery, i).y + 25 <= row_rect(Page::gallery, j).y);
+    CHECK(CLIP_BAR.y + CLIP_BAR.h <= row_rect(Page::gallery, 0).y);
+}
+
+static void phrases_and_battery() {
+    Rig r;
+    r.send({"saved", "0002"});
+    r.send({"phrases", "Gas", "\xc3\xbc" "ber"});
+    r.tap(L3);
+    CHECK(r.u.screen(r.t).rows.size() == 2);                        // a short list is not shown twice
+    r.tap(TP);
+    r.tap(TD);
+    r.tap(TP);
+    CHECK(r.u.screen(r.t).entry == "Gas \xc3\xbc" "ber_");
+    for (int i = 0; i < 4; i++) r.tap(L2);                          // DELETE CHAR takes a letter, not a byte
+    CHECK(r.u.screen(r.t).entry == "Gas _");
+    r.send({"phrases"});                                            // the file has gone: the built-in ones
+    CHECK(r.u.screen(r.t).rows.size() == 7 && r.u.phrases().at(0) == "leak");
+    r.wait(4);
+    r.service();
+    CHECK(r.u.screen(r.t).alerts.empty());
+    r.send({"state", "batt=55", "camera=1", "lost=0", "disk=50000", "phrases=line 3 is too long"});
+    CHECK(r.u.screen(r.t).alerts.at(0).text == "PHRASE FILE NOT USED: line 3 is too long");
+    CHECK(r.u.screen(r.t).status.back().text == "BATT 55 %");
+    CHECK(r.u.screen(r.t + 3).status.back().text == "BATT --");     // a hung service's last word on it
+}
+
 static void protocol() {
     Msg a{"note", "7", "50% +\n of it", ""};
     a.blob = std::string("\0\n+3", 4);
@@ -533,6 +672,9 @@ int main() {
     note_and_gallery();
     alerts_and_touch();
     view();
+    report();
+    clips();
+    phrases_and_battery();
     protocol();
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;

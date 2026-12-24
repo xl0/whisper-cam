@@ -67,7 +67,6 @@ const Choice& choice(const std::string& key) {
 
 const char* const PHRASES[] = {"leak", "at flange", "at thread", "at valve", "at hose", "discharge",
                                "bearing noise", "tag fitted", "checked, ok"};
-constexpr int NPHRASES = int(std::size(PHRASES));
 const std::string LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789-.,/#";
 
 std::string value_text(const std::string& key, const std::string& v) {
@@ -90,6 +89,30 @@ std::string clock_text(double seconds) {
     char b[24];
     std::snprintf(b, sizeof b, "%d:%02d", s / 60, s % 60);
     return b;
+}
+std::string band_text(double lo, double hi) {
+    return hi - lo >= HIGHEST - LOWEST ? "BAND FULL" : "BAND " + khz(lo) + "-" + khz(hi) + " kHz";
+}
+bool parse_source(const std::string& word, Source& s) {      // id,ux,uy,level,focus,outside,echo_of
+    int outside = 0;
+    if (std::sscanf(word.c_str(), "%d,%f,%f,%f,%f,%d,%d", &s.id, &s.ux, &s.uy, &s.level_db, &s.focus, &outside,
+                    &s.echo_of) != 7)
+        return false;
+    s.outside = outside;
+    return true;
+}
+// A source as it is marked on the picture.
+Marker marker(const Source& x, bool selected) {
+    std::string text = fmt(std::round(x.level_db)) + " dB";
+    if (x.focus > 0) text += "  ~" + fmt(x.focus, 2) + " m";    // the nearest of the engine's few distances
+    if (x.outside) text = "OUT " + text;
+    if (x.echo_of >= 0) text += "  ECHO?";
+    Marker k{x.id, x.ux, x.uy, text, selected, x.echo_of >= 0, x.outside};
+    k.in = project(k.ux, k.uy, k.x, k.y);
+    const int edge = selected ? 36 : 28;                          // room for the ring and the number
+    k.x = std::clamp(k.x, float(PICTURE.x + edge), float(PICTURE.x + PICTURE.w - edge));
+    k.y = std::clamp(k.y, float(PICTURE.y + edge), float(PICTURE.y + PICTURE.h - edge));
+    return k;
 }
 std::vector<float> floats(const std::string& blob) {
     std::vector<float> v(blob.size() / sizeof(float));
@@ -157,12 +180,14 @@ const std::vector<Bind>& bindings(Page p) {
         {TP, A::change_up, "next value"},
     };
     static const std::vector<Bind> gallery = {
-        {L3, A::note, "NOTE"}, {R1, A::export_item, "EXPORT"}, {R4, A::del, "DELETE"}, {B3, A::live, "LIVE"},
+        {L1, A::play, "PLAY"}, {L3, A::note, "NOTE"}, {R1, A::export_item, "EXPORT"}, {R4, A::del, "DELETE"},
+        {B3, A::live, "LIVE"},
+        {TL, A::step_back, "1 s back", A::none, true}, {TR, A::step_on, "1 s on", A::none, true},
         {KL_CCW, A::item_prev, "older"}, {KL_CW, A::item_next, "newer"}, {KL_PUSH, A::note, "note"},
         {KR_CCW, A::value_down, "range -"}, {KR_CW, A::value_up, "range +"}, {KR_PUSH, A::value_reset, "reset"},
         {T1, A::leave, "live"},
         {TU, A::item_prev, "older", A::none, true}, {TD, A::item_next, "newer", A::none, true},
-        {TP, A::note, "note"},
+        {TP, A::item_ok, "note; a clip: play, pause"},
     };
     static const std::vector<Bind> confirm = {
         {R3, A::confirm_del, "YES, DELETE"}, {B3, A::keep, "KEEP"},
@@ -194,8 +219,8 @@ Rect soft_rect(Key k) {
 Rect knob_rect(int column) { return {column ? WIDTH - 94 : 0, 750, 94, 50}; }
 Rect row_rect(Page p, int i) {
     if (p == Page::setup) return {PICTURE.x + 100, 116 + 42 * i, PICTURE.w - 200, 40};
-    if (p == Page::note) return {WIDTH / 2 - 200, 154 + 40 * i, 400, 38};
-    return {PICTURE.x, SPECTRUM.y + 2 + 30 * i, PICTURE.w, 29};            // gallery: under the picture
+    if (p == Page::note) return {WIDTH / 2 - 300, 154 + 40 * i, 600, 38};
+    return {PICTURE.x, SPECTRUM.y + 21 + 26 * i, PICTURE.w, 25};           // gallery: under the clip's bar
 }
 
 // A pinhole camera on the array's axis: no lens model, no parallax yet.
@@ -272,6 +297,8 @@ bool Ui::enabled(Act a) const {
     case Act::live: return page_ != Page::live || frozen;       // dark while there is nothing to leave
     // only the service can do these: without one the label must not promise them
     case Act::freeze: case Act::capture: case Act::rec: case Act::listen: case Act::done: return !m.state.empty();
+    case Act::play: case Act::step_back: case Act::step_on:
+        return current_item() && current_item()->id == m.clip && m.clip_len > 0;
     default: return true;
     }
 }
@@ -319,6 +346,11 @@ void Ui::tick(double t) {
         }
     }
     if (knob != Act::none && t > knob_until) knob = Act::none;
+    if (!still_id.empty() && t - still_since > 10) {          // the capture has gone, or the service is stuck
+        still_id.clear();
+        still_files.clear();
+        fetch_still();
+    }
 }
 
 double Ui::setting(const std::string& key) const { return std::strtod(setting_text(key).c_str(), nullptr); }
@@ -366,17 +398,38 @@ void Ui::select() {
     m.beam.db.clear();                               // it is of the last one
     send({"select", std::to_string(best)});
 }
+const Item* Ui::current_item() const {
+    return m.items.empty() ? nullptr : &m.items[std::clamp(item, 0, int(m.items.size()) - 1)];
+}
+void Ui::play(double pos, bool run) {
+    if (!current_item()) return;
+    m.clip_pos = std::clamp(pos, 0.0, m.clip_len);      // ahead of the service's answer: a held key counts on
+    m.clip_run = run;
+    send({"play", current_item()->id, fmt(m.clip_pos), run ? "1" : "0"});
+}
 void Ui::show_item() {
+    looking = false;
+    m.still.clear();
+    m.clip.clear();
+    m.clip_len = 0;
     if (item < int(m.items.size())) send({"show", m.items[item].id});
 }
 void Ui::note_add() {
     if (spelling)
         entry += LETTERS[wheel];
     else
-        entry += (entry.empty() || entry.back() == ' ' ? "" : " ") + std::string(PHRASES[wheel]);
+        entry += (entry.empty() || entry.back() == ' ' ? "" : " ") + phrases()[wheel % phrases().size()];
+}
+const std::vector<std::string>& Ui::phrases() const {
+    static const std::vector<std::string> built_in(std::begin(PHRASES), std::end(PHRASES));
+    return m.phrases.empty() ? built_in : m.phrases;
 }
 void Ui::go(Page p) {
     const Page from = page_;
+    if (from == Page::gallery && p != from && !m.clip.empty()) {       // nothing plays on unseen
+        send({"play", "", "0", "0"});
+        m.clip_run = false;
+    }
     page_ = p;
     knob = Act::none;
     width_mode = false;
@@ -478,14 +531,17 @@ void Ui::act(Act a, double pressed) {
         if (w != width) band(centre - w / 2, centre + w / 2);
         break;
     }
-    case Act::value_down: turn(-1); break;
-    case Act::value_up: turn(1); break;
+    case Act::value_down: case Act::value_up:
+        looking |= page_ == Page::gallery;
+        turn(a == Act::value_up ? 1 : -1);
+        break;
     case Act::value_reset: {
         const char* key = page_ == Page::setup ? choices()[row].key
                         : knob == Act::focus ? "focus" : knob == Act::floor ? "floor"
                         : knob == Act::volume ? "volume" : "range";
         set(key, default_settings().at(key));
         knob = Act::none;
+        looking = false;
         break;
     }
     case Act::source_prev: case Act::source_next: {
@@ -520,8 +576,19 @@ void Ui::act(Act a, double pressed) {
         if (item < int(m.items.size())) send({"export", m.items[item].id});
         break;
     case Act::spell: spelling = !spelling; wheel = 0; break;
-    case Act::erase:
+    case Act::erase:                                        // a whole UTF-8 character
+        while (!entry.empty() && (entry.back() & 0xc0) == 0x80) entry.pop_back();
         if (!entry.empty()) entry.pop_back();
+        break;
+    case Act::play:
+        if (m.clip_run) play(m.clip_pos, false);
+        else play(m.clip_pos >= m.clip_len - 0.05 ? 0 : m.clip_pos, true);
+        break;
+    case Act::step_back: play(m.clip_pos - 1, m.clip_run); break;
+    case Act::step_on: play(m.clip_pos + 1, m.clip_run); break;
+    case Act::item_ok:
+        if (enabled(Act::play)) act(Act::play, pressed);
+        else if (enabled(Act::note)) act(Act::note, pressed);
         break;
     case Act::space: entry += ' '; break;
     case Act::done: {
@@ -534,8 +601,8 @@ void Ui::act(Act a, double pressed) {
     }
     case Act::cancel: go(note_from); break;
     case Act::wheel_prev: case Act::wheel_next: {
-        const int n = spelling ? int(LETTERS.size()) : NPHRASES;
-        wheel = (wheel + (a == Act::wheel_next ? 1 : n - 1)) % n;
+        const int n = spelling ? int(LETTERS.size()) : int(phrases().size());
+        wheel = (wheel % n + (a == Act::wheel_next ? 1 : n - 1)) % n;
         break;
     }
     case Act::add: note_add(); break;
@@ -568,12 +635,7 @@ void Ui::message(const Msg& msg, double t) {
         m.sources.clear();
         for (size_t i = 1; i < msg.words.size(); i++) {
             Source s{};
-            int outside = 0;
-            if (std::sscanf(msg.words[i].c_str(), "%d,%f,%f,%f,%f,%d,%d", &s.id, &s.ux, &s.uy, &s.level_db,
-                            &s.focus, &outside, &s.echo_of) == 7) {
-                s.outside = outside;
-                m.sources.push_back(s);
-            }
+            if (parse_source(msg.words[i], s)) m.sources.push_back(s);
         }
         select();
     } else if (v == "spectrum") {                   // all|beam bin0 bin, dB as floats
@@ -593,13 +655,31 @@ void Ui::message(const Msg& msg, double t) {
         item = std::clamp(item, 0, std::max(int(m.items.size()) - 1, 0));
         if (page_ == Page::gallery) {
             m.preview.clear();
+            m.preview_id.clear();
             m.preview_map = Grid();
             m.preview_serial++, m.preview_map_serial++;
             show_item();
         }
     } else if (v == "preview") {
+        m.preview_id = msg.str(1);
         m.preview = msg.blob;
         m.preview_serial++;
+    } else if (v == "previewstill") {                // empty: it is still to be made
+        if (msg.str(1) != m.preview_id) return;
+        m.still = msg.blob;
+        m.preview_serial++;
+        if (msg.blob.empty()) want_still(msg.str(1));
+    } else if (v == "changed") {                     // a capture's note
+        if (msg.str(1) == m.preview_id && !m.still.empty()) m.still.clear(), m.preview_serial++;
+        want_still(msg.str(1));
+    } else if (v == "file") {
+        if (msg.str(1) == still_id) still_files[msg.str(2)] = msg.blob;
+    } else if (v == "playing") {                     // id position length running
+        m.clip = msg.str(1);
+        m.clip_pos = msg.num(2), m.clip_len = msg.num(3);
+        m.clip_run = msg.str(4) == "1";
+    } else if (v == "phrases") {
+        m.phrases.assign(msg.words.begin() + 1, msg.words.end());
     } else if (v == "previewmap") {                 // id nx ny span_x span_y threshold
         m.preview_map = grid(msg, 2);
         m.preview_map_serial++;
@@ -607,6 +687,7 @@ void Ui::message(const Msg& msg, double t) {
         if (page_ == Page::gallery) send({"items"});
     } else if (v == "saved") {
         last_saved = msg.str(1);
+        want_still(last_saved);                     // a clip's meta will say that it has none
         notice = {"SAVED " + last_saved, Level::advisory};
         notice_until = t + 3;
     } else if (v == "msg") {                        // level text
@@ -645,7 +726,81 @@ void Ui::disconnected() {
     behind = 0;
     notice_until = 0;
     last_saved.clear();
+    stills.clear();
+    still_id.clear();
+    still_files.clear();
+    looking = false;
     if (page_ == Page::confirm) page_ = Page::gallery;      // of a list that is gone
+}
+
+void Ui::want_still(const std::string& id) {
+    if (std::find(stills.begin(), stills.end(), id) == stills.end()) stills.push_back(id);
+    fetch_still();
+}
+void Ui::fetch_still() {
+    if (!still_id.empty() || stills.empty()) return;
+    still_id = stills.front();
+    stills.pop_front();
+    still_files.clear();
+    still_since = now;
+    for (const char* name : {"meta", "picture.jpg", "map.bin"}) send({"get", still_id, name});
+}
+
+bool Ui::take_still(Still& out) {
+    if (still_files.size() < 3) return false;
+    std::map<std::string, std::string> meta;
+    std::string text = still_files["meta"];
+    for (Msg line; decode(text, line);)
+        if (line.words.size() == 2) meta[line.words[0]] = line.words[1];
+    if (meta["kind"] != "picture") {
+        still_id.clear(), still_files.clear();
+        fetch_still();
+        return false;
+    }
+    out = Still();
+    out.id = still_id;
+    out.note = meta["note"];
+    out.picture = std::move(still_files["picture.jpg"]);
+    for (const char* k : {"map", "range", "floor", "band_lo", "band_hi", "focus"})
+        if (meta.count(k)) out.model.settings[k] = meta[k];
+    Msg grid_words{"", meta["nx"], meta["ny"], meta["span_x"], meta["span_y"], meta["threshold"]};
+    grid_words.blob = still_files["map.bin"];
+    out.model.map = grid(grid_words, 1);
+    Screen& s = out.screen;
+    s.page = Page::live;
+    s.map = true;
+    s.range_db = float(std::strtod(out.model.settings["range"].c_str(), nullptr));
+    if (out.model.settings["floor"] != "off") s.floor_db = float(std::strtod(out.model.settings["floor"].c_str(), nullptr));
+    const std::string& words = meta["sources"];
+    for (size_t a = 0; a < words.size();) {
+        const size_t b = std::min(words.find(' ', a), words.size());
+        Source x{};
+        if (parse_source(words.substr(a, b - a), x)) {
+            out.model.sources.push_back(x);
+            s.markers.push_back(marker(x, std::to_string(x.id) == meta["selected"]));
+        }
+        a = b + 1;
+    }
+    auto setting = [&](const char* k) { return out.model.settings[k]; };
+    std::string how = band_text(std::strtod(setting("band_lo").c_str(), nullptr), std::strtod(setting("band_hi").c_str(), nullptr)) +
+                      "   FOCUS " + value_text("focus", setting("focus")) + "   RANGE " + setting("range") + " dB";
+    if (setting("floor") != "off") how += "   MIN " + setting("floor") + " dB";
+    out.lines = {meta["when"] + "   capture " + out.id, how + "   levels dB (rel.)"};
+    if (!out.note.empty()) out.lines.push_back(out.note);
+    still_files.clear();                 // taken; still_id stays until it is done
+    return true;
+}
+
+void Ui::still_done(const Still& s, const std::string& jpeg) {
+    if (s.id != still_id) return;            // given up on, or the link was lost
+    if (!jpeg.empty()) {
+        Msg msg{"annotate", s.id, s.note};
+        msg.blob = jpeg;
+        send(std::move(msg));
+        if (s.id == m.preview_id) m.still = jpeg, m.preview_serial++;
+    }
+    still_id.clear();
+    fetch_still();
 }
 
 std::vector<Msg> Ui::take() {
@@ -685,6 +840,7 @@ Screen Ui::screen(double t) const {
         case Act::view: l.value = value_text("view", setting_text("view")); break;
         case Act::note: if (page_ == Page::live) l.value = last_saved; break;
         case Act::spell: l.text = spelling ? "PHRASES" : "SPELL"; break;
+        case Act::play: l.text = m.clip_run ? "PAUSE" : "PLAY"; l.lit = m.clip_run; break;
         default: break;
         }
         s.soft[k] = l;
@@ -706,7 +862,7 @@ Screen Ui::screen(double t) const {
     case Page::setup: kl = {"ROW", "", false}; kr = {"CHANGE", "", false}; break;
     case Page::gallery:
         kl = {"CHOOSE", "", false};
-        kr = {"RANGE", value_text("range", setting_text("range")), false};
+        kr = {"RANGE", value_text("range", setting_text("range")), looking};
         break;
     case Page::note: kl = {spelling ? "LETTER" : "PHRASE", "+ ADD", false}; kr = {"PUSH", "DONE", false}; break;
     default: break;
@@ -718,21 +874,20 @@ Screen Ui::screen(double t) const {
     // the bar: what must always be in sight; the battery last
     s.status.push_back({page_ != Page::live ? page_name(page_) : frozen ? "FROZEN" : "LIVE",
                         frozen && page_ == Page::live ? Level::advisory : Level::plain});
-    s.status.push_back({hi - lo >= HIGHEST - LOWEST ? "BAND FULL" : "BAND " + khz(lo) + "-" + khz(hi) + " kHz"});
+    s.status.push_back({band_text(lo, hi)});
     s.status.push_back({"FOCUS " + value_text("focus", setting_text("focus"))});
     s.status.push_back({"RANGE " + setting_text("range") + " dB"});
     if (s.floor_db > -999) s.status.push_back({"MIN " + setting_text("floor") + " dB"});
     if (recording) s.status.push_back({"REC " + rec_time, Level::advisory});
     if (listening) s.status.push_back({"LISTEN"});
-    const std::string batt = state("batt");
+    // What the service no longer vouches for is not shown: a stale map reads as a live one.
+    const bool served = !m.state.empty() && t - m.state_time <= 2;
+    const bool sound = served && state("nomap") != "1";
+    const std::string batt = served ? state("batt") : "";
     const int percent = batt.empty() ? -1 : std::atoi(batt.c_str());
     s.status.push_back({percent < 0 ? "BATT --" : "BATT " + std::to_string(percent) + " %",
                         percent < 0 ? Level::plain : percent <= 5 ? Level::warning
                         : percent <= 15 ? Level::caution : Level::plain});
-
-    // What the service no longer vouches for is not shown: a stale map reads as a live one.
-    const bool served = !m.state.empty() && t - m.state_time <= 2;
-    const bool sound = served && state("nomap") != "1";
 
     // alerts: nothing unless something needs attention
     auto alert = [&](Level l, const std::string& text) { s.alerts.push_back({text, l}); };
@@ -748,6 +903,7 @@ Screen Ui::screen(double t) const {
         if (state("camera") == "0") alert(Level::caution, "NO CAMERA");
         if (state("lost") != "0" && !state("lost").empty()) alert(Level::caution, "SOUND DATA LOST");
         if (std::atoi(state("bad").c_str()) > 0) alert(Level::caution, state("bad") + " MICROPHONES OFF");
+        if (!state("phrases").empty()) alert(Level::caution, "PHRASE FILE NOT USED: " + state("phrases"));
     }
     if (t < notice_until) s.alerts.push_back(notice);
     for (const auto& x : m.sources)
@@ -769,19 +925,9 @@ Screen Ui::screen(double t) const {
         std::sort(by_id.begin(), by_id.end(), [](const Source& x, const Source& y) { return x.id < y.id; });
         for (const auto& x : by_id) {
             const bool sel = x.id == selected_;
-            std::string text = fmt(std::round(x.level_db)) + " dB";
-            if (x.focus > 0) text += "  ~" + fmt(x.focus, 2) + " m";    // the nearest of the engine's few distances
-            if (x.outside) text = "OUT " + text;
-            if (x.echo_of >= 0) text += "  ECHO?";
-            if (view < 2) {
-                Marker k{x.id, x.ux, x.uy, text, sel, x.echo_of >= 0, x.outside};
-                k.in = project(k.ux, k.uy, k.x, k.y);
-                const int edge = sel ? 36 : 28;                          // room for the ring and the number
-                k.x = std::clamp(k.x, float(PICTURE.x + edge), float(PICTURE.x + PICTURE.w - edge));
-                k.y = std::clamp(k.y, float(PICTURE.y + edge), float(PICTURE.y + PICTURE.h - edge));
-                s.markers.push_back(k);
-            }
-            if (view == 0) s.list.push_back((sel ? "> " : "  ") + std::to_string(x.id) + "  " + text);
+            const Marker k = marker(x, sel);
+            if (view < 2) s.markers.push_back(k);
+            if (view == 0) s.list.push_back((sel ? "> " : "  ") + std::to_string(x.id) + "  " + k.text);
         }
         s.hints = "TRIGGER freeze, full or hold: capture\nSTICK <> source   ^v band width   SELECT listen";
     } else if (page_ == Page::setup) {
@@ -792,8 +938,15 @@ Screen Ui::screen(double t) const {
         s.hints = "STICK ^v row   <> change\nTRIGGER live";
     } else if (page_ == Page::gallery || page_ == Page::confirm) {
         s.picture = true;
-        s.map = view < 2;
-        if (m.preview.empty()) s.blank = "NO PICTURE";
+        const Item* shown = current_item();
+        const bool clip = shown && shown->kind == "clip";
+        s.still = shown && !clip && !looking && shown->id == m.preview_id && !m.still.empty();
+        s.map = view < 2 && !s.still;
+        if (m.preview.empty() && !s.still) s.blank = "NO PICTURE";
+        if (clip && shown->id == m.clip && m.clip_len > 0) {
+            s.clip_pos = m.clip_pos, s.clip_len = m.clip_len;
+            s.clip_time = clock_text(m.clip_pos) + " / " + clock_text(m.clip_len);
+        }
         const int n = int(m.items.size()), at = std::min(item, n - 1);
         s.title = !n ? (served ? "NOTHING CAPTURED" : "GALLERY") : "CAPTURE " + std::to_string(at + 1) + " OF " + std::to_string(n);
         if (page_ == Page::confirm && n) s.title = "DELETE " + m.items[at].id + "?";
@@ -801,14 +954,17 @@ Screen Ui::screen(double t) const {
         for (int i = first; i < std::min(n, first + 3); i++)
             s.rows.push_back({m.items[i].id + "  " + m.items[i].kind + "  " + m.items[i].when, m.items[i].note,
                               i == at});
-        s.hints = page_ == Page::confirm ? "STICK < keep\nTRIGGER live" : "STICK ^v choose   SELECT note\nTRIGGER live";
+        s.hints = page_ == Page::confirm ? "STICK < keep\nTRIGGER live"
+                  : clip ? "STICK ^v choose   <> 1 s   SELECT play, pause\nTRIGGER live"
+                         : "STICK ^v choose   SELECT note\nTRIGGER live";
     } else {
         s.title = "NOTE ON " + note_id;
         s.entry = entry + "_";
-        const int n = spelling ? int(LETTERS.size()) : NPHRASES, show = spelling ? 4 : 3;
-        for (int d = -show; d <= show; d++) {
+        const int n = spelling ? int(LETTERS.size()) : int(phrases().size());
+        const int show = std::min(n, spelling ? 9 : 7);          // a short list is not shown twice
+        for (int d = -(show / 2); d < show - show / 2; d++) {
             const int i = ((wheel + d) % n + n) % n;
-            s.rows.push_back({spelling ? std::string(1, LETTERS[i]) : PHRASES[i], "", d == 0});
+            s.rows.push_back({spelling ? std::string(1, LETTERS[i]) : phrases()[i], "", d == 0});
         }
         s.hints = "STICK ^v choose   SELECT add   < delete   > space\nTRIGGER done";
     }
@@ -830,6 +986,7 @@ std::string describe(const Screen& s) {
             line(std::string("knob ") + (i ? "KR " : "KL ") + s.knob[i].text + " = " + s.knob[i].value);
     if (!s.title.empty()) line("title " + s.title);
     if (s.page == Page::note) line("entry " + s.entry);
+    if (!s.clip_time.empty()) line("clip " + s.clip_time);
     for (const auto& r : s.rows) line(std::string(r.cursor ? "row> " : "row  ") + r.text + (r.value.empty() ? "" : " : " + r.value));
     for (const auto& m : s.markers) line("marker " + std::to_string(m.id) + (m.selected ? " selected " : " ") + m.text);
     for (const auto& x : s.list) line("list " + x);
@@ -850,7 +1007,7 @@ void Ui::touch(int x, int y, double t) {
         if (in(row_rect(page_, i))) {
             if (page_ == Page::setup) row = i;
             else if (page_ == Page::note) {             // the on-screen keyboard: tap a line to add it
-                const int n = spelling ? int(LETTERS.size()) : NPHRASES;
+                const int n = spelling ? int(LETTERS.size()) : int(phrases().size());
                 wheel = ((wheel + i - rows / 2) % n + n) % n;
                 note_add();
             } else if (page_ == Page::gallery) {
@@ -860,6 +1017,10 @@ void Ui::touch(int x, int y, double t) {
             }
             return;
         }
+    if (page_ == Page::gallery && enabled(Act::play) && in({CLIP_BAR.x, CLIP_BAR.y - 12, CLIP_BAR.w, CLIP_BAR.h + 14})) {
+        play(m.clip_len * (x - CLIP_BAR.x) / CLIP_BAR.w, m.clip_run);
+        return;
+    }
     if (page_ == Page::live && in(PICTURE)) {          // the marker nearest the finger
         float best = 80 * 80;
         for (const auto& s : m.sources) {

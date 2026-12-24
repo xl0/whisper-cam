@@ -92,8 +92,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] App's screen in Qt 6: `app/qt/`, run on a PC only, with software rendering
 - [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time
 - [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
-- [ ] App, later: picture with the map drawn in, playing clips, phone page, link to the power MCU,
-      a file for the note phrases, scene bands from real leaks
+- [x] App: report picture with the map drawn in, clips with sound played in the gallery, the owner's
+      note phrases from a file
+- [ ] App: exported clips as an ordinary video with the map drawn in; sources marked on playback
+- [ ] App, later: phone page (to decide: whose Wi-Fi, how access is protected), link to the power
+      MCU, scene bands from real leaks
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [ ] Engine: subtract the gateware filters' delay from the host time

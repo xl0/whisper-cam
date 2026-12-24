@@ -126,6 +126,11 @@ std::string render(const Screen& s, const Model& m) {
     }
 
     // setup, gallery, note
+    if (s.clip_len > 0) {                                    // a clip's position
+        v.rect(CLIP_BAR, "#1b2127");
+        v.rect({CLIP_BAR.x, CLIP_BAR.y, int(CLIP_BAR.w * s.clip_pos / s.clip_len), CLIP_BAR.h}, "#1b7f92");
+        v.text(CLIP_BAR.x + CLIP_BAR.w + 16.f, CLIP_BAR.y + 16.f, s.clip_time, 20, WHITE, "start", true);
+    }
     if (!s.title.empty()) {
         const int y = gallery ? PICTURE.y + 34 : s.page == Page::note ? PICTURE.y + 30 : PICTURE.y + 46;
         v.text(WIDTH / 2, float(y), s.title, 24, s.page == Page::confirm ? AMBER : WHITE, "middle", true, true);

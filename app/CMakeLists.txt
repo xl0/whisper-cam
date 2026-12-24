@@ -45,7 +45,7 @@ if(WCAM_SERVICE)
     find_package(Threads REQUIRED)
     find_package(SDL2 REQUIRED)
     find_library(TURBOJPEG turbojpeg REQUIRED)
-    add_executable(wcamd service/wcamd.cpp service/camera.cpp service/store.cpp)
+    add_executable(wcamd service/wcamd.cpp service/camera.cpp service/player.cpp service/store.cpp)
     add_dependencies(wcamd host)
     target_include_directories(wcamd PRIVATE ui-core ../host/src/engine ${SDL2_INCLUDE_DIRS})
     target_link_libraries(wcamd PRIVATE ${HOST_BUILD}/libwcam_engine.a Vulkan::Vulkan OpenMP::OpenMP_CXX

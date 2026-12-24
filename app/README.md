@@ -61,8 +61,14 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
   (at most 0.3 s). A frozen frame is shown as it comes.
 - **Lens and alignment**: `project()` / `unproject()` in `ui.h` alone: a placeholder pinhole on the
   array's axis, 105 degrees across.
-- **Without the service**: red NO SERVICE, no picture or map, keys that need it dark; it reconnects
-  every 0.5 s. Settings come back from the service, the page stays.
+- **Without the service**: red NO SERVICE, no picture, map or battery level, keys that need it
+  dark; it reconnects every 0.5 s. Settings come back from the service, the page stays.
+- **Report picture** (`report.cpp`): `ui-core` asks for one when a capture is saved, its note
+  changes, or the gallery finds none; the screen draws it on a thread and sends it to the service to
+  keep. It is the camera's picture at its own width (at least 1280), stretched to the screen's
+  shape, with map (`map_image`), rings, numbers and levels, and lines of time, settings and note
+  under it. The service has no font, so without a screen running there is none until the gallery
+  shows that capture.
 - **Font**: DejaVu Sans (Bitstream Vera licence with DejaVu's public-domain changes; free to ship).
 - **Licences**: Qt Quick, Multimedia, Network under LGPLv3, linked dynamically. Multimedia needs its
   FFmpeg backend for video, and Debian's FFmpeg is built as **GPL**: before shipping an image,
@@ -73,10 +79,10 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
 | What | How |
 |---|---|
 | Controls: pages reachable and left, no live key without a label, trigger, long press, repeat, two keys, alerts | `/tmp/wcam-app/ui_test` |
-| End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked | `python3 app/test_e2e.py /tmp/wcam-app` (about 30 s, Vulkan; `--keep DIR` to look at the files and screenshots) |
+| End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked. The protocol itself: phrase files, report pictures, playing and cut clips (sound goes to a file) | `python3 app/test_e2e.py /tmp/wcam-app` (about 1 min, Vulkan; `--keep DIR` to look at the files and screenshots) |
 | Both | `ctest --test-dir /tmp/wcam-app` |
-| Screen, headless: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU | `app/qt/test` (builds in the Qt tree; 30 s on an idle machine); screenshots in `.local/qt/build/ui-test/` |
-| ... and against a real `wcamd` on two leaks | `app/qt/test /tmp/wcam-app` |
+| Screen, headless, against a fake service: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU. Beside it: the report picture's pixels, playing a clip, the phrase file | `app/qt/test` (builds in the Qt tree; about 40 s); screenshots in `.local/qt/build/ui-test/` |
+| Screen against a real `wcamd` on two leaks | `app/qt/test /tmp/wcam-app` |
 | ... memory over minutes of streaming, key presses and reconnects | `app/qt/test --soak 300` |
 
 ## Structure
@@ -86,10 +92,12 @@ ui-core/   ui.h ui.cpp   keys, pages, state -> Screen and messages; no window li
            proto.h       the protocol and the settings' defaults, shared with the service
            test.cpp
 qt/        view.cpp      socket, events, clock, decoding thread, map and spectrum items
+           report.cpp    the report picture
            *.qml         Panel (the screen), Bezel, Scene;  main.cpp;  test.cpp, test, try.sh
 service/   wcamd.cpp     the loop: clients, engine, maps, source ids, sound, captures, clips, health
            camera.*      V4L2 MJPEG, or a drawn scene
-           store.*       settings, captures, clips; safe against power loss
+           player.*      a clip read back, by position
+           store.*       settings, phrases, captures, clips; safe against power loss
 cli/       wcamctl.cpp   keys by name, the socket; render.cpp draws Screen as SVG
 ```
 
@@ -97,6 +105,7 @@ cli/       wcamctl.cpp   keys by name, the socket; render.cpp draws Screen as SV
 modifiers; time from CLOCK_MONOTONIC), `Ui::tick()` some 50 times a second, `Ui::message()` for each
 message and `Ui::disconnected()` when the link goes, send what `Ui::take()` returns, draw
 `Ui::screen()` with `Ui::model()`'s frame and spectrum and `map_image()`. Touch: `stroke`, `type`.
+A view with fonts also calls `Ui::take_still()`, draws it and hands it back with `still_done()`.
 CMake: `-DWCAM_QT=ON` builds the screen (Qt 6.8), `-DWCAM_CLI=OFF` drops `wcamctl` (libpng).
 
 ## Protocol
@@ -117,17 +126,20 @@ Client to service:
 | `click T` | a key went down or up: hold maps, mute |
 | `freeze T` / `unfreeze` | T: when the key went down; 0 or left out: now (also below) |
 | `capture T`, `rec 0/1` | a picture; a clip (5 min at most) |
-| `items`, `show ID` | the list; picture and map of one |
+| `items`, `show ID` | the list; picture and map of one (a clip: opened, standing at its start) |
+| `play ID POS 0/1` | a clip at `POS` seconds, standing or running; `ID` empty: stop. One at a time |
+| `annotate ID NOTE +N` | keep this JPEG as `report.jpg`; refused if the capture's note is no longer `NOTE` |
 | `note ID TEXT`, `delete ID`, `export ID` | |
-| `get ID NAME` | a whole file: `meta`, `picture.jpg`, `map.bin`, `raw.wcr`, `video.mjpeg`, `maps.bin`, `log` |
+| `get ID NAME` | a whole file: `meta`, `picture.jpg`, `report.jpg`, `map.bin`, `raw.wcr`, `video.mjpeg`, `maps.bin`, `audio.pcm`, `log` |
 | `sim batt N`, `sim camera 0/1`, `quit` | only with `--sim` |
 
 Service to client:
 
 | Message | |
 |---|---|
-| `hello 1`, then every `set`, `state`, `sources` | on connecting |
-| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known)` |
+| `hello 1`, then every `set`, `state`, `sources`, `phrases` | on connecting |
+| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used)` |
+| `phrases PHRASE...` | when the file changes; none: the built-in list |
 | `sources ID,UX,UY,DB,FOCUS,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up |
 | `map NUMBER HOST_TIME FROZEN NX NY SPAN_X SPAN_Y THRESHOLD +N` | level map, then sharpened, NX*NY floats each |
 | `spectrum all/beam BIN0_HZ BIN_HZ +N` | dB |
@@ -135,6 +147,9 @@ Service to client:
 | `saved ID`, `msg LEVEL TEXT` | |
 | `items`, `item ID KIND WHEN NOTE`..., `itemsend` | |
 | `preview ID +N`, `previewmap ID NX NY SPAN_X SPAN_Y THRESHOLD +N`, `file ID NAME +N` | |
+| `previewstill ID +N` | with `show` of a picture: its report picture; empty: none yet |
+| `changed ID` | a picture's note changed: its report picture is gone |
+| `playing ID POS LENGTH 0/1` | 10 a second while running, and after `play`; `preview` and `previewmap` of that moment come with it |
 
 **Phone page**: no web server yet. It is meant to be one more client of this socket
 (`sub frames maps`, `capture`, `items`, `get`), passing the JPEGs through and the maps on a
@@ -142,13 +157,20 @@ WebSocket. The socket has no authentication: the web server must do that.
 
 ## Files
 
-`DATA/settings` (`key value` lines), `DATA/next`, `DATA/captures/NNNN/`:
+`DATA/settings` (`key value` lines), `DATA/next`, `DATA/phrases.txt`, `DATA/captures/NNNN/`:
 
 - picture: `meta`, `picture.jpg`, `map.bin` (as a `map` payload), optionally `raw.wcr` (1 s before
-  the press; `../host/README.md` "Formats"). The directory appears whole or not at all.
+  the press; `../host/README.md` "Formats"). The directory appears whole or not at all. Then
+  `report.jpg`, once a screen has drawn it.
 - clip: `meta`, `video.mjpeg` (JPEGs back to back), `maps.bin`, `log` (`frame T OFFSET SIZE`,
-  `map T OFFSET SIZE`, `key T`; T from the start). Appended, synced every second: a cut clip is good
-  to the last second.
+  `map T OFFSET SIZE THRESHOLD`, `audio T OFFSET SIZE`, `key T`; T from the start), and `audio.pcm`
+  (16 bit, 48 kHz, mono) of what was listened to while it recorded, whatever the volume; no
+  listening, no file. Appended, synced every second: a cut clip is good to the last second.
+
+**Phrases**: `phrases.txt` in the data directory (`wcamd --data`), UTF-8, one a line; empty lines
+and lines starting with `#` are skipped. At most 32 phrases of 40 characters, the file 4096 bytes.
+Read again when it changes. No file: the built-in list. A file that breaks a rule or cannot be read:
+the built-in list and an amber caution saying why.
 
 Settings are written 0.5 s after the last change: new file, sync, rename. An engine that stops with
 an error is started again every 2 s.
@@ -156,9 +178,10 @@ an error is started again every 2 s.
 ## Not done
 
 - The screen on the device: EGLFS, its GPU, the touch panel. Its brightness setting (nothing acts on
-  it). An annotated still (picture with map and note burnt in); playing a clip in the gallery.
+  it).
+- Clips: no source markers or levels on playback (not logged); the exported clip needs this software.
 - Battery and temperature: the UART link to the microcontroller, and `halt` from it (`../docs/power.md`
   5). Key backlight level (`../docs/controls-board.md` 4).
 - Web server. Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
 - Never run: a real camera, the array, a sound card, a key board, an ARM CPU. Load on the device unknown.
-- Phrases and scene bands are fixed in `ui.cpp`.
+- Scene bands are fixed in `ui.cpp`.

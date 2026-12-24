@@ -39,6 +39,7 @@ enum class Act {
     source_prev, source_next, narrow, widen, trigger, trigger_full,
     row_up, row_down, change_down, change_up, item_prev, item_next, del, confirm_del, keep,
     leave, export_item, spell, erase, space, done, cancel, wheel_prev, wheel_next, add,
+    play, step_back, step_on, item_ok,
 };
 
 // What a key does on a page, with the hand on the grip the right one (else L and R are exchanged).
@@ -64,6 +65,8 @@ Rect soft_rect(Key k);                       // of L1..B5
 Rect knob_rect(int column);                  // 0 left, 1 right
 // Line i of the list on a page that has one (Screen.rows); the view draws it there, touch() hits it.
 Rect row_rect(Page p, int i);
+// The position bar of a clip in the gallery: a touch on it goes there.
+constexpr Rect CLIP_BAR{PICTURE.x, SPECTRUM.y, PICTURE.w - 190, 18};
 // The camera model: a direction (as the maps have it) to a screen pixel inside PICTURE, and back.
 // The one place for lens and alignment: a placeholder, a pinhole on the array's axis, the camera
 // picture (16:9, whatever its size) stretched over PICTURE. Calibration replaces project/unproject.
@@ -105,6 +108,9 @@ struct Screen {
     std::string entry;               // the note being written
     std::string hints;               // what the grip does
     float range_db = 10, floor_db = -1000, band_lo = 0, band_hi = 0;
+    bool still = false;                  // gallery: the picture is the report picture, not stretched
+    double clip_pos = 0, clip_len = 0;   // len > 0: a clip is open; its position bar
+    std::string clip_time;               // "0:03 / 1:20"
 };
 std::string describe(const Screen& s);       // as text, one item a line
 
@@ -119,6 +125,7 @@ struct Spectrum { float bin0 = 0, bin = 0; std::vector<float> db; };
 struct Item { std::string id, kind, when, note; };
 
 struct Model;
+struct Still;
 // The map of the screen's page as colours, w x h pixels spread over PICTURE: RGBA, not premultiplied,
 // by rows from the top. Empty if the screen shows no map.
 std::vector<uint8_t> map_image(const Screen& s, const Model& m, int w, int h);
@@ -134,11 +141,31 @@ struct Model {
     std::string frame, preview;      // JPEG; `frame` is the one that belongs to `map` by host time
     // count the changes, so that a view decodes and colours only what is new
     unsigned frame_serial = 0, preview_serial = 0, map_serial = 0, preview_map_serial = 0;
+    std::string preview_id, still;   // of the gallery: whose preview it is, and its report picture
+    std::string clip;                // the clip the service has open for playing
+    double clip_pos = 0, clip_len = 0;
+    bool clip_run = false;
+    std::vector<std::string> phrases;    // of the owner's file; empty: the built-in ones
     std::vector<Item> items;
+};
+
+// The report picture of a capture, to be drawn by whoever has a font: the camera picture, over it the
+// map (map_image(screen, model, ..)) and the markers, under it the lines.
+struct Still {
+    std::string id, note;            // the note as drawn: the service refuses the picture if it changed
+    std::string picture;             // JPEG; empty: there was no camera
+    Screen screen;                   // markers (every one with its text), range and floor
+    Model model;                     // the captured map and settings
+    std::vector<std::string> lines;
 };
 
 class Ui {
 public:
+    // A report picture is wanted (a capture was saved or its note changed): fills `s`, once. Draw it
+    // and hand the JPEG back to still_done().
+    bool take_still(Still& s);
+    void still_done(const Still& s, const std::string& jpeg);
+
     void key(Key k, bool down, double t);
     void tick(double t);                             // long press, repeat, time-outs
     void release_all() { held.clear(); }             // the key board went away
@@ -158,6 +185,7 @@ public:
     void stroke(int x0, int y0, int x, int y, bool lifted, double t);
     void type(const std::string& text);              // into the note
     bool typing() const { return page_ == Page::note; }   // a keyboard's letters are text, not keys
+    const std::vector<std::string>& phrases() const;
 
 private:
     struct Down { const Bind* bind; double since, next; bool done; };
@@ -177,6 +205,12 @@ private:
     double lag = 0;
     int behind = 0;                  // frames the picture is held back
     bool dragging = false;
+    bool looking = false;                            // gallery: the range knob has asked for the map itself
+    // report pictures: those waiting, the one whose files are being fetched, what has come of it
+    std::deque<std::string> stills;
+    std::string still_id;
+    std::map<std::string, std::string> still_files;
+    double still_since = 0;
     Text notice;                                     // what has just happened
     double notice_until = 0;
 
@@ -196,6 +230,10 @@ private:
     void show_item();
     void note_add();
     void pick_frame();
+    void want_still(const std::string& id);
+    void fetch_still();
+    const Item* current_item() const;
+    void play(double pos, bool run);
 };
 
 }
