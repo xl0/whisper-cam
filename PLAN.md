@@ -21,7 +21,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 
+- No KiCad work until the new agent framework for it is usable. Everything else goes on.
+
 ## TODO
+
+- [ ] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`
+- [ ] Test and calibration plan, and what the 32-microphone tile must carry: `docs/test-plan.md`
 
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
