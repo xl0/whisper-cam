@@ -1,0 +1,20 @@
+# Code
+
+No design files yet: research stage.
+
+- `docs/CRY8124.md`: published specs of the reference camera, its siblings and peers.
+  `docs/cry8124-array-from-render.csv`: its 208 microphone holes, measured by us off a render
+  in the manual (mm, about 3 %).
+- `docs/datasheets/`: an extract (`<PART>.md`) per part: source URL, sha256 of the PDF, pinout,
+  limits, what the design relies on, what is easy to get wrong, what was not checked.
+- `docs/teardown/`: report on the CRY8124 teardown video.
+- `docs/teardown/img/`, `docs/fcc/img/`: the pictures. Not in git: they are not ours to publish.
+- `docs/microphones.md`: comparison of ultrasonic MEMS microphones, and what to measure on samples.
+- `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
+- `docs/fcc/`: what the FCC photos show of the CRY8120 series and the 64-microphone CRY8024.
+- `docs/prior-art.md`: open builds, algorithms, patents to read, and what we should reuse.
+- `.local/` (not in git): datasheet PDFs in `datasheets/`, the video and all its frames in
+  `teardown/`. PDFs stay out because their redistribution terms vary; the extracts say
+  where to fetch them.
+- `pyproject.toml`: Python environment (`uv sync --group research`). The `research` group
+  has yt-dlp, which needs `--js-runtimes node` here.

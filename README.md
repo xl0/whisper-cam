@@ -1,0 +1,30 @@
+# whisper-cam
+
+An open-hardware, handheld acoustic camera: a microphone array and a video camera, with the
+direction of each sound drawn over the picture. Meant for finding gas and air leaks,
+electrical discharge and noisy machinery, from about 2 to 100 kHz.
+
+**State: research. There is no hardware or firmware yet, and nothing here has been tested.**
+
+The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
+13 cm across. This project is independent and not affiliated with CRYSOUND.
+
+## Documents
+
+| Document | Contents |
+|---|---|
+| [`PLAN.md`](PLAN.md) | Intent, decisions, to-do list |
+| [`docs/CRY8124.md`](docs/CRY8124.md) | Published specifications of the reference, its siblings and its competitors |
+| [`docs/teardown/`](docs/teardown/README.md) | What is inside it, from [The Signal Path's teardown](https://youtu.be/kRz14Y0_JNc) |
+| [`docs/fcc/`](docs/fcc/README.md) | What its FCC filings show, and those of its 64-microphone sibling |
+| [`docs/prior-art.md`](docs/prior-art.md) | Open builds, algorithms, patents to read |
+| [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |
+| [`docs/datasheets/`](docs/datasheets) | An extract per part: limits, what the design relies on, what is easy to get wrong |
+
+Datasheet PDFs, video frames and photographs from filings are not included, because they are
+other people's work. The documents link to the sources. Much of the text was researched and
+written by AI agents: check a figure against its source before relying on it.
+
+## Licence
+
+Not chosen yet.
