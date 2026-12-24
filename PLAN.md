@@ -21,6 +21,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Battery: an 18 V power tool pack (5 cells in series, 15-21 V) in a dock, with a converter to 12 V.
   Many people own one. USB-C runs the camera; it does not charge the pack for now.
+- Worked by physical controls in the first place, as in an aircraft: soft keys round the screen with
+  their labels beside them on the display, knobs, trigger and thumb control on the grip. Touch is an
+  extra.
+- Touch app and screen: Qt 6 with QML, beside a service that owns the engine.
 - The device runs plain Linux with one full-screen touch app, not Android. Reversible: the engine
   (capture and beamforming) is a library with a small interface and does not know about the
   screen, so a move to Android would replace only the app around it.
@@ -81,9 +85,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       and multipliers. Also builds for a Colorlight i5 with the 32-microphone tile: `gateware/`,
       `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
-- [x] Touch app: functions, toolkit, structure, start-up: `docs/app.md`. Proposed: Qt 6 QML beside a
-      service that owns the engine. Waits for the user: the toolkit, a trial in a container (packages
-      listed there), one or two physical keys
+- [x] App: functions, toolkit, structure, start-up: `docs/app.md`
+- [ ] Controls: `docs/app.md` "Controls", the key board in `docs/controls-board.md`
+- [ ] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
+- [ ] App's screen in Qt 6: needs a place to install Qt; podman does not run in the agent's sandbox
 - [ ] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception
 - [ ] Requirements of the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
