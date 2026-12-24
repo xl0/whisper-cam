@@ -52,8 +52,9 @@ struct Svg {
     }
 };
 
-// The map over the picture, at a quarter of its size.
-std::string overlay(const Screen& s, const Model& m) {
+}
+
+std::string map_png(const Screen& s, const Model& m) {
     constexpr int W = PICTURE.w / 4, H = PICTURE.h / 4;
     const std::vector<uint8_t> rgba = map_image(s, m, W, H);
     if (rgba.empty()) return "";
@@ -70,8 +71,6 @@ std::string overlay(const Screen& s, const Model& m) {
     return out;
 }
 
-}
-
 std::string render(const Screen& s, const Model& m) {
     Svg v;
     v.o = "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1280\" height=\"800\" viewBox=\"0 0 1280 800\" "
@@ -84,7 +83,7 @@ std::string render(const Screen& s, const Model& m) {
         v.rect(PICTURE, "#20262c");
         if (s.blank.empty()) v.image(PICTURE, "jpeg", jpeg);
         else v.text(PICTURE.x + PICTURE.w / 2, PICTURE.y + 30, s.blank, 20, DIM, "middle");
-        const std::string map = overlay(s, m);
+        const std::string map = map_png(s, m);
         if (!map.empty()) v.image(PICTURE, "png", map);
     }
     for (const auto& k : s.markers) {
@@ -123,6 +122,17 @@ std::string render(const Screen& s, const Model& m) {
         for (int f = 20; f <= 80; f += 20)
             v.text(x_of(f * 1000.f), SPECTRUM.y + SPECTRUM.h - 3, std::to_string(f) + " kHz", 13, DIM, "middle");
         v.text(SPECTRUM.x + SPECTRUM.w - 6, SPECTRUM.y + 16, s.spectrum_of, 13, DIM, "end");
+    }
+
+    for (size_t i = 0; i < s.codes.size(); i++) {            // the phone page's QR codes
+        const QrPanel& c = s.codes[i];
+        const Rect box = CODE_BOX[i];
+        const float middle = box.x + box.w / 2.f;
+        v.text(middle, box.y - 8.f, c.title, 22, WHITE, "middle", true);
+        v.rect(c.light, "#ffffff", "shape-rendering=\"crispEdges\"");
+        for (const Rect& r : c.dark) v.rect(r, "#000000", "shape-rendering=\"crispEdges\"");
+        for (size_t j = 0; j < c.lines.size(); j++)
+            v.text(middle, box.y + box.h + 32.f + 34 * float(j), c.lines[j], 28, WHITE, "middle", true);
     }
 
     // setup, gallery, note

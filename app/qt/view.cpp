@@ -64,7 +64,17 @@ QVariantMap convert(const Screen& s) {
         rows << r;
     }
     for (const auto& x : s.list) list << str(x);
-    return {{"page", page_name(s.page)}, {"soft", soft}, {"knob", knob}, {"status", texts(s.status)},
+    QVariantList codes;
+    for (size_t i = 0; i < s.codes.size(); i++) {
+        const QrPanel& c = s.codes[i];
+        QVariantList dark;
+        for (const auto& r : c.dark) dark << rect(r);
+        QStringList lines;
+        for (const auto& x : c.lines) lines << str(x);
+        codes << QVariantMap{{"title", str(c.title)}, {"box", rect(CODE_BOX[i])}, {"light", rect(c.light)},
+                             {"dark", dark}, {"lines", lines}};
+    }
+    return {{"codes", codes}, {"page", page_name(s.page)}, {"soft", soft}, {"knob", knob}, {"status", texts(s.status)},
             {"alerts", texts(s.alerts)}, {"markers", markers}, {"list", list}, {"rows", rows},
             {"title", str(s.title)}, {"entry", str(s.entry)}, {"hints", str(s.hints)},
             {"picture", s.picture}, {"spectrum", s.spectrum}, {"blank", str(s.blank)},

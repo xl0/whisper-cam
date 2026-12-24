@@ -67,6 +67,9 @@ Rect knob_rect(int column);                  // 0 left, 1 right
 Rect row_rect(Page p, int i);
 // The position bar of a clip in the gallery: a touch on it goes there.
 constexpr Rect CLIP_BAR{PICTURE.x, SPECTRUM.y, PICTURE.w - 190, 18};
+// Where SETUP draws the two QR codes of the phone page: each with its quiet zone, a title over it and
+// lines of text under it.
+constexpr Rect CODE_BOX[2] = {{230, 144, 330, 330}, {720, 144, 330, 330}};
 // The camera model: a direction (as the maps have it) to a screen pixel inside PICTURE, and back.
 // The one place for lens and alignment: a placeholder, a pinhole on the array's axis, the camera
 // picture (16:9, whatever its size) stretched over PICTURE. Calibration replaces project/unproject.
@@ -90,6 +93,13 @@ struct Marker {
     bool in = true;                      // false: the direction is outside the picture
 };
 struct Row { std::string text, value; bool cursor = false; };
+// A QR code on the screen, in screen pixels: a white square with black rectangles on it.
+struct QrPanel {
+    std::string title;
+    Rect light{};
+    std::vector<Rect> dark;
+    std::vector<std::string> lines;      // what the code says, to be typed by hand
+};
 
 // Everything to show, apart from the camera picture, the map and the spectrum (see Model).
 struct Screen {
@@ -105,6 +115,7 @@ struct Screen {
     std::vector<std::string> list;   // of sources, beside the picture
     std::string title;
     std::vector<Row> rows;           // setup, gallery, note
+    std::vector<QrPanel> codes;      // setup, on PHONE ACCESS while it is on: join, open the page
     std::string entry;               // the note being written
     std::string hints;               // what the grip does
     float range_db = 10, floor_db = -1000, band_lo = 0, band_hi = 0;
@@ -130,6 +141,9 @@ struct Still;
 // by rows from the top. Empty if the screen shows no map.
 std::vector<uint8_t> map_image(const Screen& s, const Model& m, int w, int h);
 
+// The camera's own Wi-Fi and the page on it, while phone access is on; else all empty.
+struct Phone { std::string ssid, password, page; };
+
 // What the service has told us.
 struct Model {
     std::map<std::string, std::string> settings = default_settings();
@@ -148,6 +162,7 @@ struct Model {
     std::vector<Source> clip_sources;    // of the moment played; the selected id first in the message
     int clip_selected = 0;
     std::vector<std::string> phrases;    // of the owner's file; empty: the built-in ones
+    Phone phone;
     std::vector<Item> items;
 };
 

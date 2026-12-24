@@ -33,6 +33,9 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   service, draws a capture's report picture (it has the fonts) and hands it over to be stored; the
   service runs `wcam-ui` without a screen to turn an exported clip into a video, for the same reason.
   `cli/`: drives the service by key names and draws the screen as SVG.
+  `web/`: `wcam-web`, the phone page, a client of the service with its own small HTTP server. It runs
+  `ui-core` as the screen does and sends the result; the page's script only draws, it knows no colours
+  of levels and no geometry. `web/hotspot.sh` has never run on a real Wi-Fi.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
 - `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.

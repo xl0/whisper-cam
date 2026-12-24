@@ -14,8 +14,8 @@
 
 namespace fs = std::filesystem;
 
-static void write_synced(const std::string& path, const std::string& data) {
-    const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+static void write_synced(const std::string& path, const std::string& data, int mode = 0644) {
+    const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, mode);
     bool ok = fd >= 0;
     for (size_t at = 0; ok && at < data.size();) {
         const ssize_t n = write(fd, data.data() + at, data.size() - at);
@@ -26,8 +26,8 @@ static void write_synced(const std::string& path, const std::string& data) {
     if (fd >= 0) close(fd);
     if (!ok) throw std::runtime_error("cannot write " + path);
 }
-void write_file(const std::string& path, const std::string& data) {
-    write_synced(path + ".tmp", data);
+void write_file(const std::string& path, const std::string& data, int mode) {
+    write_synced(path + ".tmp", data, mode);
     fs::rename(path + ".tmp", path);
     sync_path(fs::path(path).parent_path().string());
 }
@@ -54,7 +54,7 @@ static std::string lines(const Pairs& p) {
     for (const auto& [k, v] : p) s += encode({k, v});
     return s;
 }
-void write_pairs(const std::string& path, const Pairs& p) { write_file(path, lines(p)); }
+void write_pairs(const std::string& path, const Pairs& p, int mode) { write_file(path, lines(p), mode); }
 
 static bool utf8(const std::string& s) {
     for (size_t i = 0; i < s.size();) {
@@ -151,13 +151,16 @@ std::string Store::new_clip(const Pairs& meta) {
     return id;
 }
 bool Store::has(const std::string& id) const { return is_id(id) && fs::exists(path(id) + "/meta"); }
-std::vector<std::string> Store::ids() const {
+std::vector<std::string> capture_ids(const std::string& dir) {
     std::vector<std::string> v;
-    for (const auto& e : fs::directory_iterator(dir + "/captures"))
-        if (has(e.path().filename().string())) v.push_back(e.path().filename().string());
+    for (const auto& e : fs::directory_iterator(dir + "/captures")) {
+        const std::string name = e.path().filename().string();
+        if (is_id(name) && fs::exists(e.path() / "meta")) v.push_back(name);
+    }
     std::sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return std::stoi(a) < std::stoi(b); });
     return v;
 }
+std::vector<std::string> Store::ids() const { return capture_ids(dir); }
 void Store::erase(const std::string& id) {
     if (!has(id)) return;
     fs::remove_all(path(id));

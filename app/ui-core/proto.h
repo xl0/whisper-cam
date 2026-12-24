@@ -98,6 +98,7 @@ inline const std::map<std::string, std::string>& default_settings() {
         {"raw", "off"},         // raw audio with a capture
         {"check", "off"},       // microphone self-check
         {"bright", "80"},       // screen, %
+        {"phone", "off"},       // the hotspot and the page on it; off after every start
     };
     return d;
 }

@@ -11,8 +11,8 @@ using Pairs = std::map<std::string, std::string>;
 
 // "key value" lines. A missing file reads as empty.
 Pairs read_pairs(const std::string& path);
-void write_pairs(const std::string& path, const Pairs& p);          // throws
-void write_file(const std::string& path, const std::string& data);  // whole or not at all; throws
+void write_pairs(const std::string& path, const Pairs& p, int mode = 0644);          // throws
+void write_file(const std::string& path, const std::string& data, int mode = 0644);  // whole or not at all; throws
 std::string read_file(const std::string& path, size_t most = SIZE_MAX);
 
 // The owner's note phrases, DIR/phrases.txt: UTF-8, one a line; empty lines and lines from # are not
@@ -33,14 +33,23 @@ void sync_path(const std::string& path);          // a file's data, or a directo
 std::string export_tmp(const std::string& capture, const std::string& to);
 std::string export_place(const std::string& capture, const std::string& tmp, const std::string& to);   // throws
 
-// DIR/settings, DIR/phrases.txt and DIR/captures/NNNN/: meta, and picture.jpg + map.bin (+ raw.wcr,
-// report.jpg) for a picture, video.mjpeg + maps.bin + log (+ audio.pcm) for a clip.
+// The files a capture can have: what a client may ask for by name.
+constexpr const char* CAPTURE_FILES[] = {"meta",     "picture.jpg", "report.jpg", "map.bin", "raw.wcr",
+                                         "video.mjpeg", "maps.bin",    "audio.pcm",  "log"};
+// The captures in a data directory, oldest first. Reads only.
+std::vector<std::string> capture_ids(const std::string& dir);
+
+// DIR/settings, DIR/phrases.txt, DIR/phone and DIR/captures/NNNN/: meta, and picture.jpg + map.bin
+// (+ raw.wcr, report.jpg) for a picture, video.mjpeg + maps.bin + log (+ audio.pcm) for a clip.
 class Store {
 public:
     explicit Store(const std::string& dir);                  // makes it; drops what was half written
     Pairs settings() const { return read_pairs(dir + "/settings"); }
     void settings(const Pairs& p) const { write_pairs(dir + "/settings", p); }
     std::string phrases_path() const { return dir + "/phrases.txt"; }
+    // "ssid" and "password" of the camera's Wi-Fi; readable by the owner alone.
+    Pairs phone() const { return read_pairs(dir + "/phone"); }
+    void phone(const Pairs& p) const { write_pairs(dir + "/phone", p, 0600); }
 
     // Both add "uid" to the meta: what tells this capture from any other, of any camera.
     // A new picture appears complete or not at all. files: name -> content. Returns the id.

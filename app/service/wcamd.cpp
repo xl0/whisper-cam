@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // wcamd: the one owner of the engine, the camera and the files. Clients (the screen, the command
-// line, later the web server) speak the protocol of ../ui-core/proto.h over a Unix socket; see
+// line, the web server) speak the protocol of ../ui-core/proto.h over a Unix socket; see
 // ../README.md. One thread: the engine has its own.
 #include <SDL.h>
 #include <fcntl.h>
@@ -8,6 +8,7 @@
 #include <signal.h>
 #include <termios.h>
 #include <sys/prctl.h>
+#include <sys/random.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -43,6 +44,9 @@ static const char* USAGE = R"(wcamd [options]
   --mcu PATH       serial port of the power microcontroller (../firmware/power): battery and halt
   --on-halt CMD    run by the shell when it asks to shut down, after the files are finished
                    (default: only say so in the log)
+  --hotspot CMD    run by the shell as CMD on|off, with WCAM_SSID and WCAM_PASSWORD, when phone access
+                   is switched (default: nothing is run, no network is touched)
+  --page URL       the phone page's address, as the screen shows it (http://10.42.0.1:8080/)
   --history S      seconds of the past kept for freeze and pre-trigger (5; 100 MB/s at 208 mics)
   --no-audio       listening makes no sound
   --sim            accept the "sim" and "quit" messages (tests)
@@ -69,6 +73,7 @@ double now_s() { return std::chrono::duration<double>(std::chrono::steady_clock:
 
 struct Options {
     std::string socket, data = "wcam-data", export_dir, link, exporter = "wcam-ui", camera = "sim", mcu, on_halt;
+    std::string hotspot, page = "http://10.42.0.1:8080/";
     Config engine;
     bool audio = true, sim = false;
 };
@@ -103,6 +108,7 @@ public:
         settings = default_settings();
         for (const auto& [k, v] : store.settings())
             if (settings.count(k)) settings[k] = v;
+        settings["phone"] = "off";          // nobody is let in until asked again; the command is run "off"
         camera = open_camera(o.camera);
         start_engine();
         load_phrases();
@@ -124,6 +130,11 @@ public:
     ~Service() {
         stop_export();
         stop_clip();
+        settings["phone"] = "off";                  // the Wi-Fi does not outlive us
+        for (int i = 0; i < 1000 && !opt.hotspot.empty() && (hotspot_pid > 0 || hotspot_asked != 0); i++) {
+            watch_hotspot();
+            usleep(10000);
+        }
         if (saver.valid()) saver.wait();
         flush_settings();
         for (auto& c : clients) close(c.fd);
@@ -140,6 +151,7 @@ public:
             take_audio();
             play_on(now);
             watch_export();
+            watch_hotspot();
             finish_raw();
             read_mcu(now);
             halt_when_saved(now);
@@ -231,6 +243,68 @@ private:
     double halt_since = 0;                 // 0: not asked to
     bool halted = false;                   // the command has been run
     pid_t halter = -1;
+
+    // the camera's Wi-Fi: what the command was last run with (-1: not yet), and while it runs
+    int hotspot_asked = -1;
+    pid_t hotspot_pid = -1;
+    Pairs credentials;                     // "ssid", "password"
+
+    // --- phone access ---
+    Msg phone_msg() const {
+        if (settings.at("phone") != "on") return {"phone"};
+        return {"phone", credentials.at("ssid"), credentials.at("password"), opt.page};
+    }
+    // Made once and kept, so that a phone remembers the network.
+    void make_credentials() {
+        credentials = store.phone();
+        if (!credentials["ssid"].empty() && !credentials["password"].empty()) return;
+        // 32 characters that are not taken for one another: 5 bits each
+        const char* const letters = "abcdefghijkmnpqrstuvwxyz23456789";
+        uint8_t random[20];
+        if (getrandom(random, sizeof random, 0) != sizeof random) throw std::runtime_error("no random numbers");
+        std::string s;
+        for (uint8_t r : random) s += letters[r & 31];
+        credentials = {{"ssid", "wcam-" + s.substr(16)},
+                       {"password", s.substr(0, 4) + "-" + s.substr(4, 4) + "-" + s.substr(8, 4) + "-" + s.substr(12, 4)}};
+        store.phone(credentials);
+    }
+    // Runs the command until it was last run with what the setting says; one at a time.
+    void watch_hotspot() {
+        if (opt.hotspot.empty()) return;
+        const int want = settings.at("phone") == "on";
+        if (hotspot_pid > 0) {
+            int status = 0;
+            if (waitpid(hotspot_pid, &status, WNOHANG) != hotspot_pid) return;
+            hotspot_pid = -1;
+            if (WIFEXITED(status) && !WEXITSTATUS(status)) return;
+            fprintf(stderr, "wcamd: the hotspot command failed: %s %s\n", opt.hotspot.c_str(), hotspot_asked ? "on" : "off");
+            tell("warning", hotspot_asked ? "PHONE ACCESS FAILED" : "PHONE ACCESS NOT SWITCHED OFF");
+            if (hotspot_asked && want) {                 // say that it is off; then make sure of it
+                settings["phone"] = "off";
+                broadcast({"set", "phone", "off"});
+                broadcast(phone_msg());
+            }
+            return;
+        }
+        if (want == hotspot_asked) return;
+        hotspot_asked = want;
+        // the password in the environment, not among the arguments that anyone may list
+        std::vector<std::string> env;
+        for (char** e = environ; *e; e++) env.push_back(*e);
+        if (want) env.push_back("WCAM_SSID=" + credentials.at("ssid")), env.push_back("WCAM_PASSWORD=" + credentials.at("password"));
+        std::vector<char*> envp;
+        for (auto& e : env) envp.push_back(e.data());
+        envp.push_back(nullptr);
+        const std::string script = opt.hotspot + " \"$0\"";
+        const char* command = script.c_str();
+        hotspot_pid = fork();
+        if (hotspot_pid == 0) {                          // only system calls until exec
+            close_range(3, ~0u, 0);
+            execle("/bin/sh", "sh", "-c", command, want ? "on" : "off", static_cast<char*>(nullptr), envp.data());
+            _exit(127);
+        }
+        if (hotspot_pid < 0) fprintf(stderr, "wcamd: cannot run the hotspot command\n"), hotspot_asked = -1;
+    }
 
     // --- power ---
     void open_mcu(const std::string& path) {
@@ -763,7 +837,9 @@ private:
     // Not told back to its author: a turning knob would be set back by its own echo.
     void set(const std::string& k, const std::string& v, const Client& from) {
         if (!settings.count(k) || settings[k] == v) return;
+        if (k == "phone" && v != "on" && v != "off") return;
         const std::string old = settings[k];
+        if (k == "phone" && v == "on") make_credentials();        // may throw: then it stays off
         settings[k] = v;
         if (clip && (k == "band_lo" || k == "band_hi" || k == "focus" || k == "range" || k == "floor"))
             clip->line("set " + fmt_time(now_s() - clip->start()) + " " + k + " " + v);
@@ -780,6 +856,7 @@ private:
         settings_due = now_s() + 0.5;            // a turning knob does not wear the flash
         for (auto& c : clients)
             if (&c != &from) c.out += encode({"set", k, v});
+        if (k == "phone") broadcast(phone_msg());                 // the author too: what the codes say
     }
     void flush_settings() {
         if (!settings_due) return;
@@ -973,6 +1050,7 @@ private:
             c.out += encode(state_msg(now_s()));
             c.out += encode(sources_msg());
             c.out += encode(phrases_msg());
+            c.out += encode(phone_msg());
         }
     }
     void handle(Client& c, const Msg& m) {
@@ -1034,8 +1112,7 @@ private:
                 }
             } else if (v == "get" && store.has(m.str(1))) {      // a whole file, for downloads
                 const std::string name = m.str(2);
-                for (const char* known : {"meta", "picture.jpg", "report.jpg", "map.bin", "raw.wcr", "video.mjpeg",
-                                          "maps.bin", "audio.pcm", "log"})
+                for (const char* known : CAPTURE_FILES)
                     if (name == known) {
                         Msg f{"file", m.str(1), name};
                         f.blob = read_file(store.path(m.str(1)) + "/" + name);
@@ -1080,6 +1157,8 @@ Options parse(int argc, char** argv) {
         else if (a == "--camera") o.camera = value();
         else if (a == "--mcu") o.mcu = value();
         else if (a == "--on-halt") o.on_halt = value();
+        else if (a == "--hotspot") o.hotspot = value();
+        else if (a == "--page") o.page = value();
         else if (a == "--history") o.engine.settings.history = std::stof(value());
         else if (a == "--threads") o.engine.settings.threads = std::stoi(value());
         else if (a == "--device") o.engine.settings.device = value();

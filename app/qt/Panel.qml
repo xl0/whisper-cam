@@ -203,6 +203,50 @@ Rectangle {
         color: root.cyan
         font.pixelSize: 32
     }
+    // the phone page's QR codes, at whole pixels: no smoothing
+    Repeater {
+        model: root.s.codes.length
+        delegate: Item {
+            id: code
+            required property int index
+            readonly property var c: root.s.codes[index]
+                || ({ title: "", box: { x: 0, y: 0, w: 0, h: 0 }, light: { x: 0, y: 0, w: 0, h: 0 }, dark: [], lines: [] })
+
+            T {
+                x: code.c.box.x + (code.c.box.w - width) / 2
+                y: code.c.box.y - 30
+                text: code.c.title
+                font { pixelSize: 22; bold: true }
+            }
+            Rectangle { x: code.c.light.x; y: code.c.light.y; width: code.c.light.w; height: code.c.light.h; color: "white" }
+            Repeater {
+                model: code.c.dark
+                delegate: Rectangle {
+                    required property var modelData
+                    x: modelData.x; y: modelData.y; width: modelData.w; height: modelData.h
+                    color: "black"
+                }
+            }
+            Column {
+                x: code.c.box.x - 40
+                width: code.c.box.w + 80
+                y: code.c.box.y + code.c.box.h + 6
+                spacing: 0
+                Repeater {
+                    model: code.c.lines
+                    delegate: T {
+                        required property string modelData
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData
+                        fontSizeMode: Text.HorizontalFit
+                        font { pixelSize: 28; bold: true }
+                    }
+                }
+            }
+        }
+    }
+
     Repeater {
         model: root.s.rows.length
         delegate: Item {

@@ -10,8 +10,8 @@ screen exist and run on a PC (`../app/`). Tags: [S:x] sourced
    video frames to the scene [S:qvb], touch and scrolling are mature, it tests without a screen, and
    it runs on Android. Score 83 of 100.
 2. **Alternative: a web page in a kiosk browser** (75): one UI for screen and phone; worse video path.
-3. **Two processes**: a service (engine, camera, recording, audio, web server; no Qt) and the UI, one
-   of its two clients; phones are the other. A UI crash then does not lose a recording.
+3. **Separate processes**: a service (engine, camera, recording, audio; no Qt) and its clients, the
+   UI and the web server for phones. A crash of either does not lose a recording.
 4. **The engine has what the app needs** (sound of a direction, host time on maps, a ring of the
    past, saving while receiving) except level calibration in dB SPL. Listening costs about 11 % of a
    laptop core with 128 microphones, the ring 0.6 GB for 10 s.
@@ -49,7 +49,7 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 | Battery, temperature, shutdown | none | done with the MCU simulated (`power.md` 5, `../firmware/power/`): files are finished before the power goes |
 | Self-check, bad channels | `check`, `agreement`, `Status.bad` | bad count shown; no guided screen or history |
 | Health line | `lost`, `skipped`, `error` | done; engine restarted after an error |
-| Phone page: view, capture, download | none | the socket protocol only, no web server |
+| Phone page: view, capture, download | none | done, on a PC with a headless Chrome; no real phone, and the hotspot script never ran |
 
 The engine reads a calibration CSV at start; air-jet self-calibration and absolute level come later.
 
@@ -137,7 +137,7 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 
 | Level | Texts |
 |---|---|
-| Warning (red) | no service; engine stopped; no sound (and why: no link, a slow link, no data from the array); battery 5 %; storage full |
+| Warning (red) | no service; engine stopped; no sound (and why: no link, a slow link, no data from the array); battery 5 %; storage full; phone access failed, or not switched off |
 | Caution (amber) | battery 15 %; storage low; no camera; sound data lost; N microphones off; settings not saved; phrase file not used (and why); nothing to freeze or capture yet |
 | Advisory (cyan) | saved N; possible reflection; source out of view |
 
@@ -194,6 +194,7 @@ below; in the note, the text and the wheel.
 | Change the range | 0 presses | turn KR |
 | Delete | 3 from Live | GALLERY, DELETE, YES |
 | Back to the live picture from anywhere | 1 | B3 or trigger |
+| Show it on a phone | 3 | SETUP, stick held down to PHONE ACCESS, stick right; scan the two codes |
 
 ### Left-handed, touch, text
 
@@ -202,7 +203,7 @@ below; in the note, the text and the wheel.
   and the bottom row stay.
 - **Touch is an extra**, and each use has keys: tap a marker (stick left, right); drag on the
   spectrum (band knob, NARROW, WIDEN, SCENE); tap a label (its key); tap a line of a list, which in
-  a note adds that phrase or letter. A phone or a USB keyboard can type notes too.
+  a note adds that phrase or letter. A USB keyboard can type notes too.
 - **Text**: a list of phrases, and a wheel of letters and digits, turned by knob or stick. Free
   text this way is slow (about 2-6 steps a letter [E]): meant for a tag number. The phrases are the
   owner's: a text file on the camera, nine built in without one (`../app/README.md` "Files").
@@ -274,7 +275,7 @@ Qt stays first in 99 % of 20,000 runs with each weight varied by +-50 % [C]; my 
 array (GbE), camera (USB), MCU (UART) --> wcamd: engine, V4L2, recorder, sound out, files
 key board (USB HID) --> wcam-ui: Qt view over ui-core
 wcamd <-- Unix socket: keys' commands / state, maps, spectra, camera JPEG --> wcam-ui, wcamctl
-wcamd <-- the same, through a web server --> phone browser
+wcamd <-- the same socket --> wcam-web <-- HTTP on the camera's Wi-Fi --> phone browser
 ```
 
 - **One owner** for camera, engine and files. UI and web send the same commands. On Android the service
@@ -292,15 +293,17 @@ wcamd <-- the same, through a web server --> phone browser
   UI miss frames; how Turnip and this GPU preempt is not known. Test first; split the work if needed.
 - **Recordings** are made by the service: camera JPEGs as they come (about 4.5 MB/s, 1.3 GB for 5 min
   [E]) plus a log of maps and the listened sound. The annotated still is drawn by the UI, which has the
-  fonts, and stored by the service: one drawing for gallery, export and, later, the phone. A clip's
+  fonts, and stored by the service: one drawing for gallery, export and the phone. A clip's
   video is drawn the same way, on export, by a process of its own that the service runs.
 
-**Phone page.** The service serves it on the camera's own hotspot (Wi-Fi driver out of tree today
-[S:host]).
+**Phone page.** `wcam-web` serves it on the camera's own hotspot (Wi-Fi driver out of tree today
+[S:host]), off until switched on at SETUP, which shows QR codes to join and to open it: a web page,
+no app, and no joining of other networks. Live picture with map and sources, capture, the captures
+and their files. How, and what protects it: `../app/README.md`.
 
 | Way | Camera CPU | Bandwidth, delay [E] | Verdict |
 |---|---|---|---|
-| MJPEG passed through at 10 fps, maps on a WebSocket, drawn by the page | about none | 12 Mbit/s a phone, 0.2-0.5 s | **version 1** |
+| MJPEG passed through at 10 fps at most, the map coloured on the camera, the page asking for each view | little [E] | 12 Mbit/s a phone, 0.2-0.5 s | **version 1** |
 | WebRTC, H.264 from the chip's encoder, maps on a data channel | decode, convert, control | 2-6 Mbit/s, under 0.3 s | later, if needed |
 | H.264 from the USB camera itself | about none | low; second stream not checked | check on the camera |
 
@@ -308,7 +311,7 @@ wcamd <-- the same, through a web server --> phone browser
 `qcom,sc7280-venus` and registers an encoder with H.264 and HEVC [S:iris]; `venus` leaves this chip to
 it when both are built [S:venus]; arm64 defconfig builds both; the Q6A enables the node [S:dts]. The
 test reports found for iris on this chip are of decoding [S:irisml]: **encode is a board test.**
-Signed firmware needed. Libraries: civetweb (MIT); libdatachannel (MPL-2.0) for WebRTC [S:gh].
+Signed firmware needed. For WebRTC: libdatachannel (MPL-2.0) [S:gh].
 
 ## 4. Boot, pulled battery, updates
 

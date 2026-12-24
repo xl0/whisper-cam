@@ -2,7 +2,7 @@
 # The camera's app
 
 The logic of the controls, the service that owns engine, camera and files, the screen (Qt 6 QML, a
-thin layer over `ui-core`) and a client that stands in for it. What the controls do:
+thin layer over `ui-core`), a client that stands in for it and the phone page. What the controls do:
 [`../docs/app.md`](../docs/app.md) "Controls". MIT licence.
 
 ![live screen, made-up content](mockup.svg)
@@ -75,13 +75,80 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
   FFmpeg backend for video, and Debian's FFmpeg is built as **GPL**: before shipping an image,
   build FFmpeg as LGPL or meet the GPL for it.
 
+## The phone page: `wcam-web`
+
+SETUP, PHONE ACCESS (the last row) switches the camera's own Wi-Fi on; SETUP then shows a QR code to
+join it and one to open the page. The page: the live picture with the map and the numbered sources,
+the status bar and alerts, CAPTURE, and the captures with their files to download.
+
+Try it on a PC, in a desktop browser (after the first two commands of "Build and run"):
+
+```
+/tmp/wcam-app/wcamd --file /tmp/two.wcr --mics 128 --data /tmp/wcam-data --sim \
+    --page http://127.0.0.1:8080/ &
+/tmp/wcam-app/wcam-web --data /tmp/wcam-data --listen 127.0.0.1:8080 &
+/tmp/wcam-app/wcamctl send:set,phone,on          # then open http://127.0.0.1:8080/
+```
+
+No screen runs here, so captures have no report picture. `wcamd` without `--hotspot` runs nothing
+and touches no network.
+
+On the device (**never run**): `wcamd --hotspot app/web/hotspot.sh` (NetworkManager: one tool for
+access point, DHCP and address; the user needs the right to manage connections) and
+`wcam-web --data DIR` as a service of its own, listening on 10.42.0.1:8080 (`wcamd --page` says the
+same). `hotspot.sh` has been run only against a stand-in `nmcli`.
+
+- **One more client of the socket**, a process of its own: its fault does not stop recording. It
+  runs `ui::Ui` as the screen does, so picture and map are matched in time, coloured (`map_image`),
+  marked and worded by the same code; the page only draws. It does not know which source was chosen
+  on the camera: all are marked alike, and "possible reflection" and "out of view" speak of the one
+  it would take by itself (the loudest in view). OVERLAY on the camera applies to the phone too.
+- **Live view**: the page asks, `wcam-web` answers when there is something new, 10 times a second at
+  most, with the camera's JPEG as it came, the map as PNG and the words. One request at a time: a slow
+  phone gets fewer views, always the newest, and costs one view of memory. No WebSocket: nothing to
+  frame or parse, and no queue to manage. A round trip per view: over a slow link, under 10 a second.
+- **Captures** are read from the data directory, not through the socket: `get` there reads a whole
+  file into `wcamd`, and a raw file or a video is hundreds of MB. A clip has its raw files only; its
+  video is made by EXPORT on the camera.
+- The page's files (`web/index.html`, `page.js`, `page.css`) are built into the binary; nothing is
+  loaded from elsewhere.
+
+**Protection.**
+
+- Off until switched on at SETUP, and off after every start of `wcamd`, which runs the hotspot
+  command "off" then, and when it ends with phone access on. Killed outright, it leaves the hotspot
+  up until it starts again.
+- WPA2 with a password of 16 random characters from 32 (80 bits), made on the camera, kept in
+  `DATA/phone` (mode 0600; delete it for a new one) and shown on SETUP.
+- `wcam-web` listens on the one address it is given, and only while phone access is on; while
+  `wcamd` is gone it stays as it last was, files still served. It refuses a
+  `Host` or `Origin` that is not that address (DNS rebinding, other pages in the phone's browser).
+- It can take a picture (one a second) and read the captures' files by their fixed names. No delete,
+  no settings, no path from a request.
+- At most 48 connections, 12 from one address; a request within 10 s and 8 KB, without a body; an
+  answer nobody takes is given up after 20 s.
+
+**Not protected.**
+
+- It is plain HTTP inside the Wi-Fi's encryption. Whoever has the password (or has seen SETUP) can
+  watch, take pictures until the storage is full, and download every capture, listened sound and raw
+  audio among them. With WPA2's shared password they can also read the other phones' traffic, or put
+  up a network and page of their own under the same name.
+- Four devices at 12 connections each can shut others out.
+- Phones on the hotspot reach whatever else on the camera listens on all addresses (SSH), and
+  NetworkManager's `shared` mode forwards between the hotspot and the other interfaces: the device's
+  firewall has to see to both.
+- The socket has no roles: `wcam-web` could delete and set, if it were taken over. It needs to read
+  the data directory only; confine it so (systemd).
+
 ## Test
 
 | What | How |
 |---|---|
 | Controls: pages reachable and left, no live key without a label, trigger, long press, repeat, two keys, alerts | `/tmp/wcam-app/ui_test` |
 | End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked. The protocol itself: phrase files, report pictures, playing, cut and old clips (sound goes to a file), the export's progress, stop and failures (with a stand-in exporter) | `python3 app/test_e2e.py /tmp/wcam-app` (about 1 min, Vulkan; `--keep DIR` to look at the files and screenshots) |
-| Both | `ctest --test-dir /tmp/wcam-app` |
+| Phone page: a headless Chrome at a phone's size, upright and sideways, on two leaks: rings and hot spot at the leaks, the map and marks against the screen's own drawing, the time match (stand-in service), the QR codes read by libzbar, capture, download byte for byte, the camera lost and back. A sanitized `wcam-web` under garbage, wrong names, many, slow and deaf clients, `wcamd`'s screen client timed meanwhile | `python3 app/test_web.py /tmp/wcam-app` (about 1 min, Vulkan, Chrome, PIL, libzbar; `--keep DIR` for screenshots) |
+| All three | `ctest --test-dir /tmp/wcam-app` |
 | Screen, headless, against a fake service: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU. Beside it: the report picture's pixels, playing a clip, the phrase file, the real exporter (full drive, no drive, killed) with its video read by ffprobe, ffmpeg and GStreamer (needed on the PC, with numpy) | `app/qt/test` (builds in the Qt tree; about 40 s); screenshots in `.local/qt/build/ui-test/` |
 | Screen against a real `wcamd` on two leaks | `app/qt/test /tmp/wcam-app` |
 | ... memory over minutes of streaming, key presses and reconnects | `app/qt/test --soak 300` |
@@ -90,6 +157,7 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
 
 ```
 ui-core/   ui.h ui.cpp   keys, pages, state -> Screen and messages; no window library, no clock
+           qr.*          the QR codes of SETUP
            proto.h       the protocol and the settings' defaults, shared with the service
            test.cpp
 qt/        view.cpp      socket, events, clock, decoding thread, map and spectrum items
@@ -101,6 +169,7 @@ service/   wcamd.cpp     the loop: clients, engine, maps, source ids, sound, cap
            player.*      a clip read back, by position
            store.*       settings, phrases, captures, clips; safe against power loss
 cli/       wcamctl.cpp   keys by name, the socket; render.cpp draws Screen as SVG
+web/       wcam-web.cpp  the socket, ui-core and HTTP; index.html, page.*: the page; hotspot.sh
 ```
 
 **A view** links `ui_core`: `Ui::key()` for each key event (`key_from_code` of the evdev code and
@@ -108,7 +177,8 @@ modifiers; time from CLOCK_MONOTONIC), `Ui::tick()` some 50 times a second, `Ui:
 message and `Ui::disconnected()` when the link goes, send what `Ui::take()` returns, draw
 `Ui::screen()` with `Ui::model()`'s frame and spectrum and `map_image()`. Touch: `stroke`, `type`.
 A view with fonts also calls `Ui::take_still()`, draws it and hands it back with `still_done()`.
-CMake: `-DWCAM_QT=ON` builds the screen (Qt 6.8), `-DWCAM_CLI=OFF` drops `wcamctl` (libpng).
+CMake: `-DWCAM_QT=ON` builds the screen (Qt 6.8), `-DWCAM_CLI=OFF` drops `wcamctl` (libpng) and,
+unless `-DWCAM_WEB=ON`, `wcam-web` (libpng).
 
 ## Protocol
 
@@ -122,7 +192,7 @@ Client to service:
 | Message | |
 |---|---|
 | `sub maps frames spectrum` | ask for the heavy streams, any of them |
-| `set KEY VALUE` | a setting (`proto.h`); the others are told |
+| `set KEY VALUE` | a setting (`proto.h`); the others are told. `phone on/off`: phone access, never kept over a start |
 | `select ID` | the source to follow with beam and spectrum; 0: none |
 | `audio 0/1` | sound of it (straight ahead without one) |
 | `click T` | a key went down or up: hold maps, mute |
@@ -140,7 +210,8 @@ Service to client:
 
 | Message | |
 |---|---|
-| `hello 1`, then every `set`, `state`, `sources`, `phrases` | on connecting |
+| `hello 1`, then every `set`, `state`, `sources`, `phrases`, `phone` | on connecting |
+| `phone SSID PASSWORD URL` or `phone` | when phone access is switched: what SETUP shows, or off |
 | `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link`; from the power microcontroller also `batt_min usb pack_temp(C) power_warn(low,hot,weak) halt(why) halt_left(s)` |
 | `phrases PHRASE...` | when the file changes; none: the built-in list |
 | `sources ID,UX,UY,DB,FOCUS,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up |
@@ -155,13 +226,13 @@ Service to client:
 | `changed ID` | a picture's note changed: its report picture is gone |
 | `playing ID POS LENGTH 0/1` | 10 a second while running, and after `play`; `preview` and `previewmap` of that moment come with it |
 
-**Phone page**: no web server yet. It is meant to be one more client of this socket
-(`sub frames maps`, `capture`, `items`, `get`), passing the JPEGs through and the maps on a
-WebSocket. The socket has no authentication: the web server must do that.
+The socket has no authentication: whoever may open it may do all of this, and reads the hotspot's
+password.
 
 ## Files
 
-`DATA/settings` (`key value` lines), `DATA/next`, `DATA/phrases.txt`, `DATA/captures/NNNN/`:
+`DATA/settings` (`key value` lines), `DATA/next`, `DATA/phrases.txt`, `DATA/phone` (`ssid`,
+`password`), `DATA/captures/NNNN/`:
 
 - picture: `meta`, `picture.jpg`, `map.bin` (as a `map` payload), optionally `raw.wcr` (1 s before
   the press; `../host/README.md` "Formats"). The directory appears whole or not at all. Then
@@ -221,6 +292,8 @@ an error is started again every 2 s.
 - Clips recorded before sources were logged have no rings, on playback and exported.
 - Key backlight level (`../docs/controls-board.md` 4). The array's temperature, which the
   microcontroller reports (`array=`), is not used.
-- Web server. Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
+- Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
+- The phone page on a real phone, in Safari or over Wi-Fi; `hotspot.sh`; a unit file for `wcam-web`.
+  A phone may hold a Wi-Fi without internet at arm's length (mobile data on) until told to use it.
 - Never run: a real camera, the array, a sound card, a key board, an ARM CPU. Load on the device unknown.
 - Scene bands are fixed in `ui.cpp`.

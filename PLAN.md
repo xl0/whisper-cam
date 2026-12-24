@@ -98,8 +98,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time,
       time to export a 5 minute clip, a real USB stick
 - [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
-- [ ] Phone page: view, capture, download. Wi-Fi off until asked for on the screen, which then shows
-      a QR code to join
+- [x] Phone page: view, capture, download, over a Wi-Fi switched on at SETUP, which shows QR codes to
+      join and to open it: `app/web/`. In a headless Chrome only
+- [ ] Phone page on real phones (iPhone and Android) over real Wi-Fi; the hotspot script; on the device,
+      `wcam-web` shut in by systemd and a firewall between the hotspot, SSH and the other networks
+- [ ] A source's distance jumps between the engine's few steps (a leak at 1.5 m: 1 m, 3 m, 1 m):
+      estimate it between them, or steady it
 - [ ] App, later: H.264 export, as phones do not play the present video; scene bands from real leaks
 - [ ] Key layout, second round, after more use of `app/qt/try.sh --bezel`. Then the key board's firmware
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last

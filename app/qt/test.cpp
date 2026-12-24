@@ -229,6 +229,22 @@ static QImage page(Stage& s, const QString& name) {
     for (size_t i = 0; i < std::min<size_t>(want.alerts.size(), 3); i++) has(want.alerts[i].text);
     for (size_t i = 0; i < std::min<size_t>(want.list.size(), 5); i++) has(want.list[i]);
     for (const auto& r : want.rows) has(r.text), has(r.value);
+    for (const auto& c : want.codes) {
+        has(c.title);
+        for (const auto& t : c.lines) has(t);
+        // the code: black where ui-core says, white everywhere else in its square, four pixels in from edges
+        int wrong = 0, black = 0;
+        for (int y = c.light.y + 4; y < c.light.y + c.light.h; y += 8)
+            for (int x = c.light.x + 4; x < c.light.x + c.light.w; x += 8) {
+                const bool dark = std::any_of(c.dark.begin(), c.dark.end(), [&](Rect r) {
+                    return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; });
+                const int g = qGray(image.pixel(x, y));
+                black += dark;
+                wrong += dark ? g > 40 : g < 215;
+            }
+        check(!wrong && black > 100, name + ": the code of " + QString::fromStdString(c.title) + " has " +
+                                     QString::number(wrong) + " wrong pixels of its " + QString::number(black) + " black ones");
+    }
     for (const auto& k : want.knob) has(k.text), has(k.value);
     for (const auto& m : want.markers)
         if (m.selected) has(m.text);
@@ -406,7 +422,10 @@ private:
             for (const auto& w : m.words) s += (s.empty() ? "" : " ") + w;
             got.push_back(s);
             if (m.verb() == "set") settings[m.str(1)] = m.str(2), send(m);
-            else if (m.verb() == "freeze" || m.verb() == "unfreeze") state["frozen"] = m.verb() == "freeze" ? "1" : "0";
+            if (m.verb() == "set" && m.str(1) == "phone") {
+                if (m.str(2) == "on") send({"phone", "wcam-abcd", "abcd-efgh-jkmn-pqrs", "http://10.42.0.1:8080/"});
+                else send({"phone"});
+            } else if (m.verb() == "freeze" || m.verb() == "unfreeze") state["frozen"] = m.verb() == "freeze" ? "1" : "0";
             else if (m.verb() == "items") {
                 send({"items"});
                 for (const auto& i : items) send(i);
@@ -585,6 +604,14 @@ static void edges_and_pages(const QString& out) {
     page(s, "setup");
     s.tap(TD);
     check(s.screen().rows[1].cursor, "stick down");
+    for (int k = 0; k < 12; k++) s.tap(TD);                 // to the last row: PHONE ACCESS
+    s.tap(TR);
+    check(s.until([&] { return s.screen().codes.size() == 2; }), "phone access on: two codes");
+    page(s, "setup-phone");
+    s.tap(TL);
+    check(s.until([&] { return s.screen().codes.empty(); }), "off: the list again");
+    for (int k = 0; k < 12; k++) s.tap(TU);                 // the next visit starts at the top
+    s.tap(TD);
     s.tap(B3);
     check(s.view.interface().page() == Page::live, "B3 back, its Shift released first");
 

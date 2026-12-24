@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "ui.h"
+#include "qr.h"
 #include <algorithm>
 #include <cmath>
 
@@ -55,6 +56,7 @@ const std::vector<Choice>& choices() {
             {"raw", "RAW AUDIO WITH CAPTURE", {"off", "on"}},
             {"check", "MICROPHONE SELF-CHECK", {"off", "on"}},
             {"bright", "BRIGHTNESS", numbers(20, 100, 20)},
+            {"phone", "PHONE ACCESS", {"off", "on"}},
         };
     }();
     return c;
@@ -113,6 +115,30 @@ Marker marker(const Source& x, bool selected) {
     k.x = std::clamp(k.x, float(PICTURE.x + edge), float(PICTURE.x + PICTURE.w - edge));
     k.y = std::clamp(k.y, float(PICTURE.y + edge), float(PICTURE.y + PICTURE.h - edge));
     return k;
+}
+// A code as large as whole pixels a module allow, in the middle of its box.
+QrPanel code_panel(const std::string& title, const std::string& text, Rect box, std::vector<std::string> lines) {
+    QrPanel p{title, box, {}, std::move(lines)};
+    const Qr qr = qr_encode(text);
+    if (!qr.size) return p;
+    const int m = box.w / (qr.size + 8), side = m * (qr.size + 8);        // 4 modules of quiet zone
+    p.light = {box.x + (box.w - side) / 2, box.y + (box.h - side) / 2, side, side};
+    for (int y = 0; y < qr.size; y++)
+        for (int x = 0, from = 0; x <= qr.size; x++) {
+            if (x < qr.size && qr.dark[y * qr.size + x]) continue;
+            if (x > from) p.dark.push_back({p.light.x + (4 + from) * m, p.light.y + (4 + y) * m, (x - from) * m, m});
+            from = x + 1;
+        }
+    return p;
+}
+// In a "WIFI:" code, the characters that part its fields are escaped.
+std::string wifi_word(const std::string& s) {
+    std::string o;
+    for (char c : s) {
+        if (std::strchr("\\;,:\"", c)) o += '\\';
+        o += c;
+    }
+    return o;
 }
 std::vector<float> floats(const std::string& blob) {
     std::vector<float> v(blob.size() / sizeof(float));
@@ -692,6 +718,8 @@ void Ui::message(const Msg& msg, double t) {
             Source s{};
             if (parse_source(msg.words[i], s)) m.clip_sources.push_back(s);
         }
+    } else if (v == "phone") {                       // ssid password page; no words: it is off
+        m.phone = {msg.str(1), msg.str(2), msg.str(3)};
     } else if (v == "phrases") {
         m.phrases.assign(msg.words.begin() + 1, msg.words.end());
     } else if (v == "previewmap") {                 // id nx ny span_x span_y threshold
@@ -979,6 +1007,14 @@ Screen Ui::screen(double t) const {
             s.rows.push_back({choices()[i].title, value_text(choices()[i].key, setting_text(choices()[i].key)),
                               int(i) == row});
         s.hints = "STICK ^v row   <> change\nTRIGGER live";
+        if (std::string(choices()[row].key) == "phone" && setting_text("phone") == "on" && !m.phone.ssid.empty()) {
+            s.title = "PHONE ACCESS: ON";                   // the codes take the list's place
+            s.rows.clear();
+            const std::string join = "WIFI:T:WPA;S:" + wifi_word(m.phone.ssid) + ";P:" + wifi_word(m.phone.password) + ";;";
+            s.codes = {code_panel("1  JOIN THE CAMERA'S WI-FI", join, CODE_BOX[0], {m.phone.ssid, m.phone.password}),
+                       code_panel("2  OPEN THE PAGE", m.phone.page, CODE_BOX[1], {m.phone.page})};
+            s.hints = "STICK ^ back   <> off\nTRIGGER live";
+        }
     } else if (page_ == Page::gallery || page_ == Page::confirm) {
         s.picture = true;
         const Item* shown = current_item();
@@ -1035,6 +1071,10 @@ std::string describe(const Screen& s) {
     for (const auto& r : s.rows) line(std::string(r.cursor ? "row> " : "row  ") + r.text + (r.value.empty() ? "" : " : " + r.value));
     for (const auto& m : s.markers) line("marker " + std::to_string(m.id) + (m.selected ? " selected " : " ") + m.text);
     for (const auto& x : s.list) line("list " + x);
+    for (const auto& c : s.codes) {
+        line("code " + c.title);
+        for (const auto& x : c.lines) line("code text " + x);
+    }
     return o;
 }
 
