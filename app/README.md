@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
-# The camera's app, without its graphics
+# The camera's app
 
-The logic of the controls, the service that owns engine, camera and files, and a client that stands
-in for the screen. The Qt 6 view is to be a thin layer over `ui-core`. What the controls do:
+The logic of the controls, the service that owns engine, camera and files, the screen (Qt 6 QML, a
+thin layer over `ui-core`) and a client that stands in for it. What the controls do:
 [`../docs/app.md`](../docs/app.md) "Controls". MIT licence.
 
 ![live screen, made-up content](mockup.svg)
@@ -24,6 +24,50 @@ python3 host/sim.py /tmp/two.wcr --mics 128 --source noise,-18,8,1.5,-30,22000,2
 `wcamctl --help` lists steps, `wcamd --help` options. Without a recording `wcamd` receives the
 array's stream (`--port 5005 --fpga IP`). `-DWCAM_SERVICE=OFF` builds the interface alone.
 
+## The screen: `wcam-ui`
+
+Try it on a PC, in a window with the device's keys drawn round the screen (needs the Qt tree once:
+`../agent-loop/qt/setup.sh`; X11; what "Build and run" needs for `wcamd`):
+
+```
+app/qt/try.sh --bezel          # [--sound]: let it play what is listened to
+```
+
+It builds both, makes a recording with two leaks, starts `wcamd` with the simulated camera, and
+opens the window; settings and captures stay in `.local/qt/build/try/`. Click the caps (the wheel
+turns the knobs), touch the screen with the mouse, or use the keyboard (`wcam-ui --help`; keys by
+their places on a US layout):
+
+| Control | Keys |
+|---|---|
+| soft keys, left / right, top to bottom | `1`..`5` / `6`..`0`; also F1..F5 / F6..F10 |
+| soft keys under the screen | `Z X C V B` (`C` also Esc) |
+| left knob: turn, push | `A` `D`, `S` |
+| right knob: turn, push | `J` `L`, `K` |
+| trigger: half (hold: capture), full | Space, `F` |
+| thumb stick, its select key | arrows, Enter |
+| in a note | letters and digits are typed, Backspace deletes, F1..F10 are the soft keys |
+| quit | Ctrl+Q |
+
+The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam-ui` without
+`--bezel`, full screen 1280 x 800 (`QT_QPA_PLATFORM=eglfs`; `QT_QPA_EGLFS_HIDECURSOR=1`).
+
+- **No logic of its own**: keys, fingers and messages go to `ui::Ui`, the QML draws `ui::Screen`.
+  What both views need is in `ui-core`: the map's colours (`map_image`), geometry (`soft_rect`,
+  `row_rect`, `project`), which camera frame goes with the map.
+- **Frames**: JPEG to YUV on a thread of its own (turbojpeg), into a `QVideoSink`; one waits at
+  most, the newest wins. 4:2:0, 4:2:2 and grey.
+- **Picture and map by host time**: the map lags, so `Ui` holds the picture back by as many frames
+  (at most 0.3 s). A frozen frame is shown as it comes.
+- **Lens and alignment**: `project()` / `unproject()` in `ui.h` alone: a placeholder pinhole on the
+  array's axis, 105 degrees across.
+- **Without the service**: red NO SERVICE, no picture or map, keys that need it dark; it reconnects
+  every 0.5 s. Settings come back from the service, the page stays.
+- **Font**: DejaVu Sans (Bitstream Vera licence with DejaVu's public-domain changes; free to ship).
+- **Licences**: Qt Quick, Multimedia, Network under LGPLv3, linked dynamically. Multimedia needs its
+  FFmpeg backend for video, and Debian's FFmpeg is built as **GPL**: before shipping an image,
+  build FFmpeg as LGPL or meet the GPL for it.
+
 ## Test
 
 | What | How |
@@ -31,6 +75,9 @@ array's stream (`--port 5005 --fpga IP`). `-DWCAM_SERVICE=OFF` builds the interf
 | Controls: pages reachable and left, no live key without a label, trigger, long press, repeat, two keys, alerts | `/tmp/wcam-app/ui_test` |
 | End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked | `python3 app/test_e2e.py /tmp/wcam-app` (about 30 s, Vulkan; `--keep DIR` to look at the files and screenshots) |
 | Both | `ctest --test-dir /tmp/wcam-app` |
+| Screen, headless: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU | `app/qt/test` (builds in the Qt tree; 30 s on an idle machine); screenshots in `.local/qt/build/ui-test/` |
+| ... and against a real `wcamd` on two leaks | `app/qt/test /tmp/wcam-app` |
+| ... memory over minutes of streaming, key presses and reconnects | `app/qt/test --soak 300` |
 
 ## Structure
 
@@ -38,18 +85,19 @@ array's stream (`--port 5005 --fpga IP`). `-DWCAM_SERVICE=OFF` builds the interf
 ui-core/   ui.h ui.cpp   keys, pages, state -> Screen and messages; no window library, no clock
            proto.h       the protocol and the settings' defaults, shared with the service
            test.cpp
+qt/        view.cpp      socket, events, clock, decoding thread, map and spectrum items
+           *.qml         Panel (the screen), Bezel, Scene;  main.cpp;  test.cpp, test, try.sh
 service/   wcamd.cpp     the loop: clients, engine, maps, source ids, sound, captures, clips, health
            camera.*      V4L2 MJPEG, or a drawn scene
            store.*       settings, captures, clips; safe against power loss
 cli/       wcamctl.cpp   keys by name, the socket; render.cpp draws Screen as SVG
 ```
 
-**The Qt view** links `ui_core` and does what `wcamctl` does: `Ui::key()` for each key event
-(`key_from_code` of the evdev code and modifiers; time from CLOCK_MONOTONIC), `Ui::tick()` some 50
-times a second, `Ui::message()` for each message, send what `Ui::take()` returns, draw
-`Ui::screen()` with `Ui::model()`'s frame, map and spectrum. Geometry (`soft_rect`, `PICTURE`,
-`project`) is in `ui.h`; `render.cpp` is the reference for how it looks. Touch: `touch`,
-`drag_band`, `type`.
+**A view** links `ui_core`: `Ui::key()` for each key event (`key_from_code` of the evdev code and
+modifiers; time from CLOCK_MONOTONIC), `Ui::tick()` some 50 times a second, `Ui::message()` for each
+message and `Ui::disconnected()` when the link goes, send what `Ui::take()` returns, draw
+`Ui::screen()` with `Ui::model()`'s frame and spectrum and `map_image()`. Touch: `stroke`, `type`.
+CMake: `-DWCAM_QT=ON` builds the screen (Qt 6.8), `-DWCAM_CLI=OFF` drops `wcamctl` (libpng).
 
 ## Protocol
 
@@ -107,10 +155,10 @@ an error is started again every 2 s.
 
 ## Not done
 
-- The Qt view; an annotated still (picture with map and note burnt in); playing a clip in the gallery.
+- The screen on the device: EGLFS, its GPU, the touch panel. Its brightness setting (nothing acts on
+  it). An annotated still (picture with map and note burnt in); playing a clip in the gallery.
 - Battery and temperature: the UART link to the microcontroller, and `halt` from it (`../docs/power.md`
   5). Key backlight level (`../docs/controls-board.md` 4).
 - Web server. Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
-- Never run: a real camera, the array, a sound card, a key board, an ARM CPU. CPU load not measured.
+- Never run: a real camera, the array, a sound card, a key board, an ARM CPU. Load on the device unknown.
 - Phrases and scene bands are fixed in `ui.cpp`.
-- Screen brightness is a setting that nothing acts on.

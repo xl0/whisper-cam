@@ -103,8 +103,12 @@ packages), for the screen app without root or containers. Needs `apt`, `dpkg-deb
   checked against Debian's archive key (fingerprint pinned in the script). `--lock` moves to the
   newest. Debian drops old versions from the mirror at point releases: keep `.local/qt/debs/`.
   No maintainer scripts run.
-- `agent-loop/qt/run.sh [--net] COMMAND...`: in the tree; repo read-only at `/repo`, `/build`
-  (`.local/qt/build/`) writable, no network. Software rendering only (llvmpipe, lavapipe).
+- `agent-loop/qt/run.sh [--net] [--x11] COMMAND...`: in the tree; repo read-only at `/repo`, `/build`
+  (`.local/qt/build/`) writable, no network. Software rendering headless (llvmpipe, lavapipe).
+  `--x11` binds this machine's X socket and cookie, for a window; only on request.
+- `app/qt/test`: the screen, headless (`../app/README.md`). `app/qt/try.sh`: in a window. A window
+  without a desktop: `Xvfb :97 -screen 0 1700x1140x24`, `DISPLAY=:97 app/qt/try.sh --bezel`,
+  `import -window root shot.png`; keys can be sent with XTest (X keycode = evdev code + 8).
 - `agent-loop/qt/hello/run.sh [--seconds N] [--shot /build/x.png] [--no-video] [--no-map]`: builds
   and runs the proof: a synthetic key, 1280x720 YUV420 frames of our own through a `QVideoSink` at
   30/s, a 320x200 float map over them, CPU time, screenshot. Copy its way of running headless:

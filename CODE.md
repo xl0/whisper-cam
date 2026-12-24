@@ -25,9 +25,10 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
   registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
-- `app/`: the camera's app without its graphics. `ui-core/`: keys, pages and state, keys in, a
-  description of the screen out; the Qt view is to be a thin layer over it. `service/`: `wcamd` owns
-  engine, camera and files, talks over a Unix socket (protocol: `app/README.md`). `cli/`: drives it
+- `app/`: the camera's app. `ui-core/`: keys, pages and state, keys in, a description of the screen
+  out, no Qt. `service/`: `wcamd` owns engine, camera and files, talks over a Unix socket (protocol:
+  `app/README.md`). `qt/`: `wcam-ui`, a thin QML view over `ui-core`; `qt/try.sh --bezel` shows it on
+  a PC with the device's keys drawn round it, `qt/test` tests it headless. `cli/`: drives the service
   by key names and draws the screen as SVG.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
 - `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.

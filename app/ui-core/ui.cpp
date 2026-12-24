@@ -192,6 +192,11 @@ Rect soft_rect(Key k) {
     return {k >= R1 ? PICTURE.x + PICTURE.w : 0, SIDE_Y[k % 5] - 48, 150, 96};
 }
 Rect knob_rect(int column) { return {column ? WIDTH - 94 : 0, 750, 94, 50}; }
+Rect row_rect(Page p, int i) {
+    if (p == Page::setup) return {PICTURE.x + 100, 116 + 42 * i, PICTURE.w - 200, 40};
+    if (p == Page::note) return {WIDTH / 2 - 200, 154 + 40 * i, 400, 38};
+    return {PICTURE.x, SPECTRUM.y + 2 + 30 * i, PICTURE.w, 29};            // gallery: under the picture
+}
 
 // A pinhole camera on the array's axis: no lens model, no parallax yet.
 static float focal() { return PICTURE.w / 2 / std::tan(HFOV_DEG / 2 * 3.14159265f / 180); }
@@ -205,6 +210,42 @@ void unproject(float x, float y, float& ux, float& uy) {
     const float a = (x - PICTURE.x - PICTURE.w / 2.f) / focal(), b = (PICTURE.y + PICTURE.h / 2.f - y) / focal();
     const float n = std::sqrt(1 + a * a + b * b);
     ux = a / n, uy = b / n;
+}
+
+std::vector<uint8_t> map_image(const Screen& s, const Model& m, int w, int h) {
+    const bool live = s.page == Page::live;
+    const Grid& g = live ? m.map : m.preview_map;
+    if (!s.map || g.nx < 2 || g.ny < 2) return {};
+    const std::vector<float>& map = m.settings.at("map") == "level" ? g.levels : g.sharp;
+    auto db = [](float x) { return 10 * std::log10(x + 1e-20f); };
+    float top = db(*std::max_element(map.begin(), map.end()));
+    if (live)
+        for (const auto& x : m.sources)
+            if (x.outside) top = std::max(top, x.level_db);
+    const float low = top - s.range_db;
+    std::vector<uint8_t> rgba(size_t(w) * h * 4, 0);
+    for (int j = 0; j < h; j++)
+        for (int i = 0; i < w; i++) {
+            float ux, uy;
+            unproject(PICTURE.x + (i + 0.5f) * PICTURE.w / w, PICTURE.y + (j + 0.5f) * PICTURE.h / h, ux, uy);
+            const float fx = (ux / g.span_x + 1) / 2 * (g.nx - 1), fy = (uy / g.span_y + 1) / 2 * (g.ny - 1);
+            if (!(fx >= 0 && fy >= 0 && fx <= g.nx - 1 && fy <= g.ny - 1)) continue;
+            const int x0 = std::min(int(fx), g.nx - 2), y0 = std::min(int(fy), g.ny - 2);
+            const float a = fx - x0, b = fy - y0;
+            auto at = [&](const std::vector<float>& v) {
+                const float* p = &v[size_t(y0) * g.nx + x0];
+                return (p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[g.nx] * (1 - a) + p[g.nx + 1] * a) * b;
+            };
+            const float level = at(g.levels), v = db(at(map));
+            if (v <= low || level <= g.threshold || db(level) < s.floor_db) continue;
+            constexpr float STOPS[5][3] = {{16, 48, 160}, {0, 176, 208}, {240, 224, 32}, {240, 48, 16}, {255, 255, 255}};
+            const float t = std::clamp((v - low) / s.range_db, 0.f, 1.f) * 4;
+            const int k = std::min(int(t), 3);
+            uint8_t* px = &rgba[(size_t(j) * w + i) * 4];
+            for (int c = 0; c < 3; c++) px[c] = uint8_t(STOPS[k][c] + (STOPS[k + 1][c] - STOPS[k][c]) * (t - k));
+            px[3] = uint8_t(std::min((v - low) / 3, 1.f) * 180);
+        }
+    return rgba;
 }
 
 Key Ui::mirrored(Key k) const {
@@ -229,6 +270,8 @@ bool Ui::enabled(Act a) const {
     case Act::widen: return setting("band_hi") - setting("band_lo") < HIGHEST - LOWEST;
     case Act::narrow: return setting("band_hi") - setting("band_lo") > WIDTHS[0];
     case Act::live: return page_ != Page::live || frozen;       // dark while there is nothing to leave
+    // only the service can do these: without one the label must not promise them
+    case Act::freeze: case Act::capture: case Act::rec: case Act::listen: case Act::done: return !m.state.empty();
     default: return true;
     }
 }
@@ -517,6 +560,10 @@ void Ui::message(const Msg& msg, double t) {
         listening = m.state["audio"] == "1";
     } else if (v == "map") {                        // number time frozen nx ny span_x span_y threshold
         m.map = grid(msg, 4);
+        m.map_serial++;
+        // how far the newest frame is ahead of the middle of this map's 40 ms
+        if (msg.str(3) != "1" && !frames.empty())
+            lag += 0.3 * (std::clamp(frames.back().first - msg.num(2) - 0.02, 0.0, 0.3) - lag);
     } else if (v == "sources") {                    // then id,ux,uy,level,focus,outside,echo_of each
         m.sources.clear();
         for (size_t i = 1; i < msg.words.size(); i++) {
@@ -534,7 +581,10 @@ void Ui::message(const Msg& msg, double t) {
         s.bin0 = float(msg.num(2)), s.bin = float(msg.num(3));
         s.db = floats(msg.blob);
     } else if (v == "frame") {
-        m.frame = msg.blob;
+        const double at = msg.num(1);
+        frames.emplace_back(at, msg.blob);
+        while (frames.front().first < at - 0.5 || frames.front().first > at) frames.pop_front();
+        pick_frame();
     } else if (v == "items") {
         m.items.clear();
     } else if (v == "item") {                       // id kind when note
@@ -544,12 +594,17 @@ void Ui::message(const Msg& msg, double t) {
         if (page_ == Page::gallery) {
             m.preview.clear();
             m.preview_map = Grid();
+            m.preview_serial++, m.preview_map_serial++;
             show_item();
         }
     } else if (v == "preview") {
         m.preview = msg.blob;
+        m.preview_serial++;
     } else if (v == "previewmap") {                 // id nx ny span_x span_y threshold
         m.preview_map = grid(msg, 2);
+        m.preview_map_serial++;
+    } else if (v == "hello") {                      // a service, perhaps after a restart: it knows nothing
+        if (page_ == Page::gallery) send({"items"});
     } else if (v == "saved") {
         last_saved = msg.str(1);
         notice = {"SAVED " + last_saved, Level::advisory};
@@ -559,6 +614,38 @@ void Ui::message(const Msg& msg, double t) {
                               : msg.str(1) == "caution" ? Level::caution : Level::advisory};
         notice_until = t + 4;
     }
+}
+
+void Ui::pick_frame() {
+    size_t best = frames.size() - 1;
+    if (!frozen && frames.size() > 1) {
+        // `lag` as a count of frames, changed only when it is well off: else every other frame would be
+        // shown twice and its neighbour dropped where the lag is half way between two counts
+        const double period = (frames.back().first - frames.front().first) / (frames.size() - 1);
+        const double want = period > 0 ? lag / period : 0;
+        if (std::abs(want - behind) > 0.75) behind = int(std::lround(want));
+        best -= std::min(size_t(behind), best);
+    }
+    if (m.frame == frames[best].second) return;
+    m.frame = frames[best].second;
+    m.frame_serial++;
+}
+
+void Ui::disconnected() {
+    const Model old = std::move(m);
+    m = Model();
+    m.settings = old.settings;
+    m.frame_serial = old.frame_serial + 1, m.preview_serial = old.preview_serial + 1;
+    m.map_serial = old.map_serial + 1, m.preview_map_serial = old.preview_map_serial + 1;
+    out.clear();
+    frames.clear();
+    selected_ = chosen = 0;
+    frozen = recording = listening = false;
+    lag = 0;
+    behind = 0;
+    notice_until = 0;
+    last_saved.clear();
+    if (page_ == Page::confirm) page_ = Page::gallery;      // of a list that is gone
 }
 
 std::vector<Msg> Ui::take() {
@@ -625,7 +712,10 @@ Screen Ui::screen(double t) const {
     default: break;
     }
 
-    // the bar: what must always be in sight
+    for (const auto& [k, d] : held)
+        if (d.bind && k <= KR_PUSH) (k < SOFT_KEYS ? s.soft[k] : s.knob[k > KL_PUSH]).down = true;
+
+    // the bar: what must always be in sight; the battery last
     s.status.push_back({page_ != Page::live ? page_name(page_) : frozen ? "FROZEN" : "LIVE",
                         frozen && page_ == Page::live ? Level::advisory : Level::plain});
     s.status.push_back({hi - lo >= HIGHEST - LOWEST ? "BAND FULL" : "BAND " + khz(lo) + "-" + khz(hi) + " kHz"});
@@ -640,9 +730,13 @@ Screen Ui::screen(double t) const {
                         percent < 0 ? Level::plain : percent <= 5 ? Level::warning
                         : percent <= 15 ? Level::caution : Level::plain});
 
+    // What the service no longer vouches for is not shown: a stale map reads as a live one.
+    const bool served = !m.state.empty() && t - m.state_time <= 2;
+    const bool sound = served && state("nomap") != "1";
+
     // alerts: nothing unless something needs attention
     auto alert = [&](Level l, const std::string& text) { s.alerts.push_back({text, l}); };
-    if (m.state.empty() || t - m.state_time > 2) alert(Level::warning, "NO SERVICE");
+    if (!served) alert(Level::warning, "NO SERVICE");
     else {
         const double disk = std::strtod(state("disk").c_str(), nullptr);
         if (!state("error").empty()) alert(Level::warning, "ENGINE STOPPED: " + state("error"));
@@ -666,17 +760,28 @@ Screen Ui::screen(double t) const {
     const int view = int(setting("view"));
     if (page_ == Page::live) {
         s.picture = true;
-        s.map = view == 0;
-        s.spectrum = view == 0;
-        int n = 0;
-        for (const auto& x : m.sources) {
+        // the alert says why
+        s.blank = !served || state("camera") == "0" ? "NO PICTURE" : m.frame.empty() ? "WAITING FOR THE CAMERA" : "";
+        s.map = view == 0 && sound;
+        s.spectrum = view == 0 && sound;
+        s.spectrum_of = m.beam.db.empty() ? "all sound" : "selected source";
+        std::vector<Source> by_id = sound ? m.sources : std::vector<Source>();   // the list keeps its order
+        std::sort(by_id.begin(), by_id.end(), [](const Source& x, const Source& y) { return x.id < y.id; });
+        for (const auto& x : by_id) {
             const bool sel = x.id == selected_;
             std::string text = fmt(std::round(x.level_db)) + " dB";
             if (x.focus > 0) text += "  ~" + fmt(x.focus, 2) + " m";    // the nearest of the engine's few distances
             if (x.outside) text = "OUT " + text;
             if (x.echo_of >= 0) text += "  ECHO?";
-            if (view < 2) s.markers.push_back({x.id, x.ux, x.uy, text, sel, x.echo_of >= 0, x.outside});
-            if (view == 0) s.list.push_back((sel ? "> " : "  ") + std::to_string(++n) + "  " + text);
+            if (view < 2) {
+                Marker k{x.id, x.ux, x.uy, text, sel, x.echo_of >= 0, x.outside};
+                k.in = project(k.ux, k.uy, k.x, k.y);
+                const int edge = sel ? 36 : 28;                          // room for the ring and the number
+                k.x = std::clamp(k.x, float(PICTURE.x + edge), float(PICTURE.x + PICTURE.w - edge));
+                k.y = std::clamp(k.y, float(PICTURE.y + edge), float(PICTURE.y + PICTURE.h - edge));
+                s.markers.push_back(k);
+            }
+            if (view == 0) s.list.push_back((sel ? "> " : "  ") + std::to_string(x.id) + "  " + text);
         }
         s.hints = "TRIGGER freeze, full or hold: capture\nSTICK <> source   ^v band width   SELECT listen";
     } else if (page_ == Page::setup) {
@@ -688,8 +793,9 @@ Screen Ui::screen(double t) const {
     } else if (page_ == Page::gallery || page_ == Page::confirm) {
         s.picture = true;
         s.map = view < 2;
+        if (m.preview.empty()) s.blank = "NO PICTURE";
         const int n = int(m.items.size()), at = std::min(item, n - 1);
-        s.title = !n ? "NOTHING CAPTURED" : "CAPTURE " + std::to_string(at + 1) + " OF " + std::to_string(n);
+        s.title = !n ? (served ? "NOTHING CAPTURED" : "GALLERY") : "CAPTURE " + std::to_string(at + 1) + " OF " + std::to_string(n);
         if (page_ == Page::confirm && n) s.title = "DELETE " + m.items[at].id + "?";
         const int first = std::clamp(at - 1, 0, std::max(n - 3, 0));      // three lines, the chosen one among them
         for (int i = first; i < std::min(n, first + 3); i++)
@@ -739,6 +845,21 @@ void Ui::touch(int x, int y, double t) {
             if (b && enabled(b->act)) act(b->act, t);
             return;
         }
+    const int rows = int(screen(t).rows.size());
+    for (int i = 0; i < rows; i++)
+        if (in(row_rect(page_, i))) {
+            if (page_ == Page::setup) row = i;
+            else if (page_ == Page::note) {             // the on-screen keyboard: tap a line to add it
+                const int n = spelling ? int(LETTERS.size()) : NPHRASES;
+                wheel = ((wheel + i - rows / 2) % n + n) % n;
+                note_add();
+            } else if (page_ == Page::gallery) {
+                const int at = std::clamp(item, 0, std::max(int(m.items.size()) - 1, 0));
+                const int to = std::clamp(at - 1, 0, std::max(int(m.items.size()) - 3, 0)) + i;
+                if (to != item) item = to, show_item();
+            }
+            return;
+        }
     if (page_ == Page::live && in(PICTURE)) {          // the marker nearest the finger
         float best = 80 * 80;
         for (const auto& s : m.sources) {
@@ -756,6 +877,14 @@ void Ui::drag_band(int x0, int x1, double t) {
     auto hz = [](int x) { return std::clamp(double(x - SPECTRUM.x) / SPECTRUM.w, 0.0, 1.0) * HIGHEST; };
     const double a = hz(std::min(x0, x1)), b = hz(std::max(x0, x1));
     band(a, std::max(b, a + WIDTHS[0]));
+}
+void Ui::stroke(int x0, int y0, int x, int y, bool lifted, double t) {
+    const bool on_spectrum = page_ == Page::live && x0 >= SPECTRUM.x && x0 < SPECTRUM.x + SPECTRUM.w &&
+                             y0 >= SPECTRUM.y && y0 < SPECTRUM.y + SPECTRUM.h;
+    if (on_spectrum && std::abs(x - x0) > 20) dragging = true;
+    if (dragging) drag_band(x0, x, t);
+    else if (lifted && std::abs(x - x0) <= 30 && std::abs(y - y0) <= 30) touch(x0, y0, t);
+    if (lifted) dragging = false;
 }
 void Ui::type(const std::string& text) {
     if (page_ == Page::note) entry += text;

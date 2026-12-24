@@ -52,37 +52,11 @@ struct Svg {
     }
 };
 
-// The map over the picture, as the shader will do it: for each pixel its direction, the map's value
-// there, a colour for its level under the top of the scale.
-std::string overlay(const Grid& g, const std::vector<float>& map, const Screen& s, const std::vector<Source>& sources) {
+// The map over the picture, at a quarter of its size.
+std::string overlay(const Screen& s, const Model& m) {
     constexpr int W = PICTURE.w / 4, H = PICTURE.h / 4;
-    auto db = [](float x) { return 10 * std::log10(x + 1e-20f); };
-    float top = db(*std::max_element(map.begin(), map.end()));
-    for (const auto& x : sources)
-        if (x.outside) top = std::max(top, x.level_db);
-    const float low = top - s.range_db;
-    std::vector<uint8_t> rgba(size_t(W) * H * 4, 0);
-    for (int j = 0; j < H; j++)
-        for (int i = 0; i < W; i++) {
-            float ux, uy;
-            unproject(PICTURE.x + (i + 0.5f) * 4, PICTURE.y + (j + 0.5f) * 4, ux, uy);
-            const float fx = (ux / g.span_x + 1) / 2 * (g.nx - 1), fy = (uy / g.span_y + 1) / 2 * (g.ny - 1);
-            if (!(fx >= 0 && fy >= 0 && fx <= g.nx - 1 && fy <= g.ny - 1)) continue;
-            const int x0 = std::min(int(fx), g.nx - 2), y0 = std::min(int(fy), g.ny - 2);
-            const float a = fx - x0, b = fy - y0;
-            auto at = [&](const std::vector<float>& v) {
-                const float* p = &v[size_t(y0) * g.nx + x0];
-                return (p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[g.nx] * (1 - a) + p[g.nx + 1] * a) * b;
-            };
-            const float level = at(g.levels), v = db(at(map));
-            if (v <= low || level <= g.threshold || db(level) < s.floor_db) continue;
-            constexpr float STOPS[5][3] = {{16, 48, 160}, {0, 176, 208}, {240, 224, 32}, {240, 48, 16}, {255, 255, 255}};
-            const float t = std::clamp((v - low) / s.range_db, 0.f, 1.f) * 4;
-            const int k = std::min(int(t), 3);
-            uint8_t* px = &rgba[(size_t(j) * W + i) * 4];
-            for (int c = 0; c < 3; c++) px[c] = uint8_t(STOPS[k][c] + (STOPS[k + 1][c] - STOPS[k][c]) * (t - k));
-            px[3] = uint8_t(std::min((v - low) / 3, 1.f) * 180);
-        }
+    const std::vector<uint8_t> rgba = map_image(s, m, W, H);
+    if (rgba.empty()) return "";
     png_image img{};
     img.version = PNG_IMAGE_VERSION;
     img.width = W;
@@ -108,22 +82,19 @@ std::string render(const Screen& s, const Model& m) {
     if (s.picture) {
         const std::string& jpeg = live ? m.frame : m.preview;
         v.rect(PICTURE, "#20262c");
-        if (!jpeg.empty()) v.image(PICTURE, "jpeg", jpeg);
-        else v.text(PICTURE.x + PICTURE.w / 2, PICTURE.y + 30, "camera picture", 20, DIM, "middle");
-        const Grid& g = live ? m.map : m.preview_map;
-        if (s.map && g.nx > 1)
-            v.image(PICTURE, "png", overlay(g, m.settings.at("map") == "level" ? g.levels : g.sharp, s,
-                                            live ? m.sources : std::vector<Source>()));
+        if (s.blank.empty()) v.image(PICTURE, "jpeg", jpeg);
+        else v.text(PICTURE.x + PICTURE.w / 2, PICTURE.y + 30, s.blank, 20, DIM, "middle");
+        const std::string map = overlay(s, m);
+        if (!map.empty()) v.image(PICTURE, "png", map);
     }
     for (const auto& k : s.markers) {
-        float x, y;
-        const bool in = project(k.ux, k.uy, x, y);
-        x = std::clamp(x, float(PICTURE.x + 16), float(PICTURE.x + PICTURE.w - 16));
-        y = std::clamp(y, float(PICTURE.y + 16), float(PICTURE.y + PICTURE.h - 16));
+        const float x = k.x, y = k.y;
+        const float r = k.selected ? 26.f : 14.f;            // the number beside the ring, off the hot spot
+        v.text(x - r, y - r + 4, std::to_string(k.id), 16, k.echo ? DIM : WHITE, "middle", true, true);
         const char* c = k.echo ? DIM : WHITE;
         v.o += "<circle cx=\"" + fmt(x) + "\" cy=\"" + fmt(y) + "\" r=\"" + (k.selected ? "26" : "14") +
                "\" fill=\"none\" stroke=\"" + c + "\" stroke-width=\"" + (k.selected ? "4" : "2") + "\"" +
-               (in ? "" : " stroke-dasharray=\"5 4\"") + "/>\n";
+               (k.in ? "" : " stroke-dasharray=\"5 4\"") + "/>\n";
         const bool right = x > PICTURE.x + PICTURE.w - 260;
         if (k.selected)
             v.text(x + (right ? -34 : 34), y + 7, k.text, 22, c, right ? "end" : "start", true, true);
@@ -151,25 +122,24 @@ std::string render(const Screen& s, const Model& m) {
         }
         for (int f = 20; f <= 80; f += 20)
             v.text(x_of(f * 1000.f), SPECTRUM.y + SPECTRUM.h - 3, std::to_string(f) + " kHz", 13, DIM, "middle");
-        v.text(SPECTRUM.x + SPECTRUM.w - 6, SPECTRUM.y + 16, m.beam.db.empty() ? "all sound" : "selected source", 13, DIM, "end");
+        v.text(SPECTRUM.x + SPECTRUM.w - 6, SPECTRUM.y + 16, s.spectrum_of, 13, DIM, "end");
     }
 
     // setup, gallery, note
     if (!s.title.empty()) {
-        const bool below = gallery;        // the gallery's list lies under its picture
-        const int y = below ? SPECTRUM.y : PICTURE.y + 40;
-        v.text(WIDTH / 2, float(y + (below ? 16 : 0)), s.title, 24, s.page == Page::confirm ? AMBER : WHITE, "middle", true);
-        if (s.page == Page::note) v.text(WIDTH / 2, float(y + 60), s.entry, 30, CYAN, "middle");
-        const int top = below ? y + 42 : y + (s.page == Page::note ? 110 : 40), step = below ? 23 : s.page == Page::note ? 36 : 38;
+        const int y = gallery ? PICTURE.y + 34 : s.page == Page::note ? PICTURE.y + 30 : PICTURE.y + 46;
+        v.text(WIDTH / 2, float(y), s.title, 24, s.page == Page::confirm ? AMBER : WHITE, "middle", true, true);
+        if (s.page == Page::note) v.text(WIDTH / 2, float(y + 56), s.entry, 30, CYAN, "middle");
         for (size_t i = 0; i < s.rows.size(); i++) {
             const Row& r = s.rows[i];
-            const float at = float(top + step * int(i));
-            const int size = below ? 18 : 22;
-            if (r.cursor) v.rect({PICTURE.x + 120, int(at) - size, PICTURE.w - 240, size + size / 3}, "#1c3350");
+            const Rect box = row_rect(s.page, int(i));
+            const float at = box.y + box.h * 0.72f;
+            const int size = gallery ? 18 : 22;
+            if (r.cursor) v.rect(box, "#1c3350");
             if (s.page == Page::note) v.text(WIDTH / 2, at, r.text, size, r.cursor ? WHITE : DIM, "middle");
             else {
-                v.text(PICTURE.x + 140, at, r.text, size);
-                v.text(PICTURE.x + PICTURE.w - 140, at, r.value, size, CYAN, "end");
+                v.text(box.x + 20.f, at, r.text, size);
+                v.text(box.x + box.w - 20.f, at, r.value, size, CYAN, "end");
             }
         }
     }

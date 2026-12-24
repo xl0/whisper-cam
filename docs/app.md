@@ -1,7 +1,7 @@
 # The camera's app: what it does, how it is worked, what it is built with, how it starts
 
-Checked 2026-12-24. **No toolkit was run and nothing ran on the device.** The logic of the controls
-and the service exist and run on a PC (`../app/`); the Qt view does not yet. Tags: [S:x] sourced
+Checked 2026-12-24. **Nothing ran on the device.** The logic of the controls, the service and the Qt
+screen exist and run on a PC (`../app/`). Tags: [S:x] sourced
 ("Sources"), [C] calculated, [E] estimated, no source.
 
 ## Conclusions
@@ -22,6 +22,8 @@ and the service exist and run on a PC (`../app/`); the Qt view does not yet. Tag
    first and no cold-boot time was found. Guess: 6-12 s [E]. Measure on the first board.
 7. **Licence care**: use Qt under LGPLv3 only; no Qt Virtual Keyboard, Wayland Compositor [S:qvk]
    [S:qwc] (nor, from memory, HTTP Server): GPL. Sellers must let the owner replace Qt [S:lgpl].
+   Video through Qt Multimedia loads FFmpeg, which Debian builds as GPL: build it as LGPL, or meet
+   the GPL for it.
 
 ## 1. The app
 
@@ -29,9 +31,9 @@ Use: hold by the grip, sweep, narrow the band, walk closer, confirm, record. So:
 the middle, labels at the edges beside their keys, dark high-contrast theme, no information by sound
 alone. Pages: **Live** (default), **Gallery**, **Setup**.
 
-| Version 1 | From the engine | State in `../app/` (no Qt view yet) |
+| Version 1 | From the engine | State in `../app/` |
 |---|---|---|
-| Picture with map; range and threshold | `levels`, `functional`, `threshold`, `host_time` | logic done; view: colours, lens model, camera alignment |
+| Picture with map; range and threshold | `levels`, `functional`, `threshold`, `host_time` | done; lens model and camera alignment are a placeholder |
 | Band: knob, stick, presets, full | `spectrum`, `configure` | done; peak hold, auto band later |
 | Focus: auto, manual; distance of a source | `Settings.focus`, `Peak.focus` | done |
 | Source list, max count | `sources`, loudest first | done, with lasting numbers and a hold time; no max count |
@@ -164,6 +166,16 @@ x: 0        150                                                  1130      1280
    +------+----------------------------------------------------------+------+
 ```
 
+As built (`../app/qt/`), differing from the drawing above:
+
+- The status bar uses the whole width (the corners are free), battery at its right end; text is
+  24 px (cap height about 2.4 mm), labels up to two lines.
+- A held key's label fills at once; what is switched on keeps a frame.
+- Sources are listed and marked by their lasting numbers, the number beside the ring so that the
+  hot spot stays visible; a square marks one outside the picture.
+- A warning is a filled red bar, a caution an amber frame: told apart without colour too.
+- What the service no longer vouches for is taken away (picture, map, markers), not left standing.
+
 In Setup the middle is a list; in Gallery the chosen capture with its map, three list lines below;
 in the note, the text and the wheel.
 
@@ -188,8 +200,8 @@ in the note, the text and the wheel.
   the side columns and the two knobs, so that FREEZE and CAPTURE stay under the free hand. The stick
   and the bottom row stay.
 - **Touch is an extra**, and each use has keys: tap a marker (stick left, right); drag on the
-  spectrum (band knob, NARROW, WIDEN, SCENE); tap a label (its key); on-screen keyboard for a note
-  (phrases and letter wheel). A phone or a USB keyboard can type notes too.
+  spectrum (band knob, NARROW, WIDEN, SCENE); tap a label (its key); tap a line of a list, which in
+  a note adds that phrase or letter. A phone or a USB keyboard can type notes too.
 - **Text**: a list of nine phrases, and a wheel of letters and digits, turned by knob or stick. Free
   text this way is slow (about 2-6 steps a letter [E]): meant for a tag number. Phrases belong in a
   file the user can edit (not done).
@@ -332,13 +344,14 @@ and `qml6-module-` + `qtquick qtquick-controls qtquick-templates qtquick-layouts
 `qtqml-workerscript qtmultimedia qttest`.
 
 Order: (1) `wcamd` from a recording and a fake camera (done, `../app/`); (2) QML view over
-`ui-core`, headless (screenshots, synthetic keys); (3) on a Q6A with screen and camera: fps, CPU, GPU with beamforming, touch,
+`ui-core`, headless (done, `../app/qt/`); (3) on a Q6A with screen and camera: fps, CPU, GPU with beamforming, touch,
 power-on to picture, H.264 encode, pull the power 100 times.
 
 ## Not checked
 
-- No toolkit was run: scores and loads are judgement or estimate. EGLFS on Turnip; GPU preemption; Qt's
-  cost per video frame; headless rendering; touch, gloves and DDC brightness on this screen.
+- Scores and loads are judgement or estimate; only Qt was run, on a PC with software rendering
+  (about 40 ms of CPU a 1280 x 800 frame, which says nothing of a GPU). EGLFS on Turnip; GPU
+  preemption; Qt's cost per video frame; touch, gloves and DDC brightness on this screen.
 - Cold-boot time, suspend, iris encode, camera's two streams, hotspot throughput.
 - LVGL, egui, ImGui, Flutter abilities largely from memory; Slint's keyboard and video import from
   search summaries. Qt's commercial price. The LGPL reading is not a lawyer's.

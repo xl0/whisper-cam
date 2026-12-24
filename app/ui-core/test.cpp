@@ -386,6 +386,130 @@ static void alerts_and_touch() {
     CHECK(r.u.model().settings.at("band_lo") == "20000" && r.u.model().settings.at("band_hi") == "40000");
 }
 
+// What a view needs beyond keys: the pressed key, the finger, a lost link, picture and map.
+static void view() {
+    {   // the label of a held key says so, also where its page has just gone
+        Rig r;
+        r.down(R5);
+        CHECK(r.u.screen(r.t).soft[R5].down && !r.u.screen(r.t).soft[R4].down);
+        r.up(R5);
+        CHECK(!r.u.screen(r.t).soft[R5].down);
+        r.down(B5);
+        CHECK(r.u.screen(r.t).soft[B5].down && r.u.screen(r.t).soft[B5].text.empty());
+        r.up(B5);
+    }
+    {   // a drag over the spectrum sets the band as it goes; a short stroke is a touch
+        Rig r;
+        const int y = SPECTRUM.y + 20, a = SPECTRUM.x + SPECTRUM.w / 5, b = SPECTRUM.x + SPECTRUM.w * 2 / 5;
+        r.u.stroke(a, y, a + 5, y, false, r.t);
+        r.collect();
+        CHECK(r.count("set") == 0);
+        r.u.stroke(a, y, b, y, false, r.t);
+        r.collect();
+        CHECK(r.u.model().settings.at("band_lo") == "20000" && r.u.model().settings.at("band_hi") == "40000");
+        r.u.stroke(a, y, a + 2, y, true, r.t);                  // dragged back: still a drag, the narrowest band
+        r.collect();
+        CHECK(r.u.model().settings.at("band_hi") == "22000");
+        const Rect f = soft_rect(L1);
+        r.u.stroke(f.x + 10, f.y + 10, f.x + 14, f.y + 12, false, r.t);
+        CHECK(r.count("freeze") == 0);
+        r.u.stroke(f.x + 10, f.y + 10, f.x + 14, f.y + 12, true, r.t);
+        r.collect();
+        CHECK(r.count("freeze") == 1);
+    }
+    {   // lines of lists: a row in setup, a capture in the gallery, a phrase in the note
+        auto tap = [](Rig& r, int i) {
+            const Rect b = row_rect(r.u.page(), i);
+            r.u.touch(b.x + 5, b.y + 5, r.t);
+            r.collect();
+        };
+        Rig r;
+        r.go(Page::setup);
+        tap(r, 3);
+        CHECK(r.u.screen(r.t).rows.at(3).cursor);
+        Rig g;
+        g.go(Page::gallery);
+        tap(g, 0);
+        CHECK(g.last("show") == "show 0001");
+        Rig n;
+        n.go(Page::note);
+        tap(n, int(n.u.screen(n.t).rows.size()) / 2 + 1);        // the line under the cursor's: "at flange"
+        CHECK(n.u.screen(n.t).entry == "at flange_");
+    }
+    {   // the link is lost: nothing of it stays, and what needs it goes dark; back again, it is asked anew
+        Rig r;
+        r.send({"set", "range", "14"});
+        r.tap(B1);
+        r.items();
+        r.u.disconnected();
+        r.collect();
+        Screen s = r.u.screen(r.t);
+        CHECK(s.alerts.at(0).text == "NO SERVICE" && r.u.page() == Page::gallery && r.u.model().items.empty());
+        r.tap(B3);
+        s = r.u.screen(r.t);
+        CHECK(s.blank == "NO PICTURE" && !s.map && s.markers.empty() && r.u.selected() == 0);
+        CHECK(s.soft[L1].text.empty() && s.soft[L2].text.empty() && s.range_db == 14);
+        const size_t n = r.sent.size();
+        r.tap(B1);
+        r.send({"hello", "1"});
+        CHECK(r.sent.size() > n && r.last("items") == "items");
+        r.tap(B3);
+        r.service();
+        r.send({"sources", "1,-0.3,0.1,-40,1,0,-1"});
+        CHECK(r.last("select") == "select 1" && !r.u.screen(r.t).soft[L1].text.empty());
+    }
+    {   // a service that hangs: the map and markers go rather than pass for live ones
+        Rig r;
+        const Screen s = r.u.screen(r.t + 3);
+        CHECK(s.markers.empty() && !s.map && !s.spectrum && s.blank == "NO PICTURE" && s.alerts.at(0).text == "NO SERVICE");
+        r.send({"state", "camera=0", "nomap=0", "frozen=0"});
+        CHECK(r.u.screen(r.t).blank == "NO PICTURE" && r.u.screen(r.t).map);
+        r.send({"state", "camera=1", "nomap=1", "frozen=0"});
+        CHECK(r.u.screen(r.t).markers.empty() && !r.u.screen(r.t).map);
+    }
+    {   // picture and map by host time: once maps lag by 0.1 s, so does the picture
+        Rig r;
+        auto frame = [&](int i) {
+            Msg m{"frame", fmt_time(10 + i * 0.05)};
+            m.blob = std::to_string(i);
+            r.send(m);
+        };
+        frame(0);
+        CHECK(r.u.model().frame == "0");
+        for (int i = 1; i < 40; i++) {
+            frame(i);
+            r.send({"map", std::to_string(i), fmt_time(10 + i * 0.05 - 0.12), "0", "2", "2", "0.5", "0.5", "0"});
+        }
+        CHECK(r.u.model().frame == "37");
+        const unsigned n = r.u.model().frame_serial;
+        frame(40);
+        CHECK(r.u.model().frame == "38" && r.u.model().frame_serial == n + 1);
+        r.send({"state", "frozen=1"});                          // the frozen one is shown as it comes
+        frame(3);
+        CHECK(r.u.model().frame == "3");
+    }
+    {   // the map's colour lies where its peak is: right is right, up is up
+        Rig r;
+        Msg m{"map", "1", "0", "0", "41", "41", "0.8", "0.8", "0"};
+        std::vector<float> v(2 * 41 * 41, 1e-9f);
+        v[30 * 41 + 30] = v[41 * 41 + 30 * 41 + 30] = 1;             // ux 0.4, uy 0.4
+        m.blob.assign(reinterpret_cast<const char*>(v.data()), v.size() * sizeof(float));
+        r.send(m);
+        const int w = PICTURE.w / 4, h = PICTURE.h / 4;
+        const std::vector<uint8_t> rgba = map_image(r.u.screen(r.t), r.u.model(), w, h);
+        CHECK(rgba.size() == size_t(w) * h * 4);
+        double sx = 0, sy = 0, sum = 0;
+        for (int j = 0; j < h && !rgba.empty(); j++)
+            for (int i = 0; i < w; i++) {
+                const double a = rgba[(size_t(j) * w + i) * 4 + 3];
+                sx += a * (i + 0.5), sy += a * (j + 0.5), sum += a;
+            }
+        float x, y;
+        project(0.4f, 0.4f, x, y);
+        CHECK(sum > 0 && std::abs(PICTURE.x + 4 * sx / sum - x) < 8 && std::abs(PICTURE.y + 4 * sy / sum - y) < 8);
+    }
+}
+
 static void protocol() {
     Msg a{"note", "7", "50% +\n of it", ""};
     a.blob = std::string("\0\n+3", 4);
@@ -408,6 +532,7 @@ int main() {
     directions();
     note_and_gallery();
     alerts_and_touch();
+    view();
     protocol();
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;

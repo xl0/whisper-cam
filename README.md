@@ -10,6 +10,11 @@ nothing has been tested on a real microphone.**
 The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
 13 cm across. This project is independent and not affiliated with CRYSOUND.
 
+![The app on a PC: two leaks marked on a pipe drawing, the device's keys round the screen](app/screen.png)
+
+*The camera's app on a PC. The microphones, the two leaks and the pipes are simulated; finding and
+marking the leaks is the real software.*
+
 ## Documents
 
 | Document | Contents |
@@ -31,7 +36,7 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/carrier-board.md`](docs/carrier-board.md) | What to draw: power, control, connectors. Reviewed on paper, never built |
 | [`docs/controls-board.md`](docs/controls-board.md) | Keys round the screen, knobs, trigger and stick: a proposal |
 | [`docs/app.md`](docs/app.md) | The camera's app: controls in the style of a cockpit, toolkit, start-up |
-| [`app/`](app/README.md) | Its logic and background service: run today on a simulated camera, driven by key names |
+| [`app/`](app/README.md) | The app itself: runs today on a PC with a simulated camera, the device's keys drawn round the screen |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/first-order.md`](docs/first-order.md) | What to buy to settle the open questions before the main boards, and what to try first |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
