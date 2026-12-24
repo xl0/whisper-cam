@@ -1,5 +1,9 @@
-# Proposed placement, back face, coordinates seen from the front (as array-208.csv); the layout may change it.
-# Made by agent-loop/array/place.py. MIC: x, y = port, angle = body's direction from it, 0 = +y. Angles anticlockwise.
+# Proposed placement, back face; the layout may change it. By agent-loop/array/place.py.
+# x, y seen from the front (as array-208.csv), angles anticlockwise in that view. KiCad counts the angle of a part on the back
+# differently: convert once, then check one microphone and one buffer by their pads.
+# MIC: x, y = port, angle = body's direction from it, 0 = +y.
+# BUF at 0: leads along +-x, pin 1 at +x, +y; pin 6 (VDD) at -x, below the middle (mirrored, being on the back).
+# CM, CB, RS, LK: two pads along x at 0, either way round.
 ref,type,x_mm,y_mm,angle_deg
 M0,MIC,9.970,-0.790,255
 CM0,CM,11.178,1.500,345
@@ -421,27 +425,27 @@ U0,BUF,-46.642,-22.651,15
 CB0,CB,-45.930,-25.307,15
 U1,BUF,-22.680,-47.849,0
 CB1,CB,-22.680,-50.599,0
-U2,BUF,-47.644,22.265,165
+U2,BUF,-47.644,22.265,345
 CB2,CB,-48.355,19.609,165
-U3,BUF,-22.468,9.530,165
+U3,BUF,-22.468,9.530,345
 CB3,CB,-23.180,6.873,165
 U4,BUF,-25.174,38.455,0
 CB4,CB,-25.174,35.705,0
-U5,BUF,-10.238,-22.387,120
+U5,BUF,-10.238,-22.387,300
 CB5,CB,-8.457,-19.972,120
 U6,BUF,13.431,52.013,165
 CB6,CB,15.302,54.358,165
-U7,BUF,5.825,21.440,105
+U7,BUF,5.825,21.440,285
 CB7,CB,2.858,21.887,105
 U8,BUF,25.075,-3.122,30
 CB8,CB,25.410,-6.104,30
-U9,BUF,9.411,-43.199,150
+U9,BUF,9.411,-43.199,330
 CB9,CB,6.997,-44.980,150
 U10,BUF,40.699,36.084,105
 CB10,CB,43.355,36.795,105
-U11,BUF,46.519,-4.485,165
+U11,BUF,46.519,-4.485,345
 CB11,CB,45.807,-7.141,165
-U12,BUF,34.491,-38.553,105
+U12,BUF,34.491,-38.553,285
 CB12,CB,31.524,-38.106,105
 RS0,RS,-48.928,-31.170,45
 LK0,LK,-52.950,-36.165,135

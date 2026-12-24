@@ -328,8 +328,9 @@ SPH0655, 48 % duty, before skew and receiver setup [C]:
 
 ### 7.3 Clock nets and faults
 - An SPH0655 clock pin is 15 pF (LM4H 5). Datasheet timing assumes edges of 3 ns or less. Eight
-  mics are about 132 pF: 6.4 ns through 22 ohm. **Four mics are 72 pF: 2.4 ns through 15 ohm**
-  [C], plus the driver.
+  mics are about 132 pF: 6.4 ns through 22 ohm. **Four mics are 72 pF**: the buffer's own 60 ohm at
+  1.8 V gives about 2.5 ns, so **0 ohm in series** (footprint kept), on tile and array; 15 ohm on top
+  would pass 3 ns [C].
 - So 52 nets of four, as in the reference, from 13 LMK1C1104 buffers at 1.8 V ($0.88 at 100, 9,324
   in stock [S:lmk]) with a resistor per output.
 - If LU4H is fitted: start below 2.475 MHz, then switch to ultrasonic mode [S:lu4h].

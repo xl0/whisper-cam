@@ -46,8 +46,9 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 - **Per microphone**: 100 nF C0G at VDD, 1206 (none smaller is stocked), about 1 mm away. No class 2 ceramic within 10 mm of any
   microphone [S] datasheet.
 - **Clock**: 2 x LMK1C1104 at VMIC (3.3 V tolerant input at any supply [S][lmk]), one per 8 lines:
-  buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. 15 ohm in series at each
-  output; 33 ohm footprint in series at each buffer input. Enable tied on.
+  buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. An 0402 in series at each
+  output, **0 ohm fitted, as on the array** (15 to try); 33 ohm footprint in series at each buffer
+  input. Enable tied on.
 - **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
   unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
 - **Supply**: VMIC from a low-noise LDO (candidate: TPS7A9001, C840111) fed by the header's 5 V, **3.3 V with the i5** (see below),

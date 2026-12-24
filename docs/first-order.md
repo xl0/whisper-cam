@@ -92,7 +92,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
   overvoltage delay before layout: 1.2 us typical, no maximum given; `power.md` survives 3 us. Its
   variant was not checked: may need TPS259470A C3662799.
 
-## 6. Controls (measured with the tile's microphones): $73
+## 6. Controls (measured with the tile's microphones): $70
 | Item | Qty, why | Sum | Shop, stock | Settles |
 |---|---|---|---|---|
 | EC11E1834403 detentless, C361165. **Final** | 3: 2 + 1 | $6 [L] | LCSC 1306 | noise, feel |
@@ -101,7 +101,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | Alps SKRHABE010 C139794 (clicks: the yardstick) | 5 | $4 [L] | LCSC 5562 | noise |
 | Silicone keypad Adafruit 1611 | 1 | $5 [P] | Adafruit: out of stock | mat |
 | Casting silicone trial kit, carbon pills | 1 | $35 [E] | not checked | mat, glove |
-| M2 soft grommets (flight controller). **Final** | 20 | $6 [E] | FPV shops | grommet size |
+| M2 low-head screws, nuts. **Final** | 10 + spare | $3 [E] | any | |
 
 ## 7. Test equipment if not owned; also multimeter, calipers, a photodiode (BPW34)
 | Item | Cheap | Good |
@@ -115,8 +115,8 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | Bench supplies, **two** (`power.md` 6) | 2 x Korad KA3005P $320 [s] | Siglent SPD3303X-E $459 [s] |
 | **Total** | **about $770** | **about $2,800-3,100** |
 
-**Sums:** tile $752, host $273, screen and camera $191, battery $162, power $6, controls $73.
-**Total without group 7: $1,457.**
+**Sums:** tile $752, host $273, screen and camera $191, battery $162, power $6, controls $70.
+**Total without group 7: $1,454.**
 
 ## When it arrives
 1. Pack and block: which of the 8 contacts exist and touch; latch. **DeWalt or Makita.**

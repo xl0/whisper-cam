@@ -20,10 +20,8 @@ Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks
 - **Holes**: 0.8 mm non-plated under each mic (208, fitted or not); 16 mm camera hole at (0, 0).
 - **Mounting holes**, 3.2 mm non-plated: inner (37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75),
   (17, -44.75); rim, at r = 67: (29.3, 60.3), (-53.4, 40.5), (-50.6, -44), (60.4, -28.9); tab
-  (+-55, -95). Nearest port 6.9 mm (inner), 7.7 (rim); nearest part's courtyard 3.7 mm [C].
-- **Grommet** in each: the **M2 silicone soft-mount grommet of FPV flight controllers** (for a 3 mm
-  hole, M2 screw; one seller gives 4.4 x 5.6 mm [fpv], **buy and measure before the layout**; no
-  maker's drawing, not at LCSC). Up to a 6.6 mm flange clears every part.
+  (+-55, -95). Nearest port 6.9 mm (inner), 7.7 (rim); nearest part's courtyard 3.7 mm [C]. M2,
+  **no grommets** (`device.md` 6); 6.6 mm round each hole stays free (head, nut, washer).
 - **JLCPCB** [S][jlc]: via 0.45 pad / 0.25 drill (surcharge below 0.45), track 0.09, non-plated hole
   to copper 0.2, BGA pad 0.25 or more. So: 0.4 mm ball pads, dog-bone vias, 0.127 track, 0.11 space
   in the BGA (one track between pads or vias [C]). No via in pad.
@@ -52,7 +50,8 @@ class 2 [E; TI suggests ferrite + 10 uF + 1 uF + 0.1 uF: not by microphones].
 `agent-loop/array/place.py`: ports at the csv positions, mics turned about them in 15 degree steps,
 each capacitor, series resistor and link, the buffers within 6 mm of the csv's `buffer_x_mm,
 buffer_y_mm` (those are patch centres, partly on top of mics). **All 546 courtyards fit**, clear of
-ports (0.8 mm or more from a hole's edge), grommets and camera hole [C; traces and vias not tried].
+ports (0.8 mm or more from a hole's edge), screws and camera hole; each buffer's pin 6 is turned to
+its capacitor [C; traces and vias not tried].
 
 **Clock from the FPGA**: `pdm_clk[b]` - 33 ohm at the **FPGA** end (source) - buffer CLKIN. LVCMOS18,
 `SLEWRATE=FAST`.
@@ -81,8 +80,8 @@ At (0, -82), back face, turned 90 degrees (`wiring.py`). Balls [S][lat]:
 | VCCIO3 | K11 L11 | 3V3 | the same |
 | VCCIO8 | L6 | 3V3 | 1 uF + 100 nF |
 
-The 10 uF stand **left, right and below** the FPGA, never along its upper edge (y = -75, mics at
--65); with parts on one side they sit 5 mm or so from their balls: wide pours, 100 nF nearest.
+**No class 2 part along the FPGA's upper edge** (y = -75, ports from -65), 100 nF included (C0G 1206
+there if needed). Left, right, below: 5 mm or so from the balls, wide pours, 100 nF nearest.
 
 GND: A1 A16 D2 D15 F8 F9 G8 G10 H1 H8 H9 H10 H16 J8 J9 J10 K6 K7 K8 K9 K10 N2 N15 T1 T5 T12 T16.
 Sequence and LDOs: `power.md` 2. Unused I/O: open.
@@ -107,7 +106,7 @@ from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
 Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: A10 A6 B8 B1 D10 D4 E12 F1 J4 K3 M1 R2 R3).
 
 ## 4. Reprogramming in the closed case
-**The host writes the flash over JTAG, through the carrier ribbon**: GPIO bit-bang
+**The host writes the flash over JTAG, through the carrier** (ribbons J6, J1): GPIO bit-bang
 (`openFPGALoader -c libgpiod -d /dev/gpiochip4 --pins TDI:TDO:TCK:TMS`; without `-d` it takes
 gpiochip0, the header is on 4 [S][rad]; needs its libgpiod build [S][ofl]; **untried on the Q6A**).
 JTAG works whatever the configuration pins and flash hold [S][lat], so **it cannot brick and needs no
@@ -122,7 +121,8 @@ drive weakly [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **100 
 translator wants pulls above 50 k). A host pin Linux has not claimed may still be held low: the host
 **drives GPIO57 high from boot**, and low only to program.
 **J2, bench JTAG** (FPGA side): 2 x 5, 1.27 mm, ARM layout: 1 3V3, 2 TMS, 3 GND, 4 TCK, 5 GND,
-6 TDO, 7 n/c, 8 TDI, 9 GND, 10 n/c. **Use it with the ribbon out**, so the '125 cannot fight it.
+6 TDO, 7 n/c, 8 TDI, 9 GND, 10 n/c. **Use it with J6's ribbon out** (the carrier's, to the Q6A), so
+the '125 cannot fight it. J1's stays in: it powers the array.
 
 ## 5. Ethernet
 **RTL8211FD-CG to an RJ45 jack with magnetics (HR911130C), patch cable to the Q6A.** Without magnetics
@@ -206,9 +206,9 @@ stand 4 V unpowered [S][tmp].
 | `nJTAG_EN`, host booting | 100 k up | may be held low by the translator: '125 on, harmless to the FPGA |
 | TMP102 | MCU's rail and bus | independent of array power |
 | Powered host on the cable, array off | transformer | no DC path into the PHY [S][jack] |
-| Ribbon plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
+| Either ribbon (J1, J6) plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
 
-Host ground reaches the array twice (ribbon, cable shield): hence the 1 nF || 1 M at the jack.
+Host ground reaches the array twice (ribbons, cable shield): hence the 1 nF || 1 M at the jack.
 ## 8. Test points
 1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
 the 13 buffer inputs. Clock nets and data lines are probed on their series resistors.
@@ -242,7 +242,7 @@ the 13 buffer inputs. Clock nets and data lines are probed on their series resis
 | TMP102AIDRLR | C99269, 0.59, 25902 | TMP112AIDRLR C28927, 0.69 |
 | BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
 | J1 DC3-2.54-20PAS; J2 X1270WVS-2x05B | C2977593, 0.12, 9665; C2962219, 0.62 | C492444; any 2 x 5 |
-| M2 soft-mount grommets (10) and screws | hobby shops, section 1 | any 3 mm-hole M2 grommet |
+| M2 low-head screws and nuts (10) | any hardware shop, length with the case | pan head |
 | 0402: 0, 22, 33, 330 ohm | C17168, C25092, C25105, C25104 | any 1 % |
 | 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k, 100 k, 1 M | C11702, C25867, C25884, C25900, C25744, C25741, C26083 | any 1 % |
 | 100 nF, 1 uF 0402; 10 uF 0603; 15 pF C0G | C1525, C52923, C1691, C1548 | same ratings |
@@ -254,18 +254,19 @@ X-ray, hand-soldered jack) 150-200; shipping and duty 50-100.
 
 ## 12. Open, and what decides it
 - Hole, ring, thickness, mic part, data series value: the tile; a scope at bring-up.
-- PDM timing (`design.md` risk 2): the read window at 1.8 V, 4.8 MHz ends about 116-125 ns after the
-  edge at worst [C]; the 3.3 V tile will not show it. Offset scan on the first board.
+- PDM timing (`design.md` risk 2), 4.8 MHz: a bit is surely valid only 100-109 ns after the edge at
+  the mic, later at the FPGA by the round trip (116-125 at 16 ns; below 11 ns the default 120 misses).
+  Scan the offset on the first board; the 3.3 V tile will not show it.
 - FPGA below the disc (172.5 mm tall) or beside it (`FPGA_AT`, rerun `wiring.py`): the case.
 - 4 layers, widths: routing. RSET (in no datasheet we have), CLKOUT level, RGMII timing: a
-  reference design, the first board. Grommet size: a sample.
+  reference design, the first board. A soft ring round the stack: the built case.
 - JTAG bit-bang on the Q6A: speed, edges over two ribbons and the translator (50 pF allowed, we have
   40-50 [E]), GPIO57 at boot: a Q6A and any ECP5 board. Ripple on ceramics near mics: listen.
 
 ## Reviewed
-A second reader, on paper (2026-12-24), found right: PHY pins, straps, levels; FPGA balls, banks,
-clocks, configuration, decoupling, two-layer escape; JTAG cannot brick; pins of the other chips and
-jack; crystal load; no back-feed (also from the Ethernet cable); csv counts and lengths; BGA rules.
+Twice on paper by a second reader (2026-12-24): **the board may be drawn**. Found right: PHY, FPGA
+balls and configuration, pins of chips and jack, JTAG (cannot brick), no back-feed, csv counts, BGA
+rules; a coarse check finds room to route.
 
 [jlc]: https://jlcpcb.com/capabilities/pcb-capabilities
 [lmk]: https://www.ti.com/lit/ds/symlink/lmk1c1104.pdf
@@ -277,4 +278,3 @@ jack; crystal load; no back-feed (also from the Ethernet cable); csv counts and 
 [jack]: datasheets/HR911130C.md
 [q6a]: datasheets/Q6A-headers.md
 [rad]: https://docs.radxa.com/en/dragon/q6a/hardware-use/pin-gpio
-[fpv]: https://fpvfanatics.co.za/product/rubber-damping-grommet-m2/

@@ -10,7 +10,7 @@ net a series resistor and a supply link, 13 buffers with a capacitor each. All o
 Coordinates are those of array-208.csv: mm, seen from the front, angles anticlockwise.
 
 Checked: courtyards do not overlap; none comes within the fab's hole-to-copper distance of another
-microphone's port, or under a grommet or the camera hole; parts stay on the board; buffers stay
+microphone's port, or under a screw head or the camera hole; parts stay on the board; buffers stay
 near their csv position and capacitors near pin 5. Not checked: pads one by one, traces, vias.
 Expected: a placement exists with no overlap (seed and settings below find one).
 """
@@ -31,15 +31,17 @@ CAP = (4.50, 2.10)              # 1206; pad centres at +-1.5 along x
 CAP_PAD = 1.5
 CHIP = (1.90, 1.00)             # 0402
 BUF = (7.10, 3.40)              # TSSOP-8 with its leads, long side along the leads' span
+# the buffer's supply pin 6 (VDD) at angle 0, seen from the front: the part is on the back, so
+# pin 1 is at +x, +y and pin 6 at -x, one 0.65 mm pitch below the middle
+BUF_PIN6 = (-2.85, -0.325)
 
 # ---- holes and board, mm ----
 PORT_HOLE = 0.8                 # non-plated, under each microphone
 RING_ID = 1.2                   # its ground ring, opened
 NPTH_COPPER = 0.2               # JLCPCB: non-plated hole to copper
 CAMERA_HOLE = 16.0
-GROMMET_HOLE = 3.2              # board hole for the soft grommet
-GROMMET_OD = 6.6                # largest flange allowed for
-HOLE_MARGIN = 0.2               # courtyard to flange or camera hole
+MOUNT_OD = 6.6                  # kept free round a mounting hole: screw head, nut, washer
+HOLE_MARGIN = 0.2               # courtyard to that or to the camera hole
 RIM_HOLES = [(29.3, 60.3), (-53.4, 40.5), (-50.6, -44.0), (60.4, -28.9)]
 INNER_HOLES = [(37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75), (17.0, -44.75)]
 TAB_HOLES = [(-55.0, -95.0), (55.0, -95.0)]
@@ -131,7 +133,7 @@ def off_board(r):
 class Board:
     def __init__(self):
         self.ports, self.net, self.csv = read()
-        self.holes = [(x, y, GROMMET_OD / 2 + HOLE_MARGIN)
+        self.holes = [(x, y, MOUNT_OD / 2 + HOLE_MARGIN)
                       for x, y in RIM_HOLES + INNER_HOLES + TAB_HOLES]
         self.holes.append((0.0, 0.0, CAMERA_HOLE / 2 + HOLE_MARGIN))
         self.mid = [tuple(sum(p[k] for p, n in zip(self.ports, self.net) if n == c) / 4
@@ -255,14 +257,34 @@ def place(seed):
             if best[1] == state[key] and rnd.random() < 0.3 * 0.9 ** sweep:
                 best = 0.0, propose(key)        # kick: move anyway, the others make room
             put(key, best[1])
-    return board, [part[:5] for k in keys for part in shapes[k]]
+    parts = [part[:5] for k in keys for part in shapes[k]]
+    # a buffer's courtyard is the same turned by 180: face pin 6 to its capacitor
+    at = {p[0]: p[2:4] for p in parts}
+    for n, (ref, typ, x, y, a) in enumerate(parts):
+        if typ == "BUF":
+            cap = at["CB" + ref[1:]]
+            parts[n] = (ref, typ, x, y, min((a, a + 180), key=lambda t: supply_way((x, y, t), cap,
+                                                                                  state[("buf", int(ref[1:]))][2])))
+    return board, parts
+
+
+def supply_way(buf, cap, cap_angle):
+    """From a buffer's pin 6 to the nearer pad of its capacitor; buf = (x, y, angle)."""
+    px, py = turn(*BUF_PIN6, buf[2])
+    ex, ey = turn(CAP_PAD, 0.0, cap_angle)
+    return min(math.dist((buf[0] + px, buf[1] + py), (cap[0] + s * ex, cap[1] + s * ey))
+               for s in (-1, 1))
 
 
 def write(parts):
-    lines = ["# Proposed placement, back face, coordinates seen from the front (as array-208.csv); "
-             "the layout may change it.",
-             "# Made by agent-loop/array/place.py. MIC: x, y = port, angle = body's direction from it, "
-             "0 = +y. Angles anticlockwise.",
+    lines = ["# Proposed placement, back face; the layout may change it. By agent-loop/array/place.py.",
+             "# x, y seen from the front (as array-208.csv), angles anticlockwise in that view. KiCad "
+             "counts the angle of a part on the back",
+             "# differently: convert once, then check one microphone and one buffer by their pads.",
+             "# MIC: x, y = port, angle = body's direction from it, 0 = +y.",
+             "# BUF at 0: leads along +-x, pin 1 at +x, +y; pin 6 (VDD) at -x, below the middle "
+             "(mirrored, being on the back).",
+             "# CM, CB, RS, LK: two pads along x at 0, either way round.",
              "ref,type,x_mm,y_mm,angle_deg"]
     lines += [f"{ref},{typ},{x:.3f},{y:.3f},{a % 360}" for ref, typ, x, y, a in parts]
     OUT.write_text("\n".join(lines) + "\n")
@@ -313,6 +335,13 @@ def check():
         ex, ey = turn(CAP_PAD, 0.0, ca)
         reach = max(reach, min(math.dist((x + px, y + py), (cx + s * ex, cy + s * ey))
                                for s in (-1, 1)))
+    supply = []
+    for b in board.csv:
+        _, _, x, y, a, _ = by_ref[f"U{b}"]
+        _, _, cx, cy, ca, _ = by_ref[f"CB{b}"]
+        supply.append(supply_way((x, y, a), (cx, cy), ca))
+        if supply[-1] > supply_way((x, y, a + 180), (cx, cy), ca) + 2e-3:
+            errors.append(f"U{b} has its supply pin turned away from CB{b}")
     rs = max(math.dist(by_ref[f"RS{c}"][2:4], by_ref[f"U{c // 4}"][2:4]) for c in range(52))
     link = max(math.dist(by_ref[f"LK{c}"][2:4], board.mid[c]) for c in range(52))
     if (move > BUF_MAX + 2e-3 or reach > CAP_REACH + 2e-3 or rs > RS_MAX + 2e-3
@@ -323,6 +352,7 @@ def check():
     print(f"{len(parts)} parts, {len(errors)} errors")
     print(f"buffers moved at most {move:.1f} mm; pin 5 to capacitor pad at most {reach:.2f} mm; "
           f"resistor from buffer {rs:.1f}, link from group {link:.1f} mm")
+    print(f"buffer pin 6 to its capacitor's pad {min(supply):.1f}-{max(supply):.1f} mm")
     print(f"port hole edge to nearest other courtyard {port_gap:.2f} mm; mounting hole centre to "
           f"nearest port {hole_port:.1f}, to nearest courtyard {hole_part:.1f} mm")
     print("\n".join(errors[:20]))

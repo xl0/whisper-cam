@@ -106,8 +106,8 @@ the key board takes its power and data from one USB cable to the Q6A (`controls-
 | LEDs | off in reset |
 | UART to host | section 3 (PA2, 100 ohm); host's TX and the translator's 10 k pull-ups (0.3 mA) into an unpowered or reset MCU: FT pins, 4.0 V allowed at VDD 0 [S] ST |
 | JTAG, `nJTAG_EN` | passive here (47 ohm in TCK, TMS); the array's '125 takes them unpowered; `nJTAG_EN` may be low while the host boots: '125 on, FPGA unharmed; J2 adapter only with J6 out |
-| I2C (PB6, PB7) | INA226 and TMP102 both on 3V3_MCU; array ribbon off: bus still works |
-| `HOST_ON` | ribbon off: reads low |
+| I2C (PB6, PB7) | INA226 and TMP102 both on 3V3_MCU; J1's ribbon off: bus still works |
+| `HOST_ON` | J6's ribbon off: reads low |
 | Host on its own USB-C, carrier off | it also drives `J21` pin 1 [S][q6a]: TPS259470A blocks reverse current [S]; keep the Q6A's USB-C covered (`power.md` 3) |
 | Screen: HDMI and touch from host, 5 V from here | if the screen joins the two 5 V inputs, one feeds the other when one side is off: eFuse blocks into the carrier; **measure** into the Q6A |
 | Pack connected, everything off | about 60 uA (`power.md` 4) |
@@ -188,6 +188,7 @@ a unit.
 ## Reviewed
 A second reader, on paper (2026-12-24), found right: pins of USB-C, TMP102, SWD and the Q6A headers;
 J1 (array) and J5 match pin for pin, a turned ribbon there meets eFuse and converter limits and the
-header is keyed; translators are high-impedance with either supply off.
+header is keyed; translators are high-impedance with either supply off. A second pass found the
+fixes solved as meant: **the board may be drawn**.
 
 [q6a]: datasheets/Q6A-headers.md

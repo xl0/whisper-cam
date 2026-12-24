@@ -383,10 +383,15 @@ flowchart LR
 - **Stiffness** [C]: a 1.0 mm, 140 mm disc held only at the rim sags about 0.7 mm under a 5 N push
   and rings near 150 Hz. `array.md` allows about 0.5 mm of bow. Hold it at the rim **and** four
   inner points, as the reference does. Its own weight bends it by microns.
-- **Handling noise**: the board sits on soft silicone washers or grommets (mount resonance a few
-  hundred Hz, far below the 2 kHz band edge); no rigid part links the strap anchors to it. Friction
-  noise through the air cannot be isolated: keep grips at the back and sides, textured but not
-  squeaking.
+- **Mounting** [E]: plate, mesh, gasket and array board are **one clamped stack**, **no soft part
+  inside it**. Low-head M2 screws from the front at the board's eight disc holes, into nuts behind;
+  heads stand about 1 mm proud. No grommets: one flange is thicker than gasket and mesh together,
+  and a gasket clamped between plate and board would bypass it anyway (some 1e8 N/m [C]).
+- **Handling noise**: if isolation is wanted, put it **round the stack**: a soft strip between the
+  plate's rim and the shell, and under the tab (its two holes), designed with the case. Whether it is
+  needed at all: rub and tap the built case, the array as the meter. No rigid part links the strap
+  anchors to the array. Friction noise through the air cannot be isolated: keep grips at the back
+  and sides, textured but not squeaking.
 
 ## 7. Front over the microphones
 
@@ -447,7 +452,7 @@ with two assembled**: the first unit alone costs about $475 more, and leaves a s
 | Heatsink and heat path | 20 | 20 | [E] |
 | Printed case and grip | 65 | 65 | [E] |
 | Front plate, mesh, gasket | 30 | 30 | [E] |
-| Inserts, grommets, straps, tripod insert | 20 | 20 | [E] |
+| Inserts, screws, soft strip, straps, tripod insert | 20 | 20 | [E] |
 | **Total, pack and charger owned** | **1,052** | **1,099** | |
 | With 2 x 5 Ah and charger (+$125-170) | 1,177-1,222 | 1,224-1,269 | [s:dwkit] |
 | Makita LXT dock instead (-$8) | 1,044 | 1,091 | [C, E] |

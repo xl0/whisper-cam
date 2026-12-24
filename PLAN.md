@@ -89,15 +89,18 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Controls: `docs/app.md` "Controls"; the key board: `docs/controls-board.md`
 - [ ] Measure the ultrasound of the key board's switches before choosing them
 - [x] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
-- [ ] App's screen in Qt 6, built in a Debian tree under `.local/` (`agent-loop/qt/`)
+- [x] App's screen in Qt 6: `app/qt/`, run on a PC only, with software rendering
+- [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time
+- [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
 - [ ] App, later: picture with the map drawn in, playing clips, phone page, link to the power MCU,
       a file for the note phrases, scene bands from real leaks
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [ ] Engine: subtract the gateware filters' delay from the host time
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
-- [x] Both read by a separate reader against the datasheets; findings worked in. A placement of the
-      parts among the microphones fits (`docs/array-208-placement.csv`); traces not tried
+- [x] Both read twice by a separate reader against the datasheets, findings worked in: may be drawn.
+      A placement of the parts among the microphones fits (`docs/array-208-placement.csv`); traces
+      not tried
 - [ ] Draw them, once the KiCad framework is usable
 - [ ] Gateware: use MDC and MDIO (balls F14, F15) to read the PHY's link and errors
 - [ ] With a Dragon Q6A in hand: `J21`'s mate, is the 40-pin header shrouded, UART6, GPIO57 at boot,
