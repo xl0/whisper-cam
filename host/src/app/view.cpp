@@ -11,7 +11,7 @@
 namespace {
 constexpr int   W = 1280, H = 800, VW = 880, VH = 640;    // window; picture with the map
 constexpr float FOCAL = 410;                              // px: the picture spans +-47 x +-38 degrees
-constexpr float FOCI[] = {0, 5, 2, 1, 0.75f, 0.5f, 0.35f};     // metres, 0 = far
+constexpr float FOCI[] = {-1, 0, 5, 2, 1, 0.75f, 0.5f, 0.35f};   // metres, 0 = far, -1 = automatic
 constexpr float FTOP = 100000;                            // right end of the spectrum, Hz
 
 struct Button { int x, y, w, h; const char* label; char key; };
@@ -146,10 +146,10 @@ struct Viewer {
         };
         line(functional ? "SHARPENED MAP" : "LEVEL MAP", 0xffffff);
         line(fmt("BAND %.1f - %.1f KHZ", r.band_lo / 1e3, r.band_hi / 1e3));
-        line(s.focus > 0 ? fmt("FOCUS %.2f M", s.focus) : "FOCUS FAR");
+        line(s.focus > 0 ? fmt("FOCUS %.2f M", s.focus) : s.focus < 0 ? "FOCUS AUTO" : "FOCUS FAR");
         line(fmt("RANGE %.0f DB", range[functional]));
         y += 8;
-        line("PEAK  AZ   EL   DBFS", 0x8090a0);
+        line("SRC   AZ   EL   DBFS", 0x8090a0);
         for (size_t i = 0; i < 5; i++) {
             char t[64] = "";
             if (i < peaks.size())
@@ -183,7 +183,7 @@ struct Viewer {
         if (camera.empty()) test_picture();
         else camera_picture();
         overlay(r);
-        const auto peaks = find_peaks(r, functional, range[functional], 5);
+        const auto peaks = find_peaks(r, 35, 5);      // the same sources on either map
         markers(peaks);
         spectrum(r);
         panel(r, st, peaks);

@@ -33,7 +33,7 @@ def module(name, path):
 ref = module("reference", HERE.parent / "agent-loop/array/sim.py")
 scene = module("scene", HERE / "sim.py")
 CSV = HERE.parent / "docs/array-208.csv"
-FS, NFFT, WINDOW, K, NU = 240_000, 512, 9600, 20, 16
+FS, NFFT, WINDOW, K, NU = 240_000, 512, 9600, 20, 4
 BIN = FS / NFFT
 
 # name: sources "TYPE,az,el,dist,level,f1,f2", band in kHz, and options
@@ -47,6 +47,12 @@ CASES = {
                     band=(38, 42), mics=64),
     "errors": dict(src=["noise,30,-15,inf,-30,36000,44000"], band=(38, 42),
                    sim=["--gain-spread", "1", "--phase-spread", "0.3", "--dead", "17", "90"], cal=True),
+}
+# With automatic focus and every default: each source must be listed at its place and level, in
+# order of level, and nothing else.
+FOCUS = {
+    "tone at 1.5 m beside far noise": ["noise,20,15,inf,-30,25000,45000", "tone,-35,-8,1.5,-45,70000"],
+    "0.5 m beside far": ["noise,-20,10,0.5,-38,36000,44000", "noise,25,-12,inf,-32,50000,60000"],
 }
 # swapped channels: the self-check must name them and nothing else
 SWAPS = {"swap across": [10, 150], "swap in pair": [20, 21]}
@@ -165,21 +171,40 @@ def main():
                         continue
                     # exact: the same arithmetic. matched and two-stage: peaks where and as high as the
                     # reference's, sidelobes not much worse. The functional map's value is not a level:
-                    # the two-stage phase error at a block's rim, 0.4 dB, is raised to the 16th there.
+                    # the two-stage phase error at a block's rim, 0.4 dB, is raised to the nu-th there.
                     limit = (0.2 if i else 1e-2) if args.fp16 else (3e-2 if i else 2e-3)
                     bad = diff > limit if kernel == "exact" else any(
-                        abs(d - d0) > 1.0 or abs(l - l0) > ((10 if kernel == "two-stage" else 2) if i else 1.0)
-                        for (d, l), (d0, l0) in zip(peaks, base[0])) or lobe > base[1] + 3
+                        abs(d - d0) > 1.0 or abs(l - l0) > ((3 if kernel == "two-stage" else 1) if i else 1.0)
+                        for (d, l), (d0, l0) in zip(peaks, base[0])) or \
+                        lobe > max(base[1] + 3, -35 if i else -99)      # below any range shown
                     if bad:
                         failed.append(f"{name}, {kind}, {kernel}")
+
+        for name, src in FOCUS.items():
+            if args.cases and name not in args.cases:
+                continue
+            rec = tmp / "scene.wcr"
+            run(sys.executable, HERE / "sim.py", rec, "--seconds", 0.2,
+                *[a for s in src for a in ("--source", s)])
+            run(args.wcam, "maps", rec, "--out", tmp / "f", *extra)
+            peaks = json.loads((tmp / "f.json").read_text())["peaks"]
+            truth = sorted(([*scene.direction(float(s.split(",")[1]), float(s.split(",")[2])), float(s.split(",")[4])]
+                            for s in src), key=lambda t: -t[2])
+            print(f"\n{name}: (az, el, dB) listed " + ", ".join(
+                f"({np.degrees(np.arcsin(p['ux'])):.1f}, {np.degrees(np.arcsin(p['uy'])):.1f}, {p['level']:.1f})"
+                for p in peaks))
+            if len(peaks) != len(truth) or any(
+                    np.hypot(p["ux"] - u, p["uy"] - v) > 0.02 or abs(p["level"] - l) > 1.5
+                    for p, (u, v, l) in zip(peaks, truth)):
+                failed.append(name)
 
         for name, channels in SWAPS.items():
             if args.cases and name not in args.cases:
                 continue
             rec = tmp / "scene.wcr"
-            run(sys.executable, HERE / "sim.py", rec, "--seconds", 0.1, "--swap", "%d:%d" % tuple(channels),
+            run(sys.executable, HERE / "sim.py", rec, "--seconds", 0.2, "--swap", "%d:%d" % tuple(channels),
                 "--source", "noise,35,-20,inf,-30,25000,60000")
-            run(args.wcam, "maps", rec, "--band", 25, 60, "--check", "--count", 2, "--out", tmp / "s", *extra)
+            run(args.wcam, "maps", rec, "--band", 25, 60, "--check", "--out", tmp / "s", *extra)
             info = json.loads((tmp / "s.json").read_text())
             a = np.array(info["agreement"])
             found = np.flatnonzero(a < 0.6).tolist()

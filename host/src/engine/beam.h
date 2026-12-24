@@ -41,4 +41,5 @@ private:
     std::vector<cf>    spec;
     std::vector<float> check_sum, check_weight;
     size_t   beam_points = 0;
+    int      check_count = 0;                  // bins the self-check has used
 };

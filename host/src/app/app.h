@@ -9,7 +9,7 @@ struct Options {
     Config      config;
     std::string command, out, dest = "127.0.0.1:5000", screenshot, camera;
     double      seconds = 0, speed = 1, loss = 0, hfov = 70;
-    int         count = 1, maps = 25;
+    int         count = 0, maps = 25;
     bool        functional = false, wait = false;
 };
 

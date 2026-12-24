@@ -118,6 +118,7 @@ void Beamformer::set(const Settings& s) {
 void Beamformer::reset_check() {
     check_sum.assign(array.size(), 0);
     check_weight.assign(array.size(), 0);
+    check_count = 0;
 }
 
 void Beamformer::build(const std::vector<bool>& dead) {
@@ -279,7 +280,6 @@ void Beamformer::self_check(const std::vector<cf>& u, const std::vector<float>& 
     const auto* bins = static_cast<const GpuBin*>(b_bins.map);
     const float* beam = static_cast<const float*>(r_beam.map);
     const float invz = cfg.focus > 0 ? 1 / cfg.focus : 0;
-    out.check_bins = 0;
     for (int b = lo; b < hi; b++) {
         const float* l = &lambda[size_t(b) * k];
         const int top = int(std::max_element(l, l + k) - l);
@@ -298,15 +298,29 @@ void Beamformer::self_check(const std::vector<cf>& u, const std::vector<float>& 
         if (ix > 0 && ix < w - 1) fx += vertex(p[2 * (best - 1)], p[2 * best], p[2 * (best + 1)]);
         if (iy > 0 && iy < h - 1) fy += vertex(p[2 * (best - w)], p[2 * best], p[2 * (best + w)]);
         const float ux = SPAN_X * (2 * fx / (w - 1) - 1), uy = SPAN_Y * (2 * fy / (h - 1) - 1);
-        std::vector<cf> r(n);
+        // whatever the map's focus, the phases are compared at the distance that fits them best
+        std::vector<cf> r(n), tried(n);
         cf sum = 0;
-        for (int i = 0; i < n; i++) {
-            const float x = array.x[geo.channel[i]], y = array.y[geo.channel[i]];
-            const float p2 = x * x + y * y, pu = x * ux + y * uy;
-            const float path = (p2 * invz - 2 * pu) / (std::sqrt(1 - 2 * pu * invz + p2 * invz * invz) + 1);
-            r[i] = u[(size_t(b) * n + i) * k + top] * std::polar(1.f, bins[b].k * path);
-            sum += r[i];
+        float total = 0;
+        for (int f = -1; f <= int(std::size(SWEEP)); f++) {
+            const float z = f < 0 ? invz : f == 0 ? 0 : 1 / SWEEP[f - 1];
+            cf s = 0;
+            float t = 0;
+            for (int i = 0; i < n; i++) {
+                const float x = array.x[geo.channel[i]], y = array.y[geo.channel[i]];
+                const float p2 = x * x + y * y, pu = x * ux + y * uy;
+                const float path = (p2 * z - 2 * pu) / (std::sqrt(1 - 2 * pu * z + p2 * z * z) + 1);
+                tried[i] = u[(size_t(b) * n + i) * k + top] * std::polar(1.f, bins[b].k * path);
+                s += tried[i];
+                t += std::abs(tried[i]);
+            }
+            if (std::abs(s) > std::abs(sum)) {
+                r.swap(tried);
+                sum = s;
+                total = t;
+            }
         }
+        if (!(std::abs(sum) > 0.9f * total)) continue;     // not one source, or too blurred to tell
         const float share = l[top] / bins[b].trace;
         for (int i = 0; i < n; i++) {
             float mag = std::abs(r[i]) * std::abs(sum);
@@ -314,8 +328,9 @@ void Beamformer::self_check(const std::vector<cf>& u, const std::vector<float>& 
             check_sum[geo.channel[i]] += share * (r[i] * std::conj(sum)).real() / mag;
             check_weight[geo.channel[i]] += share;
         }
-        out.check_bins++;
+        check_count++;
     }
+    out.check_bins = check_count;
     out.agreement.assign(array.size(), 1);
     for (int m = 0; m < array.size(); m++)
         if (check_weight[m] > 8) out.agreement[m] = check_sum[m] / check_weight[m];

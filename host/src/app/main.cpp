@@ -15,7 +15,7 @@ static const char* USAGE = R"(wcam <command> [options]
 
   devices                     list Vulkan devices
   maps FILE --out PREFIX      maps of consecutive 40 ms windows of a recording; writes the last
-                              (--count N, default 1) and prints timing
+                              (--count N; default 5 with automatic focus, else 1) and prints timing
   live [--out PREFIX]         receive, make maps, report losses and timing (--seconds S, default 5)
   record FILE                 receive and write the packets (--seconds S, default 1)
   play FILE                   send a recording as the array does (--dest IP:PORT, --seconds S,
@@ -26,7 +26,7 @@ static const char* USAGE = R"(wcam <command> [options]
 
 Source:  --file FILE | --port N (default 5000)   --fpga IP (send start/stop there)
 Array:   --array CSV  --mics N (default 208)  --cal CSV
-Maps:    --band LO HI (kHz)  --focus M  --functional  --nu X  --snaps K  --direct  --exact
+Maps:    --band LO HI (kHz)  --focus auto|M (0 = far; default auto)  --functional  --nu X  --snaps K  --direct  --exact
          --fp16  --check  --device NAME  --threads N
 )";
 
@@ -52,7 +52,7 @@ static Options parse(int argc, char** argv) {
         else if (a == "--mics") o.config.mics = int(num());
         else if (a == "--cal") o.config.calibration = value();
         else if (a == "--band") { s.band_lo = float(num() * 1e3); s.band_hi = float(num() * 1e3); }
-        else if (a == "--focus") s.focus = float(num());
+        else if (a == "--focus") { const auto v = value(); s.focus = v == "auto" ? -1 : std::stof(v); }
         else if (a == "--nu") s.nu = float(num());
         else if (a == "--snaps") s.snaps = int(num());
         else if (a == "--direct") s.two_stage = false;
@@ -77,6 +77,7 @@ static Options parse(int argc, char** argv) {
         else throw std::runtime_error("unknown option " + a);
     }
     if (o.config.port < 0) o.config.port = 5000;
+    if (o.count <= 0) o.count = s.focus < 0 ? int(std::size(SWEEP)) : 1;
     if (o.command == "record") {                 // its file is written, not played
         if (o.config.file.empty()) throw std::runtime_error("record needs a file name");
         o.out = o.config.file;
@@ -115,14 +116,12 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
     list(r.spectrum);
     f << ",\"agreement\":";
     list(r.agreement);
-    for (int functional = 0; functional < 2; functional++) {
-        f << ",\"" << (functional ? "peaks_functional" : "peaks_levels") << "\":[";
-        auto peaks = find_peaks(r, functional, functional ? 40 : 25, 12);
-        for (size_t i = 0; i < peaks.size(); i++)
-            f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":"
-              << peaks[i].level << ",\"strength\":" << peaks[i].strength << "}";
-        f << "]";
-    }
+    f << ",\"peaks\":[";
+    const auto peaks = find_peaks(r);
+    for (size_t i = 0; i < peaks.size(); i++)
+        f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":" << peaks[i].level
+          << ",\"strength\":" << peaks[i].strength << "}";
+    f << "]";
     f << "}\n";
     if (!f) throw std::runtime_error("cannot write " + prefix + ".json");
 }
@@ -146,8 +145,8 @@ static void report(const Result& r, const Status& s, const Times& t) {
     printf("packets %llu, lost %llu, rejected %llu, FPGA dropped %llu, map periods skipped %llu, bad mics %zu\n",
            (unsigned long long)s.packets, (unsigned long long)s.lost, (unsigned long long)s.rejected,
            (unsigned long long)s.fpga_dropped, (unsigned long long)s.skipped, s.bad.size());
-    for (auto& p : find_peaks(r, true, 30, 5))
-        printf("  peak az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the functional map)\n",
+    for (auto& p : find_peaks(r))
+        printf("  peak az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the sharpened map)\n",
                std::asin(p.ux) * 180 / M_PI, std::asin(p.uy) * 180 / M_PI, p.level, p.strength);
     if (!r.agreement.empty()) {
         printf("self-check over %d bins, channels that disagree:", r.check_bins);

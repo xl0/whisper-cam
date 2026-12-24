@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
+#include <deque>
 #include <fstream>
 #include <mutex>
 #include <thread>
@@ -147,6 +148,9 @@ void Engine::Impl::work_loop() {
     std::vector<bool> dead(n);
     uint64_t end = 0, number = 0;
     Result r;
+    std::deque<std::pair<std::vector<float>, std::vector<float>>> sweep;   // levels, functional
+    size_t step = 0;
+    float swept_lo = 0, swept_hi = 0;                                      // the band they are of
     while (running) {
         Settings s;
         bool reset;
@@ -190,10 +194,26 @@ void Engine::Impl::work_loop() {
             reset_check = false;
             for (int c = 0; c < n; c++) dead[c] = c < 208 && (bad_words[c / 16] >> (c % 16) & 1);
         }
+        const bool automatic = s.focus < 0;
+        if (!automatic || s.band_lo != swept_lo || s.band_hi != swept_hi) sweep.clear();
+        swept_lo = s.band_lo;
+        swept_hi = s.band_hi;
+        if (automatic) s.focus = SWEEP[step++ % std::size(SWEEP)];
         beam->set(s);
         if (reset) beam->reset_check();
         r.time = time0 + start * TICKS_PER_SAMPLE;
         beam->process(window.data(), dead, r);
+        r.focus = automatic ? -1 : s.focus;
+        if (automatic) {
+            sweep.push_back({r.levels, r.functional});
+            if (sweep.size() > std::size(SWEEP)) sweep.pop_front();
+            for (const auto& [levels, functional] : sweep)
+                for (size_t i = 0; i < r.levels.size(); i++)
+                    if (functional[i] > r.functional[i]) {
+                        r.functional[i] = functional[i];
+                        r.levels[i] = levels[i];
+                    }
+        }
         r.number = ++number;
         {
             std::lock_guard<std::mutex> lock(m);
@@ -304,13 +324,13 @@ size_t Engine::save(const std::string& path) {
 
 std::vector<std::string> Engine::devices() { return Vk::list(); }
 
-std::vector<Peak> find_peaks(const Result& r, bool functional, float range_db, int max) {
-    const auto& map = functional ? r.functional : r.levels;
+std::vector<Peak> find_peaks(const Result& r, float range_db, int max) {
+    const auto& map = r.functional;
     const int w = r.nx, h = r.ny;
     if (map.empty()) return {};
     auto db = [](float v) { return 10 * std::log10(std::max(v, 1e-20f)); };
     const float top = db(*std::max_element(map.begin(), map.end()));
-    std::vector<std::pair<float, int>> found;
+    std::vector<std::pair<float, int>> found;          // level, point
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
             const float v = map[y * w + x];
@@ -319,22 +339,21 @@ std::vector<Peak> find_peaks(const Result& r, bool functional, float range_db, i
             for (int j = std::max(y - 1, 0); j <= std::min(y + 1, h - 1); j++)
                 for (int i = std::max(x - 1, 0); i <= std::min(x + 1, w - 1); i++)
                     if (map[j * w + i] > v) peak = false;
-            if (peak) found.push_back({v, y * w + x});
+            if (peak) found.push_back({r.levels[y * w + x], y * w + x});
         }
     std::sort(found.rbegin(), found.rend());
     std::vector<Peak> out;
-    for (auto& [v, i] : found) {
+    for (auto& [level, i] : found) {
         const int x = i % w, y = i / w;
         auto vertex = [&](int step) {    // of the parabola through 3 samples, in dB
             float a = db(map[i - step]), b = db(map[i]), c = db(map[i + step]), q = a - 2 * b + c;
             return q < 0 ? std::clamp(0.5f * (a - c) / q, -0.5f, 0.5f) : 0.f;
         };
         const float fx = x + (x > 0 && x < w - 1 ? vertex(1) : 0), fy = y + (y > 0 && y < h - 1 ? vertex(w) : 0);
-        Peak p{r.span_x * (2 * fx / (w - 1) - 1), r.span_y * (2 * fy / (h - 1) - 1), 0, db(v) - top};
+        Peak p{r.span_x * (2 * fx / (w - 1) - 1), r.span_y * (2 * fy / (h - 1) - 1), db(level), db(map[i]) - top};
         bool near = false;
         for (auto& q : out) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
         if (near) continue;
-        p.level = db(r.levels[i]);
         out.push_back(p);
         if (int(out.size()) == max) break;
     }

@@ -35,7 +35,7 @@ With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alon
 
 | Check | Command |
 |---|---|
-| maps against the reference simulator, self-check | `python3 test.py` (30 s on a GPU) |
+| maps against the reference simulator, focus, self-check | `python3 test.py` (30-80 s, by the load) |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
 
@@ -67,24 +67,64 @@ appear in `status().error`.
 As in `docs/array.md`, "wide-band": per 40 ms map and per 469 Hz bin (FFT 512 at 240 kS/s, Hann, 20
 snapshots spread over the window), the CPU rotates the snapshots by the eigenvectors of their Gram
 matrix. The GPU forms one set of beams from them: the plain sum of powers is the level map (diagonal
-removed), the sum weighted by lambda^(1/16) and raised to the 16th the functional ("sharpened") map.
+removed), the sum weighted by lambda^(1/4) and raised to the 4th the functional ("sharpened") map.
 Bins of one sixth of an octave share a direction grid matched to their frequency; results are
 interpolated to the grid of 100 kHz and added over the selected band. Two-stage (default): 16 compact
 blocks on every third direction, combined with the phase of their centres. `--direct` sums every
 microphone at every direction; `--exact` also uses the finest grid for every bin.
 
+### Focus, and not missing sources
+
+The sharpened map raises the coherence of a direction to the exponent nu, so it loses nu times what
+the level map loses to a wrong focus or to phase errors. With nu = 16 and far focus, a 70 kHz tone
+1.5 m away vanished from it.
+
+Level map, far focus, dB lost (computed, 208 microphones, 20 deg off axis):
+
+| Source at, m | 0.3 | 0.5 | 1 | 1.5 | 2 | 5 |
+|---|---|---|---|---|---|---|
+| 20 kHz | 2.7 | 1.0 | 0.2 | 0.1 | 0.1 | 0 |
+| 40 kHz | 10 | 4.1 | 1.0 | 0.4 | 0.2 | 0 |
+| 70 kHz | 13 | 11 | 3.1 | 1.3 | 0.7 | 0.1 |
+| 100 kHz | 17 | 13 | 6.8 | 2.8 | 1.5 | 0.2 |
+
+Phase error per microphone costs the sharpened map, at 0.1 / 0.2 / 0.3 rad rms: 0.7 / 2.8 / 6.2 dB
+with nu = 16, 0.2 / 0.7 / 1.6 dB with nu = 4.
+
+What nu buys, simulated, 208 microphones:
+
+| nu | 1 | 2 | 4 | 8 | 16 |
+|---|---|---|---|---|---|
+| Highest ghost beside one strong source, dB | -19 | -38 | -71 | -108 | -165 |
+| Dip between two equal sources 4 deg apart at 40 kHz, dB | 0.2 | 0.5 | 0.9 | 1.4 | 2.0 |
+
+So **nu = 4**: ghosts far below any range shown, a quarter of the losses, somewhat less separation
+of close pairs (`--nu` sets it).
+
+A smaller exponent does not help a source 0.3 m away, which even the level map loses. So **focus is
+automatic** by default: each map is made at the next of 3, 1, 0.6, 0.43 and 0.33 m, and every
+direction of the result comes from the one of the last five maps whose sharpened map is strongest
+there. The worst loss from 0.33 m to infinity is 0.7 dB at 100 kHz (level map). No extra GPU time;
+the price is that each distance is looked at 5 times a second and a change takes up to 200 ms to
+show in full. A burst much shorter than 200 ms is seen at one distance only.
+
+**Sources** (the markers and the list) are the peaks of the sharpened map, which has no sidelobes,
+ranked and labelled by the level map. A source more than 35 dB below the strongest in the sharpened
+map is not listed.
+
 Levels are band power at the array's centre in dB re int16 full scale squared (a full-scale sine is
 -3 dB). Read levels off the level map only.
 
 **Self-check** (`--check`, a button in the viewer): in every bin above 10 kHz with one dominant
-source, each microphone's phase is compared with that of a source at the bin's peak. Swapped,
+source, each microphone's phase is compared with that of a source at the bin's peak, at whichever
+distance fits best. Swapped,
 inverted or misplaced channels stand out. A source straight ahead cannot show a swap.
 
 ### Conventions
 
-- **Directions are as the camera sees them**: +x right, +y up. This takes `array-208.csv` to be the
-  view from in front of the array, so its x is mirrored. Confirm against the board's drawing.
-- **Channels**: the gateware leaves the pin assignment open. Here channel = 2 x (rank of the CSV's
+- **Directions are as the camera sees them**: +x right, +y up. `array-208.csv` is the view from in
+  front of the array, so its x is mirrored.
+- **Channels**: the final table comes with the board. Here channel = 2 x (rank of the CSV's
   `pair` among the fitted pairs) + order of the row within the pair.
 - Odd channels are sampled half a PDM period (104 ns) later; the engine corrects that.
 - Channels the array reports bad are left out (the gateware flags both of a pair).
@@ -143,15 +183,14 @@ a quarter of that chip's bandwidth; and the CPU side needs a measurement on its 
 
 `test.py`, 30-52 kHz sub-bands, against `agent-loop/array/sim.py` (exact steering, full matrices):
 
-| Kernel | Level map | Peak position | Worst sidelobe | Functional map's peak value |
+| Kernel | Level map | Peak position | Worst sidelobe | Sharpened map's peak value |
 |---|---|---|---|---|
-| exact | within 5e-6 of the peak (FP16: 1e-2) | same | same | within 0.1 dB (FP16: 0.5) |
-| direct, matched grid | peaks within 0.3 dB | within 0.3 deg | within 0.2 dB | within 0.8 dB |
-| two-stage | -0.7 to +0.4 dB | within 0.3 deg | **0 to 2.5 dB higher** | **0.3 to 7 dB low** |
+| exact | within 5e-6 of the peak (FP16: 1e-2) | same | same | within 2e-4 of the peak |
+| direct, matched grid | peaks within 0.3 dB | within 0.3 deg | within 0.2 dB | within 0.2 dB |
+| two-stage | -0.7 to +0.4 dB | within 0.3 deg | **0 to 2.5 dB higher** | 0.2 to 2.2 dB low |
 
 The last figure depends on where the source sits between the coarse directions: the 0.4 dB of phase
-error at a block's rim is raised to the 16th power. Positions hold, but the functional map's ranking of
-sources of similar strength cannot be trusted with the two-stage kernel.
+error at a block's rim, times nu. Read levels off the level map, which `find_peaks` does.
 
 ## Not done
 

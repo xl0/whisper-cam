@@ -14,12 +14,17 @@ struct Settings {
     bool  fp16 = false;
     int   snaps = 20;             // per bin and map; 4 to 32, a multiple of 4
     float band_lo = 2000, band_hi = 100000;   // Hz
-    float focus = 0;              // metres; 0 = far field
-    float nu = 16;                // exponent of the functional map
+    float focus = -1;             // metres; 0 = far field; < 0 = automatic (see SWEEP)
+    float nu = 4;                 // exponent of the functional map
     bool  check = false;          // run the microphone self-check (reads all beams back)
     int   threads = 4;            // CPU side
     std::string device;           // Vulkan: index or part of the name; empty = best
 };
+
+// Automatic focus: each map is made at the next of these distances, in metres, and every direction of
+// the result comes from the one of the last five maps whose sharpened map is strongest there. Spaced
+// evenly in 1/distance, for under 0.7 dB of loss at 100 kHz from 0.33 m to infinity.
+constexpr float SWEEP[] = {3, 1, 0.6f, 0.43f, 0.33f};
 
 struct Config {
     std::string array_csv;        // microphone positions
@@ -44,8 +49,9 @@ struct Result {
     std::vector<float> spectrum;      // mean power of a microphone per bin, all bins
     float    bin0_hz = 0, bin_hz = 0;
     float    band_lo = 0, band_hi = 0;    // Hz actually mapped
+    float    focus = 0;               // as in Settings; < 0: the maps combine a sweep
     std::vector<float> agreement;     // self-check, per channel: 1 = as expected; empty if off
-    int      check_bins = 0;          // how many bins the self-check has used
+    int      check_bins = 0;          // bins the self-check has used since it was switched on
     double   cpu_s = 0, gpu_s = 0;
     double   gpu_beam_s = 0;          // of gpu_s: the beams; the rest is resampling and copies
     double   gmac = 0;                // of the beamforming: complex MACs x 4
@@ -66,10 +72,11 @@ struct Status {
 struct Peak {
     float ux, uy;                 // direction cosines
     float level;                  // of the levels map there, dB re full scale
-    float strength;               // of the map searched, dB below its maximum (<= 0)
+    float strength;               // of the sharpened map there, dB below its maximum (<= 0)
 };
-// Local maxima of one map within range_db of its maximum, strongest first.
-std::vector<Peak> find_peaks(const Result& r, bool functional, float range_db, int max = 8);
+// Sources: the local maxima of the sharpened map (it has no sidelobes to speak of) within range_db of
+// its maximum, ordered by their level in the levels map (the sharpened map's values are not levels).
+std::vector<Peak> find_peaks(const Result& r, float range_db = 35, int max = 8);
 
 class Engine {
 public:
