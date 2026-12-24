@@ -23,7 +23,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
 - [ ] Check by synthesis that decimating 208 channels fits the ECP5-25F (estimated: half the chip)
-- [ ] Datasheets of the parts identified there: `docs/datasheets/`
+- [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Our target spec, with a reason for each number
 - [ ] Architecture: microphones and array geometry, capture (FPGA), compute, camera, power
 - [ ] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. We learn from it

@@ -178,7 +178,7 @@ Conf is for the part identity. The marking column is what we could actually read
 | not legible, gold can, x208 | Syntiant (ex-Knowles) SPH6855LM4H-1 | PDM mic, bottom port | said, a guess [2] | [9:36][t576] | [mics][i-mic] |
 | `ESS` logo, number not legible, x2 | ESS 32-bit stereo ADC | analog channels | said (ESS logo read) [3] | [7:39][t459], [8:19][t499] | [analog][i-ana] |
 | `LM334 M` (National), x4 | LM334M | current source, likely IEPE bias | read; use inferred | [9:25][t565] | [analog][i-ana] |
-| `KY5150 TI52M A70F/G`, SOIC-8, x4 | unknown | analog channel | - | [8:19][t499] | [analog][i-ana] |
+| `KY5150 TI52M A70F/G`, SOIC-8, x4 | TI LP2951-50, 5 V LDO, by its [marking](../datasheets/unknown-markings.md) | analog supplies (inferred) | read | [8:19][t499] | [analog][i-ana] |
 | `2197 TI 46K` | TI OPA2197 | dual op amp | inferred [4] | [8:19][t499] | [analog][i-ana] |
 | `CN5711 1933S` | Consonance CN5711 | LED current driver | read; use inferred [5] | [8:19][t499] | [analog][i-ana] |
 | `100` inductor, SOT-23s, tantalums | 10 uH + regulators | analog supplies | inferred | [8:19][t499] | [analog][i-ana] |
@@ -199,7 +199,7 @@ The narrator guessed some converters serve only 6 mics ([6:31][t391]). Not so: 2
 | `PANGO PG2L50H 6IFBG484 UNSC2506` | Pango PG2L50H (Logos2), 23 mm BGA | FPGA | read | [13:28][t808] | [board][i-fpga] |
 | `winbond 25Q256JVEQ 2546` | W25Q256JVEQ, 256 Mbit | SPI NOR, FPGA image. Narrator says EEPROM | read | [13:22][t802] | [board][i-fpga] |
 | `54620 TI` | TI TPS54620, 6 A buck | core or I/O rail | inferred | [13:28][t808] | [board][i-fpga] |
-| MPS logo, `...3420...` (U2, U4) | unknown MPS regulator | rails | - | [13:28][t808] | [board][i-fpga] |
+| MPS logo, `3820` (U2, U4) | MPM3820 2 A buck module, by its [marking](../datasheets/unknown-markings.md) | rails | read | [13:28][t808] | [board][i-fpga] |
 | SOT23-5 (U32, U33) | LDOs | rails | inferred | [13:28][t808] | [board][i-fpga] |
 | Y1, Y2 unmarked | oscillators | clocks | inferred | [13:28][t808] | [board][i-fpga] |
 | `T300` | fuse | input protection | inferred | [13:28][t808] | [board][i-fpga] |
@@ -223,8 +223,8 @@ The narrator guessed some converters serve only 6 mics ([6:31][t391]). Not so: 2
 | `DTM4420` x4 + `2R2` | dual MOSFETs + inductor | charger power stage | inferred | [14:39][t879] | [power][i-pwr] |
 | `311 BLA` small QFN (U34) | Hynetek HUSB311BLA | USB-C PD port control | inferred [10] | [14:39][t879] | [power][i-pwr] |
 | `RT6365 GSP` x2 | Richtek RT6365GSP, 5 A buck | main rails | read [11] | [15:01][t901] | [main][i-main] |
-| `82053 D31B4P` (U1) | maybe PL82053 buck | rail | inferred [12] | [15:01][t901] | [main][i-main] |
-| `1302`, SOT23-6 (U30, U35) | unknown regulators | rails | - | [14:39][t879] | [power][i-pwr] |
+| `82053 D31B4P` (U1) | Powlicon PL82053 buck, by its [marking](../datasheets/unknown-markings.md) | rail | read [12] | [15:01][t901] | [main][i-main] |
+| `4302` or `1302`, soft, SOT23-6 (U30, U35) | TI TPS54302 buck, by its [marking](../datasheets/unknown-markings.md) | rails | inferred | [14:39][t879] | [power][i-pwr] |
 | `ES 8388` | Everest ES8388 | audio codec, headphone | read | [14:39][t879] | [power][i-pwr] |
 | `L233K.. GD ARM` (U33) | GigaDevice GD32L233 | housekeeping MCU | inferred | [15:01][t901] | [main][i-main] |
 | `SD2058` | SD2058 | RTC | inferred | [16:00][t960] | [boards][i-all] |
@@ -399,7 +399,7 @@ Item 5: the module silk says only `GF-RK3588-CM-V1_01`.
 - Gasket, membrane, mesh, IP sealing, heat path, EMI cans (removed or never shown).
 - PCB layer counts and thickness.
 - Mic part (marking unreadable); ADC part number (frame stacking did not help).
-- `KY5150`, the MPS `3420` regulators, `1302` regulators, J6, camera module.
+- J6, camera module.
 - Flex pinouts, mic clock, sample rate, bit depth, what the PCIe link actually carries.
 - Where beamforming and FFT run; algorithm; frame rate; angular resolution.
 - 4G modem (not fitted), any microphone or speaker for voice notes.
