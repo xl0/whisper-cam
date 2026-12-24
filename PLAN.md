@@ -22,6 +22,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
+- [ ] Decide: a 64-microphone handheld first (advised), then 208 on the same carrier and host?
 - [ ] Check by synthesis that decimating 208 channels fits the ECP5-25F (estimated: half the chip)
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Our target spec, with a reason for each number

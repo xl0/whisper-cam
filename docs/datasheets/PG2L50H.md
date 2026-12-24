@@ -73,7 +73,8 @@ industrial -40..100 C Tj (Figure 1-1).
   links are script-only and **were not obtained**.
 
 ## Buying
-- **No price or stock found.** LCSC refused scripted search; no listing turned up.
+- **Stock:** JLCPCB lists 100 at $17.71 (C44407746, seen 2026-12-24 for
+  `../architecture-options.md`; not checked again here). LCSC refused scripted search.
 - Pango's distributors are Chinese and Hong Kong firms:
   https://www.pangomicro.com/en/partner/distributor/
 - A core board "盘古50Pro" with this part in FBG484 is sold by 小眼睛半导体 on Taobao, no price
