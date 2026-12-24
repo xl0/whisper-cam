@@ -10,6 +10,7 @@ No design files yet: research stage.
 - `docs/teardown/`: report on the CRY8124 teardown video.
 - `docs/teardown/img/`, `docs/fcc/img/`: the pictures. Not in git: they are not ours to publish.
 - `docs/microphones.md`: comparison of ultrasonic MEMS microphones, and what to measure on samples.
+- `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
 - `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
 - `docs/fcc/`: what the FCC photos show of the CRY8120 series and the 64-microphone CRY8024.
 - `docs/prior-art.md`: open builds, algorithms, patents to read, and what we should reuse.

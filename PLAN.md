@@ -39,5 +39,6 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Our target spec, with a reason for each number
 - [ ] Architecture: microphones and array geometry, capture (FPGA), compute, camera, power
-- [ ] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. We learn from it
-      but do not copy its hardware
+- [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
+      verify which channel is which with an off-axis source; an adjustable PDM sample point;
+      a decimator with a proper FIR; the port through the board shifts the resonance
