@@ -3,14 +3,22 @@
 #pragma once
 #include <map>
 #include <string>
+#include <vector>
 #include "engine.h"
+
+struct Change { double at; Listen to; };         // --then
 
 struct Options {
     Config      config;
-    std::string command, out, dest = "127.0.0.1:5000", screenshot, camera;
-    double      seconds = 0, speed = 1, loss = 0, hfov = 70;
+    std::string command, out, dest = "127.0.0.1:5000", screenshot, camera, save;
+    double      seconds = 0, speed = 1, loss = 0, hfov = 70, record = 0;
     int         count = 0, maps = 25;
     bool        functional = false, wait = false;
+    Listen      listen;
+    std::vector<Change> then;
+    double      at = 0, before = 0, freeze = 0, ago = 0, jitter = -1;
+    float       again_lo = 0, again_hi = 0;     // --again: the frozen scene's band
+    std::string log;
 };
 
 void write_outputs(const std::string& prefix, const Result& r, const Status& s);

@@ -44,8 +44,21 @@ struct Fft {
 };
 }
 
-void spectra(const int16_t* window, int channels, int snaps, cf* out, int threads) {
+static const Fft& tables() {
     static const Fft fft;
+    return fft;
+}
+
+void power(const float* x, float* out) {
+    const Fft& fft = tables();
+    float re[NFFT], im[NFFT] = {};
+    for (int t = 0; t < NFFT; t++) re[fft.rev[t]] = fft.win[t] * fft.scale * 32768 * x[t];
+    fft.run(re, im, 1);
+    for (int b = 0; b < NBINS; b++) out[b] = re[b + BIN_LO] * re[b + BIN_LO] + im[b + BIN_LO] * im[b + BIN_LO];
+}
+
+void spectra(const int16_t* window, int channels, int snaps, cf* out, int threads) {
+    const Fft& fft = tables();
     const int L = (channels + 1) / 2;      // two real channels per complex series
 #pragma omp parallel num_threads(threads)
     {

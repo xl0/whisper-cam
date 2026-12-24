@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <algorithm>
 #include <cerrno>
+#include <ctime>
 #include "common.h"
 
 static sockaddr_in address(const std::string& ip, int port) {
@@ -138,6 +139,12 @@ bool Udp::receive_from(std::vector<uint8_t>& data, std::string& ip, int& port, i
     ip = s;
     port = ntohs(a.sin_port);
     return true;
+}
+
+double thread_seconds() {
+    timespec t;
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+    return double(t.tv_sec) + 1e-9 * double(t.tv_nsec);
 }
 
 void name_thread(const char* name, bool urgent) {

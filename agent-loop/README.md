@@ -53,10 +53,16 @@ signal-to-noise, resonance spread, temperature, exchanged channels. Imports `arr
 ## host/
 The host software's checks live with it, in `host/` (build and use: `host/README.md`).
 
-- `python3 host/test.py [case...] [--fp16] [--device llvmpipe]`: maps of simulated scenes against
-  `array/sim.py`, scenes with sources at several distances, and the swapped-channel self-check;
-  40-80 s by the load, so under a time limit give it some cases at a time. **Run after any change to
-  the engine or shaders.** A new case: an entry in `CASES`, `LISTS`, `SWAPS` or `ECHOES`.
+- `python3 host/test.py [case...] [--fp16] [--device llvmpipe] [--wcam PATH]`: maps of simulated
+  scenes against `array/sim.py`, scenes with sources at several distances, the swapped-channel
+  self-check, and the sound of one direction (`tone gain reject change`); some minutes in all by the
+  load, so under a time limit give it some cases at a time. **Run after any change to the engine or
+  shaders.** A new case: an entry in `CASES`, `LISTS`, `SWAPS` or `ECHOES`.
+- Its timed cases run one after another over loopback on a free port: `save freeze pretrigger
+  latency time` (80 s). `latency` and `time` print how late the simulated sender was: on a loaded
+  machine it may not keep up even with their 64 microphones, and then they say nothing.
+- `wcam play --jitter MS`: each packet sent after its samples' time plus a random delay, and the
+  host time of sample 0 printed: the truth for latency and time.
 - `python3 host/echoes.py GROUP|NAME... [--weak] [--mics 128] [--nu X]`: scenes with reflecting
   surfaces; lists each source found as source, reflection or ghost. `--list` for the names; about 30 s
   per 30 scenes. Behind "Echoes" in `host/README.md`.

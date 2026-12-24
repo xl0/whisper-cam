@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <random>
 #include <thread>
 #include "app.h"
@@ -17,10 +18,21 @@ static const char* USAGE = R"(wcam <command> [options]
   maps FILE --out PREFIX      maps of consecutive 40 ms windows of a recording; writes the last
                               (--count N; default 5 with automatic focus, else 1) and prints timing
   live [--out PREFIX]         receive, make maps, report losses and timing (--seconds S, default 5)
+                              --record S --save FILE: keep the first S seconds, write them while
+                              reception goes on
+                              --history S: keep the past in memory; --record S --before B --at T
+                              --save FILE: at T, keep the last B and the next S seconds;
+                              --freeze T [--ago S] [--again LO HI]: at T freeze, map (--out), keep all (--save)
+                              --log FILE: a line "number time host_time" per map
+  listen [FILE] --out X.wav   the sound from --dir AZ EL (deg) at --distance M, --band LO HI (kHz),
+                              --carrier KHZ (default automatic), --gain DB (default automatic),
+                              --then T AZ EL LO HI (change at second T). FILE: unpaced, all of it;
+                              else from the network for --seconds S, --log FILE: "time samples"
   record FILE                 receive and write the packets (--seconds S, default 1)
   play FILE                   send a recording as the array does (--dest IP:PORT, --seconds S,
                               --speed X, 0 = as fast as possible; --loss P; --wait: only after
-                              the receiver's start packet, to its sender)
+                              the receiver's start packet, to its sender; --jitter MS: each packet
+                              is held back by up to MS after it was captured)
   view                        the viewer (--file FILE or --port; --camera /dev/videoN, --hfov DEG,
                               --screenshot OUT.ppm after --maps N)
 
@@ -43,6 +55,7 @@ static Options parse(int argc, char** argv) {
         return argv[++i];
     };
     auto num = [&]() { return std::stod(value()); };
+    auto sine = [](double deg) { return float(std::sin(deg * M_PI / 180)); };
     for (; i < argc; i++) {
         const std::string a = argv[i];
         if (a == "--file") o.config.file = value();
@@ -51,7 +64,30 @@ static Options parse(int argc, char** argv) {
         else if (a == "--array") o.config.array_csv = value();
         else if (a == "--mics") o.config.mics = int(num());
         else if (a == "--cal") o.config.calibration = value();
-        else if (a == "--band") { s.band_lo = float(num() * 1e3); s.band_hi = float(num() * 1e3); }
+        else if (a == "--band") {
+            s.band_lo = o.listen.band_lo = float(num() * 1e3);
+            s.band_hi = o.listen.band_hi = float(num() * 1e3);
+        }
+        else if (a == "--dir") { o.listen.ux = sine(num()); o.listen.uy = sine(num()); }
+        else if (a == "--distance") o.listen.distance = float(num());
+        else if (a == "--carrier") o.listen.carrier = float(num() * 1e3);
+        else if (a == "--gain") o.listen.gain_db = float(num());
+        else if (a == "--then") {
+            Change c{num(), o.listen};
+            c.to.ux = sine(num());
+            c.to.uy = sine(num());
+            c.to.band_lo = float(num() * 1e3);
+            c.to.band_hi = float(num() * 1e3);
+            o.then.push_back(c);
+        }
+        else if (a == "--history") s.history = float(num());
+        else if (a == "--before") o.before = num();
+        else if (a == "--at") o.at = num();
+        else if (a == "--freeze") o.freeze = num();
+        else if (a == "--ago") o.ago = num();
+        else if (a == "--again") { o.again_lo = float(num() * 1e3); o.again_hi = float(num() * 1e3); }
+        else if (a == "--jitter") o.jitter = num() * 1e-3;
+        else if (a == "--log") o.log = value();
         else if (a == "--focus") { const auto v = value(); s.focus = v == "auto" ? -1 : std::stof(v); }
         else if (a == "--nu") s.nu = float(num());
         else if (a == "--snaps") s.snaps = int(num());
@@ -67,6 +103,8 @@ static Options parse(int argc, char** argv) {
         else if (a == "--seconds") o.seconds = num();
         else if (a == "--speed") o.speed = num();
         else if (a == "--loss") o.loss = num();
+        else if (a == "--record") o.record = num();
+        else if (a == "--save") o.save = value();
         else if (a == "--count") o.count = int(num());
         else if (a == "--maps") o.maps = int(num());
         else if (a == "--wait") o.wait = true;
@@ -163,6 +201,98 @@ static void report(const Result& r, const Status& s, const Times& t) {
     }
 }
 
+// Freeze, look at the scene again, and keep it.
+static int run_frozen(const Options& o, Engine& engine) {
+    const Status before = engine.status();
+    engine.freeze(o.ago);
+    if (o.again_hi > 0) {
+        Settings s = o.config.settings;
+        s.band_lo = o.again_lo;
+        s.band_hi = o.again_hi;
+        engine.configure(s);
+    }
+    Result r;                                            // the newest map of the frozen scene
+    while (engine.next(r, r.frozen ? 300 : 5000)) {}
+    if (!r.frozen) throw std::runtime_error("no map of the frozen scene");
+    printf("frozen: %.2f s of history, map %.3f %.1f-%.1f kHz, %zu sources\n", before.history, double(r.time),
+           r.band_lo / 1e3, r.band_hi / 1e3, r.sources.size());
+    if (!o.save.empty()) {
+        engine.record(0, before.history + 1);
+        printf("%zu packets written\n", engine.save(o.save));
+    }
+    if (!o.out.empty()) write_outputs(o.out, r, engine.status());
+    engine.unfreeze();
+    const auto at = r.time;
+    while (r.frozen)
+        if (!engine.next(r, 5000)) throw std::runtime_error("no live map after unfreeze");
+    printf("live again, %.2f s after the frozen map\n", double(int64_t(r.time - at)) / 96e6);
+    engine.stop();
+    return 0;
+}
+
+static void write_wav(const std::string& path, const std::vector<float>& x) {
+    std::ofstream f(path, std::ios::binary);
+    auto u32 = [&](uint32_t v) { f.write(reinterpret_cast<const char*>(&v), 4); };
+    auto u16 = [&](uint16_t v) { f.write(reinterpret_cast<const char*>(&v), 2); };
+    const uint32_t bytes = uint32_t(2 * x.size());
+    f << "RIFF"; u32(36 + bytes); f << "WAVEfmt "; u32(16); u16(1); u16(1); u32(AUDIO_RATE); u32(2 * AUDIO_RATE);
+    u16(2); u16(16); f << "data"; u32(bytes);
+    for (float v : x) u16(uint16_t(int16_t(std::lround(v * 32767))));
+    if (!f) throw std::runtime_error("cannot write " + path);
+}
+
+static int run_listen(Options o) {
+    if (o.out.empty()) throw std::runtime_error("listen needs --out X.wav");
+    const bool file = !o.config.file.empty();
+    o.config.realtime = !file;
+    Engine engine(o.config);
+    engine.listen(o.listen);
+    std::ofstream log;
+    if (!o.log.empty()) log.open(o.log);
+    if (!file) {
+        engine.start();
+        printf("ready\n"), fflush(stdout);
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+    const double limit = o.seconds > 0 ? o.seconds : file ? 1e9 : 5;
+    std::vector<float> wav, part(AUDIO_RATE);
+    size_t change = 0;
+    while (file ? wav.size() < limit * AUDIO_RATE : elapsed() < limit) {
+        // changes fall on the sample asked for, to the 5 ms of a block
+        size_t max = part.size();
+        if (change < o.then.size()) {
+            const size_t at = size_t(o.then[change].at * AUDIO_RATE);
+            if (wav.size() >= at) { engine.listen(o.then[change++].to); continue; }
+            max = std::min(max, at - wav.size());
+        }
+        double host = 0;
+        const size_t n = engine.audio(part.data(), max, 100, &host);
+        if (log.is_open() && n)
+            log << std::fixed << std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count()
+                << " " << wav.size() << " " << n << " " << host << "\n";
+        wav.insert(wav.end(), part.begin(), part.begin() + n);
+        const Status s = engine.status();
+        if (!s.error.empty()) throw std::runtime_error(s.error);
+        if (file && !n) break;
+    }
+    const Status s = engine.status();
+    const Heard h = engine.heard();
+    engine.stop();
+    if (wav.empty()) throw std::runtime_error("no sound: nothing received, or not from --mics microphones?");
+    write_wav(o.out, wav);
+    printf("%.2f s written, band %.1f-%.1f kHz less %.1f kHz, gain %.1f dB, %.1f %% of a core, "
+           "%llu samples dropped, lost %llu packets\n", double(wav.size()) / AUDIO_RATE, h.used.band_lo / 1e3,
+           h.used.band_hi / 1e3, h.used.carrier / 1e3, h.gain_db, 100 * h.load, (unsigned long long)s.audio_dropped,
+           (unsigned long long)s.lost);
+    std::ofstream f(o.out + ".json");
+    f << "{\"gain_db\":" << h.gain_db << ",\"load\":" << h.load << ",\"dropped\":" << s.audio_dropped
+      << ",\"spectrum\":[";
+    for (size_t i = 0; i < h.spectrum.size(); i++) f << (i ? "," : "") << h.spectrum[i];
+    f << "]}\n";
+    return 0;
+}
+
 static int run_engine(Options o) {
     const bool maps = o.command == "maps", rec = o.command == "record";
     if (maps) o.config.realtime = false;
@@ -173,11 +303,16 @@ static int run_engine(Options o) {
     size_t heard = 0, loud = 0;          // sources listed, over all maps; maps with any
     engine.start();
     if (rec) engine.record(o.seconds > 0 ? o.seconds : 1);
+    std::ofstream log;
+    if (!o.log.empty()) log.open(o.log);
+    bool recorded = false, saved = false;
+    if (!maps && !rec) printf("ready\n"), fflush(stdout);
     const auto t0 = std::chrono::steady_clock::now();
     auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
     const double limit = o.seconds > 0 ? o.seconds : 5;
     while (maps ? int(times.gpu.size()) < o.count : rec ? elapsed() < (o.seconds > 0 ? o.seconds : 1) + 1 : elapsed() < limit) {
         if (engine.next(r, 200)) {
+            if (log.is_open()) log << std::fixed << r.number << " " << r.time << " " << r.host_time << std::endl;
             times.gpu.push_back(r.gpu_s);
             times.beam.push_back(r.gpu_beam_s);
             times.cpu.push_back(r.cpu_s);
@@ -187,7 +322,19 @@ static int run_engine(Options o) {
         const Status s = engine.status();
         if (!s.error.empty()) throw std::runtime_error(s.error);
         if (s.ended || (rec && s.packets && !engine.recording())) break;
+        if (o.freeze > 0 && elapsed() >= o.freeze) return run_frozen(o, engine);
+        if (!o.save.empty() && !recorded && s.packets && elapsed() >= o.at) {
+            engine.record(o.record, o.before);
+            recorded = true;
+        }
+        if (recorded && !saved && !engine.recording()) {
+            const double from = elapsed();
+            const size_t n = engine.save(o.save);
+            printf("saved %zu packets in %.2f s\n", n, elapsed() - from);
+            saved = true;
+        }
     }
+    if (!o.save.empty() && !saved) throw std::runtime_error("nothing saved: the recording did not fill");
     const Status s = engine.status();
     engine.stop();
     if (rec) {
@@ -244,6 +391,30 @@ static int play(const Options& o) {
     uint32_t seq = first.seq;
     const auto t0 = std::chrono::steady_clock::now();
     auto now = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+    printf("sample 0 at %.9f s, %.6f x the array's rate\n",
+           std::chrono::duration<double>(t0.time_since_epoch()).count(), o.speed);
+    // With --jitter the packets keep the times of a real array: each is sent once its samples are
+    // captured, plus a random delay, and may pass others.
+    const bool timed = o.jitter >= 0;
+    if (timed && o.speed <= 0) throw std::runtime_error("--jitter needs a --speed");
+    std::multimap<double, std::pair<std::vector<uint8_t>, int>> held;       // by when to send
+    double behind = 0;                                                      // at worst, of the schedule
+    auto release = [&](double until) {
+        while (!held.empty() && held.begin()->first <= until) {
+            while (now() < held.begin()->first) std::this_thread::sleep_for(std::chrono::microseconds(50));
+            behind = std::max(behind, now() - held.begin()->first);
+            const auto& [data, size] = held.begin()->second;
+            memcpy(d.at(d.count), data.data(), data.size());
+            d.size[d.count++] = size;
+            held.erase(held.begin());
+            if (d.count == 16 || held.empty() || held.begin()->first > now()) {
+                udp.send_batch(ip, port, d);
+                for (int k = 0; k < d.count; k++) bytes += d.size[k];
+                sent += d.count;
+                d.count = 0;
+            }
+        }
+    };
     double due = 0;
     for (uint64_t i = 0; i < total; i++) {
         const auto [at, n] = packets[i % packets.size()];
@@ -253,12 +424,22 @@ static int play(const Options& o) {
         set_packet_time(h, time);
         time += uint64_t(h.records) * TICKS_PER_SAMPLE;
         if (uniform(rng) < o.loss) dropped++;
-        else {
+        else if (timed) {
+            std::vector<uint8_t> copy(&file[at], &file[at] + n);
+            memcpy(copy.data(), &h, sizeof h);
+            const double captured = (i + 1) * period / o.speed;
+            release(captured);
+            // sent on ticks of 200 us, so that the sender keeps up: it sleeps once a tick
+            held.emplace(std::ceil((captured + uniform(rng) * o.jitter) / 2e-4) * 2e-4,
+                         std::make_pair(std::move(copy), int(n)));
+        } else {
             memcpy(d.at(d.count), &file[at], n);
             memcpy(d.at(d.count), &h, sizeof h);
             d.size[d.count++] = int(n);
         }
-        if (d.count == 16 || (i + 1 == total && d.count)) {
+        if (timed) {
+            if (i + 1 == total) release(1e30);
+        } else if (d.count == 16 || (i + 1 == total && d.count)) {
             udp.send_batch(ip, port, d);
             for (int k = 0; k < d.count; k++) bytes += d.size[k];
             sent += d.count;
@@ -275,6 +456,7 @@ static int play(const Options& o) {
     const double s = now();
     printf("sent %llu packets (%llu left out as lost) in %.2f s: %.0f Mbit/s of payload, %.2f x the array's rate\n",
            (unsigned long long)sent, (unsigned long long)dropped, s, bytes * 8 / s / 1e6, total * period / s);
+    if (timed) printf("behind the schedule by up to %.1f ms\n", behind * 1e3);
     return 0;
 }
 
@@ -286,6 +468,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (o.command == "play") return play(o);
+        if (o.command == "listen") return run_listen(o);
         if (o.command == "maps" || o.command == "live" || o.command == "record") return run_engine(o);
         if (o.command == "view") {
 #ifdef WCAM_VIEWER

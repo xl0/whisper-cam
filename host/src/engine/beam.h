@@ -18,6 +18,8 @@ public:
     // Fill r.sources and r.threshold from r's maps and the last window processed. focus: metres to
     // try for each source, 0 = far. window: the samples of that window, for the reflections.
     void find_sources(Result& r, const std::vector<float>& focus, const int16_t* window);
+    // The next window has nothing to do with the last: look outside the map again.
+    void forget() { maps = 0; outside.clear(); }
     const Settings& settings() const { return cfg; }
     const std::string& device() const { return vk->name; }
     void reset_check();

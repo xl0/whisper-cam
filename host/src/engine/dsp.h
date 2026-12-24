@@ -15,6 +15,9 @@ using cf = std::complex<float>;
 // scale (int16). Snapshots are spread evenly over the window, Hann weighted.
 void spectra(const int16_t* window, int channels, int snaps, cf* out, int threads);
 
+// Power per bin BIN_LO..BIN_HI of one Hann weighted frame of NFFT samples, scaled as above.
+void power(const float* x, float* out);
+
 // x: n mics x k snapshots, x[m*k + s]. Eigen-decomposition of x x^H / k through its k x k Gram
 // matrix: lambda[i], and u[m*k + i] = the unit eigenvector i (zero where lambda is nil).
 void eigen_snapshots(const cf* x, int n, int k, float* lambda, cf* u);

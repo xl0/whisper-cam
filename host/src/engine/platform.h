@@ -37,4 +37,5 @@ private:
     std::vector<int> fds;
 };
 
+double thread_seconds();                           // CPU time of the calling thread
 void name_thread(const char* name, bool urgent);   // urgent: raise its priority where allowed

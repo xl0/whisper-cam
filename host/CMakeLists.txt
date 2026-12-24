@@ -35,7 +35,7 @@ shader(resample resample 32)
 
 add_library(wcam_engine STATIC
     src/engine/engine.cpp src/engine/beam.cpp src/engine/dsp.cpp src/engine/array.cpp
-    src/engine/vk.cpp src/engine/sources.cpp src/engine/platform_linux.cpp ${SPV})
+    src/engine/vk.cpp src/engine/listen.cpp src/engine/sources.cpp src/engine/platform_linux.cpp ${SPV})
 target_include_directories(wcam_engine PUBLIC src/engine PRIVATE ${CMAKE_BINARY_DIR}/shaders)
 target_link_libraries(wcam_engine PRIVATE Vulkan::Vulkan OpenMP::OpenMP_CXX Threads::Threads)
 target_compile_options(wcam_engine PRIVATE -O3 -ffp-contract=fast -fno-math-errno -Wall -Wextra

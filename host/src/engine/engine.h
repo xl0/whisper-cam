@@ -3,6 +3,7 @@
 // No window system, no SDL, its own Vulkan device; results are copied out. Clients: the viewer
 // and the headless commands in ../app/.
 #pragma once
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -13,6 +14,9 @@ struct Settings {
     bool  exact_grid = false;     // every bin on the output grid: the reference, slow
     bool  fp16 = false;
     int   snaps = 20;             // per bin and map; 4 to 32, a multiple of 4
+    // Seconds of the stream kept in memory for freeze() and for record()'s `before`; 0 = none.
+    // 100 MB/s with 208 microphones, 61 with 128.
+    float history = 0;
     float band_lo = 2000, band_hi = 100000;   // Hz
     float focus = -1;             // metres; 0 = far field; < 0 = automatic (see SWEEP)
     float nu = 4;                 // exponent of the functional map
@@ -54,9 +58,34 @@ constexpr int WIDE_EVERY = 5;
 
 // Grids are in direction cosines as the camera sees them (+x right, +y up):
 // ux = -span_x..span_x over nx points, uy likewise; value at [iy * nx + ix].
+// One direction as sound: see Engine::listen().
+struct Listen {
+    float ux = 0, uy = 0;         // direction cosines, as in the maps
+    float distance = 0;           // metres; 0 = far
+    float band_lo = 35000, band_hi = 45000;   // Hz taken from the beam
+    // Hz taken off: a sound at f is heard at f - carrier. < 0: automatic, band_lo - 300 above
+    // 20 kHz, else 0. The band is cut to what then stays under 22 kHz.
+    float carrier = -1;
+    float gain_db = NAN;          // NAN = automatic
+};
+
+// What listening is doing.
+struct Heard {
+    std::vector<float> spectrum;  // of the beam, before the band: as Result::spectrum, ~0.2 s average
+    float  gain_db = 0;
+    Listen used;                  // with carrier and band as applied
+    double load = 0;              // of one CPU core: the thread's CPU time per second of sound
+};
+constexpr int AUDIO_RATE = 48000;
+
 struct Result {
     uint64_t number = 0;          // of this map, from 1
     uint64_t time = 0;            // first sample of its window, 96 MHz ticks of the array
+    // The same moment on the host's monotonic clock (CLOCK_MONOTONIC, std::chrono::steady_clock; V4L2
+    // timestamps use it), in seconds; the window lasts 40 ms from here. Estimated from the packets'
+    // arrival times, so late by the least delay from array to engine. 0: unpaced playback.
+    double   host_time = 0;
+    bool     frozen = false;      // made from the frozen history
     int      nx = 0, ny = 0;
     float    span_x = 0, span_y = 0;
     std::vector<float> levels;        // band power, re int16 full scale squared
@@ -86,6 +115,9 @@ struct Status {
     uint64_t skipped = 0;         // map periods that passed without a map
     std::vector<int> bad;         // channels the array reports as bad; left out of the maps
     bool     ended = false;       // unpaced playback reached the end
+    bool     frozen = false;
+    double   history = 0;         // seconds of the past held
+    uint64_t audio_dropped = 0;   // 48 kHz samples lost: not fetched in time, or made too slowly
     std::string error;            // set if the engine stopped by itself
 };
 
@@ -99,9 +131,33 @@ public:
     // Waits for a map newer than out.number. false: none within the timeout, or the end.
     bool next(Result& out, int timeout_ms);
     Status status() const;
-    void   record(double seconds);             // keep the next packets, in memory
-    bool   recording() const;
-    size_t save(const std::string& path);      // write them; returns the packet count
+    // Keep packets in memory: the last `before` seconds of the history (at least that, to 40 ms; no
+    // more than it holds), then the next `seconds`. Replaces what was kept before. The cut is in the
+    // order of arrival, which is not quite the order of sending: both ends are ragged by a few ms.
+    void   record(double seconds, double before = 0);
+    bool   recording() const;                  // still waiting for packets
+    // Write what record() kept; returns the packet count. Ends the recording. Reception, maps and
+    // sound go on while it writes.
+    size_t save(const std::string& path);
+
+    // Stop the history where it is, and make a map (Result::frozen) of the 40 ms window that ends
+    // `ago` seconds before its end; again on every freeze() and configure(), so that the scene can be
+    // looked at in another band or at another focus. Live maps stop, listen() stays live. To save the
+    // frozen scene: record(0, seconds), save(). Throws if there is no history.
+    void   freeze(double ago = 0);
+    void   unfreeze();                         // live maps again; the history starts anew
+
+    // Sound from one direction, mono, AUDIO_RATE, floats in -1..1: delay-and-sum of the live
+    // microphones, the band shifted down. Call again at any time to change anything: the change is
+    // crossfaded over 5 ms. About 12 ms behind the array, plus what the client buffers.
+    void   listen(const Listen& l);
+    void   stop_listening();
+    // Up to max samples, waiting up to timeout_ms for the first; returns how many. host_time: of the
+    // first one, as Result::host_time. Unfetched samples are dropped after 0.5 s.
+    // Unpaced playback (Config::realtime false): audio() reads the file itself, so call listen() and
+    // audio() instead of start() and next(); 0 = the end.
+    size_t audio(float* out, size_t max, int timeout_ms, double* host_time = nullptr);
+    Heard  heard() const;
 
     static std::vector<std::string> devices();
 

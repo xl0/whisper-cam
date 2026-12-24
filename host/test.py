@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Compare the engine's maps with the reference simulator on simulated scenes. numpy only.
+"""Compare the engine's maps with the reference simulator on simulated scenes, and check its sound,
+history, saving and times. numpy only.
 
     test.py [case...] [--device NAME] [--wcam PATH] [--fp16]
 
@@ -13,10 +14,16 @@ import argparse
 import concurrent.futures
 import importlib.util
 import json
+import os
 import pathlib
+import re
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import wave
 
 import numpy as np
 
@@ -288,6 +295,258 @@ def swapped(name, channels, tmp, wcam, extra, fp16):
     return text, [name] if found != channels else []
 
 
+def stream(tmp, wcam, extra, rec, play, live, command="live"):
+    """The recording over loopback: `wcam live` receives what `wcam play` sends. Returns the output of both."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("", 0))
+        port = s.getsockname()[1]
+    receiver = subprocess.Popen([str(c) for c in (wcam, command, "--port", port, *live, *extra)],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    head = receiver.stdout.readline()
+    sender = subprocess.run([str(c) for c in (wcam, "play", rec, "--dest", f"127.0.0.1:{port}", *play)],
+                            capture_output=True, text=True)
+    out = head + receiver.communicate()[0]
+    if receiver.returncode or sender.returncode:
+        sys.exit(f"stream: {out}{sender.stdout}{sender.stderr}")
+    return out, sender.stdout
+
+
+def wav(path):
+    """Samples of a 48 kHz mono 16-bit file, full scale 1."""
+    with wave.open(str(path)) as f:
+        assert (f.getframerate(), f.getnchannels(), f.getsampwidth()) == (48000, 1, 2)
+        return np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32767
+
+
+def spectrum(x, rate):
+    """(frequencies, mean square of each bin), Hann: the bins of a tone sum to its mean square."""
+    w = np.hanning(len(x))
+    p = np.abs(np.fft.rfft(x * w)) ** 2 * 2 / (len(x) * (w ** 2).sum())
+    return np.fft.rfftfreq(len(x), 1 / rate), p
+
+
+def tone_and_rest(x, rate, f0, lo, hi):
+    """Mean squares of the tone at f0 and of everything else from lo to hi."""
+    f, p = spectrum(x, rate)
+    at = np.abs(f - f0) < 10
+    return p[at].sum(), p[(f >= lo) & (f <= hi) & ~at].sum()
+
+
+def scene_of(tmp, *args, seconds=1, sources=()):
+    rec = tmp / "scene.wcr"
+    run(sys.executable, HERE / "sim.py", rec, "--seconds", seconds, *[a for s in sources for a in ("--source", s)],
+        *args)
+    return rec
+
+
+def listen(tmp, wcam, rec, az, el, band, *args, gain=25, out="a.wav"):
+    run(wcam, "listen", rec, "--dir", az, el, "--band", *band, "--gain", gain, "--out", tmp / out, *args)
+    return wav(tmp / out)[2400:], json.loads(pathlib.Path(f"{tmp / out}.json").read_text())
+
+
+def tone(name, _, tmp, wcam, extra, fp16):
+    """A tone, heard: its frequency, level, and signal to noise against one microphone's in the same band."""
+    text, failed = [f"\n{name}:"], []
+    spread = ["--gain-spread", 1, "--phase-spread", 1, "--cal-out", tmp / "cal.csv"]     # 1 rad: 4 dB if ignored
+    for f0, band, dist, mics, what in [(40000, (36, 44), "inf", 208, ""), (40000, (36, 44), "inf", 128, ""),
+                                       (5000, (3, 8), "inf", 208, ""), (95000, (90, 99), "inf", 208, ""),
+                                       (40000, (36, 44), 0.5, 208, ""), (40000, (36, 44), "inf", 208, "calibration"),
+                                       (40000, (36, 44), "inf", 208, "dead")]:
+        cal = what == "calibration"
+        rec = scene_of(tmp, "--mics", mics, *(spread if cal else []),
+                       *(["--dead", 17, 90, 91, 200] if what == "dead" else []),
+                       sources=[f"tone,20,-10,{dist},-30,{f0}"])
+        x, info = listen(tmp, wcam, rec, 20, -10, band, "--mics", mics, "--distance", 0 if dist == "inf" else dist,
+                         *(["--cal", tmp / "cal.csv"] if cal else []))
+        carrier = band[0] * 1000 - 300 if band[0] > 20 else 0
+        f, p = spectrum(x, 48000)
+        heard = f[p.argmax()]
+        signal, noise = tone_and_rest(x, 48000, f0 - carrier, band[0] * 1000 - carrier, band[1] * 1000 - carrier)
+        raw = pathlib.Path(rec).read_bytes()
+        per = (723 - 13) // mics
+        one = np.concatenate([np.frombuffer(raw, "<i2", mics * per, i + 26)[::mics]
+                              for i in range(0, len(raw), 26 + 2 * mics * per)]) / 32768
+        s1, n1 = tone_and_rest(one, FS, f0, band[0] * 1000, band[1] * 1000)
+        gain = db(signal / noise) - db(s1 / n1)
+        level = db(signal) - 25
+        spec = np.array(info["spectrum"])
+        peak = spec.argmax()
+        text.append(f"  {f0 / 1e3:g} kHz at {dist} m, {mics} mics{', ' + what if what else ''}: heard at "
+                    f"{heard:.0f} Hz, level {level:+.2f} dB re -30, SNR {db(signal / noise) - 0:.1f} dB, "
+                    f"{gain:.1f} dB over one microphone (10 log N = {10 * np.log10(mics):.1f}); beam spectrum "
+                    f"peak {(peak + 5) * BIN / 1e3:.1f} kHz {db(spec[max(peak - 2, 0):peak + 3].sum()):.1f} dB; "
+                    f"{100 * info['load']:.0f} % of a core")
+        # level re full scale squared: a sine of rms -30 dB
+        if abs(heard - (f0 - carrier)) > 3 or abs(db(signal) - 25 + 30) > 0.5 or gain < 10 * np.log10(mics) - 1.5 \
+                or abs((peak + 5) * BIN - f0) > BIN or abs(db(spec[max(peak - 2, 0):peak + 3].sum()) + 30) > 0.7:
+            failed.append(f"{name}: {f0} Hz, {dist} m, {mics}")
+    return "\n".join(text), failed
+
+
+def steady(name, _, tmp, wcam, extra, fp16):
+    """Automatic gain on bursts: against the same at a fixed gain, how much it varies from burst to burst."""
+    rec = scene_of(tmp, seconds=3, sources=["burst,0,0,inf,-40,36000,44000"])
+    fixed = listen(tmp, wcam, rec, 0, 0, (36, 44))[0]
+    run(wcam, "listen", rec, "--band", 36, 44, "--out", tmp / "auto.wav")
+    auto = wav(tmp / "auto.wav")[2400:]
+    on = [slice(int(48000 * (0.25 * k + 0.01)), int(48000 * (0.25 * k + 0.09))) for k in range(1, 11)]
+    gain = np.array([10 * np.log10(np.mean(auto[s] ** 2) / np.mean(fixed[s] ** 2)) + 25 for s in on])
+    level = db(np.mean([np.mean(auto[s] ** 2) for s in on]))
+    text = (f"\n{name}: gain over {len(on)} bursts {gain.min():.1f} to {gain.max():.1f} dB, the bursts at "
+            f"{level:.1f} dBFS, peak {np.abs(auto).max():.2f}")
+    return text, [name] if np.ptp(gain) > 3 or not -30 < level < -14 or np.abs(auto).max() > 0.99 else []
+
+
+def reject(name, _, tmp, wcam, extra, fp16):
+    """A second source 20 degrees from the first: how much weaker it is heard than when listened to."""
+    rec = scene_of(tmp, sources=["tone,0,0,inf,-30,40000", "tone,20,0,inf,-30,41500"])
+    x = listen(tmp, wcam, rec, 0, 0, (36, 44))[0]
+    first, second = (tone_and_rest(x, 48000, f - 35700, 300, 8300)[0] for f in (40000, 41500))
+    rec = scene_of(tmp, "--noise", -200, sources=["noise,20,0,inf,-30,36000,44000"])
+    on, off = (np.mean(listen(tmp, wcam, rec, az, 0, (36, 44))[0] ** 2) for az in (20, 0))
+    text = f"\n{name}: 20 deg away, a tone is {db(first / second):.1f} dB down, noise 36-44 kHz {db(on / off):.1f} dB"
+    return text, [name] if db(first / second) < 15 or db(on / off) < 15 else []
+
+
+def change(name, _, tmp, wcam, extra, fp16):
+    """Direction, then band, changed while a tone is heard: no step larger than the tone's own."""
+    rec = scene_of(tmp, "--noise", -90, seconds=1.2, sources=["tone,0,0,inf,-30,40000"])
+    changes = [(0.2, 5, 0, 36, 44), (0.4, 40, 20, 36, 44), (0.6, 0, 0, 36, 44), (0.8, 0, 0, 38, 42),
+               (1.0, 3, 0, 36, 44)]
+    x = listen(tmp, wcam, rec, 0, 0, (36, 44), *[a for c in changes for a in ("--then", *c)])[0]
+    amplitude = np.abs(x[:4800]).max()
+    own = 2 * amplitude * np.sin(np.pi * 4300 / 48000)        # 4300 Hz: the highest heard here
+    step = np.abs(np.diff(x)).max()
+    quiet = np.sqrt(np.mean(x[int(0.45 * 48000):int(0.55 * 48000)] ** 2)) / (amplitude / np.sqrt(2))
+    text = (f"\n{name}: largest step {step / own:.3f} of the tone's own; 40 deg off it is "
+            f"{20 * np.log10(quiet):.1f} dB down")
+    return text, [name] if step > 1.05 * own or quiet > 0.1 else []
+
+
+def latency(name, _, tmp, wcam, extra, fp16):
+    """Bursts over loopback: from a sample's capture to its arrival at the client of the engine. 64
+    microphones, here and for the times: a quarter of the packets, which the sender can keep up with."""
+    rec = scene_of(tmp, "--mics", 64, seconds=0.5, sources=["burst,0,0,inf,-30,36000,44000"])
+    out, sent = stream(tmp, wcam, extra, rec, ["--seconds", 4, "--jitter", 0],
+                       ["--seconds", 5, "--mics", 64, "--gain", 25, "--band", 36, 44, "--out", tmp / "l.wav",
+                        "--log", tmp / "l.log"], command="listen")
+    t0 = float(re.search(r"sample 0 at ([\d.]+)", sent)[1])
+    x = wav(tmp / "l.wav")
+    log = np.loadtxt(tmp / "l.log")                  # fetched at, first sample, count, host time of it
+    env = np.sqrt(np.convolve(x ** 2, np.ones(48) / 48, "same"))
+    loud = env > 0.3 * np.percentile(env, 90)
+    quiet = np.concatenate([[0], np.cumsum(loud)])
+    onsets = [i for i in range(4800, len(x)) if loud[i] and quiet[i] == quiet[i - 2400]]
+    late, stamp = [], []
+    for i in onsets:
+        fetch = log[np.searchsorted(log[:, 1], i, "right") - 1]
+        k = np.floor((fetch[0] - t0 - 0.001) / 0.25)
+        truth = t0 + k * 0.25 + 0.001                # half way up the burst's 2 ms ramp
+        late.append(fetch[0] - truth)
+        stamp.append(fetch[3] + (i - fetch[1]) / 48000 - truth)
+    lost = re.search(r"(\d+) samples dropped, lost (\d+)", out)
+    load = re.search(r"([\d.]+) % of a core", out)[1]
+    behind = float(re.search(r"behind the schedule by up to ([\d.]+)", sent)[1])
+    text = (f"\n{name}: {len(late)} bursts, capture to client {1e3 * np.median(late):.1f} ms (worst "
+            f"{1e3 * max(late):.1f}); the samples' host time off by {1e3 * np.median(stamp):+.1f} ms; "
+            f"{load} % of a core, {lost[1]} samples dropped, {lost[2]} packets lost (64 microphones; the "
+            f"sender was late by up to {behind:.1f} ms)")
+    bad = len(late) < 10 or max(late) > 0.2 or abs(np.median(stamp)) > 0.003 or int(lost[1])
+    return text, [name] if bad else []
+
+
+def clock(name, _, tmp, wcam, extra, fp16):
+    """Host time of the maps, the sender's array clock 100 ppm fast and each packet delayed at random."""
+    text, failed = [f"\n{name}:"], []
+    rec = scene_of(tmp, "--mics", 64, seconds=0.1, sources=["noise,10,0,3,-30,25000,60000"])
+    for jitter, limit in [(0, 0.5e-3), (5, 0.5e-3)]:
+        out, sent = stream(tmp, wcam, extra, rec, ["--seconds", 14, "--jitter", jitter, "--speed", 1.0001],
+                           ["--seconds", 15, "--mics", 64, "--log", tmp / "t.log", "--band", 30, 40])
+        behind = float(re.search(r"behind the schedule by up to ([\d.]+)", sent)[1])
+        t0 = float(re.search(r"sample 0 at ([\d.]+)", sent)[1])
+        number, ticks, host = np.loadtxt(tmp / "t.log").T
+        at = ticks / 96e6 / 1.0001
+        error = 1e6 * (host - t0 - at)
+        early, settled = error[at < 3], error[at > 4]
+        text.append(f"  jitter 0-{jitter} ms: {len(settled)} maps after 4 s: mean {settled.mean():+.0f} us, "
+                    f"rms about it {settled.std():.0f} us, worst {np.abs(settled).max():.0f} us; in the first "
+                    f"3 s worst {np.abs(early).max():.0f} us; the sender itself was late by up to {behind:.1f} ms")
+        if not np.abs(settled).max() < 1e6 * limit:
+            failed.append(f"{name}: jitter {jitter} ms")
+    return "\n".join(text), failed
+
+
+def freeze(name, _, tmp, wcam, extra, fp16):
+    """A scene frozen, mapped in another band, against a map of the same window of the saved history."""
+    rec = scene_of(tmp, seconds=0.1, sources=["noise,-20,5,inf,-30,31000,35000", "noise,15,-10,inf,-36,38000,42000"])
+    out, _ = stream(tmp, wcam, extra, rec, ["--seconds", 3],
+                    ["--seconds", 8, "--history", 1, "--freeze", 2, "--ago", 0.3, "--band", 38, 42, "--focus", 0,
+                     "--again", 31, 35, "--out", tmp / "f", "--save", tmp / "past.wcr"])
+    info = json.loads((tmp / "f.json").read_text())
+    held = float(re.search(r"frozen: ([\d.]+) s", out)[1])
+    raw = (tmp / "past.wcr").read_bytes()
+    size = 26 + 2 * 208 * 3
+    packets = [raw[i:i + size] for i in range(0, len(raw), size)]
+    times = [int.from_bytes(p[12:18], "little") for p in packets]
+    # the file is in the order of arrival
+    window = sorted((t, p) for t, p in zip(times, packets) if info["time"] <= t < info["time"] + 400 * WINDOW)
+    (tmp / "window.wcr").write_bytes(b"".join(p for _, p in window))
+    run(wcam, "maps", tmp / "window.wcr", "--band", 31, 35, "--focus", 0, "--out", tmp / "w", *extra)
+    diff = [np.abs(np.load(tmp / f"f_{m}.npy") - np.load(tmp / f"w_{m}.npy")).max() / np.load(tmp / f"w_{m}.npy").max()
+            for m in ("levels", "functional")]
+    ago = (max(times) + 1200 - info["time"]) / 96e6 - 0.04
+    p = info["peaks"]
+    text = (f"\n{name}: {held:.2f} s held, window {ago:.3f} s before the end; frozen map 31-35 kHz against a map "
+            f"of the saved packets: levels differ by {diff[0]:.1e}, sharpened {diff[1]:.1e} of the peak; "
+            f"{len(p)} source at az {np.degrees(np.arcsin(p[0]['ux'])):.1f}; "
+            + out.strip().splitlines()[-1])
+    bad = max(diff) > 1e-6 or not 0.99 < held < 1.1 or abs(ago - 0.3) > 0.001 or len(p) != 1 or p[0]["ux"] > -0.3 or "live again" not in out
+    return text, [name] if bad else []
+
+
+def pretrigger(name, _, tmp, wcam, extra, fp16):
+    """A recording that starts before it is asked for."""
+    rec = scene_of(tmp, seconds=0.1, sources=["noise,10,0,3,-30,25000,60000"])
+    out, _ = stream(tmp, wcam, extra, rec, ["--seconds", 4],
+                    ["--seconds", 5, "--history", 1, "--record", 0.5, "--before", 0.5, "--at", 2,
+                     "--save", tmp / "r.wcr"])
+    raw = (tmp / "r.wcr").read_bytes()
+    size = 26 + 2 * 208 * 3
+    seq = np.array([int.from_bytes(raw[i + 8:i + 12], "little") for i in range(0, len(raw), size)])
+    # The packets come through 16 sockets, not quite in order, and the recording is cut in the order
+    # of arrival: its two ends are ragged by a few ms. Inside, it must be without a hole.
+    s = np.sort(seq)
+    s = s[(s > s[0] + 400) & (s < s[-1] - 400)]
+    missing = int((np.diff(s) - 1).sum())
+    lost = int(re.search(r"lost (\d+)", out)[1])          # by the whole run: this machine's doing
+    seconds = len(seq) * 3 / FS
+    text = (f"\n{name}: 0.5 s before and 0.5 s after asked, {seconds:.3f} s saved, "
+            f"{missing} packets missing in it ({lost} lost in the whole run)")
+    return text, [name] if not 1.0 <= seconds < 1.06 or missing > lost else []
+
+
+def saving(name, _, tmp, wcam, extra, fp16):
+    """A save that takes long (into a pipe read late) while the stream goes on at full rate: nothing lost,
+    and what was saved is whole."""
+    rec, fifo, got = tmp / "scene.wcr", tmp / "fifo", []
+    run(sys.executable, HERE / "sim.py", rec, "--seconds", 0.1, "--source", "noise,10,0,3,-30,25000,60000")
+    os.mkfifo(fifo)
+
+    def reader():
+        with open(fifo, "rb") as f:      # opens when the save begins
+            time.sleep(1.5)
+            got.append(f.read())
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    out, _ = stream(tmp, wcam, extra, rec, ["--seconds", 4], ["--seconds", 6, "--record", 1, "--save", fifo])
+    thread.join(10)
+    lost = int(re.search(r"lost (\d+)", out)[1])
+    took = float(re.search(r"saved \d+ packets in ([\d.]+) s", out)[1])
+    size = len(got[0]) if got else 0
+    text = f"\n{name}: a save of {size / 1e6:.0f} MB that took {took:.2f} s, {lost} packets lost"
+    return text, [name] if lost or took < 1.4 or size != 80000 * 1274 else []
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("cases", nargs="*")
@@ -298,19 +557,28 @@ def main():
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
     jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (swapped, SWAPS), (echoes, ECHOES),
-                                        (comb, {"two paths": None}))
+                                        (comb, {"two paths": None}),
+                                        (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]
+    # these measure time: one after another, after the rest
+    timed = [(name, f, None) for name, f in (("save", saving), ("freeze", freeze), ("pretrigger", pretrigger),
+                                             ("latency", latency), ("time", clock))
+             if not args.cases or name in args.cases]
     failed = []
     with tempfile.TemporaryDirectory() as tmp:
         def job(j):
             name, f, value = j
-            where = pathlib.Path(tmp) / str(jobs.index(j))
+            where = pathlib.Path(tmp) / name.replace(" ", "-")
             where.mkdir()
             return f(name, value, where, args.wcam, extra, args.fp16)
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             for text, bad in pool.map(job, jobs):
                 print(text, flush=True)
                 failed += bad
+        for j in timed:
+            text, bad = job(j)
+            print(text, flush=True)
+            failed += bad
 
     print("\nFAILED: " + "; ".join(failed) if failed else "\nall within limits")
     sys.exit(bool(failed))

@@ -90,8 +90,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       count and codes follow the app. Measure the ultrasound of its switches before choosing them
 - [ ] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
 - [ ] App's screen in Qt 6, built in a Debian tree under `.local/` (`agent-loop/qt/`)
-- [ ] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
-      seconds for freeze and pre-trigger, saving without stopping reception
+- [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
+      seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
+- [ ] Engine: subtract the gateware filters' delay from the host time
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
 - [ ] Have both read by a separate reader against the datasheets, as was done with the power design
 - [ ] Draw them, once the KiCad framework is usable

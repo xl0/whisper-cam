@@ -2,7 +2,7 @@
 # wcam: the camera's host software
 
 Receives the array's stream (or a simulation of it), makes maps of where sound comes from with Vulkan
-compute, and shows them over a camera picture. MIT licence. No code taken from other projects.
+compute, shows them over a camera picture, and makes the sound of one direction audible. MIT licence. No code taken from other projects.
 
 C++17, because the receive and DSP paths carry 100 MB/s on a small CPU, and GLSL compute, because
 Vulkan is what the target's open driver offers. The engine is a library behind one header, so the
@@ -31,11 +31,20 @@ build/wcam play scene.wcr --wait --seconds 5 &              # waits on port 5000
 build/wcam live --port 0 --fpga 127.0.0.1 --seconds 9       # headless; reports losses and timing
 ```
 
+Sound, history and recording, headless:
+
+```
+build/wcam listen scene.wcr --dir -5 -24 --band 55 70 --out s.wav      # one direction, as a WAV
+build/wcam live --history 10 --record 2 --before 5 --at 8 --save r.wcr --seconds 12   # pre-trigger
+build/wcam live --history 10 --freeze 5 --again 20 30 --out /tmp/m     # freeze, another band
+```
+
 With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alone lists all options.
 
 | Check | Command |
 |---|---|
-| maps against the reference simulator, source lists, self-check | `python3 test.py` (40-80 s, by the load) |
+| maps against the reference simulator, source lists, self-check, sound | `python3 test.py` (some minutes; give it cases by name) |
+| saving, freeze, pre-trigger, latency, host times, over loopback | `python3 test.py save freeze pretrigger latency time` (80 s) |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
 
@@ -43,7 +52,9 @@ With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alon
 
 ```
 src/engine/   library wcam_engine: no window system, no SDL
-  engine.h    the whole interface          engine.cpp   capture, playback, ring, focus sweep
+  engine.h    the whole interface          engine.cpp   capture, playback, focus sweep, freeze
+  history.h   ring of the past, recording  timebase.h   host time of the array's clock
+  listen.cpp  one beam as sound
   sources.cpp which peaks are sources, and their levels
   beam.cpp    grids, blocks, GPU passes, self-check    dsp.cpp   FFT, eigen-decomposition
   array.cpp   positions, calibration       vk.cpp       Vulkan compute
@@ -57,10 +68,12 @@ sim.py        scenes -> recordings        test.py, bench.py, echoes.py
 ### Engine interface
 
 `Engine(Config)` opens the source and its own Vulkan device; `start()`, `stop()`;
-`next(Result&, timeout)` copies out the newest result; `configure(Settings)` changes band, focus and
-self-check while running; `status()`; `record(seconds)` and `save(path)`. A `Result` holds the list of
+`next(Result&, timeout)` copies out the newest result; `configure(Settings)` changes band, focus,
+self-check and history length while running; `status()`; `record(seconds, before)` and `save(path)`;
+`freeze(ago)` and `unfreeze()`; `listen(Listen)`, `audio()`, `heard()`. `engine.h` says what each
+does. A `Result` holds the list of
 sources (each with `echo_of` and `extra`: see "Echoes"), both maps on a grid of direction cosines, the noise threshold, the spectrum, the self-check,
-costs, and the array time of its window. Errors in the constructor throw; later ones
+costs, and the array time and host time of its window. Errors in the constructor throw; later ones
 appear in `status().error`.
 
 ### Method
@@ -216,6 +229,58 @@ earliest.
 coherent sources in general ("Two tones"). Real surfaces also scatter and diffract, which is not
 simulated.
 
+## Sound of one direction
+
+`listen()`: 48 kHz mono, the band `band_lo..band_hi` of the beam in that direction, heard at
+`f - carrier` (automatic: `band_lo - 300 Hz` above 20 kHz, else nothing taken off). A shift, as in
+commercial leak detectors, not time expansion: expanded sound falls behind without end, or has to
+skip. The output band is at most 22 kHz wide.
+
+- Delay-and-sum at 240 kS/s: per microphone a 16-tap filter that holds its fractional delay (within
+  0.6 % up to 100 kHz), the inverse of its calibration and, on odd channels, the half PDM period.
+  Far field or a distance. Bad microphones are left out.
+- Then a complex band-pass (481 taps, edges about 2 kHz wide) at every 5th sample, carrier taken off.
+- Any change (direction, distance, band, bad microphones) is crossfaded over one 5 ms block.
+- Automatic gain: -20 dBFS rms for the loudest 5 ms of the last 2 s, so pauses and pulses do not
+  move it; down at once, up at 10 dB/s; at most 80 dB. Or a fixed gain.
+- `heard().spectrum`: the beam's full spectrum (before the band), in the bins of `Result.spectrum`.
+
+Measured by `test.py` (simulated): a tone 23.5 dB over one microphone with 208 (10 log N: 23.2) and
+21.2 dB with 128 (21.1), level within 0.05 dB from 5 to 95 kHz; a source 20 deg away 34 dB down (tone
+40 kHz) and 36 dB (noise 36-44 kHz); no step at a change larger than the tone's own; automatic gain
+within 0.7 dB over ten bursts. Capture to client over loopback 10 ms (worst 13; 64 microphones, so
+that the simulated sender keeps up): 5 ms block, 4 ms wait for late packets, 1.3 ms filters. Packets
+later than 4 ms leave holes in the sound. The audio device's buffer comes on top.
+
+CPU, one thread of a 5900HX at load 13-20 (so sharing its core): **15 % of a core with 208
+microphones, 11 % with 128**. A narrower band saves nothing; half the microphones would save some 5
+points and cost 3 dB: not done. On a Cortex-A78, **guessed** (not measured): 2-3 times that.
+
+## History, freeze, recording
+
+`Settings.history` seconds of packets are kept, as received, in 4 MB chunks that the recording shares:
+pre-trigger and freeze copy nothing, and `save()` writes without the lock that reception needs.
+
+- Off by default. 208 microphones: 100 MB/s, **10 s = 1.0 GB** (measured); 128: 61 MB/s, 0.6 GB
+  (computed). On the device (8 GB), 10 s with 128 microphones is reasonable. Kept raw, so that it
+  can be saved, mapped and listened to like any recording.
+- `freeze()` stops the history where it is; maps are then of a 40 ms window in it, with any band and
+  focus (automatic focus: all five distances on that window). Such a map equals, bit for bit, `maps`
+  on the saved packets. `listen()` stays live. After `unfreeze()` the history starts anew.
+- A recording is cut in the order of arrival, which over 16 sockets is up to 150 packets (2 ms) from
+  the order of sending: its ends are ragged. `.wcr` files hold packets in that order.
+
+## Host time
+
+`Result.host_time` (and that of `audio()`) is on `CLOCK_MONOTONIC`, as V4L2 stamps camera frames. Each
+packet bounds the offset to the array's clock from above (delays only add); the smallest of each
+quarter second over 12 s, and the line under them, give offset and drift.
+
+Over loopback, sender's clock 100 ppm fast, 64 microphones: **+80 us, rms about it under 10 us**; with
+0-5 ms of random delay on each packet, **+107 us, rms under 35 us, worst 0.2 ms** after 4 s. The bias
+is the least delay from capture to engine, here the sender's 200 us tick and loopback. The real link
+adds its own, and the gateware's filters delay the signal by a fixed time that nothing subtracts yet.
+
 ## Out of view
 
 The map spans +-47 x +-38 deg. A machine beside the user is louder than the leak in front, and its
@@ -342,6 +407,11 @@ error at a block's rim, times nu. Levels never come from the sharpened map.
 
 ## Not done
 
+- The viewer does not use sound, history or freeze. Nothing has been played through a loudspeaker or
+  heard by a person.
+- Sound and maps are not steered for the gateware's filter delay; listening takes no account of level
+  differences between microphones at short range.
+- The receive thread's work on the history is not measured by itself.
 - Nothing has run on hardware. The camera code has never seen a camera, and the viewer's touch input
   has not been exercised (its loop ran on SDL's dummy driver; pictures come from `--screenshot`).
 - Raw PDM. Camera-to-array registration (field of view is `--hfov`, parallax ignored).
