@@ -46,7 +46,8 @@ Peak is 3.6 A from a 6.4 V pack [C]: inside the pack's 9.5 A and the charger's 6
 ### 2.2 The 12 V input is not really 12 V
 Read off the Q6A schematic v1.21 [S:q6asch]:
 - Header `J21` (12V, GND, power key) goes to net `ADP12V`, which feeds one fitted load: buck `U41`,
-  **SY81012, input 2.7-16 V** [S:sy], enable tied to the input, output 4.2 V system rail.
+  **SY81012, input 3.6-16 V** as wired here [S:sy] (2.7 V needs an external VCC, which the
+  board does not give it), enable tied to the input, output 4.2 V system rail.
 - The PM7250B charger's input from that net is through `FB4`, marked not fitted.
 - USB-C reaches the same net through a switch and a fixed 12 V PD sink (CH224D). We do not use it.
 - So a 2S rail (6.0-8.6 V) should run the board directly. **Inferred from a schematic: test it on
