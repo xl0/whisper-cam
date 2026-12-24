@@ -14,7 +14,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 
 - Hardware and gateware under CERN-OHL-S-2.0, software under MIT.
 - A live map of about 10 kHz at a time is enough; wider if a good method exists.
-- One array board for all versions, with fewer microphones fitted at first.
+- One array board for all versions, 208 positions; 128 microphones fitted on the first full build.
 - A mainline kernel matters. If the host needs a vendor's patches, we carry them to a new kernel.
   The camera may be USB.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
@@ -26,14 +26,17 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   screen, so a move to Android would replace only the app around it.
 - Phones get a web page served by the camera, not an app of their own.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
+- Nothing is ordered until the design is complete.
 - No KiCad work until the new agent framework for it is usable. Everything else goes on.
 
 ## TODO
 
 - [x] Target spec, block diagram, boards, risks and order of work: `docs/design.md`
 - [ ] Echoes: simulate reflections; the sharpened map assumes that there are none
-- [ ] Try before KiCad work resumes, if bought: camera (lens and holder size), screen (brightness
-      control, noise), Colorlight i5 (gateware without microphones)
+- [ ] First order, one round, when the design is complete: the 32-microphone tile and all that settles
+      an open question (Colorlight i5 and Ethernet adapter, Dragon Q6A, screen, camera, one DeWalt
+      pack and terminal block). List with links and prices: to write. The array board is ordered
+      only after the tile is measured
 - [ ] A 2.5 V supply for the FPGA and its Ethernet chip is missing in `docs/device.md` 2.6
 - [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
 - [x] Focus: automatic, 0.33 to 3 m and beyond in five steps, one per map, best per direction
@@ -62,7 +65,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on the host's GPU
 - [x] One array board with 208 positions, 132 mm across: `docs/array-208.csv`, which also says which
-      positions to fit for 64, 96 and 128. Proposed for the first build: 128
+      positions to fit for 64, 96 and 128. First build: 128
 - [x] Wider band: 2-100 kHz live should take 40-60 % of the QCS6490's GPU, if it is as efficient as
       the laptop GPU measured
 - [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa

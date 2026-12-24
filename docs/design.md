@@ -27,7 +27,7 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 
 | Item | Ours | CRY8124 | Reason for ours | Status |
 |---|---|---|---|---|
-| Microphones fitted | 128 first; 96 minimum, 64 bring-up | "200" (marketing; 208 seen) | beats its layout on tones to 60 kHz [arr §4] | proposed |
+| Microphones fitted | 128 first; 96 minimum, 64 bring-up | "200" (marketing; 208 seen) | beats its layout on tones to 60 kHz [arr §4] | decided |
 | Microphone positions | 208, 132 mm, spacing >= 6.05 mm | 208, about 132 mm (our measure) | one board for all builds [arr §1] | layout simulated, proposed |
 | Part | SPH0655LM4H-1, PDM | not published | 80 kHz curve, price [mic] | open: tile |
 | Band | sampled flat to 100 kHz; map usable from about 5 kHz (81 deg beam at 2) | 2-100 kHz (setting range) | [arr §1] [fit "Filters"] | filters simulated; acoustics open above 20 |
