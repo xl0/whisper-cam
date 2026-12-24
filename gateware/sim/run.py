@@ -1,0 +1,535 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Simulate the gateware with synthetic microphones and check every packet.
+
+    run.py [-j N] [test ...]    tests: see TESTS; default all, N = 4 at a time. Needs numpy and the
+                                fetched tools.
+
+Each test builds (once per configuration) the real top with Verilator, drives sigma-delta
+streams through the datasheet's two-mics-per-line timing, and compares the received samples
+bit for bit with an integer model of the filters. Response, alias rejection and noise are measured
+on the received samples against the spectrum of the very bit streams that went in.
+"""
+import argparse
+import concurrent.futures
+import contextlib
+import fcntl
+import io
+import struct
+import subprocess
+import sys
+import time
+import traceback
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+GW = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(GW / "host"), str(GW / "scripts")]
+import filters  # noqa: E402
+import whisper_rx as rx  # noqa: E402
+from filters import S1_SHIFT, S2_FRAC, TAPS  # noqa: E402
+
+SUITE = GW.parent / ".local/tools/oss-cad-suite"
+BUILD = GW / "build/sim"
+CLK = 96e6
+HOST = dict(mac=bytes.fromhex("020000000001"), ip=bytes([192, 168, 77, 1]), port=40000)
+
+
+@contextlib.contextmanager
+def locked(path):
+    """So that two runs of this script do not write to the same directory."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(f"{path}.lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def build(n_mics, top="top", start=0):
+    """The simulator of one configuration: top module, N_MICS, MIC_START."""
+    out = BUILD / f"{top}-{n_mics}-{start}"
+    exe = out / "sim"
+    sources = sorted((GW / "rtl").glob("*.v")) + [GW / "sim/ecp5_sim.v", GW / "sim/tb.cpp"]
+    with locked(out):
+        inputs = sources + list((GW / "coef").glob("*.hex"))
+        if exe.exists() and exe.stat().st_mtime > max(p.stat().st_mtime for p in inputs):
+            return exe
+        out.mkdir(exist_ok=True)
+        cflags = f"-DN_MICS={n_mics} -std=c++17 -O2" + (" -DTOP_I5" if top == "top_i5" else "")
+        cmd = [SUITE / "bin/verilator", "--cc", "--exe", "--build", "-j", "1", "-O3",
+               "--x-assign", "unique", "--top-module", top, "--prefix", "Vtop",
+               f"-GN_MICS={n_mics}", f"-GMIC_START={start}", f'-GCOEF_DIR="{GW / "coef"}"',
+               "-CFLAGS", cflags, "-Wno-fatal", "-Wno-WIDTH", "--Mdir", out, "-o", "sim", *sources]
+        with open(out / "build.log", "w") as log:
+            if subprocess.run([str(c) for c in cmd], cwd=GW, stdout=log, stderr=log).returncode:
+                raise RuntimeError(f"Verilator failed, see {out / 'build.log'}")
+    return exe
+
+
+def control_frame(addr, value):
+    """An Ethernet frame holding one control packet, as the host's network stack would send it."""
+    payload = rx.control_payload(addr, value)
+    udp = struct.pack(">HHHH", HOST["port"], rx.CONTROL_PORT, 8 + len(payload), 0) + payload
+    ip = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 20 + len(udp), 0, 0, 64, 17, 0, HOST["ip"], b"\xff" * 4)
+    ip = ip[:10] + struct.pack(">H", ip_checksum(ip)) + ip[12:]
+    frame = b"\xff" * 6 + HOST["mac"] + b"\x08\x00" + ip + udp
+    frame += bytes(max(0, 60 - len(frame)))
+    return frame + struct.pack("<I", zlib.crc32(frame))
+
+
+def ip_checksum(header):
+    s = sum(struct.unpack(">10H", header))
+    while s >> 16:
+        s = (s & 0xffff) + (s >> 16)
+    return ~s & 0xffff
+
+
+def parse_frames(path):
+    """Check Ethernet, IP and UDP framing; return the parsed payloads."""
+    data = path.read_bytes()
+    packets, at = [], 0
+    while at < len(data):
+        n = struct.unpack_from("<I", data, at)[0]
+        f = data[at + 4:at + 4 + n]
+        at += 4 + n
+        assert struct.unpack("<I", f[-4:])[0] == zlib.crc32(f[:-4]), "bad FCS"
+        assert f[0:6] == HOST["mac"] and f[12:14] == b"\x08\x00", "bad Ethernet header"
+        ip = f[14:34]
+        s = sum(struct.unpack(">10H", ip))
+        assert ((s & 0xffff) + (s >> 16)) == 0xffff, "bad IP checksum"
+        total = struct.unpack(">H", ip[2:4])[0]
+        assert ip[16:20] == HOST["ip"] and total == len(f) - 18 and total <= 1500, "bad IP header"
+        sport, dport, ulen, _ = struct.unpack(">HHHH", f[34:42])
+        assert (sport, dport, ulen) == (rx.CONTROL_PORT, HOST["port"], total - 20), "bad UDP header"
+        packets.append(rx.parse(f[42:14 + total]))
+    return packets
+
+
+def sigma_delta(x):
+    """4th-order single-bit modulator, x in [-1, 1] as (periods, mics). Returns 0/1."""
+    # CIFF loop with a Butterworth-like noise transfer function (out-of-band gain about 1.6)
+    a = (0.7919, 0.3047, 0.0701, 0.0083)
+    s = np.zeros((4, x.shape[1]))
+    out = np.empty(x.shape, np.uint8)
+    rng = np.random.default_rng(2)
+    for n in range(len(x)):
+        y = a[0] * s[0] + a[1] * s[1] + a[2] * s[2] + a[3] * s[3] + x[n]
+        v = np.where(y + 1e-4 * rng.standard_normal(x.shape[1]) >= 0, 1.0, -1.0)
+        out[n] = v > 0
+        e = x[n] - v
+        s[3] += s[2]
+        s[2] += s[1]
+        s[1] += s[0]
+        s[0] += e
+    assert np.abs(s[0]).max() < 50, "modulator unstable"
+    return out
+
+
+# tones: bins of a 4096-point record at 240 kS/s, about 1, 10, 25, 40, 63, 80 and 100 kHz
+NFFT = 4096
+BINS = np.array([17, 171, 427, 683, 1075, 1365, 1707])
+LOBE = 7          # bins either side of a tone that belong to it (window main lobe)
+
+
+def stimulus(n_mics, seconds, fs):
+    """Every mic gets one tone; partners differ. Returns the bits and each mic's frequency bin."""
+    mics = np.arange(n_mics)
+    k = BINS[(3 * mics) % len(BINS)]
+    amp = np.full(n_mics, 0.25)
+    phase = (0.37 * mics) % (2 * np.pi)
+    f = k * 240e3 / NFFT
+    n = np.arange(int(seconds * fs))[:, None]
+    # a falling-edge mic samples half a period after its partner
+    t = (n + 0.5 * (mics % 2)) / fs
+    bits = sigma_delta(amp * np.sin(2 * np.pi * f * t + phase))
+    return bits, k
+
+
+def simulate(name, n_mics, bits, writes, seconds, top="top", start=0, **mic):
+    """writes: [(seconds, address, value, corrupt)]. Returns the packets received."""
+    exe = build(n_mics, top, start)
+    out = BUILD / "run" / name
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "bits").write_bytes(np.packbits(bits, axis=1, bitorder="little").tobytes())
+    lines = []
+    for t, addr, value, *bad in writes:
+        f = control_frame(addr, value)
+        if bad:
+            f = f[:-1] + bytes([f[-1] ^ 1])
+        lines.append(f"{int(t * CLK)} {f.hex()}")
+    (out / "control").write_text("\n".join(lines) + "\n")
+    subprocess.run([exe, out / "bits", out / "control", out / "frames", str(int(seconds * CLK)),
+                    *[f"{k}={v}" for k, v in mic.items()]], check=True)
+    return parse_frames(out / "frames")
+
+
+def coefficients(rate):
+    """The committed tables, decoded: (stage 1 taps, stage 2 taps)."""
+    def read(name):
+        v = np.array([int(x, 16) for x in (GW / "coef" / name).read_text().split()])
+        return np.where(v >= 1 << 17, v - (1 << 18), v)
+    h1 = np.zeros(TAPS, int)
+    for j in range(TAPS // 8):
+        rom = read(f"s1_rom{j}.hex")[256 * rate:]
+        for b in range(8):
+            h1[8 * j + b] = (rom[255] - rom[255 ^ (1 << b)]) // 2
+    half = read("s2_coef.hex")[32 * rate:][:TAPS // 2]
+    h2 = np.zeros(TAPS, int)
+    h2[::2], h2[1::2] = half, half[::-1]
+    return h1, h2
+
+
+def model(bits, rate, gain, phase):
+    """The filters in integers. `phase` is the bit index that ends the first chunk."""
+    r1 = 8 if rate else 10
+    h1, h2 = coefficients(rate)
+    ends = np.arange(phase, len(bits), r1)
+    ends = ends[ends >= TAPS - 1]
+    x = 2 * bits.astype(np.int64) - 1
+    y1 = sum(h1[j] * x[ends - j] for j in range(TAPS))
+    y1 = (y1 + (1 << (S1_SHIFT - 1))) >> S1_SHIFT
+    out = []
+    for parity in (0, 1):            # which chunk of a pair is the newer one
+        m = np.arange(TAPS - 1 + parity, len(y1), 2)
+        acc = sum(h2[j] * y1[m - j] for j in range(TAPS))
+        s = S2_FRAC - gain
+        out.append(np.clip((acc + (1 << (s - 1))) >> s, -32768, 32767))
+    return out
+
+
+def stream(packets):
+    """Concatenate packets; check sequence numbers and timestamps."""
+    first = packets[0]
+    for a, b in zip(packets, packets[1:]):
+        assert b.seq == a.seq + 1, f"sequence jumps {a.seq} -> {b.seq}"
+        period = (25 if b.rate else 20) if b.raw else 400
+        assert b.time - a.time == period * len(a.data), "timestamps not contiguous"
+        assert not b.overflow
+    assert first.channels == len(first.data[0]) or first.raw
+    return np.concatenate([p.data for p in packets])
+
+
+def match_model(got, bits, rate, gain):
+    """Find the alignment at which every mic equals the model, sample for sample.
+
+    Returns (samples compared, index of the newest PDM period in the first sample)."""
+    r1 = 8 if rate else 10
+    for phase in range(r1):
+        for y in model(bits[:, :8], rate, gain, TAPS + phase):
+            probe = got[:40, 0]
+            for lag in np.flatnonzero(y[:-len(probe), 0] == probe[0]):
+                if np.array_equal(y[lag:lag + 40, :8], got[:40, :8]):
+                    parity, full = next(
+                        (i, f) for i, f in enumerate(model(bits, rate, gain, TAPS + phase))
+                        if np.array_equal(f[lag:lag + 40, :8], got[:40, :8]))
+                    full = full[lag:]
+                    n = min(len(full), len(got))
+                    assert n > len(got) - 4, "stimulus too short for the record"
+                    bad = np.flatnonzero((full[:n] != got[:n]).any(axis=0))
+                    assert bad.size == 0, f"mics {bad[:10]} differ from the model"
+                    return n, TAPS + phase + r1 * (TAPS - 1 + parity + 2 * lag)
+    raise AssertionError("no alignment with the model: wrong samples or swapped microphones")
+
+
+# samples of one record, and PDM periods covering the same time
+def periods(rate):
+    return NFFT * (16 if rate else 20)
+
+
+def spectrum(x):
+    """Amplitude spectrum, windowed: the 1-bit streams carry so much noise above the band that a
+    bare record would leak it into the bins being measured."""
+    w = np.kaiser(len(x), 14)
+    return np.fft.rfft(x * w.reshape(-1, *[1] * (x.ndim - 1)), axis=0) * 2 / w.sum()
+
+
+def bit_spectrum(bits, rate):
+    """Spectrum of the last record's worth of PDM input; same bin spacing as the output."""
+    x = bits[-periods(rate):]
+    # one mic at a time: these records are long
+    return np.stack([spectrum(2.0 * x[:, m] - 1) for m in range(x.shape[1])], axis=1)
+
+
+def computed_db(f, rate):
+    h1, h2 = coefficients(rate)
+    return filters.db(filters.total(h1, h2, np.array([f]), filters.RATES[rate]))[0]
+
+
+def analyse(pcm, bits, k, rate, gain, dead=()):
+    """Response, inter-channel phase and noise of the last NFFT samples against the input."""
+    spec = spectrum(pcm[-NFFT:] / 32768 / 2**gain)
+    ref = bit_spectrum(bits, rate)
+    mics = np.setdiff1d(np.arange(pcm.shape[1]), dead)
+    got = spec[k[mics], mics]
+    gain_db = 20 * np.log10(np.abs(got) / np.abs(ref[k[mics], mics]))
+    # Phase against the bit stream of the same mic: all the gateware may add is one delay, the
+    # same for every channel (filters, and the offset between the two records).
+    err = np.angle(got / ref[k[mics], mics])
+    f = k[mics] * 240e3 / NFFT
+    tau = np.arange(0, NFFT, 0.001) / 240e3
+    low = np.argmin(f)
+    cand = tau[np.abs(np.angle(np.exp(1j * (err[low] + 2 * np.pi * f[low] * tau)))) < 0.02]
+    scores = [np.abs(np.angle(np.exp(1j * (err + 2 * np.pi * f * c)))).max() for c in cand]
+    res = np.angle(np.exp(1j * (err + 2 * np.pi * f * cand[int(np.argmin(scores))])))
+    delay, = np.linalg.lstsq((2 * np.pi * f)[:, None], res, rcond=None)[0]
+    res = res - 2 * np.pi * f * delay
+    for b in BINS:
+        sel = k[mics] == b
+        if sel.any():
+            want = computed_db(b * 240e3 / NFFT, rate)
+            print(f"    {b * 240 / NFFT:6.1f} kHz: response {gain_db[sel].mean():+.4f} dB"
+                  f" (computed {want:+.4f}), phase between channels {np.degrees(np.abs(res[sel]).max()):.3f} deg")
+            assert np.abs(gain_db[sel] - want).max() < 0.01
+
+    # noise up to 100 kHz, without DC and the tone: what came out against what went in
+    band = int(100e3 / 240e3 * NFFT) + 2
+    def noise(s):
+        power = np.abs(s[:band, mics])**2 / 2
+        power[0:LOBE] = 0
+        for i, m in enumerate(mics):
+            power[k[m] - LOBE + 1:k[m] + LOBE, i] = 0
+        # the window's noise bandwidth, in bins
+        w = np.kaiser(NFFT, 14)
+        enbw = NFFT * (w**2).sum() / w.sum()**2
+        return 10 * np.log10(power.sum(axis=0).mean() / enbw / 0.5)
+    out_noise, in_noise = noise(spec), noise(ref)
+    print(f"    noise to 100 kHz: {out_noise:.2f} dBFS out, {in_noise:.2f} dBFS in the bit streams")
+    assert abs(out_noise - in_noise) < 0.5 and np.degrees(np.abs(res)).max() < 0.05
+
+
+def test_pcm(n_mics=208, rate=0, gain=0, name="pcm208", dead=True, **how):
+    fs = filters.RATES[rate]
+    seconds = 0.040 if dead else 0.021
+    bits, k = stimulus(n_mics, seconds, fs)
+    broken = []
+    if dead:
+        bits[:, 5] = 0                  # stuck output
+        bits[:, 11] = bits[:, 10]       # dead mic: the line keeps the partner's bit
+        broken = [5, 10, 11]            # which of a mirrored pair is dead cannot be told
+    ctrl = 1 | rate << 2 | gain << 4
+    writes = [(20e-6, 0, ctrl), (60e-6, 0, 0, "corrupt")]    # the corrupt one must be ignored
+    packets = simulate(name, n_mics, bits, writes, seconds, **how)
+    pcm = stream(packets)
+    first, last = packets[0], packets[-1]
+    assert not last.raw and last.rate == rate and last.channels == n_mics and last.gain == gain
+    n, newest = match_model(pcm, bits, rate, gain)
+    print(f"    {len(packets)} packets, {n} samples of {n_mics} mics equal the model")
+    if not rate:    # a rate change restarts the PDM clock, so period numbers then mean nothing
+        late = first.time - 20 * newest
+        print(f"    timestamp - time of the newest PDM period in the sample: {late} ticks")
+        assert 0 <= late < 100
+    # the record ends where the output does, `tail` periods before the end of the input
+    tail = len(bits) - (newest + (16 if rate else 20) * (n - 1))
+    analyse(pcm[:n], bits[:len(bits) - tail], k, rate, gain,
+            dead=[5, 11] if dead else [])
+    status = {}
+    for p in packets:
+        status[p.status_addr] = p.status_data
+    assert status[1] == n_mics and status[2] == 0
+    if dead:
+        found = [16 * w + b for w in range(13) for b in range(16) if status.get(32 + w, 0) >> b & 1]
+        print(f"    bad microphones reported: {found}, count {last.bad}")
+        assert found == broken and last.bad == 3
+
+
+def test_alias(rate):
+    """Tones outside the band that land on 40, 80 and 100 kHz: the nearest and the worst ones."""
+    fs = filters.RATES[rate]
+    ko = [683, 1365, 1707]
+    far = [(2, -1), (2, 1), (4, -1)] if not rate else [(2, 1), (6, -1), (6, 1)]
+    tones = [(NFFT - b, b) for b in ko] + [(m * NFFT + sign * b, b) for (m, sign), b in zip(far, ko)]
+    n_mics, seconds = 208, 0.0185
+    mics = np.arange(n_mics)
+    which = mics % len(tones)
+    kin = np.array([tones[i][0] for i in which])
+    t = np.arange(int(seconds * fs))[:, None] / fs
+    bits = sigma_delta(0.5 * np.sin(2 * np.pi * kin * 240e3 / NFFT * t + (0.37 * mics) % 6.28))
+    packets = simulate(f"alias{rate}", n_mics, bits, [(20e-6, 0, 1 | rate << 2)], seconds)
+    pcm = stream(packets)
+    n, newest = match_model(pcm, bits, rate, 0)
+    end = newest + (16 if rate else 20) * (n - 1) + 1
+    spec = spectrum(pcm[n - NFFT:n] / 32768)
+    ref = bit_spectrum(bits[:end], rate)
+    for i, (k_in, k_out) in enumerate(tones):
+        sel = np.flatnonzero(which == i)
+        x = ref[k_in, sel]
+        if (k_in + NFFT // 2) % NFFT - NFFT // 2 < 0:     # folded with its spectrum mirrored
+            x = x.conj()
+        # the gain is the same complex number for every mic; averaging it takes the noise down
+        got = filters.db(abs(np.mean(spec[k_out, sel] / x)))
+        # the same measurement a few bins away, where there is no tone: what it can resolve
+        floor = filters.db(max(abs(np.mean(spec[k_out - d, sel] / x)) for d in range(20, 60, 2)))
+        f = k_in * 240e3 / NFFT
+        want = computed_db(f, rate)
+        print(f"    {f / 1e3:6.1f} kHz lands on {k_out * 240 / NFFT:5.1f} kHz at {got:6.1f} dB"
+              f" (computed {want:6.1f}, floor {floor:6.1f})")
+        assert got < -65
+
+
+def test_clip(n_mics=64, gain=4):
+    """Saturation: the same tones with a gain that drives them far past full scale."""
+    bits, *_ = stimulus(n_mics, 0.004, 4.8e6)
+    packets = simulate("clip", n_mics, bits, [(20e-6, 0, 1 | gain << 4)], 0.004)
+    pcm = stream(packets)
+    n, _ = match_model(pcm, bits, 0, gain)
+    assert pcm.max() == 32767 and pcm.min() == -32768
+    print(f"    {n} samples equal the model, {np.mean(np.abs(pcm) >= 32767):.0%} at the rails")
+
+
+def test_raw(n_mics=208, **how):
+    """Raw PDM: at 4.8 MHz up to 128 mics, above that the gateware goes to 3.84 by itself."""
+    rate = int(n_mics > 128)
+    fs = filters.RATES[rate]
+    bits, _ = stimulus(n_mics, 0.0035, fs)
+    packets = simulate(f"raw{n_mics}{how.get('top', '')}", n_mics, bits, [(20e-6, 0, 3)], 0.003,
+                       **how)
+    got = stream(packets)
+    assert packets[0].raw and packets[0].rate == rate and packets[0].channels == n_mics
+    assert find_rows(got, bits) is not None, "raw bits differ from the stimulus"
+    print(f"    {len(packets)} packets, {len(got)} PDM periods x {n_mics} mics at {fs / 1e6} MHz"
+          " equal the stimulus")
+
+
+def test_start(n_mics=32, periods=300):
+    """MIC_START: 2.4 MHz after reset and again after a write to register 2, then full speed."""
+    bits, _ = stimulus(n_mics, 0.0012, 4.8e6)
+    edges = BUILD / "run/start/edges"
+    # streaming is asked for while the mics are still starting
+    packets = simulate("start", n_mics, bits, [(20e-6, 0, 3), (500e-6, 2, 0)], 0.0009,
+                       start=periods, edges=edges)
+    t, level = np.loadtxt(edges).T
+    assert (np.abs(np.diff(level)) == 1).all()
+    width = np.diff(t)
+    assert width.min() > 98, f"a pulse of {width.min()} ns"      # no runt at either switch
+    period = np.diff(t[level == 1])
+    slow = np.abs(period - 40 / CLK * 1e9) < 1
+    fast = np.abs(period - 20 / CLK * 1e9) < 1
+    runs = [len(r) for r in "".join("s" if x else " " for x in slow).split()]
+    assert runs == [periods - 1, periods - 1] or runs == [periods - 1, periods], runs
+    assert slow[0] and fast[-1] and (~slow & ~fast).sum() <= 3    # the joins
+    assert packets[0].time > 40 * periods, "streamed before the start was over"
+    parts = [[packets[0]]]
+    for a, b in zip(packets, packets[1:]):
+        if b.time - a.time != 20 * len(a.data):
+            parts.append([])
+        parts[-1].append(b)
+    assert len(parts) == 2 and parts[1][0].time - parts[0][-1].time > 40 * periods
+    for part in parts:
+        assert find_rows(np.concatenate([p.data for p in part]), bits) is not None
+    print(f"    {periods} periods at 2.4 MHz, twice; shortest pulse {width.min():.0f} ns;"
+          f" {len(packets)} packets, none during a start")
+
+
+def find_rows(got, bits):
+    for lag in range(len(bits) - len(got)):
+        if np.array_equal(got[:4], bits[lag:lag + 4]):
+            return lag if np.array_equal(got, bits[lag:lag + len(got)]) else None
+
+
+def test_sampling(rate, label):
+    """Sweep the sampling point, raw data. A mic may read noise when sampled badly, but must never
+    read its partner, and the default point must be exact.
+
+    d is the whole round trip: FPGA output, clock buffer, traces and FPGA input."""
+    n = 64
+    fs = filters.RATES[rate]
+    mic = dict(fast=dict(d=3, drive=18, valid=25, jitter=1),
+               slow=dict(d=14, drive=35, valid=100, jitter=1))[label]
+    bits = np.random.default_rng(3 + rate).integers(0, 2, (int(0.0016 * fs), n), np.uint8)
+    results = {}
+    for off in (0, 10, 12, 16, 19, 21, 22, 23, 26, 28, 63):
+        writes = [(20e-6 + 3e-6 * g, 0x10 + g, off) for g in range(4)]
+        writes.append((60e-6, 0, 3 | rate << 2))
+        packets = simulate(f"s{rate}{label}{off}", n, bits, writes, 0.0011 if rate else 0.0009, **mic)
+        assert packets[0].raw and packets[0].rate == rate
+        results[off] = raw_score(packets, bits)
+    print(f"    {fs / 1e6} MHz, {label} mics: offset(effective):wrong mics/partner-like")
+    print("     ", " ".join(f"{o}({e}):{w}/{p}" for o, (e, w, p) in results.items()))
+    top = 27 if rate else 23
+    assert all(p == 0 for _, _, p in results.values()), "a mic read its partner"
+    assert all(10 <= e <= top for e, _, _ in results.values()), "clamp"
+    assert results[23][1] == 0, "default point is not clean"
+
+
+def raw_score(packets, bits):
+    """(effective offset, mics not equal to the stimulus, mics matching their partner instead)"""
+    got = np.concatenate([p.data for p in packets])
+    status = {p.status_addr: p.status_data for p in packets}
+    # the lag with the most agreeing bits, all lags at once: a correlation of the bits as +-1
+    size = 2 ** int(np.ceil(np.log2(len(bits) + len(got))))
+    x, y = (np.fft.rfft(2.0 * v - 1, size, axis=0) for v in (got, bits))
+    matches = np.fft.irfft((x.conj() * y).sum(axis=1), size)[:len(bits) - len(got)]
+    lag = int(np.argmax(np.round(matches)))
+    agree = (got == bits[lag:lag + len(got)]).mean(axis=0)
+    seg = bits[lag:lag + len(got)]
+    partner = (got == seg[:, np.arange(seg.shape[1]) ^ 1]).mean(axis=0)
+    return status.get(16, -1), int((agree < 1).sum()), int((partner > 0.75).sum())
+
+
+# name: ((N_MICS, top, MIC_START) to build, function, arguments)
+def _case(func, n_mics, top="top", start=0, **kwargs):
+    return (n_mics, top, start), func, dict(n_mics=n_mics, **kwargs)
+
+
+TESTS = {
+    "pcm208": _case(test_pcm, 208, d=14, drive=35, valid=100, jitter=1),
+    "pcm128": _case(test_pcm, 128, rate=1, gain=1, name="pcm128", dead=False),
+    "pcm64": _case(test_pcm, 64, gain=1, name="pcm64", dead=False),
+    "pcm100": _case(test_pcm, 100, name="pcm100"),       # the last group of lines is partial
+    "i5pcm": ((32, "top_i5", 0), test_pcm, dict(n_mics=32, name="i5pcm", top="top_i5")),
+    "i5raw": ((32, "top_i5", 0), test_raw, dict(n_mics=32, top="top_i5")),
+    "raw32": _case(test_raw, 32),
+    "raw100": _case(test_raw, 100),
+    "raw128": _case(test_raw, 128),                      # the fullest link at 4.8 MHz
+    "raw208": _case(test_raw, 208),
+    "start": ((32, "top", 300), test_start, {}),
+    "alias480": ((208, "top", 0), test_alias, dict(rate=0)),
+    "alias384": ((208, "top", 0), test_alias, dict(rate=1)),
+    "clip": _case(test_clip, 64),
+    **{f"sample{'480' if rate == 0 else '384'}{label}":
+       ((64, "top", 0), test_sampling, dict(rate=rate, label=label))
+       for rate in (0, 1) for label in ("fast", "slow")},
+}
+
+
+def run_test(name):
+    _, func, kwargs = TESTS[name]
+    out, t = io.StringIO(), time.monotonic()
+    ok = True
+    with contextlib.redirect_stdout(out), locked(BUILD / "run" / name):
+        try:
+            func(**kwargs)
+        except Exception:
+            ok = False
+            print(traceback.format_exc())
+    return ok, out.getvalue(), time.monotonic() - t
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("tests", nargs="*", help=" ".join(TESTS))
+    ap.add_argument("-j", "--jobs", type=int, default=4)
+    args = ap.parse_args()
+    names = args.tests or list(TESTS)
+    if unknown := set(names) - set(TESTS):
+        ap.error(f"no such test: {' '.join(sorted(unknown))}")
+    t = time.monotonic()
+    with concurrent.futures.ProcessPoolExecutor(args.jobs) as pool:
+        configs = dict.fromkeys(TESTS[n][0] for n in names)
+        list(pool.map(build, *zip(*configs)))
+        print(f"built {len(configs)} simulators in {time.monotonic() - t:.0f} s", flush=True)
+        jobs = {pool.submit(run_test, n): n for n in names}
+        failed = []
+        for job in concurrent.futures.as_completed(jobs):
+            ok, text, seconds = job.result()
+            print(f"{jobs[job]}: {'pass' if ok else 'FAIL'} ({seconds:.0f} s)\n{text}", end="", flush=True)
+            if not ok:
+                failed.append(jobs[job])
+    print(f"{len(names) - len(failed)} of {len(names)} passed in {time.monotonic() - t:.0f} s"
+          + (f"; FAILED: {' '.join(failed)}" if failed else ""))
+    sys.exit(bool(failed))
+
+
+if __name__ == "__main__":
+    main()

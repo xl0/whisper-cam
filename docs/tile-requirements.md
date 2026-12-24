@@ -49,8 +49,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
   output; 33 ohm footprint in series at each buffer input. Enable tied on.
 - **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
   unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
-- **Supply**: VMIC from a low-noise LDO fed by the header's 5 V, 1.8 V, **set to 3.3 V by one resistor**
-  if 1.8 V inputs fail on the FPGA board. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
+- **Supply**: VMIC from a low-noise LDO fed by the header's 5 V, **3.3 V with the i5** (see below),
+  set to 1.8 V by one resistor. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
   32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
   for measuring current or feeding an outside supply. No switcher on the tile.
 - **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
@@ -66,8 +66,8 @@ verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is to
 | Point | Finding |
 |---|---|
 | Header voltage | 3.3 V, not adjustable [S][cl] pinout |
-| 1.8 V data into it | an ECP5 bank at 3.3 V takes 1.8 V LVCMOS inputs [S][tn] Table 4.2. **No translators.** Not tried with the open tools |
-| 1.8 V clock | the FPGA drives 3.3 V into the buffers, which run at VMIC |
+| 1.8 V data into it | **Not supported**: with VCCIO 3.3 V the ECP5 takes 1.2, 2.5 and 3.3 V inputs, not 1.8 V [S][tn] Table 4.2 (LVCMOS18 high needs 0.65 VCCIO = 2.15 V, FPGA-DS-02012 Table 3.12). nextpnr and ecppack accept it all the same: they do not check |
+| So | **the tile's microphones run at 3.3 V** (VMIC = 3.3 V), LVCMOS33 both ways, no translators. Keep the resistor for 1.8 V: LVCMOS12 inputs (allowed in a 3.3 V bank) might read it, little low-level margin, untried |
 | 32 microphones | 16 data in, 2 clocks out; 153.6 Mbit/s raw at 4.8 MHz, 122.9 as 16 bit 240 kS/s [C] |
 | Ethernet | **no magnetics or jack** on module or extension board [S][eth]: an adapter on header P1, e.g. [colorlight-eth][eth]. Not on the tile |
 
@@ -100,15 +100,12 @@ straight ribbons of **10 cm or less** connect them. Take pin numbers from the
 | Ethernet adapter, ribbons, headers | 25 | E |
 | **Total** | **about $550-700** | E |
 
-## Gateware needed (for `gateware/`, not this board)
+## Gateware
 
-1. `N_MICS = 32`; the present minimum is 64.
-2. Raw capture at 4.8 MHz for 64 channels or fewer; raw now forces 3.84.
-3. A top for the i5: caBGA381, speed grade 6, 25 MHz oscillator only (96 and 125 MHz from PLLs),
-   B50612D RGMII delays. Timing to be closed again.
-4. **SPH0641LU4H must not power up into its ultrasonic clock** [S] datasheet: clock at 2.4 MHz for 50
-   ms before going to 4.8.
-5. Inputs declared 1.8 V in a 3.3 V bank beside 3.3 V outputs: try in nextpnr before ordering.
+`gateware/` supports this board, in simulation and place and route: 32 microphones, raw capture at
+4.8 MHz, a top for the i5 (`build.py --board i5`), and the 2.4 MHz start-up clock that the
+SPH0641LU4H needs before its ultrasonic clock. Microphone data is LVCMOS33: see "1.8 V data into it"
+above.
 
 ## Left out
 

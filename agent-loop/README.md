@@ -30,12 +30,15 @@ and a GPU.
 ## The gateware
 Its loop lives with it, in `gateware/`; no hardware needed. Once: `sh gateware/scripts/fetch-tools.sh`.
 
-- `python3 gateware/sim/run.py [TEST ...]`: Verilator, whole design, pins to packets; about 5
-  minutes for all. Tests are listed in `TESTS`. **Run after any change to `rtl/`, `coef/` or the host
-  parser**, one at a time: two runs share `build/sim/`.
-- `python3 gateware/scripts/build.py [--mics N ...] [--seeds N ...]`: resources and maximum clock per
-  seed, 4 jobs, a few minutes. One seed proves little: clocks spread by 10-15 % over seeds.
-- Timing failures: `critical_paths` in `gateware/build/<mics>-25k/seed<N>.json`.
+- `python3 gateware/sim/run.py [-j N] [TEST ...]`: Verilator, both board tops, pins to packets; 2 to
+  3 minutes for all on a busy machine, 4 jobs. **Run after any change to `rtl/`, `coef/` or the host
+  parser.** Each test has its own directory in `gateware/build/sim/`.
+- `python3 gateware/scripts/build.py [--board array|i5] [--mics N ...] [--seeds N ...]`: resources
+  and maximum clock per seed, 4 jobs, a few minutes. One seed proves little: clocks spread by 10-15 %
+  over seeds.
+- Timing failures: `critical_paths` in `gateware/build/<board>-<mics>-25k/seed<N>.json`.
+- Receiver over loopback: `wcam play FILE --wait --dest 127.0.0.1:1` in the background, then
+  `python3 gateware/host/whisper_rx.py --fpga 127.0.0.1`. Port 5000 must be free.
 - Results and what is untested: `docs/fpga-fit.md`.
 
 ## calibration/
@@ -48,8 +51,9 @@ signal-to-noise, resonance spread, temperature, exchanged channels. Imports `arr
 The host software's checks live with it, in `host/` (build and use: `host/README.md`).
 
 - `python3 host/test.py [case...] [--fp16] [--device llvmpipe]`: maps of simulated scenes against
-  `array/sim.py`, and the swapped-channel self-check; 30 s on a GPU. **Run after any change to the
-  engine or shaders.** A new case: an entry in `CASES`.
+  `array/sim.py`, scenes with sources at several distances, and the swapped-channel self-check;
+  40-80 s by the load, so under a time limit give it some cases at a time. **Run after any change to
+  the engine or shaders.** A new case: an entry in `CASES`, `FOCUS` or `SWAPS`.
 - `python3 host/bench.py`: time per map by kernel and build, with the GPU clock. On a shared GPU
   trust the fastest map, not the median.
 - `wcam play FILE --wait` with `wcam live --port 0 --fpga 127.0.0.1`: the stream over loopback,

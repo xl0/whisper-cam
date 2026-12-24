@@ -19,6 +19,10 @@ No design files yet: research stage.
 - `host/`: the host software (C++17, Vulkan compute): engine library behind `src/engine/engine.h`, no
   window system in it; viewer and headless clients; `sim.py` makes scenes as recordings in the
   gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`.
+- `gateware/`: Verilog for the ECP5: PDM capture, two FIR stages to 240 kS/s, UDP over gigabit
+  Ethernet. Same core for the array and for a Colorlight i5 with the tile. `sim/run.py` compares
+  every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
+  registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.

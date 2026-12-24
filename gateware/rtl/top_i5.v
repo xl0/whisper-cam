@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+// Top for the Colorlight i5 v7.0 (LFE5U-25F-6BG381C, B50612D PHY) with the 32-microphone tile.
+// The module has a 25 MHz oscillator only, and the PHY gives the FPGA no 125 MHz but RXC: the
+// stream is sent on that, so it needs a gigabit link.
+module top_i5 #(
+    parameter N_MICS = 32,
+    parameter LINES = N_MICS / 2,
+    parameter GROUPS = (LINES + 7) / 8,
+    parameter MIC_START = 144000,
+    parameter COEF_DIR = "coef"
+) (
+    input  wire              clk_osc,     // 25 MHz
+    output wire [GROUPS-1:0] pdm_clk,     // one per clock buffer: 8 lines, 16 mics
+    input  wire [LINES-1:0]  pdm_d,
+    output wire              rgmii_txc,   // the PHY adds the TXC delay
+    output wire [3:0]        rgmii_txd,
+    output wire              rgmii_tx_ctl,
+    input  wire              rgmii_rxc,
+    input  wire [3:0]        rgmii_rxd,
+    input  wire              rgmii_rx_ctl,
+    output wire              phy_rst_n,
+    output wire              led_n        // low while streaming
+);
+    // 96 MHz from 25 needs two PLLs: 25 -> 120 (VCO 600), then 120 / 5 * 4 = 96 (VCO 576)
+    wire clk100, clk120, clk, locked1, locked2;
+    (* FREQUENCY_PIN_CLKI="25", FREQUENCY_PIN_CLKOP="100", FREQUENCY_PIN_CLKOS="120" *)
+    EHXPLLL #(
+        .CLKI_DIV(1), .CLKFB_DIV(4), .CLKOP_DIV(6), .CLKOP_CPHASE(2), .CLKOP_FPHASE(0),
+        .CLKOS_DIV(5), .CLKOS_CPHASE(2), .CLKOS_FPHASE(0),
+        .CLKOP_ENABLE("ENABLED"), .CLKOS_ENABLE("ENABLED"), .FEEDBK_PATH("CLKOP"),
+        .PLLRST_ENA("DISABLED")
+    ) pll1 (
+        .CLKI(clk_osc), .CLKFB(clk100), .CLKOP(clk100), .CLKOS(clk120), .LOCK(locked1),
+        .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b0),
+        .PHASESTEP(1'b0), .PHASELOADREG(1'b0), .ENCLKOP(1'b0));
+    (* FREQUENCY_PIN_CLKI="120", FREQUENCY_PIN_CLKOP="96" *)
+    EHXPLLL #(
+        .CLKI_DIV(5), .CLKFB_DIV(4), .CLKOP_DIV(6), .CLKOP_CPHASE(2), .CLKOP_FPHASE(0),
+        .CLKOP_ENABLE("ENABLED"), .FEEDBK_PATH("CLKOP"), .PLLRST_ENA("ENABLED")
+    ) pll2 (
+        .CLKI(clk120), .CLKFB(clk), .CLKOP(clk), .LOCK(locked2),
+        .RST(!locked1), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b0),
+        .PHASESTEP(1'b0), .PHASELOADREG(1'b0), .ENCLKOP(1'b0));
+
+    wire led;
+    assign led_n = !led;
+
+    // RXD is delayed in the FPGA by 2 ns, as LiteEth does on this board
+    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .RX_DELAY(80), .COEF_DIR(COEF_DIR)) u_io (
+        .clk(clk), .tx_clk(rgmii_rxc), .locked(locked1 && locked2),
+        .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
+        .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
+        .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .led(led));
+endmodule

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+// What the board tops share: resets, the I/O cells and the core. Every PDM and RGMII signal is
+// registered in its I/O cell.
+module io_ecp5 #(
+    parameter N_MICS = 208,
+    parameter LINES = N_MICS / 2,
+    parameter GROUPS = (LINES + 7) / 8,
+    parameter MIC_START = 144000,
+    parameter RX_DELAY = 0,         // DELAYG steps of 25 ps on RXD and RX_CTL
+    parameter COEF_DIR = "coef"
+) (
+    input  wire              clk,         // 96 MHz
+    input  wire              tx_clk,      // 125 MHz
+    input  wire              locked,      // PLLs
+    output wire [GROUPS-1:0] pdm_clk,     // one per clock buffer: 8 lines, 16 mics
+    input  wire [LINES-1:0]  pdm_d,
+    output wire              rgmii_txc,   // the PHY adds the TXC delay (straps)
+    output wire [3:0]        rgmii_txd,
+    output wire              rgmii_tx_ctl,
+    input  wire              rgmii_rxc,
+    input  wire [3:0]        rgmii_rxd,
+    input  wire              rgmii_rx_ctl,
+    output wire              phy_rst_n,
+    output wire              led          // streaming
+);
+    // reset: held until the PLL locks, then released in each clock domain
+    reg [3:0] rst_sys = 4'hf, rst_tx = 4'hf, rst_rx = 4'hf;
+    always @(posedge clk or negedge locked)
+        if (!locked) rst_sys <= 4'hf; else rst_sys <= rst_sys << 1;
+    always @(posedge tx_clk or negedge locked)
+        if (!locked) rst_tx <= 4'hf; else rst_tx <= rst_tx << 1;
+    always @(posedge rgmii_rxc or negedge locked)
+        if (!locked) rst_rx <= 4'hf; else rst_rx <= rst_rx << 1;
+
+    // PHY reset: released 11 ms after lock
+    reg [20:0] phy_cnt = 21'd0;
+    always @(posedge clk)
+        if (rst_sys[3]) phy_cnt <= 21'd0;
+        else if (!phy_cnt[20]) phy_cnt <= phy_cnt + 21'd1;
+    assign phy_rst_n = phy_cnt[20];
+
+    wire             pdm_clk_i, tx_en, streaming;
+    wire [7:0]       txd, rxd;
+    wire [1:0]       rx_ctl;
+    wire [LINES-1:0] q0, q1;
+    assign led = streaming;
+
+    genvar i;
+    generate
+        for (i = 0; i < LINES; i = i + 1) begin : data_in
+            IDDRX1F u (.D(pdm_d[i]), .SCLK(clk), .RST(1'b0), .Q0(q0[i]), .Q1(q1[i]));
+        end
+        for (i = 0; i < GROUPS; i = i + 1) begin : clock_out
+            ODDRX1F u (.D0(pdm_clk_i), .D1(pdm_clk_i), .SCLK(clk), .RST(1'b0), .Q(pdm_clk[i]));
+        end
+        // RGMII: low nibble and TX_EN on the rising edge, high nibble and EN^ERR on the falling
+        for (i = 0; i < 4; i = i + 1) begin : rgmii
+            wire d;
+            ODDRX1F tx (.D0(txd[i]), .D1(txd[i+4]), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_txd[i]));
+            if (RX_DELAY != 0) begin : dly
+                DELAYG #(.DEL_MODE("SCLK_ALIGNED"), .DEL_VALUE(RX_DELAY)) u (.A(rgmii_rxd[i]), .Z(d));
+            end else begin : dly
+                assign d = rgmii_rxd[i];
+            end
+            IDDRX1F rx (.D(d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rxd[i]), .Q1(rxd[i+4]));
+        end
+    endgenerate
+    ODDRX1F u_txc (.D0(1'b1), .D1(1'b0), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_txc));
+    ODDRX1F u_txctl (.D0(tx_en), .D1(tx_en), .SCLK(tx_clk), .RST(1'b0), .Q(rgmii_tx_ctl));
+    wire rx_ctl_d;
+    generate
+        if (RX_DELAY != 0) begin : ctl_dly
+            DELAYG #(.DEL_MODE("SCLK_ALIGNED"), .DEL_VALUE(RX_DELAY)) u (.A(rgmii_rx_ctl), .Z(rx_ctl_d));
+        end else begin : ctl_dly
+            assign rx_ctl_d = rgmii_rx_ctl;
+        end
+    endgenerate
+    IDDRX1F u_rxctl (.D(rx_ctl_d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rx_ctl[0]), .Q1(rx_ctl[1]));
+
+    core #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_core (
+        .clk(clk), .rst(rst_sys[3]), .pdm_clk(pdm_clk_i), .q0(q0), .q1(q1),
+        .tx_clk(tx_clk), .tx_rst(rst_tx[3]), .txd(txd), .tx_en(tx_en),
+        .rx_clk(rgmii_rxc), .rx_rst(rst_rx[3]), .rxd(rxd), .rx_dv(rx_ctl[0]),
+        .rx_err(rx_ctl[0] ^ rx_ctl[1]), .streaming(streaming));
+endmodule

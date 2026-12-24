@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: CERN-OHL-S-2.0
+// Everything but the vendor primitives: capture, decimation, packets, control.
+// Three unrelated clocks: clk (96 MHz), tx_clk and rx_clk (125 MHz, RGMII).
+module core #(
+    parameter N_MICS = 208,          // even, 32..208: two per data line
+    // PDM periods at 2.4 MHz after reset (60 ms) before the clock goes up: SPH0641LU4H must not
+    // power up into its ultrasonic clock. 0: none.
+    parameter MIC_START = 144000,
+    parameter LINES = N_MICS / 2,
+    parameter GROUPS = (LINES + 7) / 8,
+    parameter COEF_DIR = "coef"
+) (
+    input  wire             clk,
+    input  wire             rst,
+    output wire             pdm_clk,
+    input  wire [LINES-1:0] q0,      // data pins sampled at the rising edge of clk
+    input  wire [LINES-1:0] q1,      // and at the falling edge
+    input  wire             tx_clk,
+    input  wire             tx_rst,
+    output wire [7:0]       txd,
+    output wire             tx_en,
+    input  wire             rx_clk,
+    input  wire             rx_rst,
+    input  wire [7:0]       rxd,
+    input  wire             rx_dv,
+    input  wire             rx_err,
+    output wire             streaming
+);
+    // ---- control: from the receiver to clk ----
+    wire        ctl_toggle;
+    wire [47:0] src_mac;
+    wire [31:0] src_ip;
+    wire [15:0] src_port, wr_addr, wr_data;
+
+    eth_rx u_rx (
+        .clk(rx_clk), .rst(rx_rst), .rxd(rxd), .rx_dv(rx_dv), .rx_err(rx_err),
+        .toggle(ctl_toggle), .src_mac(src_mac), .src_ip(src_ip), .src_port(src_port),
+        .wr_addr(wr_addr), .wr_data(wr_data));
+
+    reg [2:0] ctl_sync;
+    wire      ctl_write = ctl_sync[2] ^ ctl_sync[1];   // wr_addr/wr_data are stable by now
+
+    // ---- microphone start-up: 2.4 MHz (clk / 40), low half first; then a datapath restart ----
+    reg [17:0] start_left;
+    reg [5:0]  start_div;
+    reg        start_clk;
+    reg        starting;                 // start_left != 0, registered: it reaches every PDM clock
+    reg        restart;                  // asked for, not yet begun
+    wire       cap_clk;
+    assign pdm_clk = starting ? start_clk : cap_clk;
+
+    reg              enable, raw, rate_reg, rate;
+    reg [2:0]        gain;
+    reg [GROUPS*6-1:0] offsets;
+    reg              clear;
+    reg [4:0]        flush;     // datapath reset after a mode change
+    wire             dp_rst = rst || flush != 0 || starting;
+    reg [47:0]       now;
+    assign streaming = enable;
+
+    // raw PDM of more than 128 mics only fits the link at 3.84 MHz
+    localparam RAW_SLOW = N_MICS > 128;
+
+
+    integer g;
+    always @(posedge clk) begin
+        ctl_sync <= {ctl_sync[1:0], ctl_toggle};
+        now      <= now + 48'd1;
+        rate     <= rate_reg | (raw && RAW_SLOW);
+        clear    <= 1'b0;
+        if (flush != 0) flush <= flush - 5'd1;
+        if (ctl_write) begin
+            if (wr_addr == 16'h0000) begin
+                enable   <= wr_data[0];
+                raw      <= wr_data[1];
+                rate_reg <= wr_data[2];
+                gain     <= wr_data[6:4];
+                if (wr_data[1] != raw || (wr_data[2] | (wr_data[1] && RAW_SLOW)) != rate)
+                    flush <= 5'h1f;
+            end
+            if (wr_addr == 16'h0001) clear <= 1'b1;
+            for (g = 0; g < GROUPS; g = g + 1)
+                if (wr_addr == 16'h0010 + g) offsets[6*g +: 6] <= wr_data[5:0];
+        end
+        start_clk <= starting && start_div >= 6'd20;
+        start_div <= !starting || start_div == 6'd39 ? 6'd0 : start_div + 6'd1;
+        if (starting && start_div == 6'd39) begin
+            start_left <= start_left - 18'd1;
+            if (start_left == 18'd1) begin
+                starting <= 1'b0;
+                flush    <= 5'h1f;
+            end
+        end
+        // begin while the capture clock is low, so that no high pulse is cut short
+        if (ctl_write && wr_addr == 16'h0002) restart <= 1'b1;
+        if (restart && !cap_clk) begin
+            restart    <= 1'b0;
+            start_left <= MIC_START;
+            starting   <= MIC_START != 0;
+            start_div  <= 6'd0;
+        end
+        if (rst) begin
+            restart    <= 1'b0;
+            start_left <= MIC_START;
+            starting   <= MIC_START != 0;
+            start_div  <= 6'd0;
+            enable   <= 1'b0;
+            raw      <= 1'b0;
+            rate_reg <= 1'b0;
+            gain     <= 3'd0;
+            offsets  <= {GROUPS{6'd23}};
+            flush    <= 5'd0;
+            now      <= 48'd0;
+        end
+    end
+
+    // ---- datapath ----
+    wire                 row_valid;
+    wire [2*LINES-1:0]   row;
+    wire [GROUPS*6-1:0]  offsets_eff;
+
+    pdm_capture #(.LINES(LINES)) u_capture (
+        .clk(clk), .rst(dp_rst), .rate(rate), .offsets(offsets), .offsets_eff(offsets_eff),
+        .q0(q0), .q1(q1), .pdm_clk(cap_clk), .row_valid(row_valid), .row(row));
+
+    wire               raw_valid, raw_first;
+    wire [15:0]        raw_word;
+    wire [47:0]        raw_time, frame_time;
+    wire               s1_valid, s1_last;
+    wire signed [16:0] s1_a, s1_b;
+    wire [5:0]         status_addr;
+    wire [15:0]        bad_word;
+    wire [8:0]         bad_count;
+
+    decim_s1 #(.LINES(LINES), .COEF_DIR(COEF_DIR)) u_s1 (
+        .clk(clk), .rst(dp_rst), .rate(rate), .row_valid(row_valid), .row(row), .now(now),
+        .raw_valid(raw_valid), .raw_first(raw_first), .raw_word(raw_word), .raw_time(raw_time),
+        .out_valid(s1_valid), .out_last(s1_last), .out_a(s1_a), .out_b(s1_b),
+        .frame_time(frame_time), .bad_addr(status_addr[3:0]), .bad_word(bad_word),
+        .bad_count(bad_count));
+
+    wire        pcm_valid, pcm_first;
+    wire [15:0] pcm_data;
+    wire [47:0] pcm_time;
+
+    decim_s2 #(.LINES(LINES), .COEF_DIR(COEF_DIR)) u_s2 (
+        .clk(clk), .rst(dp_rst), .rate(rate), .gain(gain),
+        .in_valid(s1_valid), .in_last(s1_last), .in_a(s1_a), .in_b(s1_b), .in_time(frame_time),
+        .out_valid(pcm_valid), .out_first(pcm_first), .out_data(pcm_data), .out_time(pcm_time));
+
+    // ---- packets ----
+    wire [15:0] overflows;
+    reg  [15:0] status_data;
+    integer h;
+    always @(posedge clk) begin
+        status_data <= 16'd0;
+        case (status_addr[5:4])
+            2'd0: case (status_addr[3:0])
+                4'd0: status_data <= {9'd0, gain, 1'b0, rate_reg, raw, enable};
+                4'd1: status_data <= N_MICS;
+                4'd2: status_data <= overflows;
+                4'd3: status_data <= {7'd0, bad_count};
+                default: ;
+            endcase
+            2'd1: for (h = 0; h < GROUPS; h = h + 1)
+                if (status_addr[3:0] == h) status_data <= {10'd0, offsets_eff[6*h +: 6]};
+            2'd2: if (status_addr[3:0] < (2*LINES + 15) / 16) status_data <= bad_word;
+            default: ;
+        endcase
+    end
+
+    wire        buf_clk = tx_clk;
+    wire [11:0] buf_addr;
+    wire [15:0] buf_data;
+    wire [2:0]  wr_gray, rd_gray;
+    wire [43:0] lengths;
+
+    reg send;                            // registered: the reset terms reach far
+    always @(posedge clk) send <= enable && !dp_rst;
+
+    packetizer #(.N_MICS(N_MICS)) u_packetizer (
+        .clk(clk), .rst(rst), .restart(dp_rst), .enable(send), .raw(raw),
+        .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(status_addr),
+        .status_data(status_data), .overflows(overflows), .clear(clear),
+        .in_valid(raw ? raw_valid : pcm_valid),
+        .in_first(raw ? raw_first : pcm_first),
+        .in_data(raw ? raw_word : pcm_data),
+        .in_time(raw ? raw_time : pcm_time),
+        .tx_clk(buf_clk), .tx_addr(buf_addr), .tx_data(buf_data), .tx_wr_gray(wr_gray),
+        .tx_rd_gray(rd_gray), .tx_lengths(lengths));
+
+    // destination: copied from the receiver's clock to the transmitter's
+    reg [2:0]  dst_sync;
+    reg        dest_valid;
+    reg [47:0] dest_mac;
+    reg [31:0] dest_ip;
+    reg [15:0] dest_port;
+    always @(posedge tx_clk) begin
+        dst_sync <= {dst_sync[1:0], ctl_toggle};
+        if (dst_sync[2] ^ dst_sync[1]) begin
+            dest_valid <= 1'b1;
+            dest_mac   <= src_mac;
+            dest_ip    <= src_ip;
+            dest_port  <= src_port;
+        end
+        if (tx_rst) begin
+            dest_valid <= 1'b0;
+            dst_sync   <= 3'd0;
+        end
+    end
+
+    eth_tx u_tx (
+        .clk(tx_clk), .rst(tx_rst), .dest_valid(dest_valid), .dest_mac(dest_mac),
+        .dest_ip(dest_ip), .dest_port(dest_port), .buf_addr(buf_addr), .buf_data(buf_data),
+        .wr_gray(wr_gray), .rd_gray(rd_gray), .lengths(lengths), .txd(txd), .tx_en(tx_en));
+endmodule

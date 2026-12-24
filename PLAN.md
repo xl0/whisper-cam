@@ -61,8 +61,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
 - [ ] When a Dragon Q6A is at hand, measure: a real matrix product on the open driver, power over 30 minutes,
       screen, USB camera and Ethernet at once
-- [ ] Check by synthesis that capturing 208 channels fits the ECP5-25F (estimated: half the chip):
-      `gateware/`, `docs/fpga-fit.md`
+- [x] Capture gateware, simulated: 208 channels take 23 % of the ECP5-25F's logic and half its memory
+      and multipliers. Also builds for a Colorlight i5 with the 32-microphone tile: `gateware/`,
+      `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Toolkit for the touch app (Qt, Slint, web-based): touch, licence, start-up time. After the
       engine works
