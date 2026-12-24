@@ -24,8 +24,8 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |
 | [`docs/datasheets/`](docs/datasheets) | An extract per part: limits, what the design relies on, what is easy to get wrong |
 
-Datasheet PDFs, video frames and photographs from filings are not included, because they are
-other people's work. The documents link to the sources. Much of the text was researched and
+Datasheet PDFs are not included. Pictures from the teardown video and from the filings belong to
+their owners and are not covered by our licences. The documents link to the sources. Much of the text was researched and
 written by AI agents: check a figure against its source before relying on it.
 
 ## Licence

@@ -8,7 +8,8 @@ No design files yet: research stage.
 - `docs/datasheets/`: an extract (`<PART>.md`) per part: source URL, sha256 of the PDF, pinout,
   limits, what the design relies on, what is easy to get wrong, what was not checked.
 - `docs/teardown/`: report on the CRY8124 teardown video.
-- `docs/teardown/img/`, `docs/fcc/img/`: the pictures. Not in git: they are not ours to publish.
+- `docs/teardown/img/`, `docs/fcc/img/`: the pictures, other people's work. Ignored by git, so new
+  ones need `git add -f`.
 - `docs/microphones.md`: comparison of ultrasonic MEMS microphones, the effect of the hole through
   the board, and what to measure on samples.
 - `agent-loop/`: scripts that check the work; its `README.md` says how to run each.

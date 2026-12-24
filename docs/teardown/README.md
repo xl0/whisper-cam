@@ -1,6 +1,7 @@
 # CRY8124: what is inside, from a teardown video
 
-> Pictures (`img/`) are not in the public repository: they are frames of the video. The timestamps lead to the same views.
+> Pictures (`img/`) are cropped frames of the video, which belongs to The Signal Path. Where they
+> do not show, the timestamps lead to the same views.
 
 Source: The Signal Path episode 350, Shahriar's review and teardown of a CRY8124 (43:30, 4K),
 <https://youtu.be/kRz14Y0_JNc>. Teardown is [3:58][t238]-[16:25][t985], then accessories, GUI and tests.

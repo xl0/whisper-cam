@@ -1,6 +1,7 @@
 # FCC filings of CRY8120 series (208 mics) and CRY8024 (64 mics): what is inside
 
-> Pictures (`img/`) are not in the public repository: they are the applicant's photographs. The source table says where to find them.
+> Pictures (`img/`) are the applicant's photographs, from the public filing. Where they do not
+> show, the source table says where to find them.
 
 - CRY8120: digital (PDM) MEMS mics (see Array), 26 peripheral QFNs, Pango PG2L50H on its own card, an SoM
   on a carrier. 208 mic packages counted, matching the render (`../cry8124-array-from-render.csv`).
