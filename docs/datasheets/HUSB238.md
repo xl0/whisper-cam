@@ -28,8 +28,8 @@ sha256 7fbef8cb3b31e5372d69c5a0724644a1c322d0612140b39108cd3e8594854c65.
 - It takes the highest source PDO with voltage <= VSET **and current >= ISET**.
 - VIN and GATE -0.3 to 30 V; other listed pins 6 V.
 
-- Ours: VSET open (20 V), ISET 10.5k (2 A): 20 V if offered at 2 A, else 15 V. A source without
-  either (27 W and below) ends at 9 V or less, which the mux ignores (`device.md` 2.6).
+- **Ours: VSET 14k (15 V), ISET 10.5k (2 A).** A source without 15 V at 2 A (under 30 W) ends at
+  9 V or less, which the mux ignores (`power.md` 3).
 
 ## Easy to get wrong
 
@@ -37,7 +37,7 @@ sha256 7fbef8cb3b31e5372d69c5a0724644a1c322d0612140b39108cd3e8594854c65.
 - The BQ25798 has its own D+/D- detection: connect the pair to one of the two only.
 - With a charger behind it: the charger's input limit does not follow the contract: a resistor sets
   a safe floor, the MCU raises it after reading the contract over I2C.
-- VIN abs max 30 V; request never exceeds 20 V with VSET open.
+- VIN abs max 30 V.
 - Variants differ in mismatch behaviour and OTP; we mean `_002DD` (try next PDO).
 
 ## Supply (2026-12-24)

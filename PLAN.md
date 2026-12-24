@@ -37,7 +37,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       an open question (Colorlight i5 and Ethernet adapter, Dragon Q6A, screen, camera, one DeWalt
       pack and terminal block). List with links and prices: to write. The array board is ordered
       only after the tile is measured
-- [ ] A 2.5 V supply for the FPGA and its Ethernet chip is missing in `docs/device.md` 2.6
+- [x] Power design to schematic level: rails, protection, start-up, cell guard: `docs/power.md`
+- [ ] Independent review of `docs/power.md`
 - [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
 - [x] Focus: automatic, 0.33 to 3 m and beyond in five steps, one per map, best per direction
 - [x] No sources listed in silence; levels of weak sources beside strong ones within about 1 dB

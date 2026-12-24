@@ -45,12 +45,12 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Latency, sound to screen | open; map window 40 ms, camera 80-130 ms glass to glass | not published | [dev §4] | open: host board |
 | Video | 1080p30 USB camera, 120 deg diagonal (IMX291) | 13 MP, 120 deg diagonal | UVC needs no ISP driver [dev §4] | estimated, proposed |
 | Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
-| Run time | 2.5 h on 2 Ah, 6.2 h on 5 Ah (12.3 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
+| Run time | 2.5 h on 2 Ah, 6.2 h on 5 Ah (13.0 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
 | Weight | 1.6 kg with 2 Ah, 1.85 with 5 Ah | 1.5 kg | [dev §6] | estimated |
 | Size | about 230 x 175 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
 | Temperature | limited by the screen: 0-60 C (outdoor screen -20..70) | -20..+50 C | [dev §3]; host and pack not checked | open |
-| Cost, one unit, no pack | $817 (128), $860 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
+| Cost, one unit, no pack | $824 (128), $867 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
 
 The reference also has, and we have **not designed**: leak-rate estimate, PRPD, audio monitoring,
 off-screen source marks, 4-channel analog input, fill lights, GPS and mobile data; thermal is an
@@ -63,12 +63,12 @@ flowchart TD
   MIC["128 x SPH0655 (208 positions), 1.8 V"]
   BUF["13 x LMK1C1104 1:4 buffers, 1.8 V"]
   FPGA["ECP5 LFE5U-25F<br/>24 MHz osc, 96 MHz inside"]
-  PHY["GbE PHY RTL8211F (proposed)"]
+  PHY["GbE PHY RTL8211FD (proposed)"]
   HOST["QCS6490: Radxa Dragon Q6A"]
   CAM["B0201 UVC camera"]
   LCD["8DP-CAPLCD screen"]
   PWR["carrier: protection, bucks, MCU"]
-  SRC["18 V pack in dock, or USB-C PD 15/20 V"]
+  SRC["18 V pack in dock, or USB-C PD 15 V, 30 W"]
   FPGA -->|"13 clocks, 4.8 MHz, 1.8 V"| BUF
   BUF -->|"52 nets of 4 mics"| MIC
   MIC -->|"PDM, 2 per line, 9.6 Mbit/s, 1.8 V"| FPGA
@@ -81,7 +81,7 @@ flowchart TD
   PWR -->|"12 V, 0.4 A typ, 1 A peak"| HOST
   PWR -->|"5 V"| LCD
   PWR -->|"5 V"| CAM
-  PWR -->|"2.2 V to LDO, 1.1, 3.3, 2.5 V"| FPGA
+  PWR -->|"5 V, 2.2 V; LDOs on the array board"| FPGA
 ```
 
 PDM falls back to 3.84 MHz (a gateware setting, same board). Samples are 240 kS/s x 16 bit per microphone: 492 Mbit/s
@@ -110,12 +110,12 @@ at 128 (527 on the wire, 48,000 packets/s), 799 at 208 (858, 80,000) [gw; 128 he
 
 | Supply | From | Load, typical / peak | Basis |
 |---|---|---|---|
-| Pack 15-21 V | 5 A fuse, TPS26600 (2.23 A, off below 15.4 V) | 0.7 A / 1.5 A | 12.3 / 23.5 W [dev §2] |
+| Pack 15-21 V | 5 A fuse, TPS26600 (2.23 A, off below 15.4 V) | 0.7 A / 1.5 A | 13.0 / 25 W [dev §2] |
 | 12 V | TPS62933F, 3 A | 0.42 / 1.0 A | host 5 / 12 W |
 | 5 V | TPS62933F, 3 A | screen 0.6 / 0.8 (1000 nit: 1.5), camera 0.2 / 0.3 A | also feeds the small rails |
 | 1.8 V mics, clocks | LDO from 2.2 V, on the array | 128: 0.24 / 0.26 A; 208: 0.39 / 0.42 A, plus buffers | 1.85 typ, 2 max mA each |
-| 2.5 V, FPGA aux, RGMII | **not in [dev §2.6]: add** | open | [gw "Board interface"] |
-| 1.1 V core, 3.3 V | small bucks, >= 1 MHz | FPGA + PHY 1.0 / 1.3 W in all | [dev §2.1]; split open |
+| 2.5 V, FPGA aux, RGMII | LDO on the array | 0.07 / 0.15 A | `power.md` 2 |
+| 1.1 V core, 3.3 V | LDOs on the array, from 2.2 V and 5 V (`power.md` 2) | FPGA + PHY 1.0 / 1.3 W in all | [dev §2.1]; split open |
 
 Noise rules: forced PWM everywhere, no Class 2 ceramic near microphones, no fan or buzzer, clean
 power into the array, no USB on the array board [dev §5].
@@ -162,7 +162,7 @@ power into the array, no USB on the array board [dev §5].
 - Echoes in the simulator; CPU time of the source list; video recording, app toolkit, web page.
 - Buy a Colorlight i5 and Ethernet adapter: run the gateware on silicon without microphones.
 - Buy camera and screen: measure lens, brightness, backlight PWM, touch.
-- Power: 2.5 V rail, PHY place, rail currents; dock shape, its terminals and packs on the bench [dev §2.7].
+- Power (`power.md`): the dock shape, its terminals and packs on the bench [dev §2.7].
 
 **Host board (Dragon Q6A), no KiCad needed:** risks 4 and 10; 799 Mbit/s for an hour from a second
 machine; latency; DDC brightness; 12 V input. Freeze host module, case and battery size after.
