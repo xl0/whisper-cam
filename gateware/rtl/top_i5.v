@@ -45,8 +45,9 @@ module top_i5 #(
     wire led;
     assign led_n = !led;
 
-    // RXD is delayed in the FPGA by 2 ns, as LiteEth does on this board
-    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .RX_DELAY(80), .COEF_DIR(COEF_DIR)) u_io (
+    // The default RX_DELAY: the B50612D delays RXC after reset. LiteEth uses 80 on this module, which
+    // by the datasheets needs up to 2 ns of setup where the PHY promises 1.2: try it if frames fail.
+    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_io (
         .clk(clk), .tx_clk(rgmii_rxc), .locked(locked1 && locked2),
         .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
