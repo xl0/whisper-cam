@@ -133,6 +133,77 @@ dB relative to 1 kHz, all from plots. SNR, sensitivity, AOP are at 1 kHz.
   A spread study of 8384 SPH0641LM4H at 1 kHz (95 % within about +-0.39 dB, +-0.82 deg; seen as a
   search result, **unverified**, cited in `docs/prior-art.md`) says nothing above 20 kHz.
 
+## The port through the board
+SPH0655LM4H-1 (36 kHz typ), sound entering through a hole in the PCB. **(inferred)** throughout:
+1-D lossy transmission-line model, `agent-loop/port/`. With one fitted volume it reproduces ST's
+simulated resonances (AN4427, Tables 1 and 2) within 4 % for 0.4 mm tubes 0.5-4 mm long, but
+runs up to 10 % low for tubes 0.8-1.0 mm wide. Nothing is measured here.
+
+**The unknown that matters: what board Knowles' curve was taken on.** Read as the bare package, a
+board lowers the resonance; if the curve already includes about 1 mm of board, much less changes.
+
+| Board / hole, mm | f_res kHz, bare reading (5-95 %) | f_res if curve includes 1.0 / 0.8 |
+|---|---|---|
+| 0.6 / 0.6, 0.8, 1.0 | 30, 32, 33 (+-2) | 36, 39, 40 |
+| 0.8 / 0.6, 0.8, 1.0 | 28, 31, 32 (+-2) | 34, 38, 40 |
+| 1.0 / 0.6, 0.8, 1.0 | 27, 30, 31 (+-2) | 33, 36, 38 |
+| 1.6 / 0.6, 0.8, 1.0 | 24, 26, 28 (+-2) | 28, 31, 33 |
+
+Change against the datasheet curve, dB: median of the bare reading (range over both readings,
+5-95 % of port mass, Q, solder gap and drill tolerance).
+
+| Board / hole | 20 kHz | 30 | 40 | 50 | 60 |
+|---|---|---|---|---|---|
+| 0.6 / 0.8 | +2 (-1..+2) | +7 (-4..+11) | -5 (-7..+2) | -1 (-2..+1) | +2 (-6..+4) |
+| 1.0 / 0.6 | +4 (0..+6) | +4 (-1..+9) | -9 (-12..-3) | -2 (-5..+1) | +3 (-5..+8) |
+| 1.0 / 0.8 | +3 (0..+4) | +10 (-1..+13) | -5 (-8..+1) | +1 (-1..+4) | +8 (-1..+12) |
+| 1.0 / 1.0 | +2 (0..+3) | +9 (-2..+13) | -3 (-5..+4) | +4 (+2..+6) | +11 (+2..+15) |
+| 1.6 / 0.6 | +9 (+3..+14) | -2 (-6..+8) | -10 (-13..-6) | +2 (-5..+7) | +13 (-2..+15) |
+| 1.6 / 0.8 | +6 (+2..+8) | +5 (0..+10) | -5 (-8..-2) | +9 (0..+14) | +9 (-2..+13) |
+
+At 80-100 kHz the model gives anything from -12 to +17 dB and should not be used: the datasheet
+curve there (+5.5 dB at 80 kHz) is far from a single resonator, so the mic has more in it than
+the model.
+
+**Front plate and gasket**, on a 1.0 mm board with a 1.0 mm hole, bare reading. The CRY8124 has a
+countersunk metal disc (`teardown/`), the CRY8120 series a gasket per mic (`fcc/`); their
+dimensions are unknown, so these are assumed.
+
+| Added in front (plate thick / hole; gasket thick / hole) | f_res kHz | 20 kHz | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| nothing | 31 | +2 | +9 | -3 | +4 |
+| gasket 0.5 / 1.5 only | 30 | +3 | +12 | -1 | +9 |
+| 0.5 / 2.5; 0.3 / 2.0 | 31 | +4 | +13 | +2 | +9 |
+| 1.0 / 1.5; 0.3 / 1.5 | 28 | +6 | +11 | +6 | +6 |
+| 2.0 / 1.5; 0.5 / 1.5 | 21 | +18 | +4 | 0 | 0 |
+| 2.0 / 1.0; 0.5 / 1.0 | 19 | +17 | -1 | +1 | -1 |
+
+A 2 mm plate puts the resonance near 20 kHz and adds further resonances above it. Countersinks
+(not modelled) help.
+
+### Choice (proposed)
+- **1.0 mm board, 0.8 mm hole.** 1.6 mm costs about 4 kHz of resonance. 0.6-0.8 mm gains only
+  1-2 kHz and a board of about 150 mm gets floppy.
+- **The footprint limits the hole.** The land pattern's ground ring has a 1.025 mm inner diameter:
+  a 0.8 mm hole leaves 0.11 mm to copper, a 1.0 mm hole none. Check the fab's hole-to-copper
+  rule; either open the ring's inner diameter to about 1.2 mm (departs from Knowles' pattern,
+  solder yield to be tried) or stay at 0.6 mm and accept 3 kHz lower.
+- **No thick front plate over the ports.** If one is needed: at most about 1 mm, holes 2 mm or
+  countersunk, thin gasket.
+- A hole or thickness error moves the resonance: +-0.05 mm of drill is about +-0.5 kHz, some 14
+  degrees of phase at Q 7.5. Calibrate per mic after assembly.
+
+### What the 32-mic tile must measure
+Sweep 10-100 kHz against the reference mic, all 32 mics, gain and phase.
+
+1. **Two hole sizes on one board**, alternating: 16 x 0.6 mm, 16 x 0.8 mm (ring opened on both, so
+   only the hole differs). Model: about 3 kHz apart, well above the drill error.
+2. **Order the same tile in 1.0 and 1.6 mm.** At 0.6 mm holes the model says 27 against 24 kHz.
+3. The absolute resonance at 1.0 / 0.8 settles the datasheet question: 30 kHz (bare reading) or
+   36 (curve includes a board). Then refit the model to all four cases.
+4. With and without plate and gasket, each on the same mics; one thin and one 2 mm plate.
+5. Spread of resonance, Q and phase within one hole size, before and after removing the plate.
+
 ## Noise above 20 kHz and the clock
 PDM noise shaping pushes quantisation noise up in frequency; only T5838 publishes what that
 does above 20 kHz.
@@ -224,9 +295,8 @@ ultrasonic source and a calibrated 1/8 or 1/4 inch mic as reference.
 1. **Spread at resonance** (decides the choice): gain and phase of every sample against the
    reference, 20-50 kHz in fine steps; f0 and Q per unit; again after reflow and at 0 and 40 C.
    Pass if one stored per-mic correction holds phase within about 10 deg **(our suggestion)**.
-2. **Response through the real PCB port**, 20-100 kHz, hole 0.6 / 0.8 / 1.0 mm, board 0.6 / 1.0 /
-   1.6 mm, with the gasket and any dust mesh. The port tube has its own resonance: a few mm of
-   hole is near a quarter wave at 40 kHz **(inferred)**. TDK says its audio response ignores this.
+2. **Response through the real PCB port** with plate, gasket and any dust mesh: see "The port
+   through the board". TDK says its audio response ignores the port; ours will not.
 3. **Noise density to 100 kHz** at 4.8 and 3.072 MHz, in a quiet box; idle tones.
 4. **Smallest detectable tone at 40, 80, 100 kHz** against the reference's SPL.
 5. Clipping level at resonance.

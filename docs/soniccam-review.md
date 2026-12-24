@@ -222,7 +222,7 @@ duties, spares and failed boards, tools.
 | PDM sampling and constraints | section 2 | serious |
 | 100 nF beside each mic is X7R | the datasheet asks for no Class 2 ceramic near the mic (piezoelectric) | follow the datasheet (C0G or check) |
 | Clock edges | loaded multi-drop, about 10 ns **[E]** | scope it |
-| Port: 0.6 mm hole (datasheet minimum) through 1.6 mm FR-4 | adds about as much acoustic mass as the mic's own port: the 27 kHz resonance may move to about 17-22 kHz **[E]**, lumped model, depends on the datasheet's test fixture | unmeasured; they say so |
+| Port: 0.6 mm hole (datasheet minimum) through 1.6 mm FR-4 | the 27 kHz resonance may move to about 18-22 kHz **[E]**, depending on the board behind the datasheet curve; model in `microphones.md`, "The port through the board" | unmeasured; they say so |
 | Gasket, mesh, enclosed baffle | optional or not built; open front case in the photos; no dust or water protection | unmeasured |
 | Mic supply | own LDO from 5 V, not from the bucks; nearest inductor 25 mm from a mic | good |
 | Spectrum lines near 23-25 kHz in their plot | source unknown: room or board | could not check |
@@ -243,21 +243,6 @@ Blog of 2023-02-26 and `mic_host` at `5854e52`.
 If defects were independent per mic, 50 % per 8-mic board would mean 92 % per mic; a 200-mic board
 needs 99.95 % per mic for 90 % first-pass yield **[C]**. So plan rework access and per-net clock
 resistors, but do not extrapolate the number.
-
-## Statements in `docs/prior-art.md` to correct
-
-| Statement | Correction |
-|---|---|
-| "~63 ns at 3.072 MHz" margin, listed as a lesson | their arithmetic, not their circuit: capture is at 101.7 ns, about 2 ns gross |
-| "What we should reuse" 1: PDM timing budget, bring-up tests, worked example of our front end | reuse board and hooks; not the capture timing, edge assignment or decimator; the tests missed a channel swap |
-| Table: "to 48 kHz", "~20 fps" | claims, not measurements |
-| "-8.5 dB ... 64 mics give little image dynamic range" | the number is right; it is set by this layout's first ring, not by 64 mics alone |
-| "top-4 eigenpairs ... up to 20 bins" | Android: top 4, 16 bins. PC: up to 8 eigenpairs, 20 bins |
-| "~1 mm mean, 5 mm max position error" [bw] | departure from design, not accuracy |
-| "Add series resistors, fix panel and stencil" [bw] | the blog suggests resistors to speed up fault finding, panel and stencil for yield |
-
-The rest of the SonicCam and Ben Wang statements checked here agree with the sources. The "~4 ns
-at 4.8 MHz" confirmed in `docs/microphones.md` is right as arithmetic.
 
 ## Sources
 

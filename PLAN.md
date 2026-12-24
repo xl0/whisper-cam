@@ -26,8 +26,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
 - [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
 - [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
-- [ ] Test board with 16-32 microphones (proposed): measure the unit-to-unit spread of the 36 kHz
-      resonance, response through the PCB port, and anything above 80 kHz, before buying 200
+- [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
+      80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
+      without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
 - [ ] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU

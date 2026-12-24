@@ -15,7 +15,7 @@ beamforming.
 ### Overview
 | Build | Mics | Geometry | FPGA / host, link | Band | Frame rate | Last |
 |---|---|---|---|---|---|---|
-| SonicCam-64 [sc] | 64 SPH0641LM4H-1 PDM | Vogel spiral, 146 mm | Cyclone IV EP4CE10 / PC, Android; USB 2.0 | to 48 kHz | ~20 fps | 2026-12-21 |
+| SonicCam-64 [sc] | 64 SPH0641LM4H-1 PDM | Vogel spiral, 146 mm | Cyclone IV EP4CE10 / PC, Android; USB 2.0 | to 48 kHz (claimed) | ~20 fps (claimed) | 2026-12-21 |
 | Ben Wang array [bw] | 192 PDM, MSM261D4030H1CPM | 24 arms x 8, r 35-600 mm | ECP5-25F (Colorlight i5) / GPU; GbE | ~10 kHz | not stated | 2023-02-26 |
 | jduanen [jd] | 96 IM72D128 PDM (design) | Underbrink 12x8, 300 mm | XC7A200T / host; GbE (also 5-FPGA, USB) | to 8 kHz | not built | 2026-11-18 |
 | Sesenta [se] | 60/tile, SPH0641LU4H-1 | tileable lattice | XC7Z020 | ultrasonic mics | not stated | 2026-11-23 |
@@ -45,13 +45,13 @@ beamforming.
 ### Lessons (what went wrong first)
 | From | Lesson |
 |---|---|
-| Ben Wang [bw] | Only about 50 % of arm boards worked first time, mostly clock-line shorts. Add series resistors, fix panel and stencil. Dead mics are masked in software. |
+| Ben Wang [bw] | Only about 50 % of arm boards worked first time, mostly clock-line shorts. They suggest clock series resistors to speed up fault finding, and a better panel and stencil for yield. Dead mics are masked in software. |
 | Ben Wang [bw] | Mechanics flexed; final is MDF and zip ties. Wall reflections disturbed calibration (added foam). |
 | Ben Wang [bw] | No decimation on the FPGA: 192 raw PDM streams = ~715 Mbit/s. Our 208 at 4.8 MHz would be ~1 Gbit/s raw: does not fit GbE, decimate in the FPGA (inferred). |
-| SonicCam [sc] | PDM data is valid up to 100 ns after the clock edge (their reading of the datasheet). Half-period margin: ~63 ns at 3.072 MHz, **~4 ns at 4.8 MHz** before flight time and skew. 100 kHz capture needs this timing designed, per-mic. |
+| SonicCam [sc] | PDM data is valid up to 100 ns after the clock edge. Their ~63 ns margin at 3.072 MHz assumes latching at the next edge; the gateware latches at 101.7 ns, about 2 ns gross, with the PDM pins unconstrained. At 4.8 MHz next-edge latching leaves ~4 ns before delays. Design the sample instant and constrain it ([review](soniccam-review.md)). |
 | SonicCam [sc] | 64 ch at 96 kS/s x 16 bit = 12.7 MB/s already; FT232H tops at 40 MB/s. ~3x our mic count at 2x the rate is ~80 MB/s (inferred). |
 | SonicCam [sc] | Clock tree: one 1:8 buffer, 33 ohm per branch. Solid ground plane, parts on one side only. |
-| SonicCam [sc] | 40 kHz PSF: highest sidelobe only -8.5 dB (their simulation). 64 mics give little image dynamic range with plain delay-and-sum. |
+| SonicCam [sc] | 40 kHz PSF: highest sidelobe only -8.5 dB (their simulation). It is this layout's first ring, not a law of 64 mics ([review](soniccam-review.md)). |
 | SonicCam [sc] | No per-mic gain/phase calibration seen in the host code, only a camera homography. |
 | jduanen [jd] | CIC/FIR for 24 channels did not fit an XC7S25; 96 channels use 43.5 % LUT and 96 DSP48 of an XC7A200T (routed, 48 kS/s). |
 | jduanen [jd] | 96 mics + clock tree draw ~185 mA typ at 3.3 V; a SOT-23 LDO from 5 V was not enough. Buck pre-regulator, separate LDOs for mics and clock tree. |
@@ -86,7 +86,7 @@ List of further tools: [bft].
 | Who | Algorithm | Note |
 |---|---|---|
 | CS Instruments LeakCam600 [en] | Functional beamforming, v = 32 | on FPGA; CPU NEON for the rest, GPU for overlay; ~80 % of logic used |
-| SonicCam-64 [sc] | Functional beamforming (Dougherty), eigen-cleaned, top-4 eigenpairs | noise floor taken from non-dominant eigenvalues; coherence + level squelch; up to 20 bins |
+| SonicCam-64 [sc] | Functional beamforming (Dougherty), eigen-cleaned | Android: top 4 eigenpairs, 16 bins; PC: up to 8, 20 bins. Noise floor from non-dominant eigenvalues; coherence + level squelch |
 | jduanen [jd] | DAS, MVDR, MUSIC, CLEAN-SC compared | 16 mics on PC: ~22 ms per frame for DAS; CLEAN-SC 20 iterations ~85 ms |
 | HiRIS [hi] | MVDR with spatial smoothing | needs a regular grid |
 | Cosys [dmas] | DMAS + coherence factor | 1000 directions on Jetson Orin Nano: DAS 66 ms, DMAS5-CF 719 ms |
@@ -129,7 +129,7 @@ acoustic PD dataset was found either: we would have to record one.
 ### Calibrating gain, phase, position
 | Method | Result | Source |
 |---|---|---|
-| Speaker playing white noise, moved by hand; all-pairs cross-correlation; gradient descent on source path, mic positions, speed of sound; penalties on position drift and source jerk | ~1 mm mean, 5 mm max position error | [bw] [doc] [repo] `cal_model.py` |
+| Speaker playing white noise, moved by hand; all-pairs cross-correlation; gradient descent on source path, mic positions, speed of sound; penalties on position drift and source jerk | Positions end up ~1 mm mean, 5 mm max from the **design**: the size of the correction, not a measured accuracy ([review](soniccam-review.md)) | [bw] [doc] [repo] `cal_model.py` |
 | 8384 SPH0641LM4H-1 compared at 1 kHz | 95 % within ~+-0.39 dB, +-0.82 deg | [wij] [search] |
 | Reference mic + MEMS ultrasound source, pressure-field phase match (7200-ch array) | details deferred to a later paper | [dlr] [doc] |
 | Source + IR LED box that the camera sees and hears, to calibrate overlay | patent US20230052098A1 (section 4) | |
@@ -211,9 +211,12 @@ the name (API count). Domains: whether DNS resolves (a name without DNS may stil
 
 ## What we should reuse (by value)
 
-1. **SonicCam-64 as the worked example of our front end** [sc]: ultrasonic PDM mics, clock tree, PDM
-   timing budget, time-multiplexed CIC, bring-up tests, functional beamforming with eigen cleaning.
-   No licence: learn from it, do not copy files; ask the author for one.
+1. **SonicCam-64's microphone board and bring-up hooks** [sc]: mic footprint, decoupling, clock
+   tree, frame counter, test pattern, mic toggle mask, time-multiplexed CIC, functional beamforming
+   with eigen cleaning. Not its PDM capture timing, edge assignment or decimator: the published
+   gateware swaps the mics of every data line and its tests did not see it
+   ([review](soniccam-review.md)). No licence: learn from it, do not copy files; ask the author
+   for one.
 2. **Acoular** [aco] (BSD-3) as the reference for every on-device algorithm, and its geometry XML as
    our array format. Simulate the array and PSF with it before layout.
 3. **Functional beamforming** [en] [sc] as the first real-time map beyond delay-and-sum: a commercial

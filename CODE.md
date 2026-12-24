@@ -9,7 +9,9 @@ No design files yet: research stage.
   limits, what the design relies on, what is easy to get wrong, what was not checked.
 - `docs/teardown/`: report on the CRY8124 teardown video.
 - `docs/teardown/img/`, `docs/fcc/img/`: the pictures. Not in git: they are not ours to publish.
-- `docs/microphones.md`: comparison of ultrasonic MEMS microphones, and what to measure on samples.
+- `docs/microphones.md`: comparison of ultrasonic MEMS microphones, the effect of the hole through
+  the board, and what to measure on samples.
+- `agent-loop/`: scripts that check the work; its `README.md` says how to run each.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
 - `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
 - `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
