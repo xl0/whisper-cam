@@ -1,0 +1,15 @@
+# Fetched and bulky files: datasheet PDFs, the teardown video, all its frames
+/.local/
+.venv/
+__pycache__/
+
+# KiCad's own
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*
+
+# Other people's pictures: video frames and FCC filings. Kept locally, not ours to publish
+/docs/teardown/img/
+/docs/fcc/img/

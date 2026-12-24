@@ -1,0 +1,15 @@
+[project]
+name = "whisper-cam"
+version = "0.0.0"
+description = "Open-hardware handheld acoustic camera"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+research = [
+    "secretstorage==3.5.0",
+    "yt-dlp[default]==2026.12.12",
+]
+
+[tool.uv]
+package = false
