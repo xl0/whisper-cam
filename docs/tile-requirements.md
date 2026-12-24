@@ -1,0 +1,124 @@
+# Tile: requirements for the 32-microphone test board
+
+Why each is here: [`test-plan.md`](test-plan.md). Not to be drawn until KiCad work resumes. **[S]**
+sourced, **[C]** calculated, **[E]** estimated or our choice.
+
+## Board
+
+- 100 x 100 mm, 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
+- **Front face (sound side) bare and flat**: no parts, no through-hole tails. Everything SMT on the
+  back.
+- Quantity: **5 at 1.0 mm and 2 at 1.6 mm, all assembled** (224 microphones).
+- No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
+
+## Microphones and positions
+
+- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853), one footprint.
+- Port holes: 16 x 0.6 mm, 16 x 0.8 mm, non-plated [E]. **Ground ring inner diameter opened to 1.2
+  mm on all 32** (Knowles: 1.025 [S]), so only the hole differs. Check the fab's hole-to-copper rule.
+- Positions: 16 whole pairs of `array-208.csv`, the patch 46 mm across around (5, 4) mm of the array,
+  moved to the board's centre; minimum spacing 6.05 mm. Coordinates are port holes, **seen from the
+  front**, mm from the patch centre. Both parts of a pair share type and hole.
+- Line i carries mic 2i (SELECT = VMIC, position A) and 2i+1 (SELECT = GND, position B).
+
+| Line | Clock net | CSV pair | A: x, y | B: x, y | Part, hole |
+|---|---|---|---|---|---|
+| 0 | 1 | 15 | -11.07, 3.95 | -5.40, 6.08 | SPH 0.6 |
+| 1 | 1 | 56 | -13.14, 9.64 | -18.94, 7.87 | SPH 0.6 |
+| 2 | 2 | 29 | 0.42, 4.40 | 5.59, 1.24 | SPH 0.8 |
+| 3 | 2 | 67 | 4.97, -4.79 | 2.54, -10.73 | LU4H 0.8 |
+| 4 | 3 | 62 | -16.10, 0.56 | -20.97, -3.05 | SPH 0.8 |
+| 5 | 3 | 75 | -14.63, -6.70 | -21.08, -9.21 | LU4H 0.6 |
+| 6 | 4 | 49 | -7.62, -13.65 | -3.30, -18.22 | SPH 0.6 |
+| 7 | 4 | 69 | -13.60, -12.67 | -10.01, -19.22 | LU4H 0.8 |
+| 8 | 5 | 53 | 3.22, 9.78 | -1.46, 13.63 | LU4H 0.6 |
+| 9 | 5 | 80 | 10.14, 5.56 | 7.74, 13.81 | LU4H 0.6 |
+| 10 | 6 | 24 | 10.75, -6.59 | 13.76, -1.30 | LU4H 0.8 |
+| 11 | 6 | 43 | 19.46, -3.38 | 15.75, -10.01 | SPH 0.6 |
+| 12 | 7 | 64 | 5.66, -16.53 | 4.48, -22.56 | LU4H 0.6 |
+| 13 | 7 | 91 | 10.29, -12.63 | 15.22, -16.15 | SPH 0.8 |
+| 14 | 8 | 23 | -9.33, 14.36 | -12.26, 19.66 | LU4H 0.8 |
+| 15 | 8 | 85 | 12.56, 17.71 | 16.60, 13.08 | SPH 0.8 |
+
+## Circuit
+
+- **Per microphone**: 100 nF C0G at VDD, about 1 mm away. No class 2 ceramic within 10 mm of any
+  microphone [S] datasheet.
+- **Clock**: 2 x LMK1C1104 at VMIC (3.3 V tolerant input at any supply [S][lmk]), one per 8 lines:
+  buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. 15 ohm in series at each
+  output; 33 ohm footprint in series at each buffer input. Enable tied on.
+- **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
+  unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
+- **Supply**: VMIC from a low-noise LDO fed by the header's 5 V, 1.8 V, **set to 3.3 V by one resistor**
+  if 1.8 V inputs fail on the FPGA board. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
+  32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
+  for measuring current or feeding an outside supply. No switcher on the tile.
+- **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
+- **Test points**, each with a ground pad beside it: VMIC, 5 V, 3V3; the 8 clock nets; both buffer
+  inputs; DATA of lines 0, 7, 8, 15 at the microphone.
+
+## FPGA board and connection
+
+**Colorlight i5 v7.0 with its extension board**: LFE5U-25F-6BG381C, two Broadcom B50612D gigabit
+PHYs [S][cl]. About $24-55 with the extension board [S][ali], seen in a search summary; **stock not
+verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is too small.
+
+| Point | Finding |
+|---|---|
+| Header voltage | 3.3 V, not adjustable [S][cl] pinout |
+| 1.8 V data into it | an ECP5 bank at 3.3 V takes 1.8 V LVCMOS inputs [S][tn] Table 4.2. **No translators.** Not tried with the open tools |
+| 1.8 V clock | the FPGA drives 3.3 V into the buffers, which run at VMIC |
+| 32 microphones | 16 data in, 2 clocks out; 153.6 Mbit/s raw at 4.8 MHz, 122.9 as 16 bit 240 kS/s [C] |
+| Ethernet | **no magnetics or jack** on module or extension board [S][eth]: an adapter on header P1, e.g. [colorlight-eth][eth]. Not on the tile |
+
+Two 2 x 15 headers, 2.54 mm, SMT, each wired pin for pin like the extension board's P3 and P4, so
+straight ribbons of **10 cm or less** connect them. Take pin numbers from the
+[extension schematic][sch].
+
+| Signal | FPGA ball |
+|---|---|
+| Data lines 0-7 (header P3) | E2 D2 B1 A3 C3 C4 D1 C1 |
+| Data lines 8-15 (header P3) | C2 E3 B4 D3 A18 A19 B19 C17 |
+| Clock, buffer 0 / buffer 1 (header P4) | E1 / A2 |
+| 5 V, 3V3, GND | as on the headers; connect every ground pin |
+
+## Mechanics
+
+- 4 x M2.5 at (+-30, +-30) mm from the patch centre for plate and gasket; 2 x 2.0 mm dowel holes at
+  (+-30, 0). 4 x M3 near the corners for the jig. Keep screw heads and copper clear of the holes.
+- Connectors and LDO at least 15 mm outside the patch.
+- Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone;
+  1 mm plate, 2 mm holes; 2 mm plate, countersunk.
+
+## Cost
+
+| Item | USD | Mark |
+|---|---|---|
+| 112 SPH0655 ($0.475) + 112 LU4H ($2.19) | 300 | [S] LCSC, `microphones.md` |
+| 7 boards, assembly, other parts, shipping | 200-300 | E |
+| i5 + extension board | 25-55 | [S][ali] |
+| Ethernet adapter, ribbons, headers | 25 | E |
+| **Total** | **about $550-700** | E |
+
+## Gateware needed (for `gateware/`, not this board)
+
+1. `N_MICS = 32`; the present minimum is 64.
+2. Raw capture at 4.8 MHz for 64 channels or fewer; raw now forces 3.84.
+3. A top for the i5: caBGA381, speed grade 6, 25 MHz oscillator only (96 and 125 MHz from PLLs),
+   B50612D RGMII delays. Timing to be closed again.
+4. **SPH0641LU4H must not power up into its ultrasonic clock** [S] datasheet: clock at 2.4 MHz for 50
+   ms before going to 4.8.
+5. Inputs declared 1.8 V in a 3.3 V bank beside 3.3 V outputs: try in nextpnr before ordering.
+
+## Left out
+
+FPGA, PHY, camera, screen, battery, analog or reference microphones, IM72D128 or other footprints,
+SELECT jumpers, translators, on-board temperature sensor, switching regulators, the 6 mm-pitch
+full array.
+
+[lmk]: https://www.ti.com/lit/ds/symlink/lmk1c1104.pdf
+[cl]: https://github.com/wuxx/Colorlight-FPGA-Projects
+[ali]: https://www.aliexpress.com/item/1005007788475037.html
+[tn]: https://github.com/wuxx/Colorlight-FPGA-Projects/blob/master/doc/FPGA-TN-02032-1-3-ECP5-ECP5G-sysIO-Usage-Guide.pdf
+[eth]: https://github.com/DaveBerkeley/colorlight-eth
+[sch]: https://github.com/wuxx/Colorlight-FPGA-Projects/blob/master/schematic/i5-i9-extboard.pdf

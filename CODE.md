@@ -16,6 +16,9 @@ No design files yet: research stage.
 - `docs/array.md`: array layout, partial builds, tolerances, beamforming method, all simulated.
   `docs/array-208.csv`: the proposed positions, with the build each belongs to, and which
   microphones share data and clock.
+- `docs/device.md`: the parts around the array, power budget, cost of one unit.
+- `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
+  complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
 - `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
 - `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.

@@ -21,6 +21,8 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/soniccam-review.md`](docs/soniccam-review.md) | A technical review of SonicCam-64, an open 64-microphone camera |
 | [`docs/architecture-options.md`](docs/architecture-options.md) | Data rates, compute, FPGA and host options, cost, first experiment |
 | [`docs/array.md`](docs/array.md) | Simulated: how many microphones, where, what they can tell apart, and the compute |
+| [`docs/device.md`](docs/device.md) | Screen, camera, battery, case and front, with cost and power of one unit |
+| [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
 | [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |
 | [`docs/datasheets/`](docs/datasheets) | An extract per part: limits, what the design relies on, what is easy to get wrong |

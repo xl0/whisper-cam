@@ -29,9 +29,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 ## TODO
 
 - [ ] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`
-- [ ] Test and calibration plan, and what the 32-microphone tile must carry:
+- [x] Test and calibration plan, and what the 32-microphone tile must carry:
       `docs/test-plan.md`, `docs/tile-requirements.md`
-- [ ] Screen, camera, battery, enclosure, front: `docs/device.md`
+- [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
+      Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
