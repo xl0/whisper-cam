@@ -10,6 +10,15 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - Handheld from the first version: screen, battery and beamforming on the device.
 - Learn from the teardown (The Signal Path, TSP #350) before choosing an architecture.
 
+## Decided
+
+- Hardware and gateware under CERN-OHL-S-2.0, software under MIT.
+- A live map of about 10 kHz at a time is enough; wider if a good method exists.
+- One array board for all versions, with fewer microphones fitted at first.
+- A mainline kernel matters. If the host needs a vendor's patches, we carry them to a new kernel.
+  The camera may be USB.
+- Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
+
 ## TODO
 
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
@@ -22,11 +31,13 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
-- [ ] Decide: a 64-microphone handheld first (advised), then 208 on the same carrier and host?
-- [ ] Check by synthesis that decimating 208 channels fits the ECP5-25F (estimated: half the chip)
+- [ ] One array board with 208 positions, partly populated on the first build: which positions
+- [ ] Host: is there something better supported by the mainline kernel than the RK3588?
+      `docs/host-options.md`
+- [ ] Check by synthesis that capturing 208 channels fits the ECP5-25F (estimated: half the chip):
+      `gateware/`, `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Our target spec, with a reason for each number
 - [ ] Architecture: microphones and array geometry, capture (FPGA), compute, camera, power
 - [ ] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. We learn from it
       but do not copy its hardware
-- [ ] Choose a licence

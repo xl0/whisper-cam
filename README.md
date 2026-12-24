@@ -28,4 +28,5 @@ written by AI agents: check a figure against its source before relying on it.
 
 ## Licence
 
-Not chosen yet.
+- Hardware, gateware and documents: [CERN-OHL-S-2.0](LICENSE). Changes you distribute must stay open.
+- Software, including the scripts in `agent-loop/`: [MIT](LICENSE-MIT).
