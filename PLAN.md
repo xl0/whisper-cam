@@ -31,10 +31,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
       80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
       without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
-- [ ] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
+- [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
-- [ ] One array board with 208 positions, partly populated on the first build: which positions
+- [x] One array board with 208 positions, 132 mm across: `docs/array-208.csv`, which also says which
+      positions to fit for 64, 96 and 128. Proposed for the first build: 128
+- [x] Wider band: 2-100 kHz live is feasible on paper on the QCS6490, about 8 % of its FP16 peak
 - [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
       Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
 - [ ] When a Dragon Q6A is at hand, measure: a real matrix product on the open driver, power over 30 minutes,

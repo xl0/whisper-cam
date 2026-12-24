@@ -9,6 +9,10 @@ Prices: quantity 1 unless stated, USD, JLCPCB assembly parts service, 2026-12-23
 > **The host is under review** (2026-12-24): `host-options.md`. The RK3588's 445-474 GFLOPS below
 > appear to need Arm's closed driver; the one run found on the open driver gave 85. The capture
 > side and the Ethernet link are not affected.
+>
+> **The eigenvector method advised below is superseded** by `array.md`: a matched grid with
+> two-stage beams covers 2-100 kHz for 67 GMAC/s and keeps faint leaks; low rank costs as much and
+> loses 2.6 dB on them.
 
 ## 1. Recommendation
 

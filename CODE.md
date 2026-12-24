@@ -13,6 +13,9 @@ No design files yet: research stage.
 - `docs/microphones.md`: comparison of ultrasonic MEMS microphones, the effect of the hole through
   the board, and what to measure on samples.
 - `agent-loop/`: scripts that check the work; its `README.md` says how to run each.
+- `docs/array.md`: array layout, partial builds, tolerances, beamforming method, all simulated.
+  `docs/array-208.csv`: the proposed positions, with the build each belongs to, and which
+  microphones share data and clock.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
 - `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
 - `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
