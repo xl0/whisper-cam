@@ -1,6 +1,7 @@
 # Code
 
-No design files yet: research stage.
+Research stage: no boards yet. Gateware and host software run in simulation.
+Start with `docs/design.md`: spec, block diagram, boards, risks.
 
 - `docs/CRY8124.md`: published specs of the reference camera, its siblings and peers.
   `docs/cry8124-array-from-render.csv`: its 208 microphone holes, measured by us off a render

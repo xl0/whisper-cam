@@ -30,6 +30,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 
 ## TODO
 
+- [x] Target spec, block diagram, boards, risks and order of work: `docs/design.md`
+- [ ] Echoes: simulate reflections; the sharpened map assumes that there are none
+- [ ] Try before KiCad work resumes, if bought: camera (lens and holder size), screen (brightness
+      control, noise), Colorlight i5 (gateware without microphones)
+- [ ] A 2.5 V supply for the FPGA and its Ethernet chip is missing in `docs/device.md` 2.6
 - [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
 - [x] Focus: automatic, 0.33 to 3 m and beyond in five steps, one per map, best per direction
 - [x] No sources listed in silence; levels of weak sources beside strong ones within about 1 dB
@@ -39,8 +44,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       The host assumes an order now. FPGA clocks: 13, each through a 1:4 buffer to 4 groups of 4
 - [x] Test and calibration plan, and what the 32-microphone tile must carry:
       `docs/test-plan.md`, `docs/tile-requirements.md`
-- [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
-      Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
+- [x] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
 - [ ] First dock: DeWalt 20V MAX / 18V XR, scored on merit (`docs/device.md` 2): its contacts show every
@@ -56,7 +60,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
 - [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
-      array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
+      array board, gigabit Ethernet, beamforming on the host's GPU
 - [x] One array board with 208 positions, 132 mm across: `docs/array-208.csv`, which also says which
       positions to fit for 64, 96 and 128. Proposed for the first build: 128
 - [x] Wider band: 2-100 kHz live should take 40-60 % of the QCS6490's GPU, if it is as efficient as
@@ -71,8 +75,6 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [ ] Toolkit for the touch app (Qt, Slint, web-based): touch, licence, start-up time. After the
       engine works
-- [ ] Our target spec, with a reason for each number
-- [ ] Architecture: microphones and array geometry, capture (FPGA), compute, camera, power
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
       verify which channel is which with an off-axis source; an adjustable PDM sample point;
       a decimator with a proper FIR; the port through the board shifts the resonance

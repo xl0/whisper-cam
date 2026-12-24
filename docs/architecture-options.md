@@ -1,5 +1,11 @@
 # Electronics architecture: options for a 200-microphone handheld acoustic camera
 
+> **Current state: [`design.md`](design.md).** This study is kept for its reasoning. Superseded
+> here: the host (1, 5, 9), beamforming method and load (3.2-3.4, "What would change my mind"),
+> decimation and fit (3.1: `fpga-fit.md`), the direct RGMII wiring to the module (6), power,
+> display and battery (7.5, 8), cost and comparison (9), and the first experiment (10:
+> `tile-requirements.md`, `test-plan.md`).
+
 Written 2026-12-23/24 without reading the teardown, then reconciled with `docs/teardown/`,
 `docs/fcc/`, `docs/microphones.md` and `docs/datasheets/`. Section 11 compares.
 
