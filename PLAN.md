@@ -19,6 +19,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   The camera may be USB.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
+- The device runs plain Linux with one full-screen touch app, not Android. Reversible: the engine
+  (capture and beamforming) is a library with a small interface and does not know about the
+  screen, so a move to Android would replace only the app around it.
+- Phones get a web page served by the camera, not an app of their own.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 - No KiCad work until the new agent framework for it is usable. Everything else goes on.
 
@@ -49,6 +53,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Check by synthesis that capturing 208 channels fits the ECP5-25F (estimated: half the chip):
       `gateware/`, `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
+- [ ] Toolkit for the touch app (Qt, Slint, web-based): touch, licence, start-up time. After the
+      engine works
 - [ ] Our target spec, with a reason for each number
 - [ ] Architecture: microphones and array geometry, capture (FPGA), compute, camera, power
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
