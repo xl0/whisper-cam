@@ -6,6 +6,10 @@ Written 2026-12-23/24 without reading the teardown, then reconciled with `docs/t
 Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** estimated, no source.
 Prices: quantity 1 unless stated, USD, JLCPCB assembly parts service, 2026-12-23 **[S:jlc]**.
 
+> **The host is under review** (2026-12-24): `host-options.md`. The RK3588's 445-474 GFLOPS below
+> appear to need Arm's closed driver; the one run found on the open driver gave 85. The capture
+> side and the Ethernet link are not affected.
+
 ## 1. Recommendation
 
 **One small FPGA on the array board captures all microphones; an RK3588 module beamforms on its

@@ -32,8 +32,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on an RK3588 module's GPU
 - [ ] One array board with 208 positions, partly populated on the first build: which positions
-- [ ] Host: is there something better supported by the mainline kernel than the RK3588?
-      `docs/host-options.md`
+- [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
+      Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
+- [ ] Measure one Dragon Q6A: a real matrix product on the open driver, power over 30 minutes,
+      screen, USB camera and Ethernet at once
 - [ ] Check by synthesis that capturing 208 channels fits the ECP5-25F (estimated: half the chip):
       `gateware/`, `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
