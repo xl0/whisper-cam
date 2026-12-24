@@ -82,11 +82,13 @@ and an MCU pin, input 2 x 10 uF 50 V + 0.1 uF.
 
 | | `RT` | R top / bottom | L, saturation 5 A or more | Ripple, peak | Output | TVS |
 |---|---|---|---|---|---|---|
-| 12 V | 22.1 k: 920 kHz | 140 k / 10 k = 12.0 V | 8.2 uH | 0.7 A p-p, 1.4 A at 1 A | 3 x 22 uF **35 V** | SMBJ15A |
+| 12 V | 22.1 k: 920 kHz | 140 k / 10 k = 12.0 V | 8.2 uH | 0.7 A p-p, 1.4 A at 1 A | **6 x** 22 uF **35 V** | SMBJ15A |
 | 5 V | 34.0 k: 620 kHz | 52.3 k / 10 k = 4.98 V | 6.8 uH | 0.9 A p-p, 2.8 A at 2.3 A | 3 x 22 uF 25 V | SMBJ6.0A |
 
-- `RT` interpolated from the datasheet's points [C]. Footprints for feed-forward capacitors: we have
-  more output capacitance than TI's typical; check load steps, fit two instead of three if it rings.
+- `RT` interpolated from the datasheet's points [C].
+- **Feed-forward, across the top feedback resistor**: 12 V **150 pF C0G in series with 68 k**; 5 V
+  **100 pF C0G**, with a place for a series resistor (0 Ohm). Loop: below. The 12 V ceramics must keep
+  20 uF at bias (TI: 5 uF of each 22 uF 35 V 1206 at 12 V).
 - **Why these frequencies** (`beats.py`, ±10 %): no product up to order 3 of the three converters
   falls in 0-100 kHz. **Remaining**: 3 x 920 - 2400 (order 4); 3 x 620 - 2 x 920 and 4 x 620 - 2400
   (order 5); the Q6A's converters, frequencies not well known.
@@ -109,6 +111,22 @@ restart. The MCU ignores the eFuse signals for 40 ms after `EN`.
 3 A or more), 10 uF in, 2 x 22 uF out, `EN` to `IN`.
 
 **INA226**: across the shunt, 3.3 V, I2C with 4.7 k pull-ups.
+
+**Loop and start with the capacitors behind the eFuses** [C] (`loop.py`: TI's model, SLUAAG4; against
+TI's bench it reads -1 to +7 degrees at five points, so 50 may be 43, and 12 too low at the sixth).
+Lowest phase margin over all tolerances, ESR, load, 0-100 uF
+more downstream, eFuse on or off; in brackets with the converter's gain 30 % off (our guess):
+
+| | Capacitors and resistors above | Without feed-forward, 3 ceramics |
+|---|---|---|
+| 12 V | **53** (46) | 31 (26) |
+| 5 V | **50** (41) | 41 (34) |
+
+- Typical parts, full load: 70-98 degrees (12 V), 72-88 (5 V). The polymer is still capacitive at the
+  7-15 kHz crossover: the eFuse and ESR do not hide it. **No evaluation board needed**; load steps on
+  the first board, with the footprints to tune.
+- Start: soft start 4-6 ms into the ceramics, then the eFuse at 0.6 V/ms: under 0.3 A into the rest.
+
 ### A converter failing short while it runs
 The Q6A's `J21` goes straight to its SY81012 buck: 16 V maximum, 17 V absolute [S:q6a]. The eFuse
 opens after its overvoltage delay (1.2 us **typical, no maximum**); the inductor then rings into the
@@ -117,7 +135,7 @@ at 3 us, the saturated inductor down to 10 %, a 23.4 V source behind 0.05 Ohm:
 
 | Worst peak | eFuse `IN` (28 V abs) | eFuse `OUT` | needs at `OUT`, effective | without the TVS |
 |---|---|---|---|---|
-| 12 V rail | 26.7 V | 15.2 V (Q6A 16) | 47 uF | `IN` 33.3 V |
+| 12 V rail | 27.0 V | 15.3 V (Q6A 16) | 47 uF | `IN` 34.7 V |
 | 5 V rail | 14.1 V | 5.8 V (3.3 V regulator 6.0) | 220 uF | `IN` 34.4 V |
 
 - **The fitted capacitors are part of the protection**: the 100 and 330 uF keep their minimum with 20 %
@@ -305,9 +323,10 @@ findings, all worked in). Verdict: **the schematic can be drawn from it**.
 - The second reader's findings on the cell monitor, its test and its wires are gone with the monitor.
 - The two-protector guard: gate drive holds in every state, no single fault opens both channels
   except water across both switches, and the two cannot hide an open tap from each other.
-- **Before layout**: converter stability with 100 and 330 uF behind them, on an evaluation board (TI:
-  typical 15 and 20 uF, larger needs study). They are part of the protection and cannot be left out.
+- Since then, not seen by that reader: the converters' loop with 100 and 330 uF behind them (3) and the
+  changes from it. The 12 V result was computed a second time, separately, and agrees. Nothing has to
+  be measured before layout.
 - Only a bench settles: **DeWalt's contacts** and their order; open-tap detection with two protectors;
-  converter-short peaks and eFuse delay; buck stability and mic tones; PD with real chargers; NTC; Q6A
+  converter-short peaks and eFuse delay; buck load steps and mic tones; PD with real chargers; NTC; Q6A
   (starts on 12 V, halt, UART, boot current against 2 A); FPGA and PHY currents; noise; temperatures.
   Looked at by nobody: ESD, EMC, connector ratings.

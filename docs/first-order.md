@@ -80,24 +80,17 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 - Block also on Amazon, AliExpress (refused: not checked); or take it out of a genuine charger.
   Open-tap parts: also TSSOP-24 adapters and the values of [`power.md`](power.md) 4.
 
-## 5. Power: $306
+## 5. Power: $6
 | Item | Qty, why | Sum | Shop, stock | Settles |
 |---|---|---|---|---|
-| TI TPS62933EVM | 2: 12 V and 5 V | $135 [P] | [DigiKey][e62] 9 | loop, ripple |
-| TPS62933FDRLR, C5219272. **Final** | 5: 2 + spares | $6 [L] | LCSC 3702 | |
-| TI TPS25947EVM | 1 | $140 [P] | [DigiKey][e25] 64 | eFuse |
-| Polymers 100 uF C45406488, 330 uF C133476. **Final** | 5 + 5 | $3 [L] | LCSC 11575, 965 | loop |
-| 8.2 uH C167222, 22 uF 35 V, TVS, resistors | | $6 [E] | LCSC (`power.md` 8) | |
-| Load-step parts: MOSFET, power resistors | | $10 [E] | any | |
 | Adafruit HUSB238 breakout 5807 | 1 | $6 [P] | [Adafruit][pd], in stock | PD chargers |
 
-- **Same loop?** The EVM carries the plain TPS62933 (500 kHz, 6.8 uH, 2 x 22 uF) [P]. The datasheet
-  gives one internally compensated design for the family; F differs in forced PWM. **Swap the chip**
-  (same SOT583), set `RT`, divider, inductor to `power.md` 3, fill `C3`. `TP10` injects for a Bode plot.
-- EVM elsewhere: DigiKey UK GBP 43.64, Mouser $67.27 (old) [s]. eFuse EVM: DigiKey NL EUR 128.65 [P];
-  its variant was not checked: may need TPS259470A C3662799. Second capacitor source: C840172.
-- TI note SLUAAG4 gives about 120 uF as a ceiling in its example [s]: **read it first**; 330 uF
-  is well above.
+- **No converter evaluation boards**: the loop was computed instead ([`power.md`](power.md) 3). Load
+  steps, converter noise and eFuse delay are measured on the first carrier board, before the Q6A is
+  plugged into it.
+- Optional, not counted: TI TPS25947EVM, $140 [P], [DigiKey][e25] 64. It measures the eFuse's
+  overvoltage delay before layout: 1.2 us typical, no maximum given; `power.md` survives 3 us. Its
+  variant was not checked: may need TPS259470A C3662799.
 
 ## 6. Controls (measured with the tile's microphones): $73
 | Item | Qty, why | Sum | Shop, stock | Settles |
@@ -122,8 +115,8 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | Bench supplies, **two** (`power.md` 6) | 2 x Korad KA3005P $320 [s] | Siglent SPD3303X-E $459 [s] |
 | **Total** | **about $770** | **about $2,800-3,100** |
 
-**Sums:** tile $752, host $273, screen and camera $191, battery $162, power $306, controls $73.
-**Total without group 7: $1,757.**
+**Sums:** tile $752, host $273, screen and camera $191, battery $162, power $6, controls $73.
+**Total without group 7: $1,457.**
 
 ## When it arrives
 1. Pack and block: which of the 8 contacts exist and touch; latch. **DeWalt or Makita.**
@@ -133,15 +126,17 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 5. Screen: DDC, touch, brightness, **backlight PWM frequency**, back-feed into the Q6A.
 6. Calipers on the camera: **lens hole and holder before the array outline**; latency.
 7. i5 and Ethernet: gateware on silicon; JTAG from the Q6A, GPIO57 at boot, UART6.
-8. EVMs: Bode or load steps with 100 and 330 uF, eFuse delay, PD chargers: **carrier layout.**
+8. PD breakout set to 15 V, 2 A on several chargers: what they give, and how fast it steps up, into
+   47 uF: **USB-C input.**
 9. Tile: stuck lines, channel identity, sample-point scan: **PDM timing, assembly yield.**
 10. Tile acoustics, bare then front stacks: **part, hole, thickness, front** (test plan 1-3, 5, 6, 8).
-11. Tile beside screen, converters, Ethernet, charger, each switched: **noise sources.**
+11. Tile beside screen, Ethernet, charger, each switched: **noise sources.** Keep it for the first
+    carrier board's converters.
 12. Controls worked at 0.3 m from the tile: **switches, stick, encoder, mat** (pass: under 3 dB).
 
 ## Could be left out
-- TPS25947EVM ($140; capacitors straight on the buck EVM instead). Open-tap bench ($20), right-angle
-  cables ($35), casting kit ($35): until dock, case, mat are drawn. Charger ($35) if owned.
+- Open-tap bench ($20), right-angle cables ($35), casting kit ($35): until dock, case, mat are drawn.
+  Charger ($35) if owned.
 - **Keep** the LU4H and the 1.6 mm boards: without them the part and the thickness stay open.
 
 [l55]: https://www.lcsc.com/product-detail/C22376158.html
@@ -160,7 +155,6 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 [bt]: https://www.burnstools.com/dcb203-2-20v-2-0ah-li-ion-battery-2-pack
 [ptw]: https://www.powertoolworld.co.uk/dewalt-dcb183-18v-xr-slide-2-0ah-li-ion-battery
 [tb]: https://www.ebay.com/itm/235770539143
-[e62]: https://www.digikey.com/en/products/detail/texas-instruments/TPS62933EVM/15853812
 [e25]: https://www.digikey.com/en/products/detail/texas-instruments/TPS25947EVM/14004335
 [pd]: https://www.adafruit.com/product/5807
 [cos]: https://www.audiophonics.fr/en/devices-hifi-audio-adc/e1da-cosmos-grade-a-balanced-adc-es9822pro-32bit-384khz-p-15762.html

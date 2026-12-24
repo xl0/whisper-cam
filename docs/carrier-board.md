@@ -137,8 +137,9 @@ and three ground posts. Pads: `UVLO`, `OVP`, `OV1`, `PR1`, `CP2`, `EN12`, `EN5`,
 4. Shunt with Kelvin sense lines to the INA226 as a pair.
 5. Converters and inductors at the board's end farthest from the camera and the array's mics; molded
    inductors only.
-6. **Ceramics with ripple sing**: on the 12 V and 5 V rails use the listed polymers for bulk, keep the
-   22 uF ceramics small in number and symmetric on both sides if the tile hears them.
+6. **Ceramics with ripple sing**: on the 12 V and 5 V rails use the listed polymers for bulk, add no
+   22 uF ceramics beyond those the loop needs (six on 12 V, three on 5 V), and place them symmetric
+   on both sides.
 7. Mux output, rails: 1 mm track per ampere or pours. 0.1 % resistors where `power.md` says.
 8. USB-C and dock connectors at the edge, their TVS first in the path.
 
@@ -152,7 +153,7 @@ and three ground posts. Pads: `UVLO`, `OVP`, `OV1`, `PR1`, `CP2`, `EN12`, `EN5`,
 | Mux out: 47 uF 35 V polymer MA35V47M6X6 | C46550468, 0.20, 55000 | KNSCHA C2998022 (leaded), 3885 |
 | 12 V: 100 uF 25 V polymer CT025M101 | C45406488, 0.25, 11575 | JBLM2101M025 C19270705, 1120 |
 | 5 V: 330 uF 6.3 V **10 mOhm** APXF6R3ARA331 | C133476, 0.30, 965 | ULR337M0JE08RR C840172 (leaded), 5000 |
-| 22 uF 35 V 1210 (3) | C778721, 0.29, 37240 | C6120016, 0.19, 37600 |
+| 22 uF 35 V 1210 (6) | C778721, 0.29, 37240 | C6120016, 0.19, 37600 |
 | 22 uF 25 V 0805 | C45783, 0.05, assembly 3.7 M | C86816, 0.12, 204000 |
 | 10 uF 50 V 1206 | C13585, 0.07, assembly 2.2 M | C77092, 0.20, 129000 |
 | J1 B4P-VH(LF)(SN) | C160317, 0.12, 54385 | XY VH clone C51940133 |
@@ -179,7 +180,8 @@ a unit.
 - What sits in J21, whether the 40-pin header is shrouded, UART6 in the device tree: a Q6A.
 - GPIO57's state at boot; JTAG bit-bang speed and edges over two ribbons and the translator; the
   UART through its translator: a Q6A and any ECP5 board.
-- Converter stability with 100 and 330 uF, eFuse delay, PD chargers: `power.md`, "Reviewed".
+- Load steps, converter noise in the microphones, eFuse delay: the first board, **before the Q6A is
+  plugged in**. PD chargers: `power.md`, "Reviewed".
 - Screen back-feed into the Q6A: the screen.
 - Board outline and holes: the case model.
 

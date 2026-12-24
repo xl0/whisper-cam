@@ -31,7 +31,7 @@ V_SRC, R_PATH = 21.0, 0.1 + 0.02 + 0.003   # --vsrc, --rsrc
 T_OVLO, R_EF, SAT = 1.2e-6, 0.028, 0.3     # --delay, --sat
 # name: set, L, Isat, Cout range (effective), eFuse-out C range, trip range, loads, TVS (Vbr, Vc, Ipp)
 RAILS = {
-    "12V": dict(v0=(11.8, 12.3), l=8.2e-6, isat=5.0, cout=(25e-6, 66e-6), cdn=(47e-6, 150e-6),
+    "12V": dict(v0=(11.8, 12.3), l=8.2e-6, isat=5.0, cout=(20e-6, 66e-6), cdn=(47e-6, 150e-6),
                 trip=(13.25, 13.7), load=(0.0, 1.0),
                 tvs=dict(vbr=(16.7, 18.5), vc=24.4, ipp=24.6, name="SMBJ15A"), limit=(28.0, 16.0)),
     "5V": dict(v0=(4.9, 5.1), l=6.8e-6, isat=5.0, cout=(30e-6, 66e-6), cdn=(220e-6, 500e-6),

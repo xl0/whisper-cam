@@ -81,6 +81,9 @@ Checks behind `docs/power.md`; numpy only, run from the repository root.
   after changing those parts.**
 - `python3 agent-loop/power/beats.py`: which mixing products of the converters' frequencies can fall
   in 0-100 kHz over tolerance, also against the microphone clock.
+- `python3 agent-loop/power/loop.py`: phase margin of both converters with the capacitors behind the
+  eFuses (seconds); `--sweep` lowest over all tolerances (20 s), `--check` the model against TI's bench.
+  **Run after changing capacitors, inductors, dividers or feed-forward.**
 
 ## app/
 The app's checks live with it, in `app/` (build and use: `app/README.md`).
