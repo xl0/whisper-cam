@@ -64,6 +64,14 @@ LISTS = {
     "silence": ([], ["--seed", "11"]),
     "diffuse sound only": ([], ["--diffuse", "-55", "--seed", "3"]),
 }
+# Hard surfaces: (source, --surface options, --order). Broadband: the source and every mirror image in
+# view must be listed at its place and level, the images marked as delayed copies of the source and
+# nothing else left unmarked. Tone: the source alone needs to be right, and nothing may be marked.
+ECHOES = {
+    "corridor": ("noise,4,-5,3,-30,25000,60000", ["x=-1", "x=1", "y=-1.2"], 2),
+    "floor close under": ("noise,10,0,3,-30,25000,60000", ["y=-0.3"], 1),
+    "tone beside a wall": ("tone,10,-5,3,-30,40000", ["x=0.8128"], 1),
+}
 # swapped channels: the self-check must name them and nothing else
 SWAPS = {"swap across": [10, 150], "swap in pair": [20, 21]}
 
@@ -197,10 +205,66 @@ def listed(name, case, tmp, wcam, extra, fp16):
     text = f"\n{name}: (az, el, dB) listed " + (", ".join(
         f"({np.degrees(np.arcsin(p['ux'])):.1f}, {np.degrees(np.arcsin(p['uy'])):.1f}, {p['level']:.1f})"
         for p in peaks) or "none")
-    bad = len(peaks) != len(truth) or any(
+    bad = len(peaks) != len(truth) or any(p["echo_of"] >= 0 for p in peaks) or any(
         np.hypot(p["ux"] - u, p["uy"] - v) > 0.02 or abs(p["level"] - l) > 1.5
         for p, (u, v, l) in zip(peaks, truth))
     return text, [name] if bad else []
+
+
+def echoes(name, case, tmp, wcam, extra, fp16):
+    src, surfaces, order = case
+    rec = tmp / "scene.wcr"
+    run(sys.executable, HERE / "sim.py", rec, "--seconds", 0.2, "--source", src, "--order", order,
+        *[a for s in surfaces for a in ("--surface", s)])
+    run(wcam, "maps", rec, "--out", tmp / "f", *extra)
+    peaks = json.loads((tmp / "f.json").read_text())["peaks"]
+    az, el, dist, level = map(float, src.split(",")[1:5])
+    u = scene.direction(az, el)
+    truth = [(*u, level)]
+    if src.startswith("noise"):
+        band = np.linspace(*map(float, src.split(",")[5:7]), 100)
+        for image, hit in scene.images(dist * np.array([*u, np.sqrt(1 - u @ u)]),
+                                       [scene.surface(s) for s in surfaces], order):
+            r = np.linalg.norm(image)
+            if abs(image[0] / r) < 0.73 and abs(image[1] / r) < 0.61:        # in the map
+                loss = sum(np.interp(band / 1e3, *w[2]) for w in hit) + scene.air(band) * (r - dist)
+                truth.append((*image[:2] / r, level + 20 * np.log10(dist / r) +
+                              10 * np.log10(np.mean(10 ** (-loss / 10)))))
+    text = f"\n{name}: (az, el, dB, echo of) listed " + ", ".join(
+        f"({np.degrees(np.arcsin(p['ux'])):.1f}, {np.degrees(np.arcsin(p['uy'])):.1f}, {p['level']:.1f},"
+        f" {p['echo_of']})" for p in peaks)
+    found = [[i for i, p in enumerate(peaks) if np.hypot(p["ux"] - u, p["uy"] - v) < 0.02
+              and abs(p["level"] - l) < 1.5] for u, v, l in truth]
+    if src.startswith("tone"):
+        bad = found[0] != [0] or any(p["echo_of"] >= 0 for p in peaks)
+    else:
+        bad = not all(found) or found[0] != [0] or any(p["echo_of"] != (0 if i else -1) for i, p in enumerate(peaks))
+    return text, [name] if bad else []
+
+
+def comb(name, _, tmp, wcam, extra, fp16):
+    """sim.py's reflections by hand: a source 2 m ahead, a wall 0.5 m behind it. A microphone then
+    hears the sound twice, 2 and 3 m away, and its spectrum has the two paths' comb."""
+    x = []
+    for surfaces in ([], ["--surface", "z=2.5,0"]):
+        run(sys.executable, HERE / "sim.py", tmp / "c.wcr", "--seconds", 0.2, "--noise", -200,
+            "--source", "noise,0,0,2,-20,20000,60000", *surfaces)
+        raw = (tmp / "c.wcr").read_bytes()
+        per = (723 - 13) // 208
+        channel = np.concatenate([np.frombuffer(raw, "<i2", 208 * per, i + 26).reshape(per, 208)[:, 0]
+                                  for i in range(0, len(raw), 26 + 416 * per)])
+        x.append(np.fft.rfft(channel.astype(float)))
+    f = np.fft.rfftfreq(len(channel), 1 / FS)
+    band = (f > 21000) & (f < 59000)
+    off = np.hypot(*scene.positions(CSV, 208)[0])
+    r1, r2 = np.hypot(off, 2), np.hypot(off, 3)
+    expected = 1 + r1 / r2 * 10 ** (-scene.air(f) * 1 / 20) * np.exp(-2j * np.pi * f * (r2 - r1) / 343)
+    ratio = x[1][band] / x[0][band]
+    error = np.median(np.abs(ratio - expected[band]))
+    gain = 20 * np.log10(np.abs(ratio))
+    text = (f"\n{name}: paths {r1:.4f} and {r2:.4f} m, spectrum {gain.min():.1f} to {gain.max():+.1f} dB, "
+            f"off the two-path formula by {error:.4f} (median)")
+    return text, [name] if not error < 0.01 else []
 
 
 def swapped(name, channels, tmp, wcam, extra, fp16):
@@ -225,7 +289,8 @@ def main():
     args = ap.parse_args()
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
-    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (swapped, SWAPS))
+    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (swapped, SWAPS), (echoes, ECHOES),
+                                        (comb, {"two paths": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]
     failed = []
     with tempfile.TemporaryDirectory() as tmp:

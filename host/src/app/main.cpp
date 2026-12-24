@@ -120,7 +120,8 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
     const auto& peaks = r.sources;
     for (size_t i = 0; i < peaks.size(); i++)
         f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":" << peaks[i].level
-          << ",\"strength\":" << peaks[i].strength << "}";
+          << ",\"strength\":" << peaks[i].strength << ",\"echo_of\":" << peaks[i].echo_of
+          << ",\"extra\":" << peaks[i].extra << "}";
     f << "]";
     f << "}\n";
     if (!f) throw std::runtime_error("cannot write " + prefix + ".json");
@@ -145,9 +146,13 @@ static void report(const Result& r, const Status& s, const Times& t) {
     printf("packets %llu, lost %llu, rejected %llu, FPGA dropped %llu, map periods skipped %llu, bad mics %zu\n",
            (unsigned long long)s.packets, (unsigned long long)s.lost, (unsigned long long)s.rejected,
            (unsigned long long)s.fpga_dropped, (unsigned long long)s.skipped, s.bad.size());
-    for (auto& p : r.sources)
-        printf("  peak az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the sharpened map)\n",
+    for (size_t i = 0; i < r.sources.size(); i++) {
+        const Peak& p = r.sources[i];
+        printf("  peak %zu: az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the sharpened map)", i + 1,
                std::asin(p.ux) * 180 / M_PI, std::asin(p.uy) * 180 / M_PI, p.level, p.strength);
+        if (p.echo_of >= 0) printf("  possible reflection of peak %d, %.2f m longer", p.echo_of + 1, p.extra);
+        printf("\n");
+    }
     if (!r.agreement.empty()) {
         printf("self-check over %d bins, channels that disagree:", r.check_bins);
         int n = 0;

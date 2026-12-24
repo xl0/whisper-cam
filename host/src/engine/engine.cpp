@@ -220,7 +220,7 @@ void Engine::Impl::work_loop() {
             focus.push_back(0);
         }
         const auto q0 = Clock::now();
-        beam->find_sources(r, focus);
+        beam->find_sources(r, focus, window.data());
         r.cpu_s += std::chrono::duration<double>(Clock::now() - q0).count();
         r.number = ++number;
         {

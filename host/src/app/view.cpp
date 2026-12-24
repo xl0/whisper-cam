@@ -103,9 +103,10 @@ struct Viewer {
         for (const auto& p : peaks) {
             const float uz = std::sqrt(std::max(1 - p.ux * p.ux - p.uy * p.uy, 0.01f));
             const int x = VW / 2 + int(p.ux / uz * FOCAL), y = VH / 2 - int(p.uy / uz * FOCAL);
-            c.circle(x, y, 12, 0xffffff);
+            c.circle(x, y, 12, p.echo_of < 0 ? 0xffffff : 0x909090);      // grey: possible reflection
             c.circle(x, y, 13, 0);
-            const std::string label = std::to_string(++n) + ": " + fmt("%.0f DB", p.level);
+            const std::string label = std::to_string(++n) + ": " + fmt("%.0f DB", p.level) +
+                (p.echo_of < 0 ? "" : " ECHO OF " + std::to_string(p.echo_of + 1));
             const int lx = std::min(x + 16, VW - 12 * int(label.size()) - 44), ly = std::clamp(y - 7, 2, VH - 16);
             c.text(lx + 2, ly + 2, label, 0);
             c.text(lx, ly, label, 0xffffff);
@@ -157,7 +158,7 @@ struct Viewer {
             if (i < peaks.size())
                 snprintf(t, sizeof t, "%zu   %4.0f %4.0f  %6.1f", i + 1, std::asin(peaks[i].ux) * 180 / M_PI,
                          std::asin(peaks[i].uy) * 180 / M_PI, peaks[i].level);
-            line(t);
+            line(t, i < peaks.size() && peaks[i].echo_of >= 0 ? 0x808890 : 0xd0d8e0);
         }
         y += 8;
         line(fmt("%.0f MICS  %.0f MAPS/S", st.channels, rate), 0x8090a0);

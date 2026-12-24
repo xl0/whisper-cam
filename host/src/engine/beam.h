@@ -16,8 +16,8 @@ public:
     void process(const int16_t* window, const std::vector<bool>& dead, Result& out);
     void set(const Settings& s);                 // band, focus, check
     // Fill r.sources and r.threshold from r's maps and the last window processed. focus: metres to
-    // try for each source, 0 = far.
-    void find_sources(Result& r, const std::vector<float>& focus);
+    // try for each source, 0 = far. window: the samples of that window, for the reflections.
+    void find_sources(Result& r, const std::vector<float>& focus, const int16_t* window);
     const Settings& settings() const { return cfg; }
     const std::string& device() const { return vk->name; }
     void reset_check();
@@ -29,6 +29,7 @@ private:
         std::vector<int>   first, count;         // blocks
     };
     void build(const std::vector<bool>& dead);
+    void find_echoes(std::vector<Peak>& sources, const int16_t* window) const;
     void self_check(const std::vector<cf>& u, const std::vector<float>& lambda, Result& out);
 
     Array    array;

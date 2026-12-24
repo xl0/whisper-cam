@@ -51,7 +51,7 @@ src/engine/   library wcam_engine: no window system, no SDL
   packet.h    the gateware's packet
 src/app/      clients: main.cpp (headless commands, sender), view.cpp, camera.cpp (V4L2)
 shaders/      direct | blocks + combine, then resample
-sim.py        scenes -> recordings        test.py, bench.py
+sim.py        scenes -> recordings        test.py, bench.py, echoes.py
 ```
 
 ### Engine interface
@@ -59,7 +59,7 @@ sim.py        scenes -> recordings        test.py, bench.py
 `Engine(Config)` opens the source and its own Vulkan device; `start()`, `stop()`;
 `next(Result&, timeout)` copies out the newest result; `configure(Settings)` changes band, focus and
 self-check while running; `status()`; `record(seconds)` and `save(path)`. A `Result` holds the list of
-sources, both maps on a grid of direction cosines, the noise threshold, the spectrum, the self-check,
+sources (each with `echo_of` and `extra`: see "Echoes"), both maps on a grid of direction cosines, the noise threshold, the spectrum, the self-check,
 costs, and the array time of its window. Errors in the constructor throw; later ones
 appear in `status().error`.
 
@@ -136,9 +136,10 @@ Measured, simulated, 208 microphones, full band, auto focus:
 | A source 25 dB under another, levels | within 1.1 dB at 6 deg and more apart, 0.4 m to far, with 0.2 rad phase errors |
 | The same, closer | not listed at 4.5 deg (30-50 kHz) |
 
+5. **Reflections** among the listed are marked: see "Echoes".
+
 A source more than 35 dB below the strongest in the sharpened map is not listed. A narrow source is
-found about 10 dB deeper if only its band is selected (computed). Reflections are coherent copies and
-are not modelled.
+found about 10 dB deeper if only its band is selected (computed).
 
 Levels are band power at the array's centre in dB re int16 full scale squared (a full-scale sine is
 -3 dB). Read levels off the level map only.
@@ -156,6 +157,63 @@ inverted or misplaced channels stand out. A source straight ahead cannot show a 
   `pair` among the fitted pairs) + order of the row within the pair.
 - Odd channels are sampled half a PDM period (104 ns) later; the engine corrects that.
 - Channels the array reports bad are left out (the gateware flags both of a pair).
+
+## Echoes
+
+Hard surfaces add delayed copies of a source. Simulated as mirror images (`sim.py --surface`:
+specular, 1 dB per reflection, air absorption; no diffraction, scattering or occlusion), all engine
+defaults. `echoes.py` makes the scenes: source 1, 3 and 10 m away, a surface 0.05, 0.3 or 2 m behind
+or beside it, a floor under source and array, a 20 cm plate, a corridor (two walls, floor, two
+reflections in a row), each also with a second source 15 dB under. Noise 25-60 kHz unless said,
+208 microphones; level errors are against the direct sound.
+
+**What a user sees**, broadband:
+
+| Scene | Source: moved / level | Also listed |
+|---|---|---|
+| Image within about 2 deg (surface 5 cm; from 3 m, also 30 cm) | 0.1-0.9 deg / +1.0 to +2.6 dB | nothing: one marker, with the sum of the two powers |
+| Image 3-4 deg away | 0.1-1.5 deg / -0.8 to +0.5 dB | usually nothing |
+| Image 4 deg or more away | 0.1 deg or less / 0.1 dB | the reflection, at its image (0.3 deg) and level (0.1 dB), marked; or nothing, if the image is out of view, over about 20 dB down, or 6 dB down at 4 deg |
+| Corridor, source at 1 / 3 / 10 m | 0 / 0 / 0.4 deg; 0 / 0 / +0.5 dB | 0 / 5 / 2 reflections, all marked; at 3 m also one marked marker on the map's edge |
+| Second source, 15 dB under | 0.03 deg / 0.7 dB; up to +1.8 dB where it merges with its own image | never lost. Corridor at 10 m: 1 deg, -2.3 dB |
+
+No broadband reflection appeared more than 1.6 deg from its image (the one on the map's edge aside:
+it comes from outside), so what is listed is physically there. Its level is what arrives at the
+camera: when two paths cannot be resolved, move the camera.
+
+**A tone** (40 kHz, surfaces at quarter-wave steps) stays coherent with its copies:
+
+- The source is off by up to 2 deg and reads -1.7 to +3.2 dB: that is the interference at the camera.
+  It changes with 2 mm of movement.
+- The sharpened map raises coherent amplitudes to nu = 4, so a reflection more than about 9 dB under
+  is dropped. So is **a second source at the same frequency** 15 dB under, with no surface at all.
+- **Ghosts**: 7 in 17 scenes, 10-16 dB under the tone, 4-5 deg or more from anything real; 14 with 128
+  microphones. `--nu 8` removes them (and some reflections), at more loss from phase errors ("Focus"):
+  the default stays. Averaging over frequency has nothing to work on, and this layout has no
+  translated sub-arrays to smooth over.
+- Nothing is marked.
+
+128 microphones give the same picture for broadband sound.
+
+**The mark** (`Peak::echo_of`, `extra`; grey in the viewer, "possible reflection" from `maps`): for
+each pair of listed sources, their delay-and-sum signals over the 40 ms window (every other
+microphone pair, mapped band) are correlated. A is a delayed copy of B if the peak is at least 0.45
+of the beams' energies, no other lag reaches 0.6 of it, and the delay is longer than the array's
+sidelobes can make (radius x difference in direction / c). Of several originals, the earliest.
+
+- Marked: 17 of 18 reflections of a single source (208 and 128 microphones). Missed are weak ones, over about
+  18 dB under the loudest.
+- False marks: no real source in any scene above; `test.py` checks that unrelated sources get none.
+- Needs bandwidth: works with 4 kHz of noise, not with 1 kHz or a tone. Path differences up to about
+  9 m. A source that repeats itself exactly, as machinery can, is not marked either.
+- "Delayed copy" is all it knows. If only reflections are in view, the first of them looks like a source.
+- CPU, one thread of the Ryzen 9 5900HX under load: 3 ms with 2 sources listed, 15 ms with 7, nothing
+  with 1. It comes on top of the source list's 10-20 ms.
+
+**Not solved**: unresolved paths (level up to 3 dB high in noise, either way for a tone); tone ghosts;
+coherent sources in general. A strong source **outside** the map (60 deg off axis, say) fills the list
+with its sidelobes, about 25 dB under it, echoes or not. Real surfaces also scatter and diffract,
+which is not simulated.
 
 ## Formats
 

@@ -9,6 +9,16 @@ A source is TYPE,AZ,EL,DIST,LEVEL,F1[,F2]: tone, noise (flat band F1-F2) or burs
 in every 250); AZ, EL in degrees as the camera sees them (ux = sin AZ, uy = sin EL); DIST from the
 array's centre in m or inf; LEVEL rms in dB re int16 full scale, at the array's centre.
 The recording is periodic, so that it can be repeated without a seam.
+
+A surface is AXIS=POS[,LOSS[,AXIS=LO:HI[,AXIS=LO:HI]]], a plane across axis x (right), y (up) or z
+(ahead), POS m from the array's centre; LOSS in dB per reflection (default 1), a number or
+F:DB/F:DB..., F in kHz, interpolated; the ranges make it a plate. Every source with a finite DIST
+then also arrives from its mirror images (--order: reflections in a row), weaker by the longer path,
+air absorption (ISO 9613-1, 20 C, 50 % RH) over the extra length, and the loss. Specular only: no
+diffraction at edges, no scattering, nothing in the way of anything. Levels stay those of the
+direct sound.
+
+    sim.py out.wcr --source noise,10,0,3,-30,25000,60000 --surface x=1,1 --surface y=-1.2,2 --order 2
 """
 import argparse
 import csv
@@ -37,16 +47,78 @@ def direction(az, el):
     return np.array([np.sin(np.radians(az)), np.sin(np.radians(el))])
 
 
-def arrivals(p, f, az, el, dist):
-    """(mics, freqs): a source's spectrum at the mics, relative to that at the array's centre."""
+def surface(text):
+    """A --surface option: (axis 0-2, position, (kHz, dB) of the loss, {axis: (lo, hi)})."""
+    plane, *rest = text.split(",")
+    axis, pos = plane.split("=")
+    loss = rest[0] if rest else "1"
+    pairs = [t.split(":") for t in loss.split("/")] if ":" in loss else [(0, loss)]
+    bounds = {"xyz".index(a): tuple(map(float, r.split(":"))) for a, r in (t.split("=") for t in rest[1:])}
+    return "xyz".index(axis), float(pos), np.array(pairs, float).T, bounds
+
+
+def images(s, surfaces, order=1):
+    """Mirror images of a source at s (m) that the array's centre sees: [(position, surfaces hit)]."""
+    def mirror(x, plane):
+        y = x.copy()
+        y[plane[0]] = 2 * plane[1] - y[plane[0]]
+        return y
+
+    def seen(chain):
+        """Position of the image after reflecting in chain's surfaces in turn, or None."""
+        stack = [s]
+        for plane in chain:
+            stack.append(mirror(stack[-1], plane))
+        at = np.zeros(3)
+        for plane, image in zip(reversed(chain), reversed(stack[1:])):   # walk the ray back
+            axis, pos, _, bounds = plane
+            step = image[axis] - at[axis]
+            t = (pos - at[axis]) / step if step else -1
+            if not 1e-9 < t < 1 - 1e-9:
+                return None
+            at = at + t * (image - at)
+            if any(not lo <= at[i] <= hi for i, (lo, hi) in bounds.items()):
+                return None
+        return stack[-1]
+
+    found, chains = [], [[]]
+    for _ in range(order):
+        chains = [c + [w] for c in chains for w in surfaces if not c or w is not c[-1]]
+        for c in chains:
+            image = seen(c)
+            # in a corner both orders of two surfaces give the same image; one of them is seen
+            if image is not None and not any(np.allclose(image, x) for x, _ in found):
+                found.append((image, c))
+    return found
+
+
+def air(f):
+    """Absorption of air in dB/m, ISO 9613-1 at 20 C, 50 % relative humidity, 1 atm."""
+    h = 50 * 10 ** (-6.8346 * (273.16 / 293.15) ** 1.261 + 4.6151)
+    o, n = 24 + 4.04e4 * h * (0.02 + h) / (0.391 + h), 9 + 280 * h
+    return 8.686 * f ** 2 * (1.84e-11 + 0.01275 * np.exp(-2239.1 / 293.15) / (o + f ** 2 / o)
+                             + 0.1068 * np.exp(-3352 / 293.15) / (n + f ** 2 / n))
+
+
+def arrivals(p, f, az, el, dist, surfaces=(), order=1):
+    """(mics, freqs): a source's spectrum at the mics, relative to that of its direct sound at the
+    array's centre."""
     u = direction(az, el)
+
+    def wave(delay, amp):
+        return amp[:, None] * np.exp(-2j * np.pi * f[None, :] * delay[:, None])
+
     if np.isinf(dist):
-        delay, amp = -(p @ u) / C, np.ones(len(p))
-    else:
-        s = dist * np.array([*u, np.sqrt(1 - u @ u)])
-        r = np.linalg.norm(s - np.c_[p, np.zeros(len(p))], axis=1)
-        delay, amp = (r - dist) / C, dist / r
-    return amp[:, None] * np.exp(-2j * np.pi * f[None, :] * delay[:, None])
+        return wave(-(p @ u) / C, np.ones(len(p)))
+    mics = np.c_[p, np.zeros(len(p))]
+    s = dist * np.array([*u, np.sqrt(1 - u @ u)])
+    r = np.linalg.norm(s - mics, axis=1)
+    out = wave((r - dist) / C, dist / r)
+    for image, hit in images(s, surfaces, order):
+        r = np.linalg.norm(image - mics, axis=1)
+        loss = sum(np.interp(f / 1e3, *w[2]) for w in hit) + air(f) * (np.linalg.norm(image) - dist)
+        out += wave((r - dist) / C, dist / r) * 10 ** (-loss / 20)
+    return out
 
 
 def signal(kind, level, f1, f2, n, rng):
@@ -85,6 +157,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("out")
     ap.add_argument("--source", action="append", default=[], help="TYPE,AZ,EL,DIST,LEVEL,F1[,F2]")
+    ap.add_argument("--surface", action="append", default=[], help="AXIS=POS[,LOSS[,AXIS=LO:HI,...]]")
+    ap.add_argument("--order", type=int, default=1, help="reflections in a row")
     ap.add_argument("--mics", type=int, default=208)
     ap.add_argument("--array", default=__file__.rsplit("/", 2)[0] + "/docs/array-208.csv")
     ap.add_argument("--seconds", type=float, default=0.5, help="length of the period")
@@ -109,7 +183,8 @@ def main():
     for text in args.source:
         kind, az, el, dist, level, f1, *f2 = text.split(",")
         x = signal(kind, float(level), float(f1), float(f2[0]) if f2 else None, n, rng)
-        spec += arrivals(p, f, float(az), float(el), float(dist)) * np.fft.rfft(x)
+        spec += arrivals(p, f, float(az), float(el), float(dist), [surface(t) for t in args.surface],
+                         args.order) * np.fft.rfft(x)
     if args.diffuse is not None:
         spec += diffuse(p, f, args.diffuse, n, rng)
     gain = 10 ** (rng.uniform(-1, 1, n_mics) * args.gain_spread / 20)

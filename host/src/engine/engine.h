@@ -42,6 +42,10 @@ struct Peak {
     float level;                  // band power of this source alone, dB re full scale
     float strength;               // of the sharpened map there, dB below its maximum (<= 0)
     float focus;                  // distance in metres at which it reads strongest; 0 = far
+    // A possible reflection: this one's sound is a delayed copy of that of sources[echo_of] (-1: of
+    // none seen), which came by a path `extra` metres shorter. Needs broadband sound: never on tones.
+    int   echo_of = -1;
+    float extra = 0;
 };
 
 // Grids are in direction cosines as the camera sees them (+x right, +y up):

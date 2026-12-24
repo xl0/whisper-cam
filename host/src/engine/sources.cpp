@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Which peaks of the maps are sources, and how loud each one is by itself.
+// Which peaks of the maps are sources, how loud each one is by itself, and which are delayed copies of
+// another.
 #include <algorithm>
 #include <cmath>
 #include "beam.h"
@@ -11,6 +12,56 @@ constexpr float RANGE_DB = 35;       // of the sharpened map, below its maximum
 // and what is left must exceed it again, plus K_NOISE standard deviations of what noise alone puts
 // into the levels map. False alarms measured: README.
 constexpr float K_NOISE = 9;
+
+// A source is taken for a delayed copy of another if their beams correlate at least this well, at a
+// delay no other comes near (tones and narrow bands repeat) and that the array's own sidelobes cannot
+// make. Measured: reflections 0.5-0.98, unrelated sources under 0.45 (README).
+constexpr float ECHO_RHO = 0.45f, ECHO_UNIQUE = 0.6f;
+constexpr int   ECHO_NFFT = 16384, ECHO_LAG = ECHO_NFFT - WINDOW - 1;    // samples, about 28 ms
+
+// FFT of ECHO_NFFT points, in place, not scaled, on split arrays. Forward takes natural order and
+// leaves bit-reversed order, inverse the other way round: nothing is ever reordered.
+struct LongFft {
+    std::vector<float> wr, wi;                 // of the stage with butterflies `half` apart: at [half + j]
+    std::vector<int>   rev;                    // where frequency k is
+    LongFft() : wr(ECHO_NFFT), wi(ECHO_NFFT), rev(ECHO_NFFT) {
+        for (int half = 1; half < ECHO_NFFT; half *= 2)
+            for (int j = 0; j < half; j++) {
+                wr[half + j] = float(std::cos(M_PI * j / half));
+                wi[half + j] = float(-std::sin(M_PI * j / half));
+            }
+        for (int k = 1; k < ECHO_NFFT; k++) rev[k] = rev[k / 2] / 2 + (k & 1) * (ECHO_NFFT / 2);
+    }
+    void forward(float* re, float* im) const {
+        for (int half = ECHO_NFFT / 2; half; half /= 2)
+            for (int i = 0; i < ECHO_NFFT; i += 2 * half) {
+                float *ar = re + i, *ai = im + i, *br = ar + half, *bi = ai + half;
+#pragma omp simd
+                for (int j = 0; j < half; j++) {
+                    const float dr = ar[j] - br[j], di = ai[j] - bi[j];
+                    ar[j] += br[j];
+                    ai[j] += bi[j];
+                    br[j] = dr * wr[half + j] - di * wi[half + j];
+                    bi[j] = dr * wi[half + j] + di * wr[half + j];
+                }
+            }
+    }
+    void inverse(float* re, float* im) const {
+        for (int half = 1; half < ECHO_NFFT; half *= 2)
+            for (int i = 0; i < ECHO_NFFT; i += 2 * half) {
+                float *ar = re + i, *ai = im + i, *br = ar + half, *bi = ai + half;
+#pragma omp simd
+                for (int j = 0; j < half; j++) {
+                    const float tr = br[j] * wr[half + j] + bi[j] * wi[half + j];
+                    const float ti = bi[j] * wr[half + j] - br[j] * wi[half + j];
+                    br[j] = ar[j] - tr;
+                    bi[j] = ai[j] - ti;
+                    ar[j] += tr;
+                    ai[j] += ti;
+                }
+            }
+    }
+};
 
 // Local maxima of the sharpened map, the highest in the levels map first.
 std::vector<Peak> candidates(const Result& r) {
@@ -102,9 +153,107 @@ void solve(std::vector<float>& a, std::vector<float>& b) {
         b[i] /= a[i * n + i];
     }
 }
+
+// The path differences of a source at distance z (0 = far) to the live microphones, m.
+void paths(const Array& array, const std::vector<int>& channel, const Peak& p, float z, float* out) {
+    const float invz = z > 0 ? 1 / z : 0;
+    for (size_t i = 0; i < channel.size(); i++) {
+        const float x = array.x[channel[i]], y = array.y[channel[i]];
+        const float p2 = x * x + y * y, pu = x * p.ux + y * p.uy;
+        out[i] = (p2 * invz - 2 * pu) / (std::sqrt(1 - 2 * pu * invz + p2 * invz * invz) + 1);
+    }
+}
 }
 
-void Beamformer::find_sources(Result& r, const std::vector<float>& focus) {
+// Delay-and-sum each source's sound out of the window, and correlate the pairs.
+void Beamformer::find_echoes(std::vector<Peak>& sources, const int16_t* window) const {
+    const int J = int(sources.size()), N = array.size();
+    if (J < 2) return;
+    std::vector<int> used;               // every other pair: enough to tell, at half the CPU time
+    for (int c : geo.channel)
+        if (c / 2 % 2 == 0) used.push_back(c);
+    const int n = int(used.size());
+    constexpr int PAD = 64;                              // more than the array's radius in samples
+    std::vector<float> mic(size_t(n) * WINDOW);
+    for (int at = 0; at < WINDOW; at += 256)             // in blocks, for the cache
+        for (int m = 0; m < n; m++)
+            for (int t = at; t < std::min(at + 256, WINDOW); t++)
+                mic[size_t(m) * WINDOW + t] = window[size_t(t) * N + used[m]];
+    std::vector<float> beam(size_t(J) * WINDOW, 0);
+#pragma omp parallel for num_threads(cfg.threads)
+    for (int j = 0; j < J; j++) {
+        std::vector<float> path(n);
+        paths(array, used, sources[j], sources[j].focus, path.data());
+        float* out = &beam[size_t(j) * WINDOW];
+        for (int m = 0; m < n; m++) {
+            // odd channels are sampled half a PDM period late
+            const float at = path[m] * float(FS / SOUND) - (used[m] % 2) * float(PDM_HALF_PERIOD * FS);
+            const int d = int(std::floor(at));
+            const float b = at - d, a = 1 - b;
+            const float* x = &mic[size_t(m) * WINDOW];
+#pragma omp simd
+            for (int t = PAD; t < WINDOW - PAD; t++) out[t] += a * x[t + d] + b * x[t + d + 1];
+        }
+    }
+
+    static const LongFft fft;
+    // the mapped band of each beam's spectrum (in the FFT's order), and its energy
+    const int first = int((lo + BIN_LO) * BIN_HZ * ECHO_NFFT / FS), last = int((hi - 1 + BIN_LO) * BIN_HZ * ECHO_NFFT / FS);
+    std::vector<float> re(size_t(J) * ECHO_NFFT, 0), im(re);
+    std::vector<double> energy(J, 0);
+#pragma omp parallel for num_threads(cfg.threads)
+    for (int j = 0; j < J; j++) {
+        float *xr = &re[size_t(j) * ECHO_NFFT], *xi = &im[size_t(j) * ECHO_NFFT];
+        std::copy_n(&beam[size_t(j) * WINDOW], WINDOW, xr);
+        fft.forward(xr, xi);
+        for (int k = first; k <= last; k++) energy[j] += xr[fft.rev[k]] * xr[fft.rev[k]] + xi[fft.rev[k]] * xi[fft.rev[k]];
+    }
+
+    std::vector<std::pair<int, int>> pairs;
+    for (int i = 1; i < J; i++)
+        for (int j = 0; j < i; j++) pairs.push_back({i, j});
+    std::vector<int> delay(pairs.size(), 0);             // of the first after the second, samples; 0: none
+#pragma omp parallel for num_threads(cfg.threads) schedule(dynamic)
+    for (int q = 0; q < int(pairs.size()); q++) {
+        const auto [i, j] = pairs[q];
+        std::vector<float> cr(ECHO_NFFT, 0), ci(cr);
+        const float *ar = &re[size_t(i) * ECHO_NFFT], *ai = &im[size_t(i) * ECHO_NFFT];
+        const float *br = &re[size_t(j) * ECHO_NFFT], *bi = &im[size_t(j) * ECHO_NFFT];
+        for (int k = first; k <= last; k++) {
+            const int at = fft.rev[k];
+            cr[at] = ar[at] * br[at] + ai[at] * bi[at];
+            ci[at] = ai[at] * br[at] - ar[at] * bi[at];
+        }
+        fft.inverse(cr.data(), ci.data());
+        auto at = [&](int lag) { return cr[(lag + ECHO_NFFT) % ECHO_NFFT]; };
+        int best = 0;
+        for (int lag = -ECHO_LAG; lag <= ECHO_LAG; lag++)
+            if (at(lag) > at(best)) best = lag;
+        float other = 0;
+        for (int lag = -ECHO_LAG; lag <= ECHO_LAG; lag++)
+            if (std::abs(lag - best) > FS / 5000) other = std::max(other, std::fabs(at(lag)));
+        // sidelobes of one source in the other's beam arrive within the array's own delays
+        const float own = 0.5f * array.diameter() * std::hypot(sources[i].ux - sources[j].ux,
+                                                             sources[i].uy - sources[j].uy) * float(FS / SOUND);
+        const double rho = at(best) / std::sqrt(energy[i] * energy[j] + 1e-30);
+        if (rho > ECHO_RHO && other < ECHO_UNIQUE * at(best) && std::abs(best) > own + 1) delay[q] = best;
+    }
+
+    // the later one of a pair is the copy; of several originals, the earliest
+    std::vector<int> earliest(J, 0);
+    for (size_t q = 0; q < pairs.size(); q++) {
+        if (!delay[q]) continue;
+        auto [copy, original] = pairs[q];
+        if (delay[q] < 0) std::swap(copy, original);
+        if (std::abs(delay[q]) > earliest[copy]) {
+            earliest[copy] = std::abs(delay[q]);
+            sources[copy].echo_of = original;
+            sources[copy].extra = float(std::abs(delay[q]) * SOUND / FS);
+        }
+    }
+}
+
+void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const int16_t* window) {
     const int N = array.size(), n = int(geo.channel.size()), k = cfg.snaps;
     r.sources = candidates(r);
     const int J = int(r.sources.size());
@@ -118,15 +267,6 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus) {
     const float floor = std::max(levels[levels.size() / 2], 0.f);
     r.threshold = float(K_NOISE * std::sqrt(variance)) + 2 * floor;
 
-    // the path differences of a source at distance z to the live microphones, m
-    auto paths = [&](const Peak& p, float z, float* out) {
-        const float invz = z > 0 ? 1 / z : 0;
-        for (int i = 0; i < n; i++) {
-            const float x = array.x[geo.channel[i]], y = array.y[geo.channel[i]];
-            const float p2 = x * x + y * y, pu = x * p.ux + y * p.uy;
-            out[i] = (p2 * invz - 2 * pu) / (std::sqrt(1 - 2 * pu * invz + p2 * invz * invz) + 1);
-        }
-    };
     // the steering phasors for bin b
     auto steer = [&](const float* path, int b, float* gr, float* gi) {
         const float turns = float((b + BIN_LO) * BIN_HZ / SOUND);
@@ -155,7 +295,7 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus) {
         }
     for (int j = 0; j < J; j++) {
         std::vector<float> tried(size_t(Z) * n), at(Z, 0);
-        for (int z = 0; z < Z; z++) paths(r.sources[j], focus[z], &tried[size_t(z) * n]);
+        for (int z = 0; z < Z; z++) paths(array, geo.channel, r.sources[j], focus[z], &tried[size_t(z) * n]);
 #pragma omp parallel num_threads(cfg.threads)
         {
             std::vector<float> basis(size_t(2 * J) * n), mine(Z, 0), gr(n), gi(n);
@@ -210,7 +350,7 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus) {
         }
         const int z = int(std::max_element(at.begin(), at.end()) - at.begin());
         r.sources[j].focus = focus[z];
-        paths(r.sources[j], focus[z], &path[size_t(j) * n]);
+        paths(array, geo.channel, r.sources[j], focus[z], &path[size_t(j) * n]);
     }
 
     // Per bin, what each beam reads is the sum over the sources of their power times the others'
@@ -263,5 +403,6 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus) {
         }
     std::sort(heard.begin(), heard.end(), [](const Peak& a, const Peak& b) { return a.level > b.level; });
     if (heard.size() > LISTED) heard.resize(LISTED);
+    find_echoes(heard, window);
     r.sources = heard;
 }
