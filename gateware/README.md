@@ -3,7 +3,8 @@
 32 to 208 PDM microphones, two per data line, decimated to 240 kS/s 16 bit (or raw) and sent over
 RGMII gigabit Ethernet, on an ECP5 LFE5U-25F. Two tops with the same core:
 
-- `top`: the camera's array board, caBGA256 speed 7. The board does not exist; pins are placeholders.
+- `top`: the camera's array board, caBGA256 speed 7. The board is not drawn; pins are a first
+  assignment.
 - `top_i5`: Colorlight i5 v7.0 with the 32-microphone tile (`../docs/tile-requirements.md`).
 
 Does it fit, and what is not tested: `../docs/fpga-fit.md`. It has run in simulation only.
@@ -15,14 +16,15 @@ No code taken from other projects.
 
 ```
 sh scripts/fetch-tools.sh        # pinned OSS CAD Suite into ../.local/tools, Linux x64, 0.7 GB
-python3 sim/run.py               # all tests, 4 at a time, 2 to 3 min, numpy
+python3 sim/run.py               # all tests, 4 at a time, 2 to 3 min; numpy, scipy, g++
 python3 scripts/build.py         # 208, 128, 64 mics x seeds 1-4: resources, clocks, bitstreams
 python3 scripts/build.py --board i5            # 32 mics on the i5; --phy 1 for its other PHY
 python3 scripts/filters.py       # redesign the filters: tables in coef/, computed response
 python3 host/whisper_rx.py --seconds 5 --save samples.npy
 ```
 
-The microphone count is the parameter `N_MICS` of the top (even, 32 to 208): `build.py --mics 96`.
+The microphone count is the parameter `N_MICS` of the top (even, 32 to 208); the array board's
+builds, which have pins, are 208, 128, 96 and 64: `build.py --mics 96`.
 Simulated: 32, 64, 100, 128, 208.
 
 | Path | Contents |
@@ -59,19 +61,51 @@ board. The LED (U16) is low while streaming.
 
 ## Board interface, array
 
-`scripts/pins.py N_MICS` writes the constraints. The pin assignment is a **placeholder**.
+One table maps positions to channels, made by `scripts/wiring.py` from the positions (numpy,
+scipy): columns `clock`, `line`, `select` of `../docs/array-208.csv`, and per line buffer, output,
+balls and estimated trace in `../docs/array-208-wiring.csv`. **Never edit them by hand**: change the
+settings at the top of the script (FPGA place and turn, banks, balls fixed by the layout) and run it,
+then the tests.
 
-| Signal | Count at 208 | Bank voltage | Notes |
-|---|---|---|---|
-| `pdm_d[i]` | 104 | 1.8 V | no pull: the line must hold its level between drivers |
-| `pdm_clk[g]` | 13 | 1.8 V | one per 8 lines, to a **non-inverting** buffer (both boards) |
-| RGMII, `phy_rst_n` | 13 | 2.5 V | the PHY adds both clock delays (straps) |
-| `clk125`, `clk_osc`, `led` | 3 | 2.5 V | 125 MHz from the PHY; 24 MHz; LED on while streaming |
+- Line = `8 x buffer + 2 x output + h`: 13 buffers (LMK1C1104), 8 lines and 16 microphones near each
+  other on each; 4 outputs, 4 microphones each. The mic farther from the FPGA has SELECT = VDD.
+- **Partial builds** (128, 96, 64): the gateware is built for that count and its constraints
+  (`scripts/pins.py N`) connect port `pdm_d[i]` to the i-th fitted line in line order. All 13 clocks
+  are driven. So the stream carries only fitted mics and raw PDM runs at 4.8 MHz up to 128, while
+  lines are numbered by geometry alone. (Numbering the 128 build's lines first would stretch every
+  buffer's patch; capturing all 208 costs 858 Mbit/s and raw at 4.8 MHz.)
+- Channels `2i`, `2i+1` = SELECT VDD (drives after the rising edge, read while CLK is high) and GND
+  of port `i`'s line. Knowles SPH0655LM4H-1, Table 7.
+- Sampling group `g` is ports `8g` to `8g+7`: one buffer's lines at 208; 3 or 4 buffers' in partial
+  builds.
+- Unfitted lines are not read. Keep their pull footprints; what the bitstream leaves on an unused
+  ball was not checked.
 
-- Line `i` carries mics `2i` (SELECT = VDD: drives after the rising edge, read while CLK is high)
-  and `2i+1` (SELECT = GND). Knowles SPH0655LM4H-1, Table 7.
-- Lines `8g` to `8g+7` form group `g`, clocked by `pdm_clk[g]`.
-- No MDIO, I2C or host SPI.
+### Banks and their supplies
+
+| Bank | VCCIO | Signals (standard: balls used) |
+|---|---|---|
+| 0 | 1.8 V | `pdm_clk` 2 (LVCMOS18); `pdm_d` 22 (LVCMOS18) |
+| 1 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 25 (LVCMOS18) |
+| 2 | 2.5 V | `phy_rst_n` F13 (LVCMOS25); `rgmii_rx_ctl` F12 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` D14 (LVCMOS25); `rgmii_txc` B15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
+| 3 | 3.3 V | `clk125` L16 (LVCMOS33); `clk_osc` P11 (LVCMOS33); `led` R16 (LVCMOS33) |
+| 6 | 1.8 V | `pdm_clk` 3 (LVCMOS18); `pdm_d` 29 (LVCMOS18) |
+| 7 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 28 (LVCMOS18) |
+| 8 | 3.3 V | configuration: SPI flash and JTAG, 3.3 V |
+
+VCCAUX is 2.5 V. The table is `pins.py --table`; `pins.py` refuses a signal whose I/O standard is not
+its bank's voltage (nextpnr and ecppack do not check), and `run.py channels` compares this copy.
+**The left and right banks (2, 3, 6, 7) conduct when an input is above their supply.**
+
+- **Bank 3 is at 3.3 V for the clocks.** The 24 MHz oscillator is a 3.3 V part, on a PLL input. The
+  PHY's 125 MHz `CLKOUT` is not an RGMII pad, and by the RTL8211F datasheet's power table everything
+  else is on 3.3 V (**my reading**: it gives no level for `CLKOUT`). A 3.3 V input reads it either
+  way; it must not move to bank 2.
+- Data lines: **no pull** on fitted ones, the line must hold its level between drivers. Clocks go to
+  **non-inverting** buffers.
+- RGMII at 2.5 V: the PHY's `DVDD_RG` on the same rail, strapped for an external supply; it adds both
+  clock delays. `PHYRSTB` is a 3.3 V input of the PHY and reads 2.5 V.
+- No MDIO, I2C or host SPI. Trace lengths and what they do to the timing: `../docs/fpga-fit.md`.
 
 ## Sampling point
 
@@ -133,7 +167,7 @@ A change of rate or format restarts capture and filters.
 | 16 + g | sampling point of group `g` in use (after clamping) |
 | 32 + w | bad microphones `16w` to `16w+15`, bit 0 first |
 
-**PCM**: a record is one sample of every mic, i16, mic 0 first; 400 ticks apart. Full-scale PDM is
+**PCM**: a record is one sample of every channel, i16, channel 0 first; 400 ticks apart. Full-scale PDM is
 +-32768 at gain 0. Records per packet: 3 at 208 mics, 5 at 128, 11 at 64, 22 at 32.
 
 **Raw**: a record is one PDM period of every mic, one bit each in `ceil(N_MICS/16)` u16 words, mic

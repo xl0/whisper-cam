@@ -2,14 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Pin assignment, written as an LPF.
 
-    pins.py [N_MICS] [--board array|i5] [--phy 0|1] > constraints.lpf
+    pins.py [N_MICS: 208, 128, 96, 64] [--board array|i5] [--phy 0|1] > constraints.lpf
 
-array: a PLACEHOLDER for the camera's board (caBGA256), not matched to any board. Banks come from
-the Trellis database in the fetched tools.
-  banks 7, 6, 0, 1  1.8 V: PDM data (104) and clocks (13), a group's clock next to its data
-  bank 2            2.5 V: RGMII, its two clocks on clock-capable balls
-  bank 3            2.5 V: 24 MHz oscillator (PLL input ball), LED
-  bank 8            configuration, left alone
+array: the camera's board (caBGA256), not drawn yet. The microphones' balls come from the table that
+wiring.py makes; the rest are chosen here. Every bank's supply is in SUPPLY, and every signal's I/O
+standard is what the part at its other end needs: a mismatch is an error. nextpnr and ecppack do not
+check this, and the left and right banks (2, 3, 6, 7) conduct when an input is above their supply.
+  pins.py --table   the banks and signals of the array board, as in ../README.md
 
 i5: the Colorlight i5 v7.0 with its extension board and the 32-microphone tile
 (docs/tile-requirements.md). Everything is 3.3 V: the ECP5 has no 1.8 V input in a 3.3 V bank.
@@ -18,9 +17,13 @@ i5: the Colorlight i5 v7.0 with its extension board and the 32-microphone tile
   PHY, clock   github.com/litex-hub/litex-boards (a32bc4d), platforms/colorlight_i5.py, BSD-2
 """
 import argparse
+import contextlib
+import io
 import json
 import re
 from pathlib import Path
+
+import wiring
 
 IODB = (Path(__file__).resolve().parents[2]
         / ".local/tools/oss-cad-suite/share/trellis/database/ECP5/LFE5U-25F/iodb.json")
@@ -31,16 +34,22 @@ def ball_key(ball):
     return m[1], int(m[2])
 
 
-def banks():
+def banks(package="CABGA256"):
     """{bank: [(ball, function)]}"""
     db = json.loads(IODB.read_text())
     meta = {(p["row"], p["col"], p["pio"]): p for p in db["pio_metadata"]}
     out = {}
-    for ball, at in db["packages"]["CABGA256"].items():
+    for ball, at in db["packages"][package].items():
         p = meta[at["row"], at["col"], at["pio"]]
         out.setdefault(p["bank"], []).append((ball, p.get("function", "")))
     return {b: sorted(v, key=lambda x: ball_key(x[0])) for b, v in out.items()}
 
+
+# VCCIO of every bank, V. VCCAUX is 2.5 V.
+SUPPLY = {
+    "array": {0: 1.8, 1: 1.8, 2: 2.5, 3: 3.3, 6: 1.8, 7: 1.8, 8: 3.3},
+    "i5": dict.fromkeys((0, 1, 2, 3, 6, 7, 8), 3.3),     # the module's; not adjustable
+}
 
 RGMII = (["rgmii_txc"] + [f"rgmii_txd[{i}]" for i in range(4)] + ["rgmii_tx_ctl"]
          + [f"rgmii_rxd[{i}]" for i in range(4)] + ["rgmii_rx_ctl", "phy_rst_n"])
@@ -72,35 +81,72 @@ def i5(n_mics, phy):
 
 # ---- the array board ----
 def array(n_mics):
-    lines = n_mics // 2
+    """A build of n_mics reads the fitted lines of the board in line order: port pdm_d[i] is the i-th.
+    Balls of the lines and of the 13 buffers' clocks: docs/array-208-wiring.csv (wiring.py)."""
+    assert n_mics in wiring.BUILDS, f"the array board's builds are {wiring.BUILDS}"
+    rows, _ = wiring.read_positions()
+    fitted = sorted({int(r[5]) for r in rows if int(r[2]) <= n_mics})
+    assert len(fitted) == n_mics // 2
+    table = [r.split(",") for r in wiring.WIRING.read_text().splitlines() if r[0].isdigit()]
+    data = {int(r[0]): r[3] for r in table}
+    clock = {int(r[1]): r[7] for r in table}
+
     by_bank = banks()
-    fixed = {"clk125": "J16", "rgmii_rxc": "K16", "clk_osc": "P11"}
-    for name, ball in fixed.items():
-        function = dict(by_bank[2] + by_bank[3])[ball]
-        assert re.search("PCLKT|GPLL0T_IN", function), f"{ball} cannot take {name}"
+    # 24 MHz on a PLL input; the PHY's CLKOUT (its datasheet has all but RGMII on 3.3 V) and RXC
+    # on clock pins
+    fixed = {"clk_osc": ("P11", "LVCMOS33"), "clk125": ("L16", "LVCMOS33"),
+             "rgmii_rxc": ("K16", "LVCMOS25")}
+    functions = dict(ball for b in by_bank.values() for ball in b)
+    for name, (ball, _) in fixed.items():
+        assert re.search("PCLKT|GPLL0T_IN", functions[ball]), f"{ball} cannot take {name}"
 
     pins = {}  # port -> (ball, io_type, extra)
-    pdm = [ball for b in (7, 6, 0, 1) for ball, _ in by_bank[b]]
-    order = []
-    for g in range((lines + 7) // 8):
-        order.append(f"pdm_clk[{g}]")
-        order += [f"pdm_d[{i}]" for i in range(8 * g, min(8 * g + 8, lines))]
-    assert len(order) <= len(pdm), f"{len(order)} PDM pins needed, {len(pdm)} available"
-    for port, ball in zip(order, pdm):
-        extra = " SLEWRATE=FAST" if port.startswith("pdm_clk") else " PULLMODE=NONE"
-        pins[port] = (ball, "LVCMOS18", extra)
+    for i, line in enumerate(fitted):
+        pins[f"pdm_d[{i}]"] = (data[line], "LVCMOS18", " PULLMODE=NONE")
+    for g, ball in clock.items():
+        pins[f"pdm_clk[{g}]"] = (ball, "LVCMOS18", " SLEWRATE=FAST")
 
-    free = [ball for ball, _ in by_bank[2] if ball not in fixed.values()]
+    free = [ball for ball, _ in by_bank[2] if ball != fixed["rgmii_rxc"][0]]
     for port, ball in zip(RGMII, free):
         out = port.startswith(("rgmii_tx", "phy"))
         pins[port] = (ball, "LVCMOS25", " SLEWRATE=FAST" if out else "")
-    pins["led"] = (by_bank[3][0][0], "LVCMOS25", "")
-    for port, ball in fixed.items():
-        pins[port] = (ball, "LVCMOS25", "")
+    pins["led"] = ("R16", "LVCMOS33", "")
+    for port, (ball, io_type) in fixed.items():
+        pins[port] = (ball, io_type, "")
 
-    print(f"# PLACEHOLDER pins for {n_mics} microphones, generated by scripts/pins.py.")
+    print(f"# Array board, build of {n_mics} microphones. Generated by scripts/pins.py from "
+          "docs/array-208*.csv.")
     print("SYSCONFIG CONFIG_IOVOLTAGE=3.3;")
     return pins, (("clk_osc", 24), ("clk125", 125), ("rgmii_rxc", 125))
+
+
+def check(board, pins):
+    """Every signal's I/O standard matches the supply of the bank its ball is in."""
+    package = "CABGA256" if board == "array" else "CABGA381"
+    bank = {ball: b for b, balls in banks(package).items() for ball, _ in balls}
+    for port, (ball, io_type, _) in pins.items():
+        volts = {"LVCMOS18": 1.8, "LVCMOS25": 2.5, "LVCMOS33": 3.3}[io_type]
+        supply = SUPPLY[board][bank[ball]]
+        assert volts == supply, f"{port} on {ball} is {io_type}, but bank {bank[ball]} is at {supply} V"
+    return bank
+
+
+def bank_table():
+    """The array board's banks, as markdown."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        pins, _ = array(208)
+    bank = check("array", pins)
+    rows = ["| Bank | VCCIO | Signals (standard: balls used) |", "|---|---|---|"]
+    for b, volts in sorted(SUPPLY["array"].items()):
+        groups = {}
+        for port, (ball, io_type, _) in pins.items():
+            if bank[ball] == b:
+                groups.setdefault((re.sub(r"\[\d+\]$", "", port), io_type), []).append(ball)
+        what = "; ".join(f"`{name}` {len(balls)} ({io_type})" if len(balls) > 1 else
+                         f"`{name}` {balls[0]} ({io_type})"
+                         for (name, io_type), balls in sorted(groups.items()))
+        rows.append(f"| {b} | {volts} V | {what or 'configuration: SPI flash and JTAG, 3.3 V'} |")
+    return "\n".join(rows)
 
 
 def main():
@@ -108,11 +154,16 @@ def main():
     ap.add_argument("n_mics", type=int, nargs="?")
     ap.add_argument("--board", default="array", choices=["array", "i5"])
     ap.add_argument("--phy", type=int, default=0, choices=[0, 1], help="i5: which of its PHYs")
+    ap.add_argument("--table", action="store_true", help="print the array board's banks")
     args = ap.parse_args()
+    if args.table:
+        print(bank_table())
+        return
     if args.board == "i5":
         pins, clocks = i5(args.n_mics or 32, args.phy)
     else:
         pins, clocks = array(args.n_mics or 208)
+    check(args.board, pins)
     for port, mhz in clocks:
         print(f'FREQUENCY PORT "{port}" {mhz} MHZ;')
     print('FREQUENCY NET "clk" 96 MHZ;')

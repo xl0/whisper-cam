@@ -4,7 +4,7 @@
 
     build.py [--board array|i5] [--mics 208 128 64] [--seeds 1 2 3 4] [--jobs 4] [--device 25k]
 
-The array board (caBGA256, speed 7, any number of mics) or the Colorlight i5 (caBGA381, speed 6,
+The array board (caBGA256, speed 7; 208, 128, 96 or 64 mics) or the Colorlight i5 (caBGA381, speed 6,
 the 32-microphone tile; --phy picks its PHY). Output goes to ../build/<board>-<mics>-<device>/:
 netlist, logs, nextpnr reports, bitstreams.
 """
@@ -84,8 +84,8 @@ def main():
 
     for m in args.mics:
         use = reports[m, args.seeds[0]]["utilization"]
-        # data and clock per 8 lines, plus 11 for RGMII
-        cells = m // 2 + (m // 2 + 7) // 8 + 11
+        # data, the clocks (13 buffers on the array board, 2 on the tile), and 11 for RGMII
+        cells = m // 2 + (13 if args.board == "array" else (m // 2 + 7) // 8) + 11
         got = sum(use[c]["used"] for c in ("IOLOGIC", "SIOLOGIC") if c in use)
         assert got == cells, f"{got} registers in I/O cells, expected {cells}"
         print(f"\n{args.board}, {m} microphones, LFE5U-{args.device[:-1]}F")

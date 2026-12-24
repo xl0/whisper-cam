@@ -15,6 +15,7 @@ import concurrent.futures
 import contextlib
 import fcntl
 import io
+import re
 import struct
 import subprocess
 import sys
@@ -26,9 +27,12 @@ from pathlib import Path
 import numpy as np
 
 GW = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(GW / "host"), str(GW / "scripts")]
+sys.path[:0] = [str(GW / "host"), str(GW / "scripts"), str(GW.parent / "host")]
 import filters  # noqa: E402
+import pins  # noqa: E402
+import sim as scene  # noqa: E402  (host/sim.py)
 import whisper_rx as rx  # noqa: E402
+import wiring  # noqa: E402
 from filters import S1_SHIFT, S2_FRAC, TAPS  # noqa: E402
 
 SUITE = GW.parent / ".local/tools/oss-cad-suite"
@@ -467,12 +471,80 @@ def raw_score(packets, bits):
     return status.get(16, -1), int((agree < 1).sum()), int((partner > 0.75).sum())
 
 
+HOST_PRINT = """
+#include <cstdio>
+#include <cstdlib>
+#include "array.h"
+int main(int, char** v) {
+    const Array a = load_array(v[1], atoi(v[2]));
+    for (int i = 0; i < a.size(); i++) printf("%.6f %.6f\\n", a.x[i], a.y[i]);
+}
+"""
+
+
+def test_channels():
+    """Table, constraints and host agree on which microphone is which channel, for every build; no
+    signal is in a bank of another voltage.
+
+    The gateware's part, port i -> channels 2i (drives after the rising edge, SELECT = VDD) and
+    2i + 1, is what the simulations check."""
+    table, balls, _ = wiring.make()
+    assert wiring.CSV.read_text() == table and wiring.WIRING.read_text() == balls, \
+        "docs/array-208*.csv are not what scripts/wiring.py makes: run it"
+    rows, p = wiring.read_positions()
+    at = {(int(r[5]), int(r[6])): p[k] for k, r in enumerate(rows)}       # (line, select): mm
+    assert sorted(at) == [(n, s) for n in range(104) for s in (0, 1)]
+    wired = [r.split(",") for r in balls.splitlines() if r[0].isdigit()]
+    line_of = {r[3]: int(r[0]) for r in wired}
+    clock_of = {r[7]: int(r[1]) for r in wired}
+    assert len(line_of) == 104 and len(clock_of) == 13 and not set(line_of) & set(clock_of)
+
+    out = BUILD / "host"
+    out.mkdir(parents=True, exist_ok=True)
+    engine = GW.parent / "host/src/engine"
+    (out / "print.cpp").write_text(HOST_PRINT)
+    subprocess.run(["g++", "-std=c++17", "-I", engine, out / "print.cpp", engine / "array.cpp",
+                    "-o", out / "print"], check=True)
+
+    readme = (GW / "README.md").read_text()
+    assert pins.bank_table() in readme, "README's bank table is not what scripts/pins.py --table prints"
+    for board, ball, wrong in (("i5", "E2", "LVCMOS18"), ("array", "L16", "LVCMOS25")):
+        try:
+            pins.check(board, {"x": (ball, wrong, "")})
+        except AssertionError:
+            continue
+        raise AssertionError(f"pins.py lets {wrong} onto {ball} of {board}")
+    subprocess.run([sys.executable, "-B", GW / "scripts/pins.py", "--board", "i5"], check=True,
+                   capture_output=True)
+
+    for n in wiring.BUILDS:
+        lpf = subprocess.run([sys.executable, "-B", GW / "scripts/pins.py", str(n)], check=True,
+                             capture_output=True, text=True).stdout
+        site = dict(re.findall(r'LOCATE COMP "(.+?)" SITE "(.+?)";', lpf))
+        clocks = [site.pop(f"pdm_clk[{g}]") for g in range(13)]
+        assert [clock_of[b] for b in clocks] == list(range(13)), "clock outputs and buffers"
+        lines = [line_of[site[f"pdm_d[{i}]"]] for i in range(n // 2)]
+        assert f"pdm_d[{n // 2}]" not in site
+        # channel order of the stream, from the constraints and the table; the camera's x is mirrored
+        want = np.array([at[line, select] for line in lines for select in (1, 0)])
+        want = want * [-1e-3, 1e-3]
+        printed = subprocess.run([out / "print", wiring.CSV, str(n)], check=True,
+                                 capture_output=True, text=True).stdout
+        host = np.array([line.split() for line in printed.splitlines()], float)
+        for who, got in (("host/src/engine/array.cpp", host),
+                         ("host/sim.py", scene.positions(wiring.CSV, n))):
+            assert got.shape == want.shape and np.abs(got - want).max() < 1e-6, \
+                f"{who} orders the {n} build's channels differently"
+        print(f"    build {n}: {n} channels on {n // 2} ports agree in constraints, host and sim.py")
+
+
 # name: ((N_MICS, top, MIC_START) to build, function, arguments)
 def _case(func, n_mics, top="top", start=0, **kwargs):
     return (n_mics, top, start), func, dict(n_mics=n_mics, **kwargs)
 
 
 TESTS = {
+    "channels": (None, test_channels, {}),
     "pcm208": _case(test_pcm, 208, d=14, drive=35, valid=100, jitter=1),
     "pcm128": _case(test_pcm, 128, rate=1, gain=1, name="pcm128", dead=False),
     "pcm64": _case(test_pcm, 64, gain=1, name="pcm64", dead=False),
@@ -516,8 +588,9 @@ def main():
         ap.error(f"no such test: {' '.join(sorted(unknown))}")
     t = time.monotonic()
     with concurrent.futures.ProcessPoolExecutor(args.jobs) as pool:
-        configs = dict.fromkeys(TESTS[n][0] for n in names)
-        list(pool.map(build, *zip(*configs)))
+        configs = dict.fromkeys(TESTS[n][0] for n in names if TESTS[n][0])
+        if configs:
+            list(pool.map(build, *zip(*configs)))
         print(f"built {len(configs)} simulators in {time.monotonic() - t:.0f} s", flush=True)
         jobs = {pool.submit(run_test, n): n for n in names}
         failed = []

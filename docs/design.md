@@ -45,7 +45,7 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Latency, sound to screen | open; map window 40 ms, camera 80-130 ms glass to glass | not published | [dev §4] | open: host board |
 | Video | 1080p30 USB camera, 120 deg diagonal (IMX291) | 13 MP, 120 deg diagonal | UVC needs no ISP driver [dev §4] | estimated, proposed |
 | Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
-| Run time | 2.5 h on 2 Ah, 6.2 h on 5 Ah (13.0 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
+| Run time | 2.4 h on 2 Ah, 5.9 h on 5 Ah (13.0 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
 | Weight | 1.6 kg with 2 Ah, 1.85 with 5 Ah | 1.5 kg | [dev §6] | estimated |
 | Size | about 230 x 175 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
@@ -100,8 +100,8 @@ at 128 (527 on the wire, 48,000 packets/s), 799 at 208 (858, 80,000) [gw; 128 he
   opened to 1.2 mm [mic "Choice"]; about 145 mm; held at the rim and four inner points [dev §6].
   Front: 0.5 mm steel, 2.5 mm holes, 32 rayl mesh, 0.3 mm gasket [dev §7]. Temperature sensor:
   needed [arr §5], not placed.
-- **128 build**: rows of csv with `fit` <= 128: 64 data lines, 44 of the 52 clock nets (here).
-  Unfitted data lines float unless pulled: give each line a pull footprint. Per four microphones: a
+- **128 build**: rows of csv with `fit` <= 128: 64 data lines, 46 of the 52 clock nets, all 13
+  buffers. The gateware does not read unfitted data lines; give each line a pull footprint. Per four microphones: a
   clock resistor and a removable supply link [`architecture-options.md` §7.3].
 - **Connectors**: array to carrier: power and a JTAG header. The PHY sits next to the FPGA on
   the array board, so its 125 MHz bus crosses no connector; Ethernet goes to the host by cable. Carrier to host: 12 V into `J21`; MCU
@@ -125,20 +125,18 @@ power into the array, no USB on the array board [dev §5].
 | Fixed now | Where |
 |---|---|
 | Stream and control packets, FPGA address `192.168.77.2`, UDP 5000 | [gw "Control packet", "Stream packets"]; `packet.h` |
-| Microphone positions, builds, pairs, clock groups (changes only for camera fit or tile results) | csv |
+| Microphone positions, builds, pairs (changes only for camera fit or tile results) | csv |
+| **Channel table**: line, SELECT, clock net per position; ball, buffer and output per line | csv and `array-208-wiring.csv`, both made by `gateware/scripts/wiring.py` |
 | Directions: +x right, +y up as the camera sees; csv is the front view, so x is mirrored | [sw "Conventions"] |
 | Engine library: capture and beamforming, no screen code | `../host/src/engine/engine.h` |
 | Recording `.wcr`, calibration CSV | [sw "Formats"] |
-| Line `i` carries mics `2i` (SELECT = VDD) and `2i+1` (GND); lines `8g..8g+7` use clock `g` | [gw] |
+| Line = 8 x buffer + 2 x output + 0/1; csv `clock` = line // 2 = 4 x buffer + output. 13 buffers of 1:4, each over a patch at most 26 mm in radius | [gw "Board interface, array"] |
+| A build of N reads the fitted lines in line order, port `i` = i-th of them, all 13 clocks driven: channel `2i` is its SELECT = VDD mic, `2i+1` the GND one. Same rule in constraints, `array.cpp`, `sim.py`; `run.py channels` compares them | [gw] |
 
 **Not fixed:**
-- **Channel to position table**, one for board, gateware and host. It must map csv `pair` and
-  `clock` to data line, buffer and FPGA ball: csv numbers are not line or buffer numbers. It must
-  cover partial builds: gateware built for 128 reads lines 0-63 and 8 clocks, the 128 positions sit
-  on 64 scattered pairs, and the host assumes compact numbering in `pair` order. Simplest (proposed):
-  build the gateware for 208 (858 Mbit/s) and let the table skip unfitted channels.
-- Connector types, PHY part and place, FPGA pinout (placeholder), temperature sensor, MCU-to-host
-  link, how the FPGA is reprogrammed in a closed case.
+- Connector types, temperature sensor, MCU-to-host link, how the FPGA is
+  reprogrammed in a closed case. PDM balls are a starting point (FPGA below the disc, banks 0, 1,
+  6, 7 at 1.8 V; all supplies: [gw "Banks and their supplies"]): layout may move them, in `wiring.py`, then rerun it and the tests.
 
 ## 5. Risks, in order of what they would cost us
 
@@ -148,7 +146,7 @@ power into the array, no USB on the array board [dev §5].
 | 2 | PDM timing: 0 ns at the next edge, 5 ns window with a worst-case mic at 4.8 MHz [mic]. Then 3.84 MHz (noisier) or one mic per line (new array) | scan the sample point; pass: 15 ns common window. **The tile runs at 3.3 V over a ribbon, the camera at 1.8 V**: repeat on the array | tile, then first array |
 | 3 | Assembly yield of 208 bottom-port mics; 8 % faults seen elsewhere. Spares, rework, split boards | tile: 224 mics, pass 0-1 fault [test 7]; then 128-array | tile |
 | 4 | QCS6490 GPU: full band needs 40-60 % **if** as efficient as a laptop GPU [sw]; CPU side unmeasured; the 5 W host budget assumed 10-20 % busy [host §6] [dev §2.1]. Narrower band, shorter run time, hotter case, or another host | `host/bench.py` on a Q6A with camera, screen, Ethernet: GPU share, CPU ms, wall power, 30 min | host board, now |
-| 5 | Echoes: coherent copies, never simulated; the sharpened map assumes none. Wrong or missing sources in plant rooms | add reflections to `sim.py`; then recordings near walls | sim now; tile |
+| 5 | Echoes: simulated (`../host/README.md` "Echoes"): fine for noise, ghosts for tones, merged with the source below about 4 deg. Not simulated: scattering, diffraction round the case, sound from behind | recordings near walls | tile |
 | 6 | Screen backlight, LCD lines (51 kHz), UDP packets (70 kHz at 208; 48 at 128, here), USB charger in the band | screen and bucks next to a microphone board; switch each off [dev §5] | tile + bought screen |
 | 7 | Front plate and mesh: no published loss at ultrasound; water in a port. Weaker protection than planned | tile stacks [dev §7] [test 6]. **The plates listed in [tile] omit the proposed 0.5 mm stack and mesh: add** | tile |
 | 8 | Camera fit: hole 16 mm, first mics at radius 10; lens and holder sizes unpublished. Layout change | buy the camera, measure | now |

@@ -36,6 +36,9 @@ Its loop lives with it, in `gateware/`; no hardware needed. Once: `sh gateware/s
 - `python3 gateware/scripts/build.py [--board array|i5] [--mics N ...] [--seeds N ...]`: resources
   and maximum clock per seed, 4 jobs, a few minutes. One seed proves little: clocks spread by 10-15 %
   over seeds.
+- The channel table: `python3 gateware/scripts/wiring.py`, after any change to the positions (also
+  after `array/subsets.py`, which drops its columns). `run.py channels` (10 s) fails if the table,
+  the constraints, `host/sim.py` or `host/src/engine/array.cpp` disagree.
 - Timing failures: `critical_paths` in `gateware/build/<board>-<mics>-25k/seed<N>.json`.
 - Receiver over loopback: `wcam play FILE --wait --dest 127.0.0.1:1` in the background, then
   `python3 gateware/host/whisper_rx.py --fpga 127.0.0.1`. Port 5000 must be free.
@@ -53,8 +56,21 @@ The host software's checks live with it, in `host/` (build and use: `host/README
 - `python3 host/test.py [case...] [--fp16] [--device llvmpipe]`: maps of simulated scenes against
   `array/sim.py`, scenes with sources at several distances, and the swapped-channel self-check;
   40-80 s by the load, so under a time limit give it some cases at a time. **Run after any change to
-  the engine or shaders.** A new case: an entry in `CASES`, `FOCUS` or `SWAPS`.
+  the engine or shaders.** A new case: an entry in `CASES`, `LISTS`, `SWAPS` or `ECHOES`.
+- `python3 host/echoes.py GROUP|NAME... [--weak] [--mics 128] [--nu X]`: scenes with reflecting
+  surfaces; lists each source found as source, reflection or ghost. `--list` for the names; about 30 s
+  per 30 scenes. Behind "Echoes" in `host/README.md`.
 - `python3 host/bench.py`: time per map by kernel and build, with the GPU clock. On a shared GPU
   trust the fastest map, not the median.
 - `wcam play FILE --wait` with `wcam live --port 0 --fpga 127.0.0.1`: the stream over loopback,
   reporting lost packets.
+
+## power/
+Checks behind `docs/power.md`; numpy only, run from the repository root.
+
+- `python3 agent-loop/power/buck_short.py`: a converter's high side fails short while running; peaks
+  at the eFuse's input and output over 128 corners per rail, with and without the TVS (5 s). Its
+  assumptions are in its head; `--worst` is the sizing case, `-h` lists what can be varied. **Run
+  after changing those parts.**
+- `python3 agent-loop/power/beats.py`: which mixing products of the converters' frequencies can fall
+  in 0-100 kHz over tolerance, also against the microphone clock.

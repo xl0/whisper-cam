@@ -5,12 +5,15 @@ module top #(
     parameter N_MICS = 208,
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
+    // The board has 13 clock buffers, and a partial build's microphones are spread over all of them:
+    // its line i is the i-th fitted line of the board, by the constraints (scripts/pins.py).
+    parameter CLOCKS = 13,
     parameter MIC_START = 144000,
     parameter COEF_DIR = "coef"
 ) (
     input  wire              clk_osc,     // 24 MHz
     input  wire              clk125,      // 125 MHz from the PHY's CLKOUT
-    output wire [GROUPS-1:0] pdm_clk,     // one per clock buffer: 8 lines, 16 mics
+    output wire [CLOCKS-1:0] pdm_clk,     // one per clock buffer
     input  wire [LINES-1:0]  pdm_d,
     output wire              rgmii_txc,   // the PHY adds the TXC delay (straps)
     output wire [3:0]        rgmii_txd,
@@ -32,7 +35,7 @@ module top #(
         .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b0),
         .PHASESTEP(1'b0), .PHASELOADREG(1'b0), .ENCLKOP(1'b0));
 
-    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_io (
+    io_ecp5 #(.N_MICS(N_MICS), .CLOCKS(CLOCKS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_io (
         .clk(clk), .tx_clk(clk125), .locked(locked),
         .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),

@@ -7,28 +7,67 @@ Gateware and its interfaces: `../gateware/README.md`. Tag **[C]**: calculated.
 ## Result
 
 **Yes: 208 microphones fit, with room to spare.** 23 % of the logic, half the block RAM and half
-the multipliers, 133 of 197 I/O (LFE5U-25F-7BG256). All clocks are met on 8 of 8 placement seeds,
-with 15 % to spare in the tightest one. The LFE5U-45F is not needed.
+the multipliers, 133 of 197 I/O (LFE5U-25F-7BG256). All clocks are met on every placement seed
+tried, with 10 % to spare in the tightest one. The LFE5U-45F is not needed.
 
 The estimate in `architecture-options.md` (3.1) was 12-13k LUT, 30 block RAM, 7-14 multipliers:
 about right for RAM and multipliers, twice too high for logic.
 
-| Microphones | 208 | 128 | 64 | LFE5U-25F |
-|---|---|---|---|---|
-| LUTs, with carry and LUT RAM | 5,631 | 4,324 | 3,449 | 24,288 |
-| Flip-flops | 5,686 | 4,516 | 3,740 | 24,288 |
-| Block RAM, 18 kbit | 28 | 22 | 18 | 56 |
-| 18 x 18 multipliers | 14 | 8 | 4 | 28 |
-| I/O | 133 | 88 | 52 | 197 |
-| PLLs | 1 | 1 | 1 | 2 |
-| 96 MHz clock: fmax over 8 seeds, MHz | 121-125 | 117-127 | 124-129 | - |
-| 125 MHz transmit | 151-161 | 145-163 | 143-155 | - |
-| 125 MHz receive | 171-189 | 158-184 | 163-180 | - |
+| Microphones | 208 | 128 | 96 | 64 | LFE5U-25F |
+|---|---|---|---|---|---|
+| LUTs, with carry and LUT RAM | 5,631 | 4,302 | 3,898 | 3,456 | 24,288 |
+| Flip-flops | 5,686 | 4,516 | 4,149 | 3,740 | 24,288 |
+| Block RAM, 18 kbit | 28 | 22 | 20 | 18 | 56 |
+| 18 x 18 multipliers | 14 | 8 | 6 | 4 | 28 |
+| I/O | 133 | 93 | 77 | 61 | 197 |
+| PLLs | 1 | 1 | 1 | 1 | 2 |
+| 96 MHz clock: fmax over 4 seeds, MHz | 115-125 | 116-126 | 125-127 | 126-128 | - |
+| 125 MHz transmit | 138-163 | 144-155 | 142-160 | 141-154 | - |
+| 125 MHz receive | 147-160 | 162-169 | 178-186 | 169-190 | - |
+
+Placed on the balls of the channel table (`array-208-wiring.csv`), not on arbitrary ones.
 
 Not in the design, so not in the numbers: MDIO, host SPI, I2C.
 
 The link at 208 mics **[C]**: 799 Mbit/s of samples, 858 Mbit/s on the wire with all headers; raw
 PDM at 3.84 MHz is 851.
+
+## The array board's traces and the PDM timing
+
+Lengths **[C]** from the table's geometry, straight lines x 1.2 (**assumed**), 6.7 ps and 0.11 pF
+per mm (**assumed**). FPGA centre 82 mm below the array's, outside the 66 mm disc, so the board is
+some 170 mm tall. No routing has been tried: lines from the top pass the camera hole and must go
+round it.
+
+| Trace | mm |
+|---|---|
+| FPGA to clock buffer | 40-163 |
+| Buffer output through its 4 mics | 24-54 |
+| Data line, FPGA through both mics | 29-177 |
+| Clock and data, round trip per mic | 81-380, so **0.5-2.5 ns** |
+
+Loads: clock net 66 pF at most, data line 82 pF (the SPH0655's limit is 110). No length matching.
+
+**At 4.8 MHz, worst-case SPH0655.** A bit is surely valid from 100 ns after its clock edge until
+5 ns (hold) after the next one: **9 ns at 50 % duty**, 5 ns at 48 %. Round trip through FPGA out,
+buffer (LMK1C1104 at 1.8 V: 1.5-3 ns, part to part 0.9 ns), traces and FPGA in: about 5-10 ns
+(**estimate**; 1.8 V I/O delays not included). The FPGA samples in steps of 5.2 ns, one setting per
+8 lines.
+
+| Sampling group | Spread of traces + buffers | Left of 9 ns | A step inside? |
+|---|---|---|---|
+| 208 build: one buffer | 0.54 ns | 8.4 ns | always |
+| 128 build: up to 3 buffers | 1.5 + 0.9 ns | 6.6 ns | always, 1.4 ns spare |
+| One setting for the whole board | 2.0 + 0.9 ns | 6.1 ns | 0.9 ns spare: scan per group anyway |
+
+- So it closes **if each group's setting is scanned at bring-up** and the clock stays at 50 %. At
+  48 % nothing is guaranteed: 5 ns is less than a step. The buffer's datasheet gives 45-55 % output
+  duty, measured at 156 MHz; taken as 0.3 ns of pulse skew here (**my reading**).
+- In practice the window is likely much wider: the next mic starts driving 18 ns after the edge at
+  the earliest and an undriven line holds its level. Not guaranteed by the datasheet; scope it.
+- The default setting (23 = 120 ns) is inside the guaranteed 9 ns only if the round trip is over
+  11 ns. Do not trust it on the real board without the scan.
+- 3.84 MHz has 30 ns and no such question.
 
 ## The 32-microphone tile on a Colorlight i5
 
@@ -130,8 +169,8 @@ the default is also the last setting allowed, and it leaves about 5 ns beyond a 
   registered in its I/O cell (the build checks the count), but pad delays are not analysed.
   Crossings between the three clocks are not analysed either.
 - **The PHY**: RGMII with a real part and its delay straps.
-- **Pins**: the array board's are a placeholder. A real pinout can move the timing; 104 inputs
-  toggling on the 1.8 V banks have not been looked at.
+- **Pins**: the array board's are a first assignment. A moved ball needs a new place and route; 104
+  inputs toggling on the 1.8 V banks have not been looked at.
 - **The i5**: pins taken from published files, never on a module. Its transmit clock is the PHY's
   RXC, so it streams on a gigabit link only; with no link there is no clock there.
 - A full link (packets dropped, the counter and its clear register), gains other than 0, 1 and 4.

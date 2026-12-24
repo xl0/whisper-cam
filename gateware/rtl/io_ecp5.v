@@ -5,6 +5,7 @@ module io_ecp5 #(
     parameter N_MICS = 208,
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
+    parameter CLOCKS = GROUPS,      // copies of the PDM clock
     parameter MIC_START = 144000,
     parameter RX_DELAY = 0,         // DELAYG steps of 25 ps on RXD and RX_CTL
     parameter COEF_DIR = "coef"
@@ -12,7 +13,7 @@ module io_ecp5 #(
     input  wire              clk,         // 96 MHz
     input  wire              tx_clk,      // 125 MHz
     input  wire              locked,      // PLLs
-    output wire [GROUPS-1:0] pdm_clk,     // one per clock buffer: 8 lines, 16 mics
+    output wire [CLOCKS-1:0] pdm_clk,     // one per clock buffer, all alike
     input  wire [LINES-1:0]  pdm_d,
     output wire              rgmii_txc,   // the PHY adds the TXC delay (straps)
     output wire [3:0]        rgmii_txd,
@@ -50,7 +51,7 @@ module io_ecp5 #(
         for (i = 0; i < LINES; i = i + 1) begin : data_in
             IDDRX1F u (.D(pdm_d[i]), .SCLK(clk), .RST(1'b0), .Q0(q0[i]), .Q1(q1[i]));
         end
-        for (i = 0; i < GROUPS; i = i + 1) begin : clock_out
+        for (i = 0; i < CLOCKS; i = i + 1) begin : clock_out
             ODDRX1F u (.D0(pdm_clk_i), .D1(pdm_clk_i), .SCLK(clk), .RST(1'b0), .Q(pdm_clk[i]));
         end
         // RGMII: low nibble and TX_EN on the rising edge, high nibble and EN^ERR on the falling

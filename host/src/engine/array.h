@@ -15,8 +15,8 @@ struct Array {
     float diameter() const;
 };
 
-// The rows with fit <= mics. Channel = 2 * rank of the pair among those rows' pair numbers, plus
-// the row's order within its pair. (The gateware leaves the pin assignment open.)
+// The rows with fit <= mics. Channel = 2 * rank of the line among the fitted lines, + 1 for the
+// microphone with SELECT low.
 Array load_array(const std::string& csv, int mics);
 
 // Calibration file: lines "channel,freq_hz,gain_db,phase_deg" = the microphone's measured response;
