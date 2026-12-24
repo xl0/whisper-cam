@@ -17,6 +17,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - One array board for all versions, with fewer microphones fitted at first.
 - A mainline kernel matters. If the host needs a vendor's patches, we carry them to a new kernel.
   The camera may be USB.
+- Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
+  Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 
 ## TODO
@@ -35,7 +37,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] One array board with 208 positions, partly populated on the first build: which positions
 - [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
       Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
-- [ ] Measure one Dragon Q6A: a real matrix product on the open driver, power over 30 minutes,
+- [ ] When a Dragon Q6A is at hand, measure: a real matrix product on the open driver, power over 30 minutes,
       screen, USB camera and Ethernet at once
 - [ ] Check by synthesis that capturing 208 channels fits the ECP5-25F (estimated: half the chip):
       `gateware/`, `docs/fpga-fit.md`
