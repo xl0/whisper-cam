@@ -24,7 +24,8 @@ cmake --build "$build/host-app" --parallel 2 >>"$work/build.log" || { cat "$work
     python3 "$repo/host/sim.py" "$work/scene.wcr" --mics 128 \
         --source noise,-18,8,1.5,-30,22000,28000 --source noise,15,-10,1.5,-36,38000,44000
 
-"$build/host-app/wcamd" --socket "$work/sock" --data "$work/data" --export "$work/usb" --file "$work/scene.wcr" \
+"$build/host-app/wcamd" --socket "$work/sock" --data "$work/data" --export "$work/usb" \
+    --exporter "$here/export-in-tree.sh" --file "$work/scene.wcr" \
     --mics 128 --camera sim --sim "${audio[@]}" >"$work/wcamd.log" 2>&1 &
 daemon=$!
 trap 'kill $daemon 2>/dev/null; wait $daemon || true' EXIT

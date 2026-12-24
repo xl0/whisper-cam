@@ -6,6 +6,8 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
+#include <sys/prctl.h>
+#include <sys/wait.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -16,6 +18,9 @@
 #include <cstring>
 #include <ctime>
 #include <deque>
+#include <filesystem>
+#include <sstream>
+#include <fstream>
 #include <future>
 #include <memory>
 #include <stdexcept>
@@ -29,6 +34,8 @@ static const char* USAGE = R"(wcamd [options]
   --socket PATH    (default $XDG_RUNTIME_DIR/wcamd.sock)
   --data DIR       settings and captures (default ./wcam-data)
   --export DIR     where "export" copies to (a mounted USB stick)
+  --exporter CMD   exports a clip, with its video (default wcam-ui)
+  --link DIR       the array's network port, as /sys/class/net/eth0: says why no sound comes
   --file REC       play a recording, over and over; else receive: --port N (5005), --fpga IP
   --array CSV      microphone positions       --mics N (208)    --cal CSV
   --camera DEV     /dev/videoN, or "sim" (default)
@@ -55,7 +62,7 @@ void on_signal(int) { stopping = 1; }
 double now_s() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 struct Options {
-    std::string socket, data = "wcam-data", export_dir, camera = "sim";
+    std::string socket, data = "wcam-data", export_dir, link, exporter = "wcam-ui", camera = "sim";
     Config engine;
     bool audio = true, sim = false;
 };
@@ -108,6 +115,7 @@ public:
         listen_on(o.socket);
     }
     ~Service() {
+        stop_export();
         stop_clip();
         if (saver.valid()) saver.wait();
         flush_settings();
@@ -123,10 +131,12 @@ public:
             take_map(now);
             take_audio();
             play_on(now);
+            watch_export();
             finish_raw();
             if (now >= next_state) {
                 next_state = now + 0.1;
                 load_phrases();
+                link_fault = check_link(now);
                 broadcast(state_msg(now));
                 send_spectrum();
             }
@@ -152,7 +162,9 @@ private:
 
     std::unique_ptr<Engine> engine;
     Result result;
-    double engine_retry = 0, last_map_at = 0, last_accepted = 0;
+    double engine_retry = 0, last_map_at = 0, last_accepted = 0, packet_at = 0;
+    uint64_t packets = 0;
+    std::string link_fault;                  // why there is no sound, if the network port can tell
     std::string engine_error;
     bool frozen = false;
     double frozen_at = 0;
@@ -181,6 +193,14 @@ private:
     int play_fd = -1;
     bool play_run = false;
     double play_pos = 0, play_wall = 0, play_told = 0;
+
+    // A clip on its way to the drive, made by a process of its own: it takes minutes, and may be
+    // stopped, fail or die with us; what it has not finished stays in export_tmp().
+    struct Export {
+        pid_t pid = -1;
+        int fd = -1, percent = 0;
+        std::string id, tmp, name, said, error;
+    } job;
 
     Phrases phrases;
     std::string phrases_seen;              // of the file: to read it again when it changes
@@ -212,6 +232,8 @@ private:
         listening = false;
         frozen = false;
         lost_seen = 0;
+        packets = 0;
+        packet_at = now_s();
     }
 
     void take_frame(double now) {
@@ -233,6 +255,22 @@ private:
         for (const auto& f : frames)
             if (!best || std::abs(f.time - t) < std::abs(best->time - t)) best = &f;
         return best;
+    }
+
+    // "" while sound comes, or with no port to look at (a recording is played, no --link). Else
+    // "missing", "off" (the port is down), "down" (no link), "slow:MBIT", "silent" (no packets).
+    std::string check_link(double now) const {
+        if (opt.link.empty() || !opt.engine.file.empty() || now - last_map_at <= 1) return "";
+        std::error_code error;
+        if (!std::filesystem::is_directory(opt.link, error)) return "missing";
+        std::string carrier;
+        std::ifstream(opt.link + "/carrier") >> carrier;           // cannot be read while the port is down
+        if (carrier.empty()) return "off";
+        if (carrier != "1") return "down";
+        int speed = 0;                                             // -1 or unreadable: not known
+        std::ifstream(opt.link + "/speed") >> speed;
+        if (speed > 0 && speed <= 100) return "slow:" + std::to_string(speed);
+        return engine && now - packet_at > 1 ? "silent" : "";
     }
 
     // Keys click in ultrasound: is this map's sound free of it?
@@ -271,6 +309,8 @@ private:
             engine_retry = now + 2;
             return;
         }
+        // rejected ones too: they came, so neither the link nor a silent array is to blame
+        if (st.packets + st.rejected != packets) packets = st.packets + st.rejected, packet_at = now;
         if (st.lost > lost_seen) lost_seen = st.lost, lost_until = now + 5;
         if (!engine->next(result, 0)) return;
         last_map_at = now;
@@ -289,10 +329,16 @@ private:
         const std::string wire = encode(m.msg);
         for (auto& c : clients)
             if (c.maps && c.out.size() < BACKLOG) c.out += wire;
-        if (clip && !result.frozen) clip->map(result.host_time, m.msg.blob, result.threshold);
+        const Msg heard = sources_msg();
+        if (clip && !result.frozen) {
+            clip->map(result.host_time, m.msg.blob, result.threshold);
+            std::string line = "sources " + fmt_time(result.host_time - clip->start()) + " " + std::to_string(selected);
+            for (size_t i = 1; i < heard.words.size(); i++) line += " " + heard.words[i];
+            clip->line(line);
+        }
         maps.push_back(std::move(m));
         while (maps.size() > 50) maps.pop_front();
-        broadcast(sources_msg());
+        broadcast(heard);
         follow();
     }
 
@@ -449,6 +495,80 @@ private:
             map.blob = std::move(floats);
             c.out += encode(map);
         }
+        std::string words;
+        if (player->sources(play_pos, words)) {
+            Msg heard{"previewsources", play_id};
+            std::istringstream in(words);
+            for (std::string w; in >> w;) heard.words.push_back(w);
+            c.out += encode(heard);
+        }
+    }
+
+    // --- exporting a clip ---
+    void start_export(const std::string& id) {
+        if (job.pid > 0) return tell("caution", "AN EXPORT IS RUNNING");
+        if (clip && id == clip_id) return tell("caution", "STILL RECORDING");
+        const std::string from = store.path(id), to = opt.export_dir, cannot = "error cannot run " + opt.exporter + "\n";
+        const char* argv[] = {opt.exporter.c_str(), "--export-clip", from.c_str(), to.c_str(), nullptr};
+        int out[2];
+        if (pipe2(out, O_CLOEXEC | O_NONBLOCK)) return tell("warning", "EXPORT FAILED: " + id);
+        const pid_t pid = fork();
+        if (pid == 0) {                             // only system calls until exec: we have threads
+            prctl(PR_SET_PDEATHSIG, SIGKILL);
+            setpgid(0, 0);
+            dup2(out[1], 1);                        // clears close-on-exec
+            fcntl(1, F_SETFL, 0);
+            close_range(3, ~0u, 0);                 // not our clients' sockets
+            if (nice(10) == -1) {}
+            execvp(argv[0], const_cast<char**>(argv));
+            if (write(1, cannot.data(), cannot.size())) {}
+            _exit(127);
+        }
+        close(out[1]);
+        if (pid < 0) {
+            close(out[0]);
+            return tell("warning", "EXPORT FAILED: " + id);
+        }
+        setpgid(pid, pid);
+        job = {pid, out[0], 0, id, export_tmp(from, to), "", "", ""};
+    }
+    // Its words: "progress PERCENT", "exported NAME", "error WHY".
+    void read_export() {
+        char b[512];
+        for (ssize_t n; (n = read(job.fd, b, sizeof b)) > 0;) job.said.append(b, size_t(n));
+        for (size_t end; (end = job.said.find('\n')) != std::string::npos; job.said.erase(0, end + 1)) {
+            const std::string line = job.said.substr(0, end);
+            if (line.rfind("progress ", 0) == 0) job.percent = std::atoi(line.c_str() + 9);
+            else if (line.rfind("exported ", 0) == 0) job.name = line.substr(9);
+            else if (line.rfind("error ", 0) == 0) job.error = line.substr(6);
+        }
+    }
+    void watch_export() {
+        if (job.pid < 0) return;
+        read_export();
+        int status = 0;
+        if (waitpid(job.pid, &status, WNOHANG) != job.pid) return;
+        read_export();
+        if (WIFEXITED(status) && !WEXITSTATUS(status)) tell("advisory", "EXPORTED " + job.name);
+        else {
+            fprintf(stderr, "wcamd: export of %s: %s\n", job.id.c_str(), job.error.empty() ? "died" : job.error.c_str());
+            tell("warning", "EXPORT FAILED: " + (job.error.empty() ? job.id : job.error));
+            remove_unfinished();
+        }
+        close(job.fd);
+        job = Export();
+    }
+    void stop_export() {
+        if (job.pid < 0) return;
+        kill(-job.pid, SIGKILL);
+        waitpid(job.pid, nullptr, 0);
+        remove_unfinished();
+        close(job.fd);
+        job = Export();
+    }
+    void remove_unfinished() {
+        std::error_code gone;                       // so may the drive be
+        std::filesystem::remove_all(job.tmp, gone);
     }
     void play_on(double now) {
         if (!player) return;
@@ -520,7 +640,9 @@ private:
               kv("lost", now < lost_until ? "1" : "0"),
               kv("bad", std::to_string(engine ? engine->status().bad.size() : 0)),
               kv("error", engine_error),
-              kv("phrases", phrases.error)};
+              kv("phrases", phrases.error),
+              kv("link", link_fault),
+              kv("export", job.pid < 0 ? "" : job.id + ":" + std::to_string(job.percent))};
         // The battery comes from the microcontroller over UART (power.md 5); that link is to be written.
         if (sim_batt >= 0) m.words.push_back(kv("batt", std::to_string(sim_batt)));
         return m;
@@ -537,6 +659,8 @@ private:
         if (!settings.count(k) || settings[k] == v) return;
         const std::string old = settings[k];
         settings[k] = v;
+        if (clip && (k == "band_lo" || k == "band_hi" || k == "focus" || k == "range" || k == "floor"))
+            clip->line("set " + fmt_time(now_s() - clip->start()) + " " + k + " " + v);
         try {
             if (engine && (k == "band_lo" || k == "band_hi" || k == "focus" || k == "check")) {
                 // while one end of the band moves past the other, wait for the second message
@@ -789,13 +913,17 @@ private:
             } else if (v == "play") play(c, m.str(1), m.num(2), m.str(3) == "1");
             else if (v == "delete" && !(clip && m.str(1) == clip_id)) {
                 if (m.str(1) == play_id) stop_play();
+                if (m.str(1) == job.id) stop_export();
                 store.erase(m.str(1));
+            } else if (v == "export_stop") {
+                if (job.pid > 0) tell("advisory", "EXPORT STOPPED");
+                stop_export();
             }
             else if (v == "export" && store.has(m.str(1))) {
                 if (opt.export_dir.empty()) tell("caution", "NO DRIVE TO EXPORT TO");
+                else if (read_pairs(store.path(m.str(1)) + "/meta")["kind"] == "clip") start_export(m.str(1));
                 else {
-                    store.export_to(m.str(1), opt.export_dir);
-                    tell("advisory", "EXPORTED " + m.str(1));
+                    tell("advisory", "EXPORTED " + store.export_to(m.str(1), opt.export_dir));
                 }
             } else if (v == "get" && store.has(m.str(1))) {      // a whole file, for downloads
                 const std::string name = m.str(2);
@@ -834,6 +962,8 @@ Options parse(int argc, char** argv) {
         if (a == "--socket") o.socket = value();
         else if (a == "--data") o.data = value();
         else if (a == "--export") o.export_dir = value();
+        else if (a == "--exporter") o.exporter = value();
+        else if (a == "--link") o.link = value();
         else if (a == "--file") o.engine.file = value();
         else if (a == "--port") o.engine.port = std::stoi(value());
         else if (a == "--fpga") o.engine.fpga = value();

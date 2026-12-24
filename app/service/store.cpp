@@ -7,20 +7,13 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <random>
 #include <sstream>
 #include <stdexcept>
 #include "proto.h"
 
 namespace fs = std::filesystem;
 
-static void sync_path(const std::string& path) {
-    const int fd = open(path.c_str(), O_RDONLY);
-    if (fd < 0 || fsync(fd) != 0) {
-        if (fd >= 0) close(fd);
-        throw std::runtime_error("cannot sync " + path);
-    }
-    close(fd);
-}
 static void write_synced(const std::string& path, const std::string& data) {
     const int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
     bool ok = fd >= 0;
@@ -75,6 +68,15 @@ static bool utf8(const std::string& s) {
     return true;
 }
 
+void sync_path(const std::string& path) {
+    const int fd = open(path.c_str(), O_RDONLY);
+    if (fd < 0 || fsync(fd) != 0) {
+        if (fd >= 0) close(fd);
+        throw std::runtime_error("cannot sync " + path);
+    }
+    close(fd);
+}
+
 Phrases read_phrases(const std::string& path) {
     struct stat st;
     if (stat(path.c_str(), &st)) return errno == ENOENT ? Phrases{} : Phrases{{}, "cannot be read"};
@@ -124,11 +126,18 @@ std::string Store::take_id() {
     write_file(dir + "/next", std::to_string(next));    // a deleted number must not come back: exports
     return b;
 }
+static std::string with_uid(Pairs meta) {
+    std::random_device random;
+    char b[24];
+    std::snprintf(b, sizeof b, "%08x%08x", unsigned(random()), unsigned(random()));
+    meta["uid"] = b;
+    return lines(meta);
+}
 std::string Store::picture(const Pairs& meta, const Pairs& files) {
     const std::string id = take_id(), tmp = path(id) + ".tmp";
     fs::create_directory(tmp);
     for (const auto& [name, data] : files) write_synced(tmp + "/" + name, data);
-    write_synced(tmp + "/meta", lines(meta));
+    write_synced(tmp + "/meta", with_uid(meta));
     sync_path(tmp);
     fs::rename(tmp, path(id));
     sync_path(dir + "/captures");
@@ -137,7 +146,7 @@ std::string Store::picture(const Pairs& meta, const Pairs& files) {
 std::string Store::new_clip(const Pairs& meta) {
     const std::string id = take_id();
     fs::create_directory(path(id));
-    write_pairs(path(id) + "/meta", meta);
+    write_file(path(id) + "/meta", with_uid(meta));
     sync_path(dir + "/captures");
     return id;
 }
@@ -154,15 +163,40 @@ void Store::erase(const std::string& id) {
     fs::remove_all(path(id));
     sync_path(dir + "/captures");
 }
-void Store::export_to(const std::string& id, const std::string& to) const {
-    const std::string out = to + "/" + id, tmp = out + ".tmp";
+// NAME of a capture: no colons, which FAT and exFAT do not take.
+static std::string export_name(const std::string& capture) {
+    Pairs meta = read_pairs(capture + "/meta");
+    std::string name;
+    for (char c : meta["when"])                     // "2026-12-24 06:16:06"
+        if (std::isdigit(static_cast<unsigned char>(c)) || c == '-') name += c;
+        else if (c == ' ') name += '_';
+    return name + "_" + fs::path(capture).filename().string();
+}
+std::string export_tmp(const std::string& capture, const std::string& to) {
+    return to + "/" + export_name(capture) + "." + read_pairs(capture + "/meta")["uid"] + ".tmp";
+}
+std::string export_place(const std::string& capture, const std::string& tmp, const std::string& to) {
+    const std::string uid = read_pairs(capture + "/meta")["uid"], base = export_name(capture);
+    sync_path(tmp);
+    std::string name = base;
+    for (int n = 2; fs::exists(fs::symlink_status(to + "/" + name)); n++) {
+        // this capture, exported before: the new one takes its place
+        if (!uid.empty() && read_pairs(to + "/" + name + "/meta")["uid"] == uid) {
+            fs::remove_all(to + "/" + name);
+            break;
+        }
+        name = base + "_" + std::to_string(n);
+    }
+    fs::rename(tmp, to + "/" + name);
+    sync_path(to);
+    return name;
+}
+std::string Store::export_to(const std::string& id, const std::string& to) const {
+    const std::string tmp = export_tmp(path(id), to);
     fs::remove_all(tmp);
     fs::copy(path(id), tmp, fs::copy_options::recursive);
     for (const auto& e : fs::directory_iterator(tmp)) sync_path(e.path().string());
-    sync_path(tmp);
-    fs::remove_all(out);
-    fs::rename(tmp, out);
-    sync_path(to);
+    return export_place(path(id), tmp, to);
 }
 double Store::free_mb() const {
     struct statvfs s;

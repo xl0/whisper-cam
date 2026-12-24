@@ -626,6 +626,65 @@ static void clips() {
     CHECK(CLIP_BAR.y + CLIP_BAR.h <= row_rect(Page::gallery, 0).y);
 }
 
+// The sources of the moment played, and a clip on its way to the drive.
+static void clip_sources_and_export() {
+    Rig r;
+    r.go(Page::gallery);
+    r.send({"items"});
+    r.send({"item", "0001", "picture", "12:00", ""});
+    r.send({"item", "0002", "clip", "12:01", ""});
+    r.send({"itemsend"});
+    r.send({"playing", "0002", "0", "20", "0"});
+    CHECK(r.u.screen(r.t).markers.empty());                         // a clip of before they were logged
+    r.send({"previewsources", "0002", "2", "1,-0.3,0.1,-40,1,0,-1", "2,0.25,-0.1,-30,0,0,-1"});
+    Screen s = r.u.screen(r.t);
+    CHECK(s.markers.size() == 2 && s.markers[0].text == "-40 dB  ~1 m" && !s.markers[0].selected && s.markers[1].selected);
+    float x, y;
+    project(-0.3f, 0.1f, x, y);
+    CHECK(std::abs(s.markers[0].x - x) < 0.01f && std::abs(s.markers[0].y - y) < 0.01f);
+    r.send({"previewsources", "0002", "0"});                        // nothing heard at that moment
+    CHECK(r.u.screen(r.t).markers.empty());
+    r.send({"previewsources", "0002", "0", "1,-0.3,0.1,-40,1,0,-1"});
+    r.tap(TU);                                                      // to the picture: its report shows them
+    CHECK(r.u.screen(r.t).markers.empty());
+    r.tap(TD);
+
+    CHECK(r.u.screen(r.t).soft[R1].text == "EXPORT");
+    r.tap(R1);
+    CHECK(r.last("export") == "export 0002");
+    r.send({"state", "batt=55", "camera=1", "disk=50000", "export=0002:40"});
+    s = r.u.screen(r.t);
+    CHECK(s.soft[R1].text == "STOP EXPORT");
+    CHECK(s.status[s.status.size() - 2].text == "EXPORT 40 %" && s.status.back().text == "BATT 55 %");
+    r.tap(R1);
+    CHECK(r.last("export_stop") == "export_stop" && r.count("export") == 1);
+    r.tap(TU);                                                      // another capture: its own export
+    CHECK(r.u.screen(r.t).soft[R1].text == "EXPORT");
+    r.tap(B3);
+    bool told = false;
+    for (const auto& k : r.u.screen(r.t).status) told |= k.text == "EXPORT 40 %";
+    CHECK(told);                                                    // seen from the live page too
+    for (const auto& k : r.u.screen(r.t + 3).status) CHECK(k.text.rfind("EXPORT", 0) != 0);    // hung: not vouched for
+}
+
+// Why there is no sound, as far as the service's network port can tell.
+static void link_reasons() {
+    Rig r;
+    auto says = [&](const std::string& link, const std::string& nomap = "1") {
+        r.send({"state", "camera=1", "disk=50000", "batt=55", "nomap=" + nomap, "link=" + link});
+        const Screen s = r.u.screen(r.t);
+        return s.alerts.empty() ? std::string() : s.alerts.at(0).text + (s.alerts[0].level == Level::warning ? "" : " ?");
+    };
+    CHECK(says("") == "NO SOUND DATA");
+    CHECK(says("missing") == "NO SOUND: NO ARRAY PORT FOUND");
+    CHECK(says("off") == "NO SOUND: ARRAY PORT IS OFF");
+    CHECK(says("down") == "NO SOUND: NO LINK TO ARRAY, CHECK CABLE");
+    CHECK(says("slow:100") == "NO SOUND: ARRAY LINK ONLY 100 MBIT/S");
+    CHECK(says("slow:10") == "NO SOUND: ARRAY LINK ONLY 10 MBIT/S");
+    CHECK(says("silent") == "NO SOUND: LINK OK, NO DATA FROM ARRAY");
+    CHECK(says("down", "0").empty());                               // sound comes: nothing to explain
+}
+
 static void phrases_and_battery() {
     Rig r;
     r.send({"saved", "0002"});
@@ -674,6 +733,8 @@ int main() {
     view();
     report();
     clips();
+    clip_sources_and_export();
+    link_reasons();
     phrases_and_battery();
     protocol();
     printf("%d checks, %d failed\n", checks, failed);

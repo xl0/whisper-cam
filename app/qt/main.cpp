@@ -5,17 +5,25 @@
 #include <QScreen>
 #include <cstdio>
 #include <memory>
+#include "video.h"
 #include "view.h"
 
 static const char* USAGE =
     "wcam-ui [--socket PATH] [--bezel]\n"
     "  --socket PATH   of wcamd (default $XDG_RUNTIME_DIR/wcamd.sock); waits for it if it is not there\n"
     "  --bezel         in a window, with the device's keys drawn round the screen, clickable (the wheel\n"
-    "                  turns the knobs); without: full screen, for the device\n";
+    "                  turns the knobs); without: full screen, for the device\n"
+    "wcam-ui --export-clip CLIP DIR\n"
+    "  no screen: the clip's files and clip.avi into DIR (wcamd runs this to export a clip)\n";
 
 int main(int argc, char** argv) {
     QString socket = qEnvironmentVariable("XDG_RUNTIME_DIR", "/tmp") + "/wcamd.sock";
     bool bezel = false;
+    if (argc == 4 && QString(argv[1]) == "--export-clip") {
+        qputenv("QT_QPA_PLATFORM", "offscreen");        // whatever the screen uses
+        QGuiApplication app(argc, argv);
+        return export_clip(argv[2], argv[3]);
+    }
     for (int i = 1; i < argc; i++) {
         const QString a = argv[i];
         if (a == "--socket" && i + 1 < argc) socket = QString::fromLocal8Bit(argv[++i]);

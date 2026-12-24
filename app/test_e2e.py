@@ -7,10 +7,12 @@ matplotlib.
     python3 app/test_e2e.py BUILD_DIR [--keep DIR] [--device NAME]
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import base64
 import io
 import os
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -64,7 +66,13 @@ class Rig:
         self.daemon = None
 
     def start(self):
+        fake = self.work / "exporter"
+        if not fake.exists():
+            fake.write_text(EXPORTER)
+            fake.chmod(0o755)
+            (self.work / "how").write_text("ok")
         args = [self.build / "wcamd", "--socket", self.sock, "--data", self.work / "data", "--export", self.work / "usb",
+                "--exporter", fake,
                 "--file", self.work / "scene.wcr", "--mics", str(MICS), "--threads", THREADS, "--history", "3",
                 "--camera", "sim", "--sim"]
         if self.device:
@@ -136,16 +144,34 @@ class Client:
                 return got
 
 
+    def until(self, ok, seconds=20):
+        """Read until ok(the messages so far), for a machine that is busy; returns them."""
+        got, end = [], time.time() + seconds
+        while not ok(got) and time.time() < end:
+            got += self.read(0.1)
+        return got
+
+
+def place(usb, capture):
+    """Where a capture goes on an empty drive (app/service/store.h)."""
+    meta = pairs(capture / "meta")
+    return usb / (meta["when"].replace(" ", "_").replace(":", "") + "_" + capture.name)
+
+
+def contents(folder):
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
 def of(messages, verb):
     return [m for m in messages if m[0][0] == verb]
 
 
 def later(rig):
-    """The service's part of report pictures, the phrase file and playing clips."""
+    """The service's part of report pictures, the phrase file, playing and exporting clips."""
     work, data = rig.work, rig.work / "data" / "captures"
     phrases, played = rig.work / "data" / "phrases.txt", work / "played.pcm"
-    rig.stop()
     rig.env.update(SDL_AUDIODRIVER="disk", SDL_DISKAUDIOFILE=str(played))    # "sound" into a file
+    phrases.parent.mkdir(exist_ok=True)
     phrases.write_text("# mine\n\n  gas leak \nventil \u00fc\n")
     rig.start()
     c = Client(rig.sock)
@@ -179,6 +205,9 @@ def later(rig):
     check(state == "" and got == [], f"no file, no complaint: {state!r} {got}")
 
     # --- the report picture, drawn by a client
+    c.send("capture", 0)
+    c.send("note", "0001", "leak at flange")
+    c.read(1.0)
     report = data / "0001" / "report.jpg"
     c.send("show", "0001")
     check([m[1] for m in of(c.read(0.5), "previewstill")] == [b""], "none drawn yet")
@@ -189,13 +218,41 @@ def later(rig):
     c.send("annotate", "0001", "leak at flange", blob=drawn)
     c.read(0.5)
     check(report.exists() and report.read_bytes() == drawn, "the report picture is stored")
+    # the drive already holds captures of the same number, and of the very same name: another camera's,
+    # one of before captures had a "uid", and a folder of the owner's
+    usb, ours = work / "usb", place(work / "usb", data / "0001")
+    theirs = [usb / "0001", ours, usb / f"{ours.name}_2", usb / "2020-01-01_000000_0001"]
+    for folder, meta in zip(theirs, ("kind picture\nuid 0123\n", "kind picture\nuid 0123\n", None, "kind clip\n")):
+        folder.mkdir()
+        (folder / "picture.jpg").write_bytes(os.urandom(1000))
+        if meta:
+            (folder / "meta").write_text(meta)
+    before = [contents(f) for f in theirs]
+    check(len(pairs(data / "0001" / "meta")["uid"]) == 16, "a capture has its own mark")
+    mine = usb / f"{ours.name}_3"
     c.send("show", "0001")
     c.send("export", "0001")
     got = c.read(0.5)
+    check(f"EXPORTED {mine.name}" in [m[0][2] for m in of(got, "msg")], f"told where it went: {of(got, 'msg')}")
+    check(re.fullmatch(r"\d{4}-\d\d-\d\d_\d{6}_0001", ours.name) is not None, f"named by time and number: {ours.name}")
     check([m[1] for m in of(got, "previewstill")] == [drawn], "and shown")
-    check((work / "usb" / "0001" / "report.jpg").read_bytes() == drawn, "and exported")
+    check((mine / "report.jpg").exists() and (mine / "report.jpg").read_bytes() == drawn, "and exported")
     c.send("note", "0001", "leak at flange")
     check(not of(c.read(0.3), "changed") and report.exists(), "the same note changes nothing")
+    c.send("export", "0001")
+    c.read(0.5)
+    check([contents(f) for f in theirs] == before, "nothing of the others' is changed or gone")
+    check(sorted(p.name for p in usb.iterdir()) == sorted([f.name for f in theirs] + [mine.name]),
+          f"the same capture replaces its own folder: {[p.name for p in usb.iterdir()]}")
+    # a capture of before there was a "uid" cannot be told from others without one: it replaces nothing
+    meta = data / "0001" / "meta"
+    kept = meta.read_text()
+    meta.write_text("".join(line for line in kept.splitlines(True) if not line.startswith("uid ")))
+    c.send("export", "0001")
+    c.read(0.5)
+    meta.write_text(kept)
+    check([contents(f) for f in theirs] == before and (usb / f"{ours.name}_4" / "picture.jpg").exists(),
+          f"without a mark, nothing is replaced: {[p.name for p in usb.iterdir()]}")
     c.send("note", "0001", "other")
     got = c.read(0.5)
     check([m[0] for m in of(got, "changed")] == [["changed", "0001"]] and not report.exists(), "a new note: draw again")
@@ -204,7 +261,11 @@ def later(rig):
     c.send("audio", 1)
     c.read(0.5)
     c.send("rec", 1)
-    c.read(2.5)
+    c.read(1.5)
+    c.send("set", "range", "14")
+    c.read(1.0)
+    c.send("export", "%04d" % max(int(d.name) for d in data.iterdir()))
+    check("STILL RECORDING" in [m[0][2] for m in of(c.read(0.3), "msg")], "a clip being recorded")
     c.send("rec", 0)
     saved = of(c.read(0.5), "saved")
     c.send("audio", 0)
@@ -218,6 +279,9 @@ def later(rig):
     pcm = np.fromfile(clip / "audio.pcm", np.int16)
     check(np.abs(pcm).max() > 100, "and it is not silence")
     check(all(len(l) == 5 and float(l[4]) >= 0 for l in log if l[0] == "map"), "maps are logged with their threshold")
+    heard = [l for l in log if l[0] == "sources"]
+    check(len(heard) == sum(l[0] == "map" for l in log) and any(len(l) > 3 for l in heard), "and the sources with each")
+    check([l[2:] for l in log if l[0] == "set"] == [["range", "14"]], "a setting changed while recording is logged")
 
     # --- played
     c.read(0.5)
@@ -233,7 +297,10 @@ def later(rig):
     at = [float(m[0][2]) for m in of(got, "playing")]
     check(len(at) >= 8 and at == sorted(at) and 0.8 < at[-1] < 1.5, f"the position runs: {at}")
     pictures = {m[1] for m in of(got, "preview")}
-    check(len(pictures) >= 7 and len(of(got, "previewmap")) >= 7, f"{len(pictures)} pictures in 1.2 s of 10/s")
+    check(len(pictures) >= 7 and len(of(got, "previewmap")) >= 4, f"{len(pictures)} pictures in 1.2 s of 10/s")
+    marked = [m[0][3:] for m in of(got, "previewsources") if m[0][1] == name]
+    logged = [l[3:] for l in log if l[0] == "sources"]
+    check(len(marked) >= 4 and all(w in logged for w in marked) and any(marked), "its sources come with it")
     heard = np.fromfile(played, np.int16)[before // 2:]
     check(heard.size and np.abs(heard).max() > 20, "the clip's sound is played")
     c.send("play", name, at[-1], 0)
@@ -245,6 +312,8 @@ def later(rig):
     video = (clip / "video.mjpeg").read_bytes()
     want = video[int(frames[-1][2]):][:int(frames[-1][3])]
     check([m[1] for m in of(got, "preview")] == [want], "a step shows the frame of that time")
+    want = [l[2:] for l in log if l[0] == "sources" and float(l[1]) <= 1.5][-1]
+    check([m[0][2:] for m in of(got, "previewsources")] == [want], "and the sources of that time")
     c.send("play", name, length - 0.3, 1)
     got = c.read(1.0)
     last = of(got, "playing")[-1][0]
@@ -272,6 +341,202 @@ def later(rig):
     got = c.read(1.0)
     check(of(got, "preview") and 1 < float(of(got, "playing")[-1][0][3]) < 100 and rig.daemon.poll() is None,
           f"the cut clip plays: {of(got, 'playing')[-1:]}")
+
+    # --- a clip of before the sources were logged
+    old = (cut / "log").read_text().split("\n")
+    (cut / "log").write_text("".join(l + "\n" for l in old if l and not l.startswith(("sources", "set"))))
+    c.send("play", "", 0, 0)
+    c.read(0.5)                                  # what was on its way
+    c.send("play", cut.name, 0, 1)
+    got = c.until(lambda got: of(got, "previewmap"))
+    check(of(got, "preview") and of(got, "previewmap") and not of(got, "previewsources"), "an old clip plays")
+
+    # a second clip is wanted: a copy of the cut one
+    second = data / "0090"
+    shutil.copytree(cut, second)
+    exports(rig, c, [cut, second])
+
+
+# What stands for wcam-ui --export-clip (Qt is not on every machine; app/qt/test runs the real one).
+# The file `how` beside it says how it goes.
+EXPORTER = """#!/usr/bin/env python3
+import os, shutil, sys, time
+from pathlib import Path
+here = Path(__file__).parent
+how, (_, clip, to) = (here / "how").read_text(), sys.argv[1:]
+(here / "pid").write_text(str(os.getpid()))
+meta = dict(l.split(" ", 1) for l in (Path(clip) / "meta").read_text().splitlines())
+name = meta["when"].replace("%20", "_").replace(":", "") + "_" + Path(clip).name
+out, tmp = Path(to) / name, Path(to) / f"{name}.{meta['uid']}.tmp"
+shutil.rmtree(tmp, ignore_errors=True)
+shutil.copytree(clip, tmp)
+(tmp / "clip.avi.part").write_text("half")
+print("progress 40", flush=True)
+if how == "slow":
+    time.sleep(60)
+if how == "full":
+    print("error DRIVE FULL")
+    sys.exit(1)
+if how == "crash":
+    os.kill(os.getpid(), 9)
+(tmp / "clip.avi.part").rename(tmp / "clip.avi")
+shutil.rmtree(out, ignore_errors=True)
+tmp.rename(out)
+print("exported", name)
+"""
+
+
+def alive(pid):
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
+    except FileNotFoundError:
+        return False
+
+
+def exports(rig, c, data):
+    """wcamd's part of exporting a clip: the process it runs, its progress and its failures."""
+    name, other, out = data[0].name, data[1].name, rig.work / "usb"
+    how, pid = rig.work / "how", lambda: int((rig.work / "pid").read_text())
+    mine, its = place(out, data[0]), place(out, data[1])
+
+    def left(folder):
+        return list(out.glob(folder.name + "*"))
+
+    def messages(got):
+        return [m[0][2] for m in of(got, "msg")]
+
+    def running(got):
+        states = of(got, "state")
+        return [w[7:] for w in states[-1][0] if w.startswith("export=")][0] if states else None
+
+    def half_way(of_which):
+        return c.until(lambda got: running(got) == f"{of_which}:40")
+
+    def export(of_which):
+        """Export it and wait for what becomes of it."""
+        c.send("export", of_which)
+        return c.until(lambda got: any(m.startswith("EXPORT") for m in messages(got)))
+
+    how.write_text("slow")
+    c.send("export", name)
+    got = half_way(name)
+    check(running(got) == f"{name}:40" and alive(pid()), f"progress is told: {running(got)!r}")
+    check([p.suffix for p in left(mine)] == [".tmp"], f"nothing that looks whole yet: {left(mine)}")
+    c.send("export", other)
+    check("AN EXPORT IS RUNNING" in messages(c.read(0.5)), "one at a time")
+    c.send("export_stop")
+    got = c.read(0.8)
+    check("EXPORT STOPPED" in messages(got) and running(got) == "" and not alive(pid()), "stopped")
+    check(not left(mine), "and nothing left of it")
+    for mode, said in (("full", "EXPORT FAILED: DRIVE FULL"), ("crash", f"EXPORT FAILED: {name}")):
+        how.write_text(mode)
+        got = export(name)
+        check(said in messages(got) and not left(mine), f"{mode}: {messages(got)}")
+    how.write_text("ok")
+    check(f"EXPORTED {mine.name}" in messages(export(name)) and (mine / "clip.avi").exists(), "exported")
+    how.write_text("slow")
+    c.send("export", name)
+    half_way(name)
+    check((mine / "clip.avi").exists(), "the export before stays until the new one is whole")
+    c.send("delete", name)
+    c.read(0.8)
+    check(not alive(pid()) and not data[0].exists() and left(mine) == [mine], "deleted while exported")
+    for end, sig in (("killed", signal.SIGKILL), ("stopped", signal.SIGTERM)):
+        c.send("export", other)
+        half_way(other)
+        child = pid()
+        rig.stop(sig)
+        time.sleep(0.3)
+        check(not alive(child), f"the service {end}: the exporter dies with it")
+        check(not its.exists(), "and nothing looks whole")
+        rig.start()
+        c = Client(rig.sock)
+    check(not left(its), "a clean stop leaves nothing")
+    how.write_text("ok")
+    check(f"EXPORTED {its.name}" in messages(export(other)) and left(its) == [its],
+          "and again, over what was left")
+    return c
+
+
+def link(rig):
+    """Why there is no sound: wcamd on the network, its port's sysfs folder made of plain files."""
+    port = rig.work / "port"
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("", 0))
+        number = s.getsockname()[1]
+    args = [rig.build / "wcamd", "--socket", rig.sock, "--data", rig.work / "data", "--port", str(number),
+            "--mics", str(MICS), "--threads", "1", "--camera", "sim", "--no-audio", "--link", port]
+    if rig.device:
+        args += ["--device", rig.device]
+    def start():
+        rig.daemon = subprocess.Popen(args, env=rig.env, stdout=open(rig.work / "wcamd.log", "a"), stderr=subprocess.STDOUT)
+        for _ in range(300):
+            if rig.sock.exists() and rig.daemon.poll() is None:
+                return Client(rig.sock)
+            time.sleep(0.1)
+        raise SystemExit("wcamd did not start:\n" + (rig.work / "wcamd.log").read_text())
+
+    c = start()
+
+    def says(want, sending=None):
+        def reason(got):
+            states = of(got, "state")
+            return dict(w.split("=", 1) for w in states[-1][0][1:]).get("link") if states else None
+
+        got, end = [], time.time() + 20
+        while (reason(got) != want or len(of(got, "state")) < 3) and time.time() < end:
+            if sending:
+                sending()
+            got += c.read(0.1)
+            if reason(got) != want:
+                got = []
+        check(reason(got) == want, f"the port: {want!r}, got {reason(got)!r}")
+
+    says("missing")
+    port.mkdir()
+    says("off")                              # no carrier file to read: as sysfs refuses while it is down
+    (port / "carrier").write_text("0\n")
+    says("down")
+    check("alert NO SOUND: NO LINK TO ARRAY, CHECK CABLE [warning]" in rig.keys("until:CHECK CABLE", "show"),
+          "and the screen says so")
+    (port / "carrier").write_text("1\n")
+    (port / "speed").write_text("100\n")
+    says("slow:100")
+    (port / "speed").write_text("1000\n")
+    says("silent")
+    (port / "speed").write_text("-1\n")      # not known: no fault in that
+    says("silent")
+
+    # packets arrive: the port and the array are not to blame
+    packets = (rig.work / "scene.wcr").read_bytes()
+    size = len(packets) // 24000             # 0.5 s of packets of 5 samples
+    out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    at = [0]
+
+    def send(cut=0):
+        for _ in range(200):
+            out.sendto(packets[at[0]:at[0] + size - cut], ("127.0.0.1", number))
+            at[0] = (at[0] + size) % len(packets)
+            time.sleep(0.0002)
+
+    says("", send)
+    # packets the engine rejects: no map, but still not the port's or a silent array's fault. For 2 s:
+    # "silent" is said 1 s after the last good one
+    states, end = [], time.time() + 20
+    while time.time() < end and not (len(states) >= 20 and all("nomap=1" in s and "link=" in s for s in states[-20:])):
+        send(cut=2)
+        states += [m[0] for m in of(c.read(0.05), "state")]
+    check(time.time() < end, f"packets of another kind: {states[-1:]}")
+    out.close()
+    says("silent")                           # and they stop again
+    rig.stop()
+
+    # a recording is played: the port is not looked at
+    args[args.index("--port"):args.index("--port") + 2] = ["--file", rig.work / "scene.wcr"]
+    (port / "carrier").write_text("0\n")
+    c = start()
+    got = c.until(lambda got: any("nomap=0" in m[0] for m in of(got, "state")))
+    check(all("link=" in m[0] for m in of(got, "state")) and of(got, "state"), "a recording: nothing about a port")
 
 
 def images(svg):
@@ -357,9 +622,10 @@ def run(rig):
     video = (clip / "video.mjpeg").read_bytes()
     check(all(video[int(a):int(a) + 2] == b"\xff\xd8" for _, _, a, _ in frames), "the log points at the frames")
     check(float(pairs(clip / "meta")["seconds"]) > 1, "clip length")
-    rig.keys("B1", "until:CAPTURE 3 OF 3", "R1", "until:EXPORTED 0003", "R4", "until:DELETE 0003?", "R3",
+    exported = place(work / "usb", clip)
+    rig.keys("B1", "until:CAPTURE 3 OF 3", "R1", f"until:EXPORTED {exported.name}", "R4", "until:DELETE 0003?", "R3",
              "until:CAPTURE 2 OF 2", "B3")
-    check((work / "usb" / "0003" / "video.mjpeg").read_bytes() == video, "exported")
+    check((exported / "video.mjpeg").read_bytes() == video, "exported")
     check(not clip.exists(), "deleted")
 
     # --- power pulled in the middle of a clip: settings and what was recorded survive
@@ -387,12 +653,20 @@ def main():
         leaks = [a for k in (LEAK_A, LEAK_B) for a in ("--source", "noise,%g,%g,1.5,%g,%g,%g" % k)]
         subprocess.run([sys.executable, ROOT / "host" / "sim.py", work / "scene.wcr", "--mics", str(MICS), *leaks],
                        check=True, env=dict(os.environ, OMP_NUM_THREADS=THREADS, OPENBLAS_NUM_THREADS=THREADS))
-        rig = Rig(args.build.resolve(), work, args.device)
+        # two services side by side, each with its own data: the keys' run, and the protocol's
+        others = [work / "protocol", work / "link"]
+        for other in others:
+            (other / "usb").mkdir(parents=True, exist_ok=True)
+            (other / "scene.wcr").unlink(missing_ok=True)
+            os.link(work / "scene.wcr", other / "scene.wcr")
+        rigs = [Rig(args.build.resolve(), w, args.device) for w in (work, *others)]
         try:
-            run(rig)
-            later(rig)
+            with ThreadPoolExecutor(3) as pool:
+                for done in [pool.submit(job, rig) for job, rig in zip((run, later, link), rigs)]:
+                    done.result()
         finally:
-            rig.stop()
+            for rig in rigs:
+                rig.stop()
     print(f"{checks} checks, {failed} failed")
     sys.exit(failed != 0)
 

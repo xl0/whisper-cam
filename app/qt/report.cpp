@@ -9,11 +9,7 @@
 
 using namespace ui;
 
-namespace {
-
-constexpr int NARROWEST = 1280;          // px; a larger camera picture keeps its size
-
-QImage camera(const std::string& jpeg) {
+QImage decode_jpeg(const std::string& jpeg) {
     tjhandle tj = tjInitDecompress();
     auto* data = reinterpret_cast<const unsigned char*>(jpeg.data());
     QImage image;
@@ -28,18 +24,22 @@ QImage camera(const std::string& jpeg) {
     return image;
 }
 
-std::string compress(const QImage& image) {
+std::string encode_jpeg(const QImage& image, int quality) {
     tjhandle tj = tjInitCompress();
     unsigned char* out = nullptr;
     unsigned long n = 0;
     std::string jpeg;
     if (!tjCompress2(tj, image.constBits(), image.width(), int(image.bytesPerLine()), image.height(), TJPF_BGRX,
-                     &out, &n, TJSAMP_420, 92, 0))
+                     &out, &n, TJSAMP_420, quality, 0))
         jpeg.assign(reinterpret_cast<char*>(out), n);
     tjFree(out);
     tjDestroy(tj);
     return jpeg;
 }
+
+namespace {
+
+constexpr int NARROWEST = 1280;          // px; a larger camera picture keeps its size
 
 QFont font(double px, bool bold) {
     QFont f("DejaVu Sans");
@@ -63,9 +63,8 @@ void boxed(QPainter& p, const QString& text, double x, double y, bool leftwards,
 
 }
 
-std::string draw_report(const Still& s) {
-    const QImage picture = camera(s.picture);
-    const int w = std::max(picture.width(), NARROWEST) & ~1;
+QImage draw_still(const Still& s, const QImage& picture, int width) {
+    const int w = width & ~1;
     const double k = double(w) / PICTURE.w;                   // screen pixels to ours
     const int h = int(std::lround(PICTURE.h * k)) & ~1;       // the screen stretches the camera so
     const double unit = double(w) / NARROWEST;
@@ -130,5 +129,10 @@ std::string draw_report(const Still& s) {
         y += heights[i];
     }
     p.end();
-    return compress(image);
+    return image;
+}
+
+std::string draw_report(const Still& s) {
+    const QImage picture = decode_jpeg(s.picture);
+    return encode_jpeg(draw_still(s, picture, std::max(picture.width(), NARROWEST)), 92);
 }

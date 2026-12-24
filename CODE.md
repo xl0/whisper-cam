@@ -30,7 +30,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   out, no Qt. `service/`: `wcamd` owns engine, camera and files, talks over a Unix socket (protocol:
   `app/README.md`). `qt/`: `wcam-ui`, a thin QML view over `ui-core`; `qt/try.sh --bezel` shows it on
   a PC with the device's keys drawn round it, `qt/test` tests it headless. The screen, not the
-  service, draws a capture's report picture (it has the fonts) and hands it over to be stored.
+  service, draws a capture's report picture (it has the fonts) and hands it over to be stored; the
+  service runs `wcam-ui` without a screen to turn an exported clip into a video, for the same reason.
   `cli/`: drives the service by key names and draws the screen as SVG.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
 - `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.

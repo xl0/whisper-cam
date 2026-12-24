@@ -145,6 +145,8 @@ struct Model {
     std::string clip;                // the clip the service has open for playing
     double clip_pos = 0, clip_len = 0;
     bool clip_run = false;
+    std::vector<Source> clip_sources;    // of the moment played; the selected id first in the message
+    int clip_selected = 0;
     std::vector<std::string> phrases;    // of the owner's file; empty: the built-in ones
     std::vector<Item> items;
 };
@@ -158,6 +160,9 @@ struct Still {
     Model model;                     // the captured map and settings
     std::vector<std::string> lines;
 };
+// The same from a capture's meta (its "sources" and "selected" among it) and map file: the lines are
+// the time it was made and its name, the settings, and the note if there is one.
+Still make_still(const std::string& id, std::map<std::string, std::string> meta, const std::string& map);
 
 class Ui {
 public:
@@ -231,6 +236,7 @@ private:
     void note_add();
     void pick_frame();
     void want_still(const std::string& id);
+    bool exporting() const;
     void fetch_still();
     const Item* current_item() const;
     void play(double pos, bool run);

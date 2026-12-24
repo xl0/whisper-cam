@@ -69,6 +69,7 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
   shape, with map (`map_image`), rings, numbers and levels, and lines of time, settings and note
   under it. The service has no font, so without a screen running there is none until the gallery
   shows that capture.
+- **Exported clip** (`video.cpp`, no screen: `wcam-ui --export-clip CLIP DIR`): see "Export".
 - **Font**: DejaVu Sans (Bitstream Vera licence with DejaVu's public-domain changes; free to ship).
 - **Licences**: Qt Quick, Multimedia, Network under LGPLv3, linked dynamically. Multimedia needs its
   FFmpeg backend for video, and Debian's FFmpeg is built as **GPL**: before shipping an image,
@@ -79,9 +80,9 @@ The key board's own codes (F13.., `ui::key_code`) work too. On the device: `wcam
 | What | How |
 |---|---|
 | Controls: pages reachable and left, no live key without a label, trigger, long press, repeat, two keys, alerts | `/tmp/wcam-app/ui_test` |
-| End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked. The protocol itself: phrase files, report pictures, playing and cut clips (sound goes to a file) | `python3 app/test_e2e.py /tmp/wcam-app` (about 1 min, Vulkan; `--keep DIR` to look at the files and screenshots) |
+| End to end: two leaks, keys to select, narrow, freeze, capture, note, review, clip, export, delete, killed service; files and picture checked. The protocol itself: phrase files, report pictures, playing, cut and old clips (sound goes to a file), the export's progress, stop and failures (with a stand-in exporter) | `python3 app/test_e2e.py /tmp/wcam-app` (about 1 min, Vulkan; `--keep DIR` to look at the files and screenshots) |
 | Both | `ctest --test-dir /tmp/wcam-app` |
-| Screen, headless, against a fake service: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU. Beside it: the report picture's pixels, playing a clip, the phrase file | `app/qt/test` (builds in the Qt tree; about 40 s); screenshots in `.local/qt/build/ui-test/` |
+| Screen, headless, against a fake service: real key and mouse events; every word on screen where `ui-core` says, whole and apart; map and colours at the right pixels; lost, hung and restarted service; no camera, no map; latency, CPU. Beside it: the report picture's pixels, playing a clip, the phrase file, the real exporter (full drive, no drive, killed) with its video read by ffprobe, ffmpeg and GStreamer (needed on the PC, with numpy) | `app/qt/test` (builds in the Qt tree; about 40 s); screenshots in `.local/qt/build/ui-test/` |
 | Screen against a real `wcamd` on two leaks | `app/qt/test /tmp/wcam-app` |
 | ... memory over minutes of streaming, key presses and reconnects | `app/qt/test --soak 300` |
 
@@ -93,6 +94,7 @@ ui-core/   ui.h ui.cpp   keys, pages, state -> Screen and messages; no window li
            test.cpp
 qt/        view.cpp      socket, events, clock, decoding thread, map and spectrum items
            report.cpp    the report picture
+           video.cpp     the exported clip: AVI written here
            *.qml         Panel (the screen), Bezel, Scene;  main.cpp;  test.cpp, test, try.sh
 service/   wcamd.cpp     the loop: clients, engine, maps, source ids, sound, captures, clips, health
            camera.*      V4L2 MJPEG, or a drawn scene
@@ -130,6 +132,7 @@ Client to service:
 | `play ID POS 0/1` | a clip at `POS` seconds, standing or running; `ID` empty: stop. One at a time |
 | `annotate ID NOTE +N` | keep this JPEG as `report.jpg`; refused if the capture's note is no longer `NOTE` |
 | `note ID TEXT`, `delete ID`, `export ID` | |
+| `export_stop` | the clip export that runs |
 | `get ID NAME` | a whole file: `meta`, `picture.jpg`, `report.jpg`, `map.bin`, `raw.wcr`, `video.mjpeg`, `maps.bin`, `audio.pcm`, `log` |
 | `sim batt N`, `sim camera 0/1`, `quit` | only with `--sim` |
 
@@ -138,7 +141,7 @@ Service to client:
 | Message | |
 |---|---|
 | `hello 1`, then every `set`, `state`, `sources`, `phrases` | on connecting |
-| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used)` |
+| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link` |
 | `phrases PHRASE...` | when the file changes; none: the built-in list |
 | `sources ID,UX,UY,DB,FOCUS,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up |
 | `map NUMBER HOST_TIME FROZEN NX NY SPAN_X SPAN_Y THRESHOLD +N` | level map, then sharpened, NX*NY floats each |
@@ -146,6 +149,7 @@ Service to client:
 | `frame T +N` | camera JPEG; while frozen, the frozen one only |
 | `saved ID`, `msg LEVEL TEXT` | |
 | `items`, `item ID KIND WHEN NOTE`..., `itemsend` | |
+| `previewsources ID SELECTED SOURCE...` | with a playing clip: the sources of that moment, as in `sources` |
 | `preview ID +N`, `previewmap ID NX NY SPAN_X SPAN_Y THRESHOLD +N`, `file ID NAME +N` | |
 | `previewstill ID +N` | with `show` of a picture: its report picture; empty: none yet |
 | `changed ID` | a picture's note changed: its report picture is gone |
@@ -163,9 +167,35 @@ WebSocket. The socket has no authentication: the web server must do that.
   the press; `../host/README.md` "Formats"). The directory appears whole or not at all. Then
   `report.jpg`, once a screen has drawn it.
 - clip: `meta`, `video.mjpeg` (JPEGs back to back), `maps.bin`, `log` (`frame T OFFSET SIZE`,
-  `map T OFFSET SIZE THRESHOLD`, `audio T OFFSET SIZE`, `key T`; T from the start), and `audio.pcm`
+  `map T OFFSET SIZE THRESHOLD`, `sources T SELECTED SOURCE...` with each map, `audio T OFFSET SIZE`,
+  `set T KEY VALUE` for band, focus, range and floor changed meanwhile, `key T`; T from the start),
+  and `audio.pcm`
   (16 bit, 48 kHz, mono) of what was listened to while it recorded, whatever the volume; no
   listening, no file. Appended, synced every second: a cut clip is good to the last second.
+
+**No sound, why** (`wcamd --link /sys/class/net/IF`, the array's network port): while no map comes,
+`link` in `state` says what the port knows, and the screen's NO SOUND says it: `missing` (no such
+folder), `off` (port down: `carrier` cannot be read), `down` (no link: cable, board), `slow:MBIT`
+(100 or less: the array sends nothing below a gigabit), `silent` (link fine, no packets for 1 s).
+Empty: packets come, or nothing can be said. Without `--link`, or with `--file`, never set. Linux
+only reads of `carrier` and `speed`: any folder of plain files will do for a test.
+
+**Export** (`wcamd --export DIR`): `DIR/NAME/` gets the capture's files as they are, `NAME` the time
+it was made and its number, as `2026-12-24_061606_0001`; the screen says `EXPORTED NAME`. The same
+capture exported again replaces its folder. Another camera's, or one that a wrong clock gave the same
+name, stays (they differ in `uid` in `meta`) and the new one is `NAME_2`, `NAME_3`... A clip also
+`clip.avi`, an ordinary video for reports: MJPEG 1280 x 800 (a line more with a note) at 10 frames a
+second, as often as maps come, each with map, rings, numbers, levels and the time; 16 bit PCM sound
+if the clip has any. 5 minutes: about 400 MB of video, beside up to 2.5 GB of raw files; 100 s and
+75 s of CPU on a loaded laptop (not measured on the device). FFmpeg, GStreamer and mpv read it;
+Windows and VLC should (not tried); phones and browsers mostly do not.
+- A picture is copied by `wcamd`. A clip takes minutes: `wcamd` runs `--exporter CMD --export-clip
+  CLIP DIR` (default `wcam-ui`; on a PC with Qt in its tree, `qt/export-in-tree.sh`) at low priority,
+  one at a time. The status bar shows the percentage, EXPORT turns into STOP EXPORT on that clip.
+- It works in `DIR/NAME.UID.tmp` and renames when all is on the drive: stopped, failed (drive full or
+  pulled: a warning says which) or cut short by the service's end, nothing looks whole, and an
+  export from before stays. A killed or stopped service leaves the `.tmp`; the next export of that
+  clip clears it.
 
 **Phrases**: `phrases.txt` in the data directory (`wcamd --data`), UTF-8, one a line; empty lines
 and lines starting with `#` are skipped. At most 32 phrases of 40 characters, the file 4096 bytes.
@@ -179,7 +209,7 @@ an error is started again every 2 s.
 
 - The screen on the device: EGLFS, its GPU, the touch panel. Its brightness setting (nothing acts on
   it).
-- Clips: no source markers or levels on playback (not logged); the exported clip needs this software.
+- Clips recorded before sources were logged have no rings, on playback and exported.
 - Battery and temperature: the UART link to the microcontroller, and `halt` from it (`../docs/power.md`
   5). Key backlight level (`../docs/controls-board.md` 4).
 - Web server. Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).

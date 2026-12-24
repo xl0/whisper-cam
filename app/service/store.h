@@ -24,6 +24,15 @@ struct Phrases {
 };
 Phrases read_phrases(const std::string& path);
 
+void sync_path(const std::string& path);          // a file's data, or a directory's entries; throws
+
+// A capture on a drive is DIR/NAME/, NAME as "2026-12-24_061606_0001": when it was made, and its id.
+// Ids start anew on every camera and clocks can be wrong, so a folder of that name is replaced only
+// by the same capture (meta "uid"); anything else stays, and the new one is NAME_2, NAME_3...
+// The files are gathered in export_tmp(), then export_place() gives them their name, which it returns.
+std::string export_tmp(const std::string& capture, const std::string& to);
+std::string export_place(const std::string& capture, const std::string& tmp, const std::string& to);   // throws
+
 // DIR/settings, DIR/phrases.txt and DIR/captures/NNNN/: meta, and picture.jpg + map.bin (+ raw.wcr,
 // report.jpg) for a picture, video.mjpeg + maps.bin + log (+ audio.pcm) for a clip.
 class Store {
@@ -33,6 +42,7 @@ public:
     void settings(const Pairs& p) const { write_pairs(dir + "/settings", p); }
     std::string phrases_path() const { return dir + "/phrases.txt"; }
 
+    // Both add "uid" to the meta: what tells this capture from any other, of any camera.
     // A new picture appears complete or not at all. files: name -> content. Returns the id.
     std::string picture(const Pairs& meta, const Pairs& files);
     std::string new_clip(const Pairs& meta);                  // returns the id
@@ -40,7 +50,7 @@ public:
     std::string path(const std::string& id) const { return dir + "/captures/" + id; }
     std::vector<std::string> ids() const;                     // oldest first
     void erase(const std::string& id);
-    void export_to(const std::string& id, const std::string& to) const;
+    std::string export_to(const std::string& id, const std::string& to) const;   // returns NAME
     double free_mb() const;
 
 private:

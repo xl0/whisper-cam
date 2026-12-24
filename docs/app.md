@@ -41,9 +41,9 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 | Level readout | dB re full scale | "dB (rel.)" until a sensitivity constant exists |
 | Freeze, other band or focus on a frozen scene | `freeze`, `history` | done |
 | Picture with note | none | done: raw picture + map + note, and a picture with all of it drawn in (by the screen) |
-| Video, 5 min max | none | done: camera MJPEG + map log + listened sound; played in the gallery, without source markers |
+| Video, 5 min max | none | done: camera MJPEG + map and source log + listened sound; played in the gallery |
 | Raw audio with a capture (option), 1 s before the press | `record(seconds, before)`, `save` | done |
-| Gallery: view, play, delete, export to USB | none | done; an exported clip needs our software |
+| Gallery: view, play, delete, export to USB | none | done; a clip also leaves as an ordinary video (AVI, drawn in) |
 | Listen to a source, shifted to audible; its spectrum | `listen`, `audio`, `heard` | done; never heard on a sound card |
 | Settings | `configure` | done; brightness does nothing yet (DDC, untested) |
 | Battery, temperature, shutdown | none | not done: UART to the MCU (`power.md` 5), protocol to write |
@@ -54,8 +54,8 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 The engine reads a calibration CSV at start; air-jet self-calibration and absolute level come later.
 
 **Waits:** scenes (leak, discharge, valve), leak rate, steady/transient averaging, focus region, voice
-and photo tags, reports, search, PRPD, thermal, burned-in MP4 export (needed soon for reports:
-re-render offline, encode), Bluetooth audio, GPS, languages.
+and photo tags, reports, search, PRPD, thermal, H.264 MP4 export (for phones and browsers: the AVI
+of now plays on a PC), Bluetooth audio, GPS, languages.
 
 ## Controls
 
@@ -104,7 +104,7 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 | L3 | NOTE (on the last capture) | | NOTE | DONE |
 | L4 | REC | | | SPACE |
 | L5 | LISTEN | | | |
-| R1 | SCENE: full, leak, discharge, machine | | EXPORT | |
+| R1 | SCENE: full, leak, discharge, machine | | EXPORT / STOP EXPORT (a clip on its way) | |
 | R2 | FOCUS (takes KR) | | | |
 | R3 | MIN LEVEL (takes KR) | | ("delete?": YES, DELETE) | |
 | R4 | VOLUME (takes KR) | | DELETE | |
@@ -137,7 +137,7 @@ corners. Stick: up, down, left, right; SELECT: the second thumb key.
 
 | Level | Texts |
 |---|---|
-| Warning (red) | no service; engine stopped; no sound data; battery 5 %; storage full |
+| Warning (red) | no service; engine stopped; no sound (and why: no link, a slow link, no data from the array); battery 5 %; storage full |
 | Caution (amber) | battery 15 %; storage low; no camera; sound data lost; N microphones off; settings not saved; phrase file not used (and why); nothing to freeze or capture yet |
 | Advisory (cyan) | saved N; possible reflection; source out of view |
 
@@ -292,7 +292,8 @@ wcamd <-- the same, through a web server --> phone browser
   UI miss frames; how Turnip and this GPU preempt is not known. Test first; split the work if needed.
 - **Recordings** are made by the service: camera JPEGs as they come (about 4.5 MB/s, 1.3 GB for 5 min
   [E]) plus a log of maps and the listened sound. The annotated still is drawn by the UI, which has the
-  fonts, and stored by the service: one drawing for gallery, export and, later, the phone.
+  fonts, and stored by the service: one drawing for gallery, export and, later, the phone. A clip's
+  video is drawn the same way, on export, by a process of its own that the service runs.
 
 **Phone page.** The service serves it on the camera's own hotspot (Wi-Fi driver out of tree today
 [S:host]).

@@ -93,7 +93,7 @@ Rectangle {
                 T { id: number; anchors.centerIn: parent; text: parent.parent.m.id; color: ink; font { pixelSize: 19; bold: true } }
             }
             Shade {
-                visible: parent.m.selected === true
+                visible: parent.m.selected === true || root.s.page === "GALLERY" || root.s.page === "DELETE?"
                 x: parent.leftwards ? -r - 10 - width : r + 10
                 y: -height / 2
                 width: tag.implicitWidth + 16

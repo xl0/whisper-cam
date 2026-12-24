@@ -412,6 +412,7 @@ void Ui::show_item() {
     m.still.clear();
     m.clip.clear();
     m.clip_len = 0;
+    m.clip_sources.clear();
     if (item < int(m.items.size())) send({"show", m.items[item].id});
 }
 void Ui::note_add() {
@@ -419,6 +420,10 @@ void Ui::note_add() {
         entry += LETTERS[wheel];
     else
         entry += (entry.empty() || entry.back() == ' ' ? "" : " ") + phrases()[wheel % phrases().size()];
+}
+bool Ui::exporting() const {          // the capture at hand is on its way to the drive
+    const auto it = m.state.find("export");
+    return current_item() && it != m.state.end() && it->second.rfind(current_item()->id + ":", 0) == 0;
 }
 const std::vector<std::string>& Ui::phrases() const {
     static const std::vector<std::string> built_in(std::begin(PHRASES), std::end(PHRASES));
@@ -573,7 +578,8 @@ void Ui::act(Act a, double pressed) {
         break;
     case Act::keep: go(Page::gallery); break;
     case Act::export_item:
-        if (item < int(m.items.size())) send({"export", m.items[item].id});
+        if (exporting()) send({"export_stop"});
+        else if (current_item()) send({"export", current_item()->id});
         break;
     case Act::spell: spelling = !spelling; wheel = 0; break;
     case Act::erase:                                        // a whole UTF-8 character
@@ -678,6 +684,14 @@ void Ui::message(const Msg& msg, double t) {
         m.clip = msg.str(1);
         m.clip_pos = msg.num(2), m.clip_len = msg.num(3);
         m.clip_run = msg.str(4) == "1";
+    } else if (v == "previewsources") {
+        if (msg.str(1) != m.clip && !m.clip.empty()) return;
+        m.clip_selected = int(msg.num(2));
+        m.clip_sources.clear();
+        for (size_t i = 3; i < msg.words.size(); i++) {
+            Source s{};
+            if (parse_source(msg.words[i], s)) m.clip_sources.push_back(s);
+        }
     } else if (v == "phrases") {
         m.phrases.assign(msg.words.begin() + 1, msg.words.end());
     } else if (v == "previewmap") {                 // id nx ny span_x span_y threshold
@@ -746,25 +760,14 @@ void Ui::fetch_still() {
     for (const char* name : {"meta", "picture.jpg", "map.bin"}) send({"get", still_id, name});
 }
 
-bool Ui::take_still(Still& out) {
-    if (still_files.size() < 3) return false;
-    std::map<std::string, std::string> meta;
-    std::string text = still_files["meta"];
-    for (Msg line; decode(text, line);)
-        if (line.words.size() == 2) meta[line.words[0]] = line.words[1];
-    if (meta["kind"] != "picture") {
-        still_id.clear(), still_files.clear();
-        fetch_still();
-        return false;
-    }
-    out = Still();
-    out.id = still_id;
+Still make_still(const std::string& id, std::map<std::string, std::string> meta, const std::string& map) {
+    Still out;
+    out.id = id;
     out.note = meta["note"];
-    out.picture = std::move(still_files["picture.jpg"]);
     for (const char* k : {"map", "range", "floor", "band_lo", "band_hi", "focus"})
         if (meta.count(k)) out.model.settings[k] = meta[k];
     Msg grid_words{"", meta["nx"], meta["ny"], meta["span_x"], meta["span_y"], meta["threshold"]};
-    grid_words.blob = still_files["map.bin"];
+    grid_words.blob = map;
     out.model.map = grid(grid_words, 1);
     Screen& s = out.screen;
     s.page = Page::live;
@@ -785,8 +788,24 @@ bool Ui::take_still(Still& out) {
     std::string how = band_text(std::strtod(setting("band_lo").c_str(), nullptr), std::strtod(setting("band_hi").c_str(), nullptr)) +
                       "   FOCUS " + value_text("focus", setting("focus")) + "   RANGE " + setting("range") + " dB";
     if (setting("floor") != "off") how += "   MIN " + setting("floor") + " dB";
-    out.lines = {meta["when"] + "   capture " + out.id, how + "   levels dB (rel.)"};
+    out.lines = {meta["when"] + "   capture " + id, how + "   levels dB (rel.)"};
     if (!out.note.empty()) out.lines.push_back(out.note);
+    return out;
+}
+
+bool Ui::take_still(Still& out) {
+    if (still_files.size() < 3) return false;
+    std::map<std::string, std::string> meta;
+    std::string text = still_files["meta"];
+    for (Msg line; decode(text, line);)
+        if (line.words.size() == 2) meta[line.words[0]] = line.words[1];
+    if (meta["kind"] != "picture") {
+        still_id.clear(), still_files.clear();
+        fetch_still();
+        return false;
+    }
+    out = make_still(still_id, std::move(meta), still_files["map.bin"]);
+    out.picture = std::move(still_files["picture.jpg"]);
     still_files.clear();                 // taken; still_id stays until it is done
     return true;
 }
@@ -840,6 +859,7 @@ Screen Ui::screen(double t) const {
         case Act::view: l.value = value_text("view", setting_text("view")); break;
         case Act::note: if (page_ == Page::live) l.value = last_saved; break;
         case Act::spell: l.text = spelling ? "PHRASES" : "SPELL"; break;
+        case Act::export_item: l.text = exporting() ? "STOP EXPORT" : l.text; break;
         case Act::play: l.text = m.clip_run ? "PAUSE" : "PLAY"; l.lit = m.clip_run; break;
         default: break;
         }
@@ -882,6 +902,9 @@ Screen Ui::screen(double t) const {
     if (listening) s.status.push_back({"LISTEN"});
     // What the service no longer vouches for is not shown: a stale map reads as a live one.
     const bool served = !m.state.empty() && t - m.state_time <= 2;
+    const std::string exported = served ? state("export") : "";
+    if (!exported.empty())
+        s.status.push_back({"EXPORT " + exported.substr(exported.find(':') + 1) + " %", Level::advisory});
     const bool sound = served && state("nomap") != "1";
     const std::string batt = served ? state("batt") : "";
     const int percent = batt.empty() ? -1 : std::atoi(batt.c_str());
@@ -895,7 +918,15 @@ Screen Ui::screen(double t) const {
     else {
         const double disk = std::strtod(state("disk").c_str(), nullptr);
         if (!state("error").empty()) alert(Level::warning, "ENGINE STOPPED: " + state("error"));
-        if (state("nomap") == "1") alert(Level::warning, "NO SOUND DATA");
+        if (state("nomap") == "1") {                 // and why, if the service's network port can tell
+            const std::string link = state("link");
+            alert(Level::warning, link == "missing"            ? "NO SOUND: NO ARRAY PORT FOUND"
+                                  : link == "off"              ? "NO SOUND: ARRAY PORT IS OFF"
+                                  : link == "down"             ? "NO SOUND: NO LINK TO ARRAY, CHECK CABLE"
+                                  : link.rfind("slow:", 0) == 0 ? "NO SOUND: ARRAY LINK ONLY " + link.substr(5) + " MBIT/S"
+                                  : link == "silent"           ? "NO SOUND: LINK OK, NO DATA FROM ARRAY"
+                                                               : "NO SOUND DATA");
+        }
         if (percent >= 0 && percent <= 5) alert(Level::warning, "BATTERY " + batt + " % - CHANGE NOW");
         else if (percent >= 0 && percent <= 15) alert(Level::caution, "BATTERY LOW");
         if (disk < 100) alert(Level::warning, "STORAGE FULL");
@@ -940,6 +971,8 @@ Screen Ui::screen(double t) const {
         s.picture = true;
         const Item* shown = current_item();
         const bool clip = shown && shown->kind == "clip";
+        if (clip && shown->id == m.clip && view < 2)
+            for (const auto& x : m.clip_sources) s.markers.push_back(marker(x, x.id == m.clip_selected));
         s.still = shown && !clip && !looking && shown->id == m.preview_id && !m.still.empty();
         s.map = view < 2 && !s.still;
         if (m.preview.empty() && !s.still) s.blank = "NO PICTURE";

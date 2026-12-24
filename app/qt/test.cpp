@@ -17,6 +17,8 @@
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
 #include <QOpenGLFunctions>
+#include <QDir>
+#include <QProcess>
 #include <QQmlEngine>
 #include <QQuickGraphicsDevice>
 #include <QQuickRenderControl>
@@ -30,6 +32,7 @@
 #include <ctime>
 #include <functional>
 #include <memory>
+#include "store.h"
 #include "view.h"
 
 using namespace ui;
@@ -364,6 +367,8 @@ public:
         p.blob = clip_frames.empty() ? picture : clip_frames[std::min(int(pos), 9)];
         send(p);
         send(map_msg({"previewmap", playing}));
+        if (!clip_frames.empty())
+            send({"previewsources", playing, "1", "1,-0.33,0.12,-31,1,0,-1", "2,0.27,-0.08,-38,0.5,0,-1"});
         send({"playing", playing, fmt(pos), fmt(LENGTH), run ? "1" : "0"});
     }
     void sources_now() {
@@ -689,6 +694,10 @@ static void edges_and_pages(const QString& out) {
     s.wait(300);
     i = page(s, "no-map");
     check(hot_spot(i).x() < 0 && s.screen().markers.empty(), "no sound data: no stale map");
+    fake.state["link"] = "down";                                // the longest of the reasons
+    check(s.until([&] { return s.says("alert NO SOUND: NO LINK TO ARRAY, CHECK CABLE [warning]"); }), "and why");
+    page(s, "no-link");
+    fake.state["link"] = "";
     fake.state["nomap"] = "0";
     check(s.until([&] { return s.screen().markers.size() == 3; }), "the map comes back");
 
@@ -872,6 +881,27 @@ static void captures(const QString& out) {
     auto grey = [&] { return s.image().pixelColor(PICTURE.x + 100, PICTURE.y + 300).red(); };
     check(std::abs(grey() - 40) < 8 && s.says("key L1 PLAY") && s.says("clip 0:00 / 0:10"), "standing at its start");
     check(distance(hot_spot(i), pixel(-0.33f, 0.12f)) < 6, "with its map");
+    for (const auto& [text, ux, uy, radius] : {std::tuple("-31 dB  ~1 m", -0.33f, 0.12f, 28),
+                                               std::tuple("-38 dB  ~0.5 m", 0.27f, -0.08f, 17)}) {
+        const auto words = s.words();
+        check(std::any_of(words.begin(), words.end(), [&](const auto& w) { return w.text == text; }),
+              QString("the clip's source: %1").arg(text));
+        const QPointF c = pixel(ux, uy) + QPointF(0, radius - 1);
+        const QColor q = i.pixelColor(int(c.x()), int(c.y()));
+        check(q.red() > 200 && q.green() > 200 && q.blue() > 200, QString("its ring at %1,%2").arg(c.x()).arg(c.y()));
+    }
+
+    // --- on its way to the drive
+    s.tap(R1);
+    check(fake.count("export 0008") == 1, "EXPORT asks for it");
+    fake.state["export"] = "0008:40";
+    check(s.until([&] { return s.says("key R1 STOP EXPORT") && s.says("status EXPORT 40 % [advisory]"); }),
+          "how far it is, and a key to stop");
+    page(s, "exporting");
+    s.tap(R1);
+    check(fake.count("export_stop") == 1, "which stops it");
+    fake.state["export"] = "";
+    check(s.until([&] { return s.says("key R1 EXPORT"); }), "EXPORT again");
     s.tap(L1);
     check(fake.count("play 0008 0 1") == 1, "L1 plays");
     check(s.until([&] { return s.view.interface().model().clip_pos > 2.2; }), "the position runs");
@@ -917,6 +947,138 @@ static void captures(const QString& out) {
           "a caution says why");
     page(s, "phrases-bad");
     fake.stop();
+}
+
+// --- a clip exported by wcam-ui: the files here, the video for check_video.py ---
+
+// A clip of 4 s in `dir`, as wcamd writes one: a grey for each second, a source that moves at 2 s,
+// sound from 0.5 to 1.5 and 2.5 to 3.5 s. `old`: as before sources and sound were logged, and cut off.
+static void make_clip(const QString& dir, Fake& fake, bool old) {
+    QDir().mkpath(dir);
+    Clip clip(dir.toStdString(), 0);
+    Pairs meta = {{"kind", "clip"}, {"when", "2026-12-24 14:03:11"}, {"note", "on the drive"}, {"band_lo", "20000"},
+                  {"band_hi", "30000"}, {"focus", "auto"}, {"range", "10"}, {"floor", "off"}, {"map", "sharp"},
+                  {"nx", "49"}, {"ny", "41"}, {"span_x", "0.73"}, {"span_y", "0.62"}, {"threshold", "1e-9"}};
+    meta["uid"] = old ? "0010abcd" : "0009abcd";      // any mark of its own
+    if (!old) meta["seconds"] = "4";
+    write_pairs(dir.toStdString() + "/meta", meta);
+    for (int k = 0; k < 40; k++) {
+        const double t = k / 10.0;
+        std::vector<uint8_t> grey(640 * 360, uint8_t(40 + 40 * (k / 10)));
+        unsigned char* o = nullptr;
+        unsigned long size = 0;
+        tjhandle tj = tjInitCompress();
+        if (tjCompress2(tj, grey.data(), 640, 0, 360, TJPF_GRAY, &o, &size, TJSAMP_GRAY, 90, 0)) qFatal("no JPEG");
+        clip.frame(t, std::string(reinterpret_cast<char*>(o), size));
+        tjFree(o);
+        tjDestroy(tj);
+        fake.map_at(k < 20 ? -0.33f : 0.27f, k < 20 ? 0.12f : -0.08f);
+        clip.map(t, fake.map_msg({"x"}).blob, 1e-9);
+        if (old) continue;
+        clip.line("sources " + fmt_time(t) + (k < 20 ? " 1 1,-0.33,0.12,-31,1,0,-1" : " 2 2,0.27,-0.08,-38,0.5,0,-1"));
+        if (k == 20) clip.line("set " + fmt_time(t) + " range 20");
+        for (int c = k * 10; c < k * 10 + 10; c++) {            // pieces of 10 ms
+            if (!((c >= 50 && c < 150) || (c >= 250 && c < 350))) continue;
+            std::vector<int16_t> x(480);
+            for (int i = 0; i < 480; i++) x[i] = int16_t((c * 480 + i) % 200 * 100 - 10000);
+            clip.audio(c / 100.0, std::string(reinterpret_cast<const char*>(x.data()), 960));
+        }
+    }
+}
+
+struct Ran {
+    int status;
+    QStringList said;
+};
+static Ran exporter(const QStringList& args, const QString& shell = "") {
+    QProcess p;
+    const QString program = QCoreApplication::applicationDirPath() + "/wcam-ui";
+    QStringList a = QStringList{"--export-clip"} + args;
+    if (shell.isEmpty()) p.start(program, a);
+    else p.start("sh", QStringList{"-c", shell + " exec \"$0\" \"$@\"", program} + a);
+    if (!p.waitForFinished(60000)) qFatal("the exporter hangs");
+    return {p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1,
+            QString::fromUtf8(p.readAllStandardOutput()).split('\n', Qt::SkipEmptyParts)};
+}
+
+static QByteArray contents(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(none)");
+}
+
+static void videos(const QString& out) {
+    const QString work = out + "/video", clip = work + "/0009", old = work + "/0010", usb = work + "/usb";
+    QDir(work).removeRecursively();
+    QDir().mkpath(usb);
+    Fake maps(work + ".sock");
+    make_clip(clip, maps, false);
+    make_clip(old, maps, true);
+
+    // the drive holds another camera's captures of the same number, and of the very same name
+    const QString name = "2026-12-24_140311_0009", mine = usb + "/" + name + "_2";
+    const QStringList theirs = {usb + "/0009", usb + "/" + name};
+    for (const QString& folder : theirs) {
+        QDir().mkpath(folder);
+        write_file(folder.toStdString() + "/meta", "kind clip\nuid 0123\n");
+        write_file(folder.toStdString() + "/clip.avi", folder.toStdString());
+    }
+    auto untouched = [&] {
+        for (const QString& folder : theirs)
+            if (QDir(folder).entryList(QDir::Files, QDir::Name) != QStringList{"clip.avi", "meta"} ||
+                contents(folder + "/clip.avi") != folder.toUtf8() || contents(folder + "/meta") != "kind clip\nuid 0123\n")
+                return false;
+        return true;
+    };
+    auto unfinished = [&] { return QDir(usb).entryList({name + ".*.tmp"}, QDir::Dirs); };
+
+    const Ran ok = exporter({clip, usb});
+    check(ok.status == 0, "the exporter: " + ok.said.join(" | "));
+    check(ok.said.value(ok.said.size() - 1) == "exported " + name + "_2", "it says where: " + ok.said.join(" | "));
+    int last = -1;
+    bool rising = true;
+    for (const QString& line : ok.said.mid(0, ok.said.size() - 1)) {
+        rising &= line.startsWith("progress ") && line.mid(9).toInt() > last;
+        last = line.mid(9).toInt();
+    }
+    check(rising && last == 100 && ok.said.size() > 20, QString("progress up to %1 in %2 steps").arg(last).arg(ok.said.size()));
+    QStringList raw = QDir(clip).entryList(QDir::Files, QDir::Name);
+    QStringList there = QDir(mine).entryList(QDir::Files, QDir::Name);
+    for (const QString& name : raw)
+        check(contents(clip + "/" + name) == contents(mine + "/" + name), "raw file as it was: " + name);
+    raw << "clip.avi";
+    raw.sort();
+    check(there == raw, "on the drive: " + there.join(" "));
+    check(QDir(usb).entryList(QDir::AllEntries | QDir::NoDotAndDotDot, QDir::Name) ==
+              (QStringList{"0009", name, name + "_2"}), "and nothing else");
+    check(untouched(), "nothing of the others' is changed or gone");
+    check(exporter({old, usb}).status == 0, "an old clip, cut off");
+
+    // --- no room for the files, none for the video; no drive: what was there stays, nothing new
+    const QByteArray before = contents(mine + "/clip.avi");
+    for (const auto& [limit, what] : {std::pair("100", "no room for the files"), std::pair("2000", "none for the video")}) {
+        const Ran full = exporter({clip, usb}, QString("trap '' XFSZ; ulimit -f %1;").arg(limit));
+        check(full.status == 1 && full.said.value(full.said.size() - 1) == "error DRIVE FULL",
+              QString("%1: %2").arg(what, full.said.join(" | ")));
+        check(contents(mine + "/clip.avi") == before && unfinished().isEmpty() && untouched(),
+              QString("%1: the export before is untouched").arg(what));
+    }
+    const Ran gone = exporter({clip, work + "/no-drive"});
+    check(gone.status == 1 && gone.said.value(gone.said.size() - 1) == "error CANNOT WRITE", "no drive: " + gone.said.join(" | "));
+
+    // --- killed in the middle of the video
+    QDir(mine).removeRecursively();
+    QProcess p;
+    p.start(QCoreApplication::applicationDirPath() + "/wcam-ui", {"--export-clip", clip, usb});
+    QByteArray said;
+    while (!said.contains("progress 6") && p.waitForReadyRead(30000)) said += p.readAllStandardOutput();
+    p.kill();
+    p.waitForFinished();
+    const QString left = usb + "/" + unfinished().value(0);
+    check(!QDir(mine).exists() && !QFile::exists(left + "/clip.avi") && QFile::exists(left + "/clip.avi.part"),
+          "killed: nothing that looks whole");
+    check(exporter({clip, usb}).status == 0 && unfinished().isEmpty(), "and again, over what was left");
+    check(exporter({clip, usb}).status == 0 && !QDir(usb + "/" + name + "_3").exists() && untouched(),
+          "once more: its own folder again, the others' still whole");
 }
 
 static void soak(const QString& out, int seconds) {
@@ -1009,13 +1171,22 @@ static void real(const QString& out, const QString& sock) {
     s.tap(L4), s.wait(2500), s.tap(L4);
     s.tap(TP);
     s.tap(B1);
-    check(s.until([&] { return s.screen().clip_len > 1.5; }), "the clip is open");
+    check(s.until([&] { return s.screen().clip_len > 1.5 && !s.screen().markers.empty(); }),
+          "the clip is open, its sources marked");
     s.tap(L1);
     check(s.until([&] { return s.view.interface().model().clip_pos > 1; }), "it plays");
     s.wait(200);
     i = page(s, "real-clip");
     check(hot_spot(i).x() > 0, "with its map");
     check(s.until([&] { return !s.view.interface().model().clip_run; }, 15000) && s.says("key L1 PLAY"), "to its end");
+    s.tap(R1);                                          // wcam-ui makes the video, run by wcamd
+    check(s.until([&] { return s.says("key R1 STOP EXPORT"); }), "exporting");
+    check(s.until([&] {
+              for (const auto& a : s.screen().alerts)
+                  if (a.text.rfind("EXPORTED 2", 0) == 0 && a.text.substr(a.text.size() - 5) == "_0002") return true;
+              return false;
+          }, 45000), "exported, and said where");
+    page(s, "real-exported");
 }
 
 int main(int argc, char** argv) {
@@ -1029,7 +1200,7 @@ int main(int argc, char** argv) {
     const QString out = args[1];
     if (args.value(2) == "--soak") soak(out, args.value(3).toInt());
     else if (args.value(2) == "--real") real(out, args.value(3));
-    else if (args.value(2) == "--captures") captures(out);
+    else if (args.value(2) == "--captures") captures(out), videos(out);
     else edges_and_pages(out);
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;
