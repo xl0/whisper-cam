@@ -43,7 +43,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
-- [ ] Which pack shape gets the first dock, on merit alone. The carrier board is the same for all
+- [ ] First dock: DeWalt 20V MAX / 18V XR, scored on merit (`docs/device.md` 2): its contacts show every
+      cell and the temperature. Before designing it, buy one pack and one 8-contact terminal block
+      and check both; if the contacts are not there, Makita LXT
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
