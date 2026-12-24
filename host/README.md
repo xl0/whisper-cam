@@ -274,7 +274,11 @@ pre-trigger and freeze copy nothing, and `save()` writes without the lock that r
 
 `Result.host_time` (and that of `audio()`) is on `CLOCK_MONOTONIC`, as V4L2 stamps camera frames. Each
 packet bounds the offset to the array's clock from above (delays only add); the smallest of each
-quarter second over 12 s, and the line under them, give offset and drift.
+quarter second over 12 s, and the line under them, give offset and drift. It is the time of the
+sound at the microphones: the gateware's decimation filters stamp a sample 54.15 us late (53.85 us
+of group delay, 28 ticks of pipeline), which `timebase.h` takes off, for live streams and replayed
+recordings alike. Recordings keep the array's stamps; `Result.time` is such a stamp. A constant for
+240 kS/s from 4.8 MHz PDM.
 
 Over loopback, sender's clock 100 ppm fast, 64 microphones: **+80 us, rms about it under 10 us**; with
 0-5 ms of random delay on each packet, **+107 us, rms under 35 us, worst 0.2 ms** after 4 s. The bias

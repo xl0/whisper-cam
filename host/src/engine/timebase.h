@@ -11,6 +11,11 @@
 
 class Timebase {
 public:
+    // The array stamps a sample this long after the sound it holds: 53.85 us of the decimation
+    // filters' group delay and 28 ticks of 96 MHz of pipeline (at 240 kS/s from 4.8 MHz PDM;
+    // gateware/sim/run.py pulse). It cannot take this off itself: the offset below is measured
+    // against its stamps, and would take it back.
+    static constexpr double FILTER_DELAY = 5198 / 96e6;
     // A packet whose last sample was taken at array time `array` (s) arrived at host time `host`.
     void add(double array, double host) {
         const double off = host - array;
@@ -28,7 +33,8 @@ public:
         if (min.back().t - min.front().t < SLOPE_AFTER && off < a) a = off;
     }
     bool   known() const { return !min.empty(); }
-    double host(double array) const { return array + at(array); }
+    // Host time of the sound in the sample stamped at array time `array`.
+    double host(double array) const { return array - FILTER_DELAY + at(array); }
 
 private:
     static constexpr double BLOCK = 0.25, SLOPE_AFTER = 3;

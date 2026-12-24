@@ -297,7 +297,7 @@ void Engine::Impl::work_loop() {
             reset = reset_check;
             reset_check = false;
             dead = dead_mics();
-            r.host_time = timebase.known() ? timebase.host(double(int64_t(r.time)) / ARRAY_HZ) : 0;
+            r.host_time = timebase.known() ? timebase.host(double(r.time) / ARRAY_HZ) : 0;
         }
         r.frozen = frozen;
         const bool automatic = s.focus < 0;

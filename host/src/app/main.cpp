@@ -225,7 +225,7 @@ static int run_frozen(const Options& o, Engine& engine) {
     const auto at = r.time;
     while (r.frozen)
         if (!engine.next(r, 5000)) throw std::runtime_error("no live map after unfreeze");
-    printf("live again, %.2f s after the frozen map\n", double(int64_t(r.time - at)) / 96e6);
+    printf("live again, %.2f s after the frozen map\n", double(r.time - at) / 96e6);
     engine.stop();
     return 0;
 }

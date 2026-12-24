@@ -257,6 +257,18 @@ def echoes(name, case, tmp, wcam, extra, fp16):
     return text, [name] if bad else []
 
 
+def restart(name, _, tmp, wcam, extra, fp16):
+    """The first two packets swapped: the engine takes the second for a restart of the array's clock, and
+    the first map then begins one packet before that clock's zero."""
+    rec = scene_of(tmp, "--mics", 64, seconds=0.1, sources=["noise,10,0,3,-30,25000,60000"])
+    data, n = rec.read_bytes(), 26 + 11 * 2 * 64
+    rec.write_bytes(data[n:2 * n] + data[:n] + data[2 * n:])
+    run(wcam, "maps", "--file", rec, "--mics", 64, "--maps", 2, "--log", tmp / "t.log", *extra)
+    times = [int(line.split()[1]) for line in open(tmp / "t.log")]
+    want = [-11 * 400, WINDOW * 400 - 11 * 400]
+    return f"\n{name}: maps at {times} ticks, expected {want}", [name] if times != want else []
+
+
 def comb(name, _, tmp, wcam, extra, fp16):
     """sim.py's reflections by hand: a source 2 m ahead, a wall 0.5 m behind it. A microphone then
     hears the sound twice, 2 and 3 m away, and its spectrum has the two paths' comb."""
@@ -460,12 +472,18 @@ def clock(name, _, tmp, wcam, extra, fp16):
     text, failed = [f"\n{name}:"], []
     rec = scene_of(tmp, "--mics", 64, seconds=0.1, sources=["noise,10,0,3,-30,25000,60000"])
     for jitter, limit in [(0, 0.5e-3), (5, 0.5e-3)]:
-        out, sent = stream(tmp, wcam, extra, rec, ["--seconds", 14, "--jitter", jitter, "--speed", 1.0001],
-                           ["--seconds", 15, "--mics", 64, "--log", tmp / "t.log", "--band", 30, 40])
-        behind = float(re.search(r"behind the schedule by up to ([\d.]+)", sent)[1])
+        for _ in range(3):                  # a sender that stalls says nothing about the engine
+            out, sent = stream(tmp, wcam, extra, rec, ["--seconds", 14, "--jitter", jitter, "--speed", 1.0001],
+                               ["--seconds", 15, "--mics", 64, "--log", tmp / "t.log", "--band", 30, 40])
+            behind = float(re.search(r"behind the schedule by up to ([\d.]+)", sent)[1])
+            if behind < 500:
+                break
+        else:
+            failed.append(f"{name}: jitter {jitter} ms not measured, the sender was late by {behind:.0f} ms: machine too busy")
+            continue
         t0 = float(re.search(r"sample 0 at ([\d.]+)", sent)[1])
         number, ticks, host = np.loadtxt(tmp / "t.log").T
-        at = ticks / 96e6 / 1.0001
+        at = ticks / 96e6 / 1.0001 - 5198 / 96e6        # less the array's filters (timebase.h)
         error = 1e6 * (host - t0 - at)
         early, settled = error[at < 3], error[at > 4]
         text.append(f"  jitter 0-{jitter} ms: {len(settled)} maps after 4 s: mean {settled.mean():+.0f} us, "
@@ -557,7 +575,7 @@ def main():
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
     jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (swapped, SWAPS), (echoes, ECHOES),
-                                        (comb, {"two paths": None}),
+                                        (comb, {"two paths": None}), (restart, {"restart": None}),
                                         (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]
     # these measure time: one after another, after the rest

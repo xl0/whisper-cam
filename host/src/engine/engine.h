@@ -80,9 +80,12 @@ constexpr int AUDIO_RATE = 48000;
 
 struct Result {
     uint64_t number = 0;          // of this map, from 1
-    uint64_t time = 0;            // first sample of its window, 96 MHz ticks of the array
-    // The same moment on the host's monotonic clock (CLOCK_MONOTONIC, std::chrono::steady_clock; V4L2
-    // timestamps use it), in seconds; the window lasts 40 ms from here. Estimated from the packets'
+    // First sample of its window, 96 MHz ticks of the array. Negative: from before the array's clock
+    // started, when that has just restarted.
+    int64_t  time = 0;
+    // When the sound of that sample reached the microphones, on the host's monotonic clock
+    // (CLOCK_MONOTONIC, std::chrono::steady_clock; V4L2 timestamps use it), in seconds; the window
+    // lasts 40 ms from here. The filters' delay is taken off (timebase.h). Estimated from the packets'
     // arrival times, so late by the least delay from array to engine. 0: unpaced playback.
     double   host_time = 0;
     bool     frozen = false;      // made from the frozen history
