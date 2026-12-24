@@ -19,6 +19,7 @@ and a GPU.
 | `optimise.py N D_mm out.csv` | new layout: moves microphones to push the worst sidelobe down |
 | `subsets.py in.csv out.csv` | which positions to fit first (64, 96, 128), pairs and clock groups |
 | `wideband.py mixed\|faint\|fp16` | cheaper wide-band maps against the dense one, 3-10 minutes |
+| `place.py [--check]` | the array board's parts fit round the mics: finds and writes `docs/array-208-placement.csv` (10 s, no packages), or checks it. Courtyards, holes, limits: constants on top |
 
 - `layouts/`: optimised layouts of the count-and-diameter sweep (`n128_d131` = 128 mics, 131 mm) and
   the dedicated boards used for comparison. CSV in mm.

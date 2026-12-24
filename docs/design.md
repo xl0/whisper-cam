@@ -140,9 +140,9 @@ power into the array, no USB on the array board [dev §5].
 | A build of N reads the fitted lines in line order, port `i` = i-th of them, all 13 clocks driven: channel `2i` is its SELECT = VDD mic, `2i+1` the GND one. Same rule in constraints, `array.cpp`, `sim.py`; `run.py channels` compares them | [gw] |
 
 **Not fixed:**
-- Connector types, temperature sensor, MCU-to-host link, how the FPGA is
-  reprogrammed in a closed case. PDM balls are a starting point (FPGA below the disc, banks 0, 1,
-  6, 7 at 1.8 V; all supplies: [gw "Banks and their supplies"]): layout may move them, in `wiring.py`, then rerun it and the tests.
+- PDM balls are a starting point (FPGA below the disc, banks 0, 1, 6, 7 at 1.8 V; all supplies:
+  [gw "Banks and their supplies"]): layout may move them, in `wiring.py`, then rerun it and the tests.
+- Part placement on the array (`array-208-placement.csv`, a proposal: `array-board.md` 2).
 
 ## 5. Risks, in order of what they would cost us
 

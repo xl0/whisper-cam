@@ -39,7 +39,7 @@ flowchart TD
 
 - **Bank voltages** are the table in `gateware/README.md`, "Banks and their supplies": 0, 1, 6, 7 at
   1.8 V, 2 at 2.5 V, 3 and 8 at 3.3 V; the oscillator at 3.3 V, behind a ferrite. At 208 mics each mic
-  regulator carries 0.27 A of 0.3.
+  regulator carries up to 0.28 A of 0.3 (buffers 6-12, 112 mics at 2 mA).
 - **Noise at the microphones**: under 30 uVrms to 100 kHz [E]; TPS7A20: 7 uVrms, 60 dB at 100 kHz [S].
 - **Sequence** [S:ecp5][S:rtl]: ECP5 wants VCCIO8 before the core: core LDO's EN from 3.3 V through
   10k and 220 nF (0.8 ms); LDO start-up (0.5 ms) meets the ECP5 ramp limits. PHY wants 3.3 V rising in
@@ -47,7 +47,7 @@ flowchart TD
   and `PHYRSTB` low until 2.5 V is up: 4.7k down, the gateware holds it 10 ms. Mic LDOs: EN to input.
 - **PHY straps**, each through 4.7k [S:rtl]: `CFG_EXT`, `CFG_LDO0` to 3.3 V, `CFG_LDO1` to ground
   (external 2.5 V I/O); `TXDLY`, `RXDLY` to 2.5 V. RTL8211FD is 0-70 C: FDI if hotter.
-- **Connector**: 2 x 5 V, 2 x 2.2 V, 4 x GND (plus JTAG). **Capacitors**: LDO 1 uF in; TPS7A20 1 uF
+- **Connector**: 2 x 5 V, 2 x 2.2 V, 8 x GND (plus JTAG; `array-board.md` 6). **Capacitors**: LDO 1 uF in; TPS7A20 1 uF
   out, TLV75x 10 uF out; 0.1 uF at each supply pin [E]; no Class 2 ceramic within 10 mm of a microphone.
   TLV75801: 10k / 10k, 1.10 V [S].
 - **Heat at 50 C** [C]: under 50 K rise, but for the 3.3 V LDO, which also carries the 2.5 V: 0.47 A,
@@ -205,7 +205,7 @@ and USB; 1 uF 50 V in, 2.2 uF out. In Stop mode when off.
 | PA1 | pack voltage: `UVLO` node through 1 M, 10 nF at the pin (x 0.0712) |
 | PA4, PA5, PA6 | `TH` to ground 4.7 M / 820 k, 10 nF; pack eFuse output 470 k / 68 k; VBUS 470 k / 82 k |
 | PC6 | pack eFuse `SHDN` through 33 k (open drain); **driven low first thing at every boot** |
-| PA2, PA3, PA7 | UART to 40-pin 18 and 16 (UART6, 1 k each, ground 14; 8 and 10 are the boot console); host on: 100 k from the Q6A's 3.3 V (pin 1), 1 M to ground |
+| PA2, PA3, PA7 | UART to 40-pin 18 and 16 (UART6; 100 ohm in PA2's line, 1 k in PA3's; ground 14; 8 and 10 are the boot console); host on: 100 k from the Q6A's 3.3 V (pin 1), 1 M to ground |
 | PB0, PB1 | 12 V and 5 V converter `EN` |
 | PC14, PA15 | rail eFuse signals (in); USB off (out, `OV1`; PC13-15 must not source current [S]) |
 | PB3, PB4 | NTC test current (2N7002, 2.2 k from `TH`); host power key (2N7002 on `J21` pin 3); **both gates 100 k down** |
@@ -248,8 +248,8 @@ resistors; each TVS fitted, right type and way round; polymer capacitors 100 and
 **C. Carrier powered**, dock not connected, MCU not programmed (test points on every node named).
 1. Pack input, 1 k on the eFuse output. Raise from 14 V: output at 16.2-17.5 V. Lower: gone at
    14.9-16.1 V. Raise: gone at 21.5-23.4 V. Do not exceed 24 V.
-2. At 18 V, converter `EN` to 3.3 V: 11.7-12.3 V, 4.9-5.1 V, then 2.2 V; **12 V, centre positive, at
-   the `J21` plug**.
+2. At 18 V, converter `EN` to 3.3 V: 11.7-12.3 V, 4.9-5.1 V, then 2.2 V; **12 V on pin 1 of the
+   `J21` plug, ground on pin 2**.
 3. Power off, `EN` to ground, 1 k on each rail eFuse output. Second supply into the **12 V converter
    output**, raise from 12 V: eFuse output gone at 13.25-13.7 V, do not pass 14.5 V. The same on 5 V:
    gone at 5.4-5.6 V, do not pass 6.0 V. **A rail that does not cut is not used.**

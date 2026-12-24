@@ -35,13 +35,18 @@ wall, or a board-edge mount there.
 
 **J3, computer's 12 V** (B3B-XH): 1 `+12V`, 2 `GND`, 3 `PWR_KEY` (2N7002 drain), in the order of the
 Q6A's `J21`: 1 ADP12V_IN, 2 GND, 3 PWR_ON_KEY [S][q6a]. **J21's pitch and mating part are not
-published: measure**; make the cable with that end. Centre of no barrel: there is none.
+published: measure**; make the cable with that end.
+**Reversed, this plug puts 12 V on the Q6A's power key line** (100 ohm, 5 V ESD diode [S][q6a]).
+Use a polarised mate; if J21 takes none, glue the plug, mark both ends and **meter pin 1 before the
+first plug**.
 
 **J4, screen power** (B2B-XH): 1 `5V`, 2 `GND`; pigtail to a USB-C plug for the screen's power port
 [S] `8DP-CAPLCD.md` (0.8 A; the outdoor screen 1.5 A). The camera and touch take USB from the Q6A.
 
 **J5, array** (2 x 10 box header, DC3-20): the table in `array-board.md` 6, pin for pin. From this
-side: 5V and 2V2 from the rails; `TCK TMS TDI TDO nJTAG_EN` straight to J6; SCL, SDA on I2C1; pin 18
+side: 5V and 2V2 from the rails; `TDI TDO nJTAG_EN` straight to J6; `TCK` and `TMS` to J6 **through
+47 ohm** (C25118), each with an unfitted 0402 capacitor to ground on the J5 side (the Q6A drives
+weakly and TCK has no ground beside it on J6); SCL, SDA on I2C1; pin 18
 `3V3_MCU` **through 100 ohm** (a shorted ribbon must not take the MCU down); grounds all.
 
 **J6, computer's 40-pin header** (2 x 20 box header, straight ribbon, 20 cm or less):
@@ -50,19 +55,26 @@ side: 5V and 2V2 from the rails; `TCK TMS TDI TDO nJTAG_EN` straight to J6; SCL,
 |---|---|---|
 | 1 | 3V3 | `HOST_ON`: 100 k to PA7, **1 M from PA7 to ground** |
 | 2, 4 | 5V | **not connected** |
-| 6, 9, 14, 20, 25, 30, 34, 39 | GND | GND |
+| 6, 39 | GND | **not connected** |
+| 9, 14, 20, 25, 30, 34 | GND | GND |
 | 16 | UART6 TX, GPIO26 | 1 k to PA3 |
-| 18 | UART6 RX, GPIO27 | 1 k to PA2 |
+| 18 | UART6 RX, GPIO27 | **100 ohm** to PA2 |
 | 19 | GPIO49 (SPI MOSI) | `TDI` |
 | 21 | GPIO48 (MISO) | `TDO` |
 | 22 | GPIO57 | `nJTAG_EN` |
-| 23 | GPIO50 (SCLK) | `TCK` |
-| 24 | GPIO51 (CS0) | `TMS` |
+| 23 | GPIO50 (SCLK) | `TCK`, 47 ohm |
+| 24 | GPIO51 (CS0) | `TMS`, 47 ohm |
 | others | | not connected |
 
-The signals are 3.3 V behind auto-direction level translators [S][q6a]: drive them, or pull them
-with 47 k or more. Pins 8 and 10 (UART5) are the Q6A's debug console: boot firmware and kernel print
-there, and a stray character may stop the boot. Hence 16 and 18; Linux must enable UART6.
+The signals are 3.3 V behind auto-direction level translators [S][q6a]: drive them hard, or pull
+them with more than 50 k. The UART's translator (pins 16, 18) pulls up with 10 k and needs a low of
+0.15 V or less, so 100 ohm on the line it reads (0.05 V [C]). The JTAG pins' holds its last level:
+**the host drives GPIO57 high from boot**. Pins 8 and 10 (UART5) are the Q6A's debug console: boot
+firmware and kernel print there, and a stray character may stop the boot. Hence 16 and 18; Linux must
+enable UART6.
+**Wrong way round**: 6 and 39 open so that a ribbon turned or shifted by a row cannot join the Q6A's
+5 V to ground [C]. Use a keyed housing at both ends; if the Q6A's header is bare (the schematic draws
+a plain 2 x 20), hold the plug by a printed collar or glue, the right way round.
 
 **J7, button and light** (B5B-XH, panel wires): 1 `BTN` (PA0), 2 GND, 3 red anode (PB5 - 1 k),
 4 green anode (PB8 - 1 k), 5 cathodes (GND). Button: a sealed momentary push button (PBS-33B type).
@@ -78,7 +90,7 @@ the key board takes its power and data from one USB cable to the Q6A (`controls-
 - **PA7**: the 1 M pull-down above, internal pull off. An internal pull-down (25-55 k) against the
   100 k series resistor would never read high [C].
 - **PA2 (UART TX) stays high-impedance until `HOST_ON`**, and again when it falls: an idle-high
-  output through 1 k would feed an unpowered Q6A's translator.
+  output through 100 ohm would feed an unpowered Q6A's translator.
 - **J5 pin 18**: 100 ohm, above.
 - Rails for the budget: the B0201 camera is a USB camera fed by the **Q6A**, so its 0.2-0.3 A at 5 V
   moves from the 5 V rail to the 12 V rail (+0.15 A peak); no change of parts.
@@ -92,8 +104,8 @@ the key board takes its power and data from one USB cable to the Q6A (`controls-
 | `USB off` (PA15), host key (PB4), NTC (PB3) | gates 100 k down (`power.md`); fit one on `OV1`'s diode side too only if the bench shows drift |
 | `CP2` (PA8) | low or floating in reset: USB does not win until the MCU sets it |
 | LEDs | off in reset |
-| UART to host | section 3; host TX into an unpowered MCU: FT pin, 4.0 V allowed at VDD 0 [S] ST, 1 k |
-| JTAG, `nJTAG_EN` | passive here; the array's '125 takes them unpowered |
+| UART to host | section 3 (PA2, 100 ohm); host's TX and the translator's 10 k pull-ups (0.3 mA) into an unpowered or reset MCU: FT pins, 4.0 V allowed at VDD 0 [S] ST |
+| JTAG, `nJTAG_EN` | passive here (47 ohm in TCK, TMS); the array's '125 takes them unpowered; `nJTAG_EN` may be low while the host boots: '125 on, FPGA unharmed; J2 adapter only with J6 out |
 | I2C (PB6, PB7) | INA226 and TMP102 both on 3V3_MCU; array ribbon off: bus still works |
 | `HOST_ON` | ribbon off: reads low |
 | Host on its own USB-C, carrier off | it also drives `J21` pin 1 [S][q6a]: TPS259470A blocks reverse current [S]; keep the Q6A's USB-C covered (`power.md` 3) |
@@ -149,6 +161,7 @@ and three ground posts. Pads: `UVLO`, `OVP`, `OV1`, `PR1`, `CP2`, `EN12`, `EN5`,
 | Cable housing XHP-5 and others | C144404, 0.03 | TJC3 C22374320 |
 | J5 DC3-2.54-20PAS | C2977593, 0.12, 9665 | BH254V-20P C492444 |
 | J6 BH254V-40P | C48687632, 0.31, 381 | DC3-2.54-40PAS C5156665, 367 |
+| 0402 47, 100 ohm | C25118, C25076 | any 1 % |
 | J8 X1270WVS-2x05B | C2962219, 0.62, 8017 | any 1.27 mm 2 x 5 |
 | Button PBS-33B with leads | C5274681, 0.79, **127**; momentary, sealing to confirm | any sealed 12 mm momentary |
 | LEDs 204-10SURD, 204-10SUGC | C99772, 0.04; C2927624, 0.06 | XL-304SURC C2895463; XL-304UGC C2895461 |
@@ -163,9 +176,16 @@ About **$260, or $130 a working board**: parts for two and spares 60 (ICs 18 a b
 a unit.
 
 ## 10. Open, and what decides it
-- J21's mate, and UART6 in the device tree: a Q6A.
+- J21's pitch and mate, whether the 40-pin header is shrouded, UART6 in the device tree: a Q6A.
+- GPIO57's state at boot; JTAG bit-bang speed and edges over two ribbons and the translator; the
+  UART through its translator: a Q6A and any ECP5 board.
 - Converter stability with 100 and 330 uF, eFuse delay, PD chargers: `power.md`, "Reviewed".
-- Screen back-feed; level translators against the UART's 1 k and JTAG: a Q6A, the screen.
+- Screen back-feed into the Q6A: the screen.
 - Board outline and holes: the case model.
+
+## Reviewed
+A second reader, on paper (2026-12-24), found right: pins of USB-C, TMP102, SWD and the Q6A headers;
+J1 (array) and J5 match pin for pin, a turned ribbon there meets eFuse and converter limits and the
+header is keyed; translators are high-impedance with either supply off.
 
 [q6a]: datasheets/Q6A-headers.md

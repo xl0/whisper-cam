@@ -96,8 +96,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [ ] Engine: subtract the gateware filters' delay from the host time
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
-- [ ] Have both read by a separate reader against the datasheets, as was done with the power design
+- [x] Both read by a separate reader against the datasheets; findings worked in. A placement of the
+      parts among the microphones fits (`docs/array-208-placement.csv`); traces not tried
 - [ ] Draw them, once the KiCad framework is usable
+- [ ] Gateware: use MDC and MDIO (balls F14, F15) to read the PHY's link and errors
+- [ ] With a Dragon Q6A in hand: `J21`'s mate, is the 40-pin header shrouded, UART6, GPIO57 at boot,
+      JTAG over GPIO
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
       verify which channel is which with an off-axis source; an adjustable PDM sample point;
       a decimator with a proper FIR; the port through the board shifts the resonance
