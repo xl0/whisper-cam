@@ -46,7 +46,11 @@ struct Peak {
     // none seen), which came by a path `extra` metres shorter. Needs broadband sound: never on tones.
     int   echo_of = -1;
     float extra = 0;
+    // Outside the map (see Result::span_x): ux, uy are still its direction, ux^2 + uy^2 <= 1. A planar
+    // array cannot tell front from back, so it may also be behind. Looked for on every WIDE_EVERY'th map.
+    bool  outside = false;
 };
+constexpr int WIDE_EVERY = 5;
 
 // Grids are in direction cosines as the camera sees them (+x right, +y up):
 // ux = -span_x..span_x over nx points, uy likewise; value at [iy * nx + ix].
@@ -58,7 +62,7 @@ struct Result {
     std::vector<float> levels;        // band power, re int16 full scale squared
     std::vector<float> functional;    // the same, sharpened; do not read levels off it
     std::vector<float> spectrum;      // mean power of a microphone per bin, all bins
-    // The sources heard, loudest first: peaks of the sharpened map (it has no sidelobes to speak of)
+    // The sources heard, those in the map first, then those outside it, each loudest first: peaks of the sharpened map (it has no sidelobes to speak of)
     // whose level stands out of the noise. Levels are fitted jointly, so that one source's sidelobes
     // are not counted into another. Empty in silence.
     std::vector<Peak> sources;

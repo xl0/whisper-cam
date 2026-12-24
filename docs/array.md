@@ -212,8 +212,9 @@ source on top of the map 83 % of the time in simulation, 96 % at 8 dB. For B = 2
 | Functional, exponent 16 | -24 | -24 | 1.7 low, 4.7 low with errors |
 | CLEAN-SC, 12 steps | -24 | -24 | right within 0.7 dB |
 
-Echoes, which are coherent copies of the source, were **not simulated**; both better methods assume there
-are none.
+Echoes, which are coherent copies of the source, are not in this study; both better methods assume there
+are none. What the host's maps do with them is simulated in `host/README.md`, "Echoes": broadband
+reflections are placed honestly, tones can grow ghosts 10-16 dB down.
 
 **A live 2-100 kHz map.** 208 mics, 25 maps/s, 200 bins of 488 Hz with 20 snapshots, view 94 x 76 deg,
 five random sources (leaks, discharges, tones) and noise. "Faint" is the extra level one source needs near

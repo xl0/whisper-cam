@@ -29,6 +29,10 @@ private:
         std::vector<int>   first, count;         // blocks
     };
     void build(const std::vector<bool>& dead);
+    // The beams of every bin of the band, summed into two maps at out_nx x out_ny, into r_out.
+    // Returns the GPU seconds of the beams and of the rest.
+    std::vector<double> beams(const std::vector<int>& nx, const std::vector<int>& ny, float span_x, float span_y,
+                              int out_nx, int out_ny, float inv_focus, bool keep, double* mac);
     void find_echoes(std::vector<Peak>& sources, const int16_t* window) const;
     void self_check(const std::vector<cf>& u, const std::vector<float>& lambda, Result& out);
 
@@ -37,6 +41,12 @@ private:
     std::unique_ptr<Vk> vk;
     std::vector<std::complex<float>> correct;
     std::vector<int> nx, ny;                     // per bin
+    // The same for the whole half space, on a grid twice as coarse, to find what is outside the map
+    std::vector<int>   wide_nx, wide_ny;
+    int                wide_out = 0;             // points each way of its output grid
+    std::vector<float> wide_levels, wide_functional;   // filled: not yet looked at
+    std::vector<Peak>  outside;                  // the sources found there last time
+    int                maps = 0;
     int      out_nx, out_ny;
     Geometry geo;
     int      lo = 0, hi = NBINS;               // the band, in bins

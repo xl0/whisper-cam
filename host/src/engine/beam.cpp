@@ -76,6 +76,16 @@ Beamformer::Beamformer(const Array& a, const Settings& s, const std::string& cal
         nx[b] = cfg.exact_grid ? out_nx : gx;
         ny[b] = cfg.exact_grid ? out_ny : gy;
     }
+    // half the sampling, over -1..1: fewer points than the map at every bin, so the buffers do
+    wide_out = points(top, 1, d / 2, 1);
+    wide_nx.resize(NBINS);
+    for (int b = 0; b < NBINS; b++) {
+        const int last = std::min(int(std::floor(BIN_LO * std::exp2((std::floor(std::log2(double(b + BIN_LO) / BIN_LO) * 6) + 1) / 6))) - BIN_LO, NBINS - 1);
+        wide_nx[b] = points((std::max(last, b) + BIN_LO) * BIN_HZ, 1, d / 2, cfg.two_stage ? TILE : 1);
+        wide_nx[b] = std::min(wide_nx[b], nx[b]);
+    }
+    wide_ny = wide_nx;
+    for (int b = 0; b < NBINS; b++) wide_ny[b] = std::min(wide_ny[b], ny[b]);
     size_t zs = 0;
     for (int b = 0; b < NBINS; b++) {
         beam_points += size_t(nx[b]) * ny[b];
@@ -151,7 +161,7 @@ void Beamformer::build(const std::vector<bool>& dead) {
 void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, Result& out) {
     const double t0 = now();
     if (dead != geo.dead) build(dead);
-    const int N = array.size(), n = int(geo.channel.size()), k = cfg.snaps, groups = k / 4;
+    const int N = array.size(), n = int(geo.channel.size()), k = cfg.snaps;
 
     spec.resize(size_t(NBINS) * N * k);
     noise.assign(NBINS, 0);
@@ -175,13 +185,6 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
     auto* weight = static_cast<float*>(b_weight.map);
     std::vector<cf>    u(size_t(NBINS) * n * k);
     std::vector<float> lambda(size_t(NBINS) * k);
-    uint32_t offset = 0, zoffset = 0;
-    for (int b = lo; b < hi; b++) {
-        bins[b] = {float(2 * M_PI * (b + BIN_LO) * BIN_HZ / SOUND), 0, 0, uint32_t(nx[b]), uint32_t(ny[b]),
-                   offset, zoffset, 0};
-        offset += nx[b] * ny[b];
-        zoffset += (nx[b] / TILE) * (ny[b] / TILE) * int(geo.first.size()) * groups * 2;
-    }
 #pragma omp parallel num_threads(cfg.threads)
     {
         std::vector<cf> x(size_t(n) * k);
@@ -223,38 +226,11 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
     }
     const double t1 = now();
 
-    Push pc{0, 0, cfg.focus > 0 ? 1 / cfg.focus : 0, SPAN_X, SPAN_Y, uint32_t(n), uint32_t(geo.first.size()),
-            TILE, uint32_t(out_nx), uint32_t(out_ny), cfg.nu};
     double mac = 0;
-    vk->begin();
-    auto each = [&](VkPipeline p, auto invocations) {
-        for (int b = lo; b < hi; b++) {
-            pc.bin = b;
-            vk->dispatch(p, &pc, sizeof pc, invocations(b));
-        }
-        vk->barrier();
-    };
-    const uint32_t nb = uint32_t(geo.first.size());
-    for (int b = lo; b < hi; b++) {
-        double fine = double(nx[b]) * ny[b];
-        mac += 4 * k * (cfg.two_stage ? fine / (TILE * TILE) * n + fine * nb : fine * n);
-    }
-    if (cfg.two_stage) {
-        each(p_blocks, [&](int b) { return uint32_t(nx[b] / TILE) * (ny[b] / TILE) * nb; });
-        each(p_combine, [&](int b) { return uint32_t(nx[b]) * ny[b]; });
-    } else
-        each(p_direct, [&](int b) { return uint32_t(nx[b]) * ny[b]; });
-    vk->stamp();
-    pc.bin = lo;
-    pc.bin_end = hi;
-    vk->dispatch(p_resample, &pc, sizeof pc, uint32_t(out_nx) * out_ny);
-    vk->barrier();
-    vk->copy(b_out, r_out, b_out.size);
-    if (cfg.check) vk->copy(b_beam, r_beam, size_t(offset) * 8);
-    const std::vector<double> times = vk->run();     // beams; resampling and copies
+    const float inv_focus = cfg.focus > 0 ? 1 / cfg.focus : 0;
+    const std::vector<double> times = beams(nx, ny, SPAN_X, SPAN_Y, out_nx, out_ny, inv_focus, cfg.check, &mac);
     out.gpu_beam_s = times[0];
     out.gpu_s = times[0] + times[1];
-    out.gmac = mac / 1e9;
     out.bin0_hz = float(BIN_LO * BIN_HZ);
     out.bin_hz = float(BIN_HZ);
     out.band_lo = float((lo + BIN_LO) * BIN_HZ);
@@ -274,7 +250,66 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
     out.agreement.clear();
     out.check_bins = 0;
     if (cfg.check) self_check(u, lambda, out);
+    wide_levels.clear();
+    if (maps++ % WIDE_EVERY == 0) {
+        // focused at 1 m, whatever the map's focus: the least lost from 0.5 m to far
+        const std::vector<double> wide = beams(wide_nx, wide_ny, 1, 1, wide_out, wide_out, 1, false, &mac);
+        out.gpu_s += wide[0] + wide[1];
+        const float* w = static_cast<const float*>(r_out.map);
+        wide_levels.resize(size_t(wide_out) * wide_out);
+        wide_functional.resize(wide_levels.size());
+        for (size_t i = 0; i < wide_levels.size(); i++) {
+            wide_levels[i] = w[2 * i];
+            wide_functional[i] = w[2 * i + 1];
+        }
+    }
+    out.gmac = mac / 1e9;
     out.cpu_s = t1 - t0;
+}
+
+std::vector<double> Beamformer::beams(const std::vector<int>& nx, const std::vector<int>& ny, float span_x,
+                                      float span_y, int out_nx, int out_ny, float inv_focus, bool keep,
+                                      double* mac) {
+    const int n = int(geo.channel.size()), k = cfg.snaps, groups = k / 4;
+    auto* bins = static_cast<GpuBin*>(b_bins.map);
+    uint32_t offset = 0, zoffset = 0;
+    for (int b = lo; b < hi; b++) {
+        bins[b].k = float(2 * M_PI * (b + BIN_LO) * BIN_HZ / SOUND);
+        bins[b].nx = nx[b];
+        bins[b].ny = ny[b];
+        bins[b].out_offset = offset;
+        bins[b].z_offset = zoffset;
+        offset += nx[b] * ny[b];
+        zoffset += (nx[b] / TILE) * (ny[b] / TILE) * int(geo.first.size()) * groups * 2;
+    }
+    Push pc{0, 0, inv_focus, span_x, span_y, uint32_t(n), uint32_t(geo.first.size()),
+            TILE, uint32_t(out_nx), uint32_t(out_ny), cfg.nu};
+    vk->begin();
+    auto each = [&](VkPipeline p, auto invocations) {
+        for (int b = lo; b < hi; b++) {
+            pc.bin = b;
+            vk->dispatch(p, &pc, sizeof pc, invocations(b));
+        }
+        vk->barrier();
+    };
+    const uint32_t nb = uint32_t(geo.first.size());
+    for (int b = lo; b < hi; b++) {
+        double fine = double(nx[b]) * ny[b];
+        *mac += 4 * k * (cfg.two_stage ? fine / (TILE * TILE) * n + fine * nb : fine * n);
+    }
+    if (cfg.two_stage) {
+        each(p_blocks, [&](int b) { return uint32_t(nx[b] / TILE) * (ny[b] / TILE) * nb; });
+        each(p_combine, [&](int b) { return uint32_t(nx[b]) * ny[b]; });
+    } else
+        each(p_direct, [&](int b) { return uint32_t(nx[b]) * ny[b]; });
+    vk->stamp();
+    pc.bin = lo;
+    pc.bin_end = hi;
+    vk->dispatch(p_resample, &pc, sizeof pc, uint32_t(out_nx) * out_ny);
+    vk->barrier();
+    vk->copy(b_out, r_out, size_t(out_nx) * out_ny * 8);
+    if (keep) vk->copy(b_beam, r_beam, size_t(offset) * 8);
+    return vk->run();
 }
 
 // In every bin where one eigenvector dominates, find that bin's peak and compare each

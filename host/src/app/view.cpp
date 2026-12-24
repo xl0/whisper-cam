@@ -75,7 +75,12 @@ struct Viewer {
         const auto& map = functional ? r.functional : r.levels;
         std::vector<float> d(map.size());
         for (size_t i = 0; i < d.size(); i++) d[i] = db(map[i]);
-        const float top = *std::max_element(d.begin(), d.end()), floor = top - range[functional];
+        // A source outside the map sets the scale too: else its sidelobes, all the map then holds, would
+        // be painted as if they were sources.
+        float top = *std::max_element(d.begin(), d.end());
+        for (const auto& p : r.sources)
+            if (p.outside) top = std::max(top, p.level);
+        const float floor = top - range[functional];
         for (int y = 0; y < VH; y++)
             for (int x = 0; x < VW; x++) {
                 const float tx = (x - VW / 2) / FOCAL, ty = (VH / 2 - y) / FOCAL;
@@ -98,16 +103,39 @@ struct Viewer {
         c.text(VW - 40, 236, fmt("%.0f", floor), 0xffffff);
     }
 
+    // What the screen has room for: the five loudest in view and the two loudest outside.
+    static std::vector<size_t> shown(const std::vector<Peak>& peaks) {
+        std::vector<size_t> out;
+        int in = 0, outside = 0;
+        for (size_t i = 0; i < peaks.size(); i++)
+            if (peaks[i].outside ? outside++ < 2 : in++ < 5) out.push_back(i);
+        return out;
+    }
+
     void markers(const std::vector<Peak>& peaks) {
-        int n = 0;
-        for (const auto& p : peaks) {
+        for (size_t n : shown(peaks)) {
+            const Peak& p = peaks[n];
             const float uz = std::sqrt(std::max(1 - p.ux * p.ux - p.uy * p.uy, 0.01f));
-            const int x = VW / 2 + int(p.ux / uz * FOCAL), y = VH / 2 - int(p.uy / uz * FOCAL);
+            int x = VW / 2 + int(p.ux / uz * FOCAL), y = VH / 2 - int(p.uy / uz * FOCAL);
+            // not in the picture: a marker at its edge, on the side the source is, with a line outwards
+            const bool off = p.outside || x < 0 || x >= VW || y < 0 || y >= VH;
+            if (off) {
+                const float s = std::min((VW / 2 - 60) / std::max(std::fabs(p.ux), 1e-6f),
+                                         (VH / 2 - 30) / std::max(std::fabs(p.uy), 1e-6f));
+                x = VW / 2 + int(p.ux * s);
+                y = VH / 2 - int(p.uy * s);
+                const float u = std::max(std::hypot(p.ux, p.uy), 1e-6f);
+                c.line(x + int(13 * p.ux / u), y - int(13 * p.uy / u), x + int(28 * p.ux / u),
+                       y - int(28 * p.uy / u), 0xffffff);
+            }
             c.circle(x, y, 12, p.echo_of < 0 ? 0xffffff : 0x909090);      // grey: possible reflection
             c.circle(x, y, 13, 0);
-            const std::string label = std::to_string(++n) + ": " + fmt("%.0f DB", p.level) +
+            const std::string label = std::to_string(n + 1) + ": " + fmt("%.0f DB", p.level) +
+                (off ? " OUT" : "") +
                 (p.echo_of < 0 ? "" : " ECHO OF " + std::to_string(p.echo_of + 1));
-            const int lx = std::min(x + 16, VW - 12 * int(label.size()) - 44), ly = std::clamp(y - 7, 2, VH - 16);
+            const int wide = 12 * int(label.size());
+            // at the right edge the label goes before the marker, not over it
+            const int lx = off && x > VW / 2 ? x - 16 - wide : std::min(x + 16, VW - wide - 44), ly = std::clamp(y - 7, 2, VH - 16);
             c.text(lx + 2, ly + 2, label, 0);
             c.text(lx, ly, label, 0xffffff);
         }
@@ -153,12 +181,12 @@ struct Viewer {
         line(fmt("RANGE %.0f DB", range[functional]));
         y += 8;
         line("SRC   AZ   EL   DBFS", 0x8090a0);
-        for (size_t i = 0; i < 5; i++) {
-            char t[64] = "";
-            if (i < peaks.size())
-                snprintf(t, sizeof t, "%zu   %4.0f %4.0f  %6.1f", i + 1, std::asin(peaks[i].ux) * 180 / M_PI,
-                         std::asin(peaks[i].uy) * 180 / M_PI, peaks[i].level);
-            line(t, i < peaks.size() && peaks[i].echo_of >= 0 ? 0x808890 : 0xd0d8e0);
+        for (size_t i : shown(peaks)) {
+            const Peak& p = peaks[i];
+            char t[64];
+            snprintf(t, sizeof t, "%zu   %4.0f %4.0f  %6.1f%s", i + 1, std::asin(p.ux) * 180 / M_PI,
+                     std::asin(p.uy) * 180 / M_PI, p.level, p.outside ? " OUT" : "");
+            line(t, p.echo_of >= 0 ? 0x808890 : 0xd0d8e0);
         }
         y += 8;
         line(fmt("%.0f MICS  %.0f MAPS/S", st.channels, rate), 0x8090a0);
@@ -186,10 +214,9 @@ struct Viewer {
         if (camera.empty()) test_picture();
         else camera_picture();
         overlay(r);
-        const std::vector<Peak> peaks(r.sources.begin(), r.sources.begin() + std::min<size_t>(r.sources.size(), 5));
-        markers(peaks);
+        markers(r.sources);
         spectrum(r);
-        panel(r, st, peaks);
+        panel(r, st, r.sources);
     }
 
     void key(char k) {

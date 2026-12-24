@@ -32,14 +32,15 @@ HEADER = struct.Struct("<2sBBHHIIHHHHH")
 
 def positions(path, mics):
     """(mics, 2) in m, in channel order, x to the camera's right (the CSV is the front view).
-    Channel = 2 * rank of the pair among the fitted pairs + order within the pair."""
-    pairs = {}
+    Channel = 2 * rank of the line among the fitted lines, + 1 for the microphone with SELECT low."""
+    fitted = {}
     with open(path) as f:
         for row in csv.reader(f):
             if row and row[0][0] not in "#x" and int(row[2]) <= mics:
-                pairs.setdefault(int(row[3]), []).append((-float(row[0]) * 1e-3, float(row[1]) * 1e-3))
-    p = np.array([m for n in sorted(pairs) for m in pairs[n]])
-    assert len(p) == mics, f"{path} has no build of {mics}"
+                fitted[int(row[5]), 1 - int(row[6])] = (-float(row[0]) * 1e-3, float(row[1]) * 1e-3)
+    p = np.array([fitted[k] for k in sorted(fitted)])
+    assert len(p) == mics, f"{path} has {len(p)} microphones for a build of {mics}"
+    assert all((line, 1 - side) in fitted for line, side in fitted), "a line is not whole"
     return p
 
 

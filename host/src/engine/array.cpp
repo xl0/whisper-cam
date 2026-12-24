@@ -14,7 +14,7 @@ static std::vector<std::vector<double>> read_csv(const std::string& path, size_t
         if (line.empty() || line[0] == '#' || isalpha((unsigned char)line[0])) continue;
         std::stringstream s(line);
         std::vector<double> r;
-        for (std::string c; std::getline(s, c, ',');) r.push_back(std::stod(c));
+        for (std::string c; r.size() < columns && std::getline(s, c, ',');) r.push_back(std::stod(c));
         if (r.size() < columns) fail("too few columns in " + path + ": " + line);
         rows.push_back(r);
     }
@@ -27,17 +27,18 @@ float Array::diameter() const {
     return 2 * r;
 }
 
+// Columns x_mm,y_mm,fit,pair,clock,line,select. Channel = 2 * rank of the line among the fitted
+// lines, + 1 for the microphone with SELECT low (docs/design.md 4).
 Array load_array(const std::string& csv, int mics) {
-    std::map<int, std::vector<std::pair<double, double>>> pairs;   // ordered by pair number
-    for (auto& r : read_csv(csv, 4))
-        if (r[2] <= mics) pairs[int(r[3])].push_back({r[0], r[1]});
+    std::map<std::pair<int, int>, std::pair<double, double>> fitted;   // ordered by line, then side
+    for (auto& r : read_csv(csv, 7))
+        if (r[2] <= mics) fitted[{int(r[5]), 1 - int(r[6])}] = {r[0], r[1]};
     Array a;
-    for (auto& [n, p] : pairs) {
-        if (p.size() != 2) fail("pair " + std::to_string(n) + " is not whole in " + csv);
-        for (auto& [x, y] : p) {
-            a.x.push_back(float(-x * 1e-3));
-            a.y.push_back(float(y * 1e-3));
-        }
+    for (auto& [at, p] : fitted) {
+        if (!fitted.count({at.first, 1 - at.second}))
+            fail("line " + std::to_string(at.first) + " is not whole in " + csv);
+        a.x.push_back(float(-p.first * 1e-3));
+        a.y.push_back(float(p.second * 1e-3));
     }
     if (a.size() != mics)
         fail(csv + " has " + std::to_string(a.size()) + " microphones for a build of " + std::to_string(mics));

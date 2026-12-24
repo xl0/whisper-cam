@@ -49,8 +49,10 @@ CASES = {
     "errors": dict(src=["noise,30,-15,inf,-30,36000,44000"], band=(38, 42),
                    sim=["--gain-spread", "1", "--phase-spread", "0.3", "--dead", "17", "90"], cal=True),
 }
-# With automatic focus and every default: each source must be listed at its place and level, in
-# order of level, and nothing else. (sources, further sim.py options)
+# With automatic focus and every default: each source must be listed at its place and level, those in
+# the map before those outside it (and marked so), in order of level, and nothing else.
+# (sources, further sim.py options)
+MACHINE = "noise,60,0,3,-30,25000,60000"      # loud, outside the map
 LISTS = {
     "tone at 1.5 m beside far noise": (["noise,20,15,inf,-30,25000,45000", "tone,-35,-8,1.5,-45,70000"], []),
     "0.5 m beside far": (["noise,-20,10,0.5,-38,36000,44000", "noise,25,-12,inf,-32,50000,60000"], []),
@@ -63,6 +65,12 @@ LISTS = {
     "weak, near the noise": (["noise,20,15,inf,-85,30000,50000"], []),
     "silence": ([], ["--seed", "11"]),
     "diffuse sound only": ([], ["--diffuse", "-55", "--seed", "3"]),
+    "outside the map": ([MACHINE], []),
+    "15 dB under one outside": ([MACHINE, "noise,-10,5,2,-45,25000,60000"], []),
+    "20 dB under one outside": ([MACHINE, "noise,-10,5,2,-50,25000,60000"], []),
+    "25 dB under one outside": ([MACHINE, "noise,-10,5,2,-55,25000,60000"], []),
+    "outside at 90 deg, near": (["noise,-90,0,0.5,-30,25000,60000", "noise,-10,5,2,-45,25000,60000"], []),
+    "second tone 6 dB under": (["tone,-8,0,3,-30,40000", "tone,8,0,3,-36,40000"], []),
 }
 # Hard surfaces: (source, --surface options, --order). Broadband: the source and every mirror image in
 # view must be listed at its place and level, the images marked as delayed copies of the source and
@@ -200,14 +208,14 @@ def listed(name, case, tmp, wcam, extra, fp16):
         *options)
     run(wcam, "maps", rec, "--out", tmp / "f", *extra)
     peaks = json.loads((tmp / "f.json").read_text())["peaks"]
-    truth = sorted(([*scene.direction(float(s.split(",")[1]), float(s.split(",")[2])), float(s.split(",")[4])]
-                    for s in src), key=lambda t: -t[2])
+    truth = [[*scene.direction(float(s.split(",")[1]), float(s.split(",")[2])), float(s.split(",")[4])] for s in src]
+    truth = sorted(([u, v, l, abs(u) > 0.732 or abs(v) > 0.616] for u, v, l in truth), key=lambda t: (t[3], -t[2]))
     text = f"\n{name}: (az, el, dB) listed " + (", ".join(
-        f"({np.degrees(np.arcsin(p['ux'])):.1f}, {np.degrees(np.arcsin(p['uy'])):.1f}, {p['level']:.1f})"
-        for p in peaks) or "none")
+        f"({np.degrees(np.arcsin(p['ux'])):.1f}, {np.degrees(np.arcsin(p['uy'])):.1f}, {p['level']:.1f}"
+        f"{', out' if p['outside'] else ''})" for p in peaks) or "none")
     bad = len(peaks) != len(truth) or any(p["echo_of"] >= 0 for p in peaks) or any(
-        np.hypot(p["ux"] - u, p["uy"] - v) > 0.02 or abs(p["level"] - l) > 1.5
-        for p, (u, v, l) in zip(peaks, truth))
+        np.hypot(p["ux"] - u, p["uy"] - v) > 0.02 or abs(p["level"] - l) > 1.5 or p["outside"] != out
+        for p, (u, v, l, out) in zip(peaks, truth))
     return text, [name] if bad else []
 
 

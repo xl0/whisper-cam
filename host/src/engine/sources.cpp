@@ -8,6 +8,7 @@
 namespace {
 constexpr int   CANDIDATES = 16, LISTED = 8;
 constexpr float RANGE_DB = 35;       // of the sharpened map, below its maximum
+constexpr int   OUTSIDE = 4;         // sources looked for outside the map
 // The map's median is what diffuse sound adds in every direction; it is taken off each fitted level,
 // and what is left must exceed it again, plus K_NOISE standard deviations of what noise alone puts
 // into the levels map. False alarms measured: README.
@@ -63,12 +64,14 @@ struct LongFft {
     }
 };
 
-// Local maxima of the sharpened map, the highest in the levels map first.
-std::vector<Peak> candidates(const Result& r) {
+// Local maxima of the sharpened map, the highest in the levels map first (`level` is that, for now).
+// loudest: the level in dB of the loudest source outside the map, which counts for the range: the
+// map then holds little but that one's sidelobes, far below it. Its slope at the edge is no peak.
+std::vector<Peak> candidates(const Result& r, const std::vector<Peak>& outside, float loudest) {
     const auto& map = r.functional;
     const int w = r.nx, h = r.ny;
     auto db = [](float v) { return 10 * std::log10(std::max(v, 1e-20f)); };
-    const float top = db(*std::max_element(map.begin(), map.end()));
+    const float highest = db(*std::max_element(map.begin(), map.end())), top = std::max(highest, loudest);
     std::vector<std::pair<float, int>> found;          // level, point
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++) {
@@ -89,8 +92,10 @@ std::vector<Peak> candidates(const Result& r) {
             return q < 0 ? std::clamp(0.5f * (a - c) / q, -0.5f, 0.5f) : 0.f;
         };
         const float fx = x + (x > 0 && x < w - 1 ? vertex(1) : 0), fy = y + (y > 0 && y < h - 1 ? vertex(w) : 0);
-        Peak p{r.span_x * (2 * fx / (w - 1) - 1), r.span_y * (2 * fy / (h - 1) - 1), 0, db(map[i]) - top, 0};
-        bool near = false;
+        Peak p{r.span_x * (2 * fx / (w - 1) - 1), r.span_y * (2 * fy / (h - 1) - 1), db(level),
+               db(map[i]) - highest, 0};
+        bool near = (x == 0 || x == w - 1 || y == 0 || y == h - 1) && db(level) < loudest;
+        for (auto& q : outside) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
         for (auto& q : out) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
         if (near) continue;
         out.push_back(p);
@@ -179,11 +184,11 @@ void Beamformer::find_echoes(std::vector<Peak>& sources, const int16_t* window) 
         for (int m = 0; m < n; m++)
             for (int t = at; t < std::min(at + 256, WINDOW); t++)
                 mic[size_t(m) * WINDOW + t] = window[size_t(t) * N + used[m]];
-    std::vector<float> beam(size_t(J) * WINDOW, 0);
+    std::vector<float> beam(size_t(J) * WINDOW, 0), to(size_t(J) * n);
 #pragma omp parallel for num_threads(cfg.threads)
     for (int j = 0; j < J; j++) {
-        std::vector<float> path(n);
-        paths(array, used, sources[j], sources[j].focus, path.data());
+        float* path = &to[size_t(j) * n];
+        paths(array, used, sources[j], sources[j].focus, path);
         float* out = &beam[size_t(j) * WINDOW];
         for (int m = 0; m < n; m++) {
             // odd channels are sampled half a PDM period late
@@ -236,7 +241,30 @@ void Beamformer::find_echoes(std::vector<Peak>& sources, const int16_t* window) 
         const float own = 0.5f * array.diameter() * std::hypot(sources[i].ux - sources[j].ux,
                                                              sources[i].uy - sources[j].uy) * float(FS / SOUND);
         const double rho = at(best) / std::sqrt(energy[i] * energy[j] + 1e-30);
-        if (rho > ECHO_RHO && other < ECHO_UNIQUE * at(best) && std::abs(best) > own + 1) delay[q] = best;
+        if (!(rho > ECHO_RHO && other < ECHO_UNIQUE * at(best) && std::abs(best) > own + 1)) continue;
+        // Just past that delay, a weak source's beam can still be mostly the other's sound: the
+        // correlation must be well above what the pattern of the one beam lets through to the other.
+        const int loud = sources[i].level > sources[j].level ? i : j, quiet = i + j - loud;
+        double through = 0;
+        for (int from = first; from <= last; from += 64) {       // the pattern varies slowly
+            const float turns = float(from * double(FS) / ECHO_NFFT / SOUND);
+            float sr = 0, si = 0;
+#pragma omp simd reduction(+ : sr, si)
+            for (int m = 0; m < n; m++) {
+                float c, s;
+                cis_turns(turns * (to[size_t(quiet) * n + m] - to[size_t(loud) * n + m]), c, s);
+                sr += c;
+                si += s;
+            }
+            double power = 0;
+            for (int k = from; k < std::min(from + 64, last + 1); k++) {
+                const int b = fft.rev[k];
+                const float xr = re[size_t(loud) * ECHO_NFFT + b], xi = im[size_t(loud) * ECHO_NFFT + b];
+                power += xr * xr + xi * xi;
+            }
+            through += power * (sr * sr + si * si) / (double(n) * n);
+        }
+        if (rho * rho > 2 * through / (energy[quiet] + 1e-30)) delay[q] = best;
     }
 
     // the later one of a pair is the copy; of several originals, the earliest
@@ -255,8 +283,6 @@ void Beamformer::find_echoes(std::vector<Peak>& sources, const int16_t* window) 
 
 void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const int16_t* window) {
     const int N = array.size(), n = int(geo.channel.size()), k = cfg.snaps;
-    r.sources = candidates(r);
-    const int J = int(r.sources.size());
 
     // What noise alone gives the levels map (diagonal removed): variance sigma^4 / (n (n-1) k) per
     // bin, about twice that for the sum, since the Hann window ties neighbouring bins together.
@@ -283,75 +309,193 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
         }
     };
 
-    // Each source's distance, from every fourth bin, loudest first and with the louder ones projected
-    // out of the beam: at a weak source their sidelobes are louder than it, and more so out of focus.
+    // A source's distance, and for one outside the map its direction, are where its beam is strongest,
+    // from every fourth bin, with the louder ones projected out of the beam: at a weak source their
+    // sidelobes are louder than it, and more so out of focus.
     const int Z = int(focus.size());
-    std::vector<float> path(size_t(J) * n);
     std::vector<Split> some;
-    if (Z > 1)
-        for (int b = lo; b < hi; b += 4) {
-            some.emplace_back(n, k);
-            load(b, some.back());
+    for (int b = lo; b < hi; b += 4) {
+        some.emplace_back(n, k);
+        load(b, some.back());
+    }
+    const int Q = int(some.size());
+    std::vector<Peak> found;                           // those placed so far, loudest first
+    std::vector<float> path;                           // theirs, n each
+
+    // take away from (gr, gi) its part along the first `count` orthonormal vectors
+    auto project = [&](const std::vector<float>& basis, int count, float* gr, float* gi) {
+        for (int i = 0; i < count; i++) {
+            const float *er = &basis[size_t(2 * i) * n], *ei = er + n;
+            float dr = 0, di = 0;
+#pragma omp simd reduction(+ : dr, di)
+            for (int m = 0; m < n; m++) {
+                dr += er[m] * gr[m] + ei[m] * gi[m];
+                di += er[m] * gi[m] - ei[m] * gr[m];
+            }
+#pragma omp simd
+            for (int m = 0; m < n; m++) {
+                gr[m] -= dr * er[m] - di * ei[m];
+                gi[m] -= dr * ei[m] + di * er[m];
+            }
         }
-    for (int j = 0; j < J; j++) {
-        std::vector<float> tried(size_t(Z) * n), at(Z, 0);
-        for (int z = 0; z < Z; z++) paths(array, geo.channel, r.sources[j], focus[z], &tried[size_t(z) * n]);
+    };
+    auto norm = [&](const float* gr, const float* gi) {
+        float sum = 0;
+#pragma omp simd reduction(+ : sum)
+        for (int m = 0; m < n; m++) sum += gr[m] * gr[m] + gi[m] * gi[m];
+        return sum;
+    };
+    // per bin of `some`, an orthonormal basis of the beams of those found
+    std::vector<std::vector<float>> basis(Q);
+    std::vector<int> spanned(Q, 0);
+    auto add = [&](const Peak& p) {
+        found.push_back(p);
+        path.resize(found.size() * n);
+        float* mine = &path[(found.size() - 1) * n];
+        paths(array, geo.channel, p, p.focus, mine);
+#pragma omp parallel for num_threads(cfg.threads)
+        for (int q = 0; q < Q; q++) {
+            std::vector<float> gr(n), gi(n);
+            steer(mine, lo + 4 * q, gr.data(), gi.data());
+            project(basis[q], spanned[q], gr.data(), gi.data());
+            const float left = norm(gr.data(), gi.data());
+            if (left < 0.5f * n) continue;                   // within the beam of those before it
+            const float scale = 1 / std::sqrt(left);
+            for (int m = 0; m < n; m++) gr[m] *= scale;
+            for (int m = 0; m < n; m++) gi[m] *= scale;
+            basis[q].insert(basis[q].end(), gr.begin(), gr.end());
+            basis[q].insert(basis[q].end(), gi.begin(), gi.end());
+            spanned[q]++;
+        }
+    };
+    // the beam power of each of `tried`
+    auto score = [&](const std::vector<Peak>& tried) {
+        const int T = int(tried.size());
+        std::vector<float> at(T, 0), to(size_t(T) * n);
+        for (int t = 0; t < T; t++) paths(array, geo.channel, tried[t], tried[t].focus, &to[size_t(t) * n]);
 #pragma omp parallel num_threads(cfg.threads)
         {
-            std::vector<float> basis(size_t(2 * J) * n), mine(Z, 0), gr(n), gi(n);
+            std::vector<float> mine(T, 0), gr(n), gi(n);
 #pragma omp for schedule(dynamic, 4)
-            for (int q = 0; q < int(some.size()); q++) {
-                const int b = lo + 4 * q;
-                // take away from (gr, gi) its part along the first `count` orthonormal vectors
-                auto project = [&](int count) {
-                    for (int i = 0; i < count; i++) {
-                        const float *er = &basis[size_t(2 * i) * n], *ei = er + n;
-                        float dr = 0, di = 0;
-#pragma omp simd reduction(+ : dr, di)
-                        for (int m = 0; m < n; m++) {
-                            dr += er[m] * gr[m] + ei[m] * gi[m];
-                            di += er[m] * gi[m] - ei[m] * gr[m];
-                        }
-#pragma omp simd
-                        for (int m = 0; m < n; m++) {
-                            gr[m] -= dr * er[m] - di * ei[m];
-                            gi[m] -= dr * ei[m] + di * er[m];
-                        }
-                    }
-                };
-                auto norm = [&] {
-                    float sum = 0;
-#pragma omp simd reduction(+ : sum)
-                    for (int m = 0; m < n; m++) sum += gr[m] * gr[m] + gi[m] * gi[m];
-                    return sum;
-                };
-                int count = 0;
-                for (int i = 0; i < j; i++) {
-                    steer(&path[size_t(i) * n], b, gr.data(), gi.data());
-                    project(count);
-                    const float left = norm();
-                    if (left < 0.5f * n) continue;       // within the beam of those before it
-                    const float scale = 1 / std::sqrt(left);
-                    for (int m = 0; m < n; m++) {
-                        basis[size_t(2 * count) * n + m] = gr[m] * scale;
-                        basis[size_t(2 * count + 1) * n + m] = gi[m] * scale;
-                    }
-                    count++;
+            for (int q = 0; q < Q; q++)
+                for (int t = 0; t < T; t++) {
+                    steer(&to[size_t(t) * n], lo + 4 * q, gr.data(), gi.data());
+                    project(basis[q], spanned[q], gr.data(), gi.data());
+                    const float left = norm(gr.data(), gi.data());
+                    if (left > 0.5f * n) mine[t] += some[q].beam(gr.data(), gi.data()) / left;
                 }
-                for (int z = 0; z < Z; z++) {
-                    steer(&tried[size_t(z) * n], b, gr.data(), gi.data());
-                    project(count);
-                    const float left = norm();
-                    if (left > 0.5f * n) mine[z] += some[q].beam(gr.data(), gi.data()) / left;
-                }
-            }
 #pragma omp critical
-            for (int z = 0; z < Z; z++) at[z] += mine[z];
+            for (int t = 0; t < T; t++) at[t] += mine[t];
         }
-        const int z = int(std::max_element(at.begin(), at.end()) - at.begin());
-        r.sources[j].focus = focus[z];
-        paths(array, geo.channel, r.sources[j], focus[z], &path[size_t(j) * n]);
+        return at;
+    };
+    // the strongest of `tried` takes p's place
+    auto best = [&](Peak& p, const std::vector<Peak>& tried) {
+        const std::vector<float> at = score(tried);
+        const size_t i = std::max_element(at.begin(), at.end()) - at.begin();
+        const bool moved = tried[i].ux != p.ux || tried[i].uy != p.uy;
+        p = tried[i];
+        return moved;
+    };
+    auto distance = [&](Peak& p) {
+        std::vector<Peak> tried(Z, p);
+        for (int z = 0; z < Z; z++) tried[z].focus = focus[z];
+        best(p, tried);
+    };
+
+    // A fresh wide map: what stands out outside the map's directions is found anew. Its peaks are
+    // rough (coarse grid, one focus), so each is walked to where the beam is strongest.
+    if (!wide_levels.empty()) {
+        const int w = wide_out;
+        auto u = [&](float i) { return 2 * i / (w - 1) - 1; };
+        const float most = *std::max_element(wide_functional.begin(), wide_functional.end());
+        std::vector<std::pair<float, int>> peaks;          // level, point
+        for (int y = 0; y < w; y++)                        // the edges too: that is 90 degrees
+            for (int x = 0; x < w; x++) {
+                const int i = y * w + x;
+                const float v = wide_functional[i];
+                // a margin inside the map's edge: the direction is rough yet
+                if (std::fabs(u(x)) < r.span_x - 0.05f && std::fabs(u(y)) < r.span_y - 0.05f) continue;
+                if (u(x) * u(x) + u(y) * u(y) > 1.05f || !(wide_levels[i] > r.threshold / 2) ||
+                    !(v > most * std::pow(10.f, -RANGE_DB / 10))) continue;
+                bool peak = true;
+                for (int j = std::max(y - 1, 0); j <= std::min(y + 1, w - 1); j++)
+                    for (int l = std::max(x - 1, 0); l <= std::min(x + 1, w - 1); l++)
+                        if (wide_functional[j * w + l] > v) peak = false;
+                if (peak) peaks.push_back({wide_levels[i], i});
+            }
+        std::sort(peaks.rbegin(), peaks.rend());
+        const std::vector<Peak> last = std::move(outside);
+        outside.clear();
+        for (auto& [level, i] : peaks) {
+            Peak p{u(float(i % w)), u(float(i / w)), 0, 10 * std::log10(wide_functional[i] / most), 0};
+            p.outside = true;
+            // one found last time is walked on from there, in small steps only
+            const Peak* known = nullptr;
+            for (auto& q : last)
+                if (std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.08f) known = &q;
+            if (known) p.ux = known->ux, p.uy = known->uy, p.focus = known->focus;
+            else distance(p);
+            for (float step = known ? 0.002f : 0.016f; step > 0.0007f; step /= 2)
+                for (int moves = 0; moves < 4; moves++) {
+                    std::vector<Peak> tried(5, p);
+                    tried[1].ux -= step;
+                    tried[2].ux += step;
+                    tried[3].uy -= step;
+                    tried[4].uy += step;
+                    for (Peak& t : tried) {             // no direction has ux^2 + uy^2 > 1
+                        const float over = std::max(std::hypot(t.ux, t.uy), 1.f);
+                        t.ux /= over;
+                        t.uy /= over;
+                    }
+                    if (!best(p, tried)) break;
+                }
+            if (!known) distance(p);
+            if (std::fabs(p.ux) <= r.span_x && std::fabs(p.uy) <= r.span_y) continue;    // the map's to find
+            bool near = false;
+            for (auto& q : found) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.08f;
+            if (near) continue;
+            // its level, roughly, for the order and the range
+            paths(array, geo.channel, p, p.focus, &(path.resize((found.size() + 1) * n), path)[found.size() * n]);
+            double power = 0;
+            std::vector<float> gr(n), gi(n);
+            for (int q = 0; q < Q; q++) {
+                steer(&path[found.size() * n], lo + 4 * q, gr.data(), gi.data());
+                float trace = 0;
+                const Split& x = some[q];
+#pragma omp simd reduction(+ : trace)
+                for (size_t m = 0; m < x.re.size(); m++) trace += x.re[m] * x.re[m] + x.im[m] * x.im[m];
+                power += (x.beam(gr.data(), gi.data()) - trace / k) / (double(n) * (n - 1));
+            }
+            power *= double(hi - lo) / Q;
+            if (!(power > r.threshold)) continue;
+            p.level = float(10 * std::log10(power));
+            add(p);
+            outside.push_back(p);
+            if (int(outside.size()) == OUTSIDE) break;
+        }
+        wide_levels.clear();
+        found.clear();
+        path.clear();
+        for (auto& b : basis) b.clear();
+        std::fill(spanned.begin(), spanned.end(), 0);
     }
+
+    // Candidates of the map and those outside it, loudest first; the map's get their distance.
+    float loudest = -200;
+    for (auto& p : outside) loudest = std::max(loudest, p.level);
+    std::vector<Peak> all = candidates(r, outside, loudest);
+    all.insert(all.end(), outside.begin(), outside.end());
+    std::stable_sort(all.begin(), all.end(), [](const Peak& a, const Peak& b) { return a.level > b.level; });
+    for (Peak p : all) {
+        if (!p.outside) {
+            p.focus = focus[0];
+            if (Z > 1) distance(p);
+        }
+        add(p);
+    }
+    r.sources = found;
+    const int J = int(r.sources.size());
 
     // Per bin, what each beam reads is the sum over the sources of their power times the others'
     // pattern there (diagonal removed): solve for the powers.
@@ -401,8 +545,12 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
             r.sources[j].level = float(10 * std::log10(power[j] - floor));
             heard.push_back(r.sources[j]);
         }
-    std::sort(heard.begin(), heard.end(), [](const Peak& a, const Peak& b) { return a.level > b.level; });
-    if (heard.size() > LISTED) heard.resize(LISTED);
+    // those in view first: what is outside takes none of their places (OUTSIDE bounds its own)
+    std::sort(heard.begin(), heard.end(), [](const Peak& a, const Peak& b) {
+        return a.outside != b.outside ? b.outside : a.level > b.level;
+    });
+    const auto out = std::find_if(heard.begin(), heard.end(), [](const Peak& p) { return p.outside; });
+    if (out - heard.begin() > LISTED) heard.erase(heard.begin() + LISTED, out);
     find_echoes(heard, window);
     r.sources = heard;
 }

@@ -121,7 +121,7 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
     for (size_t i = 0; i < peaks.size(); i++)
         f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":" << peaks[i].level
           << ",\"strength\":" << peaks[i].strength << ",\"echo_of\":" << peaks[i].echo_of
-          << ",\"extra\":" << peaks[i].extra << "}";
+          << ",\"extra\":" << peaks[i].extra << ",\"outside\":" << peaks[i].outside << "}";
     f << "]";
     f << "}\n";
     if (!f) throw std::runtime_error("cannot write " + prefix + ".json");
@@ -151,6 +151,7 @@ static void report(const Result& r, const Status& s, const Times& t) {
         printf("  peak %zu: az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the sharpened map)", i + 1,
                std::asin(p.ux) * 180 / M_PI, std::asin(p.uy) * 180 / M_PI, p.level, p.strength);
         if (p.echo_of >= 0) printf("  possible reflection of peak %d, %.2f m longer", p.echo_of + 1, p.extra);
+        if (p.outside) printf("  OUT OF VIEW");
         printf("\n");
     }
     if (!r.agreement.empty()) {

@@ -32,7 +32,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 ## TODO
 
 - [x] Target spec, block diagram, boards, risks and order of work: `docs/design.md`
-- [ ] Echoes: simulate reflections; the sharpened map assumes that there are none
+- [x] Echoes: simulated; reflections of noise are placed right and marked. Tones near a wall can still
+      give ghosts 10-16 dB down
+- [x] Loud sources outside the view: found, listed as such, marked at the edge of the picture
 - [ ] First order, one round, when the design is complete: the 32-microphone tile and all that settles
       an open question (Colorlight i5 and Ethernet adapter, Dragon Q6A, screen, camera, one DeWalt
       pack and terminal block). List with links and prices: to write. The array board is ordered

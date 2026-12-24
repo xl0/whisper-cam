@@ -114,6 +114,7 @@ show in full. A burst much shorter than 200 ms is seen at one distance only.
 The markers, the list and `Result.sources`. Levels will become leak rates, and silence must list
 nothing, so a peak of a map is only a candidate:
 
+0. **Outside the map** ("Out of view"): sources there are found first, and join the candidates.
 1. **Candidates**: up to 16 peaks of the sharpened map, which has no sidelobes, within 35 dB of its
    maximum.
 2. **Distance** of each: the one at which its beam is strongest, loudest candidate first, with the
@@ -173,12 +174,11 @@ reflections in a row), each also with a second source 15 dB under. Noise 25-60 k
 |---|---|---|
 | Image within about 2 deg (surface 5 cm; from 3 m, also 30 cm) | 0.1-0.9 deg / +1.0 to +2.6 dB | nothing: one marker, with the sum of the two powers |
 | Image 3-4 deg away | 0.1-1.5 deg / -0.8 to +0.5 dB | usually nothing |
-| Image 4 deg or more away | 0.1 deg or less / 0.1 dB | the reflection, at its image (0.3 deg) and level (0.1 dB), marked; or nothing, if the image is out of view, over about 20 dB down, or 6 dB down at 4 deg |
-| Corridor, source at 1 / 3 / 10 m | 0 / 0 / 0.4 deg; 0 / 0 / +0.5 dB | 0 / 5 / 2 reflections, all marked; at 3 m also one marked marker on the map's edge |
+| Image 4 deg or more away | 0.1 deg or less / 0.1 dB | the reflection, at its image (0.3 deg) and level (0.1 dB), marked, also out of view; or nothing, if it is over about 20 dB down, or 6 dB down at 4 deg |
+| Corridor, source at 1 / 3 / 10 m | 0 / 0 / 0.4 deg; 0 / 0 / +0.5 dB | in view 0 / 5 / 2 reflections, out of view 4 / 2 / 0; all marked |
 | Second source, 15 dB under | 0.03 deg / 0.7 dB; up to +1.8 dB where it merges with its own image | never lost. Corridor at 10 m: 1 deg, -2.3 dB |
 
-No broadband reflection appeared more than 1.6 deg from its image (the one on the map's edge aside:
-it comes from outside), so what is listed is physically there. Its level is what arrives at the
+No broadband reflection appeared more than 1.6 deg from its image, so what is listed is physically there. Its level is what arrives at the
 camera: when two paths cannot be resolved, move the camera.
 
 **A tone** (40 kHz, surfaces at quarter-wave steps) stays coherent with its copies:
@@ -187,7 +187,7 @@ camera: when two paths cannot be resolved, move the camera.
   It changes with 2 mm of movement.
 - The sharpened map raises coherent amplitudes to nu = 4, so a reflection more than about 9 dB under
   is dropped. So is **a second source at the same frequency** 15 dB under, with no surface at all.
-- **Ghosts**: 7 in 17 scenes, 10-16 dB under the tone, 4-5 deg or more from anything real; 14 with 128
+- **Ghosts**: 2 in 17 scenes, 10-16 dB under the tone, 4-5 deg or more from anything real; 19 with 128
   microphones. `--nu 8` removes them (and some reflections), at more loss from phase errors ("Focus"):
   the default stays. Averaging over frequency has nothing to work on, and this layout has no
   translated sub-arrays to smooth over.
@@ -198,22 +198,84 @@ camera: when two paths cannot be resolved, move the camera.
 **The mark** (`Peak::echo_of`, `extra`; grey in the viewer, "possible reflection" from `maps`): for
 each pair of listed sources, their delay-and-sum signals over the 40 ms window (every other
 microphone pair, mapped band) are correlated. A is a delayed copy of B if the peak is at least 0.45
-of the beams' energies, no other lag reaches 0.6 of it, and the delay is longer than the array's
-sidelobes can make (radius x difference in direction / c). Of several originals, the earliest.
+of the beams' energies, no other lag reaches 0.6 of it, the delay is longer than the array's
+sidelobes can make (radius x difference in direction / c), and the correlation is more than the
+weaker beam's share of the stronger source, by their pattern, explains. Of several originals, the
+earliest.
 
-- Marked: 17 of 18 reflections of a single source (208 and 128 microphones). Missed are weak ones, over about
+- Marked: 24 of 26 reflections of a single source (208 and 128 microphones). Missed are weak ones, over about
   18 dB under the loudest.
 - False marks: no real source in any scene above; `test.py` checks that unrelated sources get none.
 - Needs bandwidth: works with 4 kHz of noise, not with 1 kHz or a tone. Path differences up to about
   9 m. A source that repeats itself exactly, as machinery can, is not marked either.
 - "Delayed copy" is all it knows. If only reflections are in view, the first of them looks like a source.
-- CPU, one thread of the Ryzen 9 5900HX under load: 3 ms with 2 sources listed, 15 ms with 7, nothing
-  with 1. It comes on top of the source list's 10-20 ms.
+- CPU: about 3 ms with 2 sources listed, 15 ms with 7, nothing with 1 (one thread, Ryzen 9 5900HX
+  under load); it grows with the square of the number. Part of the list's cost in "Out of view".
 
 **Not solved**: unresolved paths (level up to 3 dB high in noise, either way for a tone); tone ghosts;
-coherent sources in general. A strong source **outside** the map (60 deg off axis, say) fills the list
-with its sidelobes, about 25 dB under it, echoes or not. Real surfaces also scatter and diffract,
-which is not simulated.
+coherent sources in general ("Two tones"). Real surfaces also scatter and diffract, which is not
+simulated.
+
+## Out of view
+
+The map spans +-47 x +-38 deg. A machine beside the user is louder than the leak in front, and its
+sidelobes are all the map then has of it: without the following, one source at 60 deg filled the list
+with eight false ones 25 dB under it.
+
+- Every 5th map (`WIDE_EVERY`) the beams of the whole front half space are formed too, on a grid half
+  as fine, focused at 1 m. Peaks outside the map within 35 dB of the strongest are walked to where the
+  beam is strongest (direction and distance); at most 4.
+- Each map, they take part in the list like the others: in the projections, in the joint level fit
+  and, by their level, in the 35 dB range. Listed with `outside` set, after those in view, taking none
+  of their 8 places. A new one takes up to 200 ms to be found; until then false peaks can show.
+- A planar array cannot tell front from back: a source behind appears at the mirrored direction.
+  What the case would do to it (diffraction) is **not modelled**, nor any directivity of the
+  microphones: real levels off axis will be lower.
+
+| Scene (noise 25-60 kHz, loud source at 3 m) | Listed |
+|---|---|
+| 60 deg alone | it, out of view; nothing else |
+| 60 deg, and one in view 15 / 20 / 25 dB under it | both: in view within 0.6 dB and 0.1 deg |
+| 48 to 90 deg, elevation 45 to 80 deg, 0.5 m, a 40 kHz tone, 5-15 or 70-95 kHz | direction within 0.6 deg, level within 0.5 dB |
+| two outside (60 and -60 deg) and a weak one in view | all three |
+| 4 deg in view, and one outside 20 dB weaker | both |
+
+**The sharpened map** holds nothing of a source well outside (at 55 deg and more: under -33 dB of
+its level at 55, under -55 dB from 60). Within a few degrees of the edge, or in the lowest bands, the
+skirt of its main lobe reaches in (at 50 deg: -10 dB). The level map also has its sidelobes, 15-24 dB
+under. The viewer therefore takes the loudest source outside as the top of the colour scale, so that
+these are not painted as sources, and shows it, as the CRY8124 does, by a marker at the edge of the
+picture on its side ("OUT"), as it does any source off the screen.
+
+**Cost.** GPU: the wide pass adds 1.4 ms to every 5th map (2.2 to 3.6 ms here): +12 % on average. CPU,
+the whole source list, median / mean over maps, ms, before -> now, one thread on 4 physical cores
+(CPUs 0-7) of a loaded 5900HX shared with other work, so good to some 10 %:
+
+| Listed | Before | Now |
+|---|---|---|
+| 1 in view | 4.7 / 5.0 | 5.6 / 5.8 |
+| 2 in view | 11 / 12 | 12 / 13 |
+| 1 outside alone (before: 8 false ones) | 104 / 104 | 4.7 / 6.3 |
+| 1 in view, 1 outside (before: 1) | 4.9 / 5.1 | 11 / 13 |
+| corridor at 3 m (before: 7, now 10 with those outside) | 43 / 44 | 51 / 57 |
+
+A sound below the noise costs the most, before and now (65-85 ms): 16 noise peaks each get a
+distance search. Worth capping.
+
+## Two tones
+
+Sources at the same frequency are coherent: one eigenvector, and the sharpened map shows the weaker
+at nu times its level difference. With the 35 dB range that ends at **35 / 4 = 9 dB**; simulated (40
+kHz, 3 m, three random phases each):
+
+| Second tone under the first, dB | 3 deg apart | 5 deg | 8 to 60 deg |
+|---|---|---|---|
+| 3 to 8 | never | 1 in 3 | always, level within 0.6 dB |
+| 10 | never | 1 in 3 | never |
+| 12 | never | never | never |
+
+It follows from the method, not from the array. A wider range lets the tone ghosts in; finding it
+would take another beam pass on what is left after removing the first tone. Not done.
 
 ## Formats
 
