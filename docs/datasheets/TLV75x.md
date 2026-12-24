@@ -23,6 +23,10 @@ sha256 bd4cc8d8930a54037b4cef32bc8ec3cea63f64eb4fa159e028d892b1d9160fbe.
 - Start-up about 0.5 ms.
 - RthJA, C/W: TLV757P DYD 60-93, DBV 101-231 (maker's test board to standard board).
 
+## Limits leaned on (PDF page)
+
+IN abs max: TLV757P 6.0 V, TLV758P 6.5 V (p.4 of each).
+
 ## Supply (2026-12-24)
 
 - C2876308 (TLV75801PDRVR): 290 in stock, $0.30. C2872563: 750, $0.23. C22399950: 13690, $0.30.

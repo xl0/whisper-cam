@@ -40,6 +40,10 @@ sha256 7fbef8cb3b31e5372d69c5a0724644a1c322d0612140b39108cd3e8594854c65.
 - VIN abs max 30 V.
 - Variants differ in mismatch behaviour and OTP; we mean `_002DD` (try next PDO).
 
+## Limits leaned on (PDF page)
+
+VIN abs max 30 V; the highest offer with voltage <= VSET and current >= ISET is taken (p.10).
+
 ## Supply (2026-12-24)
 
 - HUSB238_002DD, LCSC C7471904: 17411 in stock, $0.59 (1), $0.29 at the last price break.

@@ -13,12 +13,12 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 | Battery | **18 V tool pack**, **DeWalt 20V MAX / 18V XR** dock first (2.3) | $36 a 2 Ah pack [S:dw2]; dock about $15 [C, E] | **Makita LXT** dock, + and - only | dock about $10 [C, E] |
 | Charger | the pack maker's; none in the camera | with the pack | later, maybe (`power.md`) | |
 | USB-C PD | **HUSB238**, standalone sink, set to 15 V [S:husb] | $0.59 [S:lc] | CH224K [S:ch224] | not checked |
-| Power | eFuses, mux, bucks on the carrier; LDOs on the array; cell guard on the dock (`power.md`) | about $16 of ICs [C] | none picked | |
+| Power | eFuses, mux, bucks on the carrier; LDOs on the array; two cell protectors on the dock (`power.md`) | about $18 of ICs [C] | none picked | |
 | Case | Printed shell (MJF PA12 or PETG), finned aluminium on the top edge | about $65 with the grip [E] | Off-the-shelf box with a machined face | not checked |
 | Front | 0.5 mm laser-cut steel, 2.5 mm holes, hydrophobic mesh, 0.3 mm gasket sheet | about $30 [E] | Bare board face and mesh only | about $10 [E] |
 | Thermal (option) | TOPDON TC001, 256 x 192, USB [S:therm] | about $180 [S:therm] | FLIR Lepton 3.5 + PureThermal 3, 160 x 120 [S:therm] | about $292 [S:therm] |
 
-- **One unit: about $825 with 128 microphones, $865 with 208, without a pack** (section 8); two
+- **One unit: about $827 with 128 microphones, $870 with 208, without a pack** (section 8); two
   packs and a charger add $125-170. The outdoor screen adds $51.
 - **Power: 13.0 W typical (128), 14.0 W with the screen at full, 25 W peak**, converters included.
   **2.4 h on a 2 Ah pack, 5.9 h on 5 Ah**.
@@ -34,8 +34,8 @@ budget and the choice of pack. **[s:x]** below means a search summary; that page
   12 V and 5 V, each behind its own eFuse; linear regulators on the array board. Many people own such
   a pack (`PLAN.md`).
 - **The camera assumes the pack protects nothing**, whatever the brand. With DeWalt's cell taps a
-  guard on the dock cuts off at 2.9 V per cell and the pack's thermistor is read; with + and - only,
-  the pack is cut at 15.4 V as a whole.
+  guard on the dock (two protectors, no firmware) cuts off at 2.9 V per cell and the pack's
+  thermistor is read; with + and - only, the pack is cut at about 16.3 V as a whole.
 - **No charging in the camera** for now.
 - Nothing is designed beyond paper.
 
@@ -334,7 +334,7 @@ frequencies is not published.
 | Source | Frequency | In band? | Rule |
 |---|---|---|---|
 | Buck or boost in PWM | 0.3-2 MHz | no | forced PWM everywhere; no part that cannot |
-| 12 V and 5 V bucks, TPS62933F | 500 kHz, fixed, no spread spectrum [S:tpsb] | no | only the F variant: the others skip pulses or go down to 30 kHz |
+| 12 V and 5 V bucks, TPS62933F | 920 and 620 kHz, no spread spectrum [S:tpsb]; beats: `power.md` 3 | no, by design | only the F variant: the others skip pulses or go down to 30 kHz |
 | 2.2 V buck, TPS62A02A, on the carrier | 2.4 MHz, forced PWM [S:pwr] | no | A version; the plain one skips pulses |
 | Same at light load (PFM, skip, burst) | anywhere down to audio | **yes** | never, on any converter |
 | Q6A's input buck | about 1 MHz forced PWM, MODE 62k (table lists 60.4k) [S:sy] | no, if so | listen to it; its PMIC rails are unknown |
@@ -442,20 +442,20 @@ USB-C charger (30 W or more, about $20). Boards come in fives at least: the spar
 | Storage (SD, UFS or NVMe) | 20 | 20 | [E] |
 | Screen | 74 | 74 | [S:ws8]; outdoor screen +$51 [S:4ddk] |
 | Camera | 66 | 66 | [S:welec], converted [E] |
-| DeWalt dock: terminals, cell guard, fuse, printed part | 15 | 15 | [s:dwt] [S:lc] [E] |
-| Protection, PD, converters, regulators, MCU | 24 | 24 | `power.md` 7: ICs $15 sourced; inductors, passives [E] |
+| DeWalt dock: terminals, cell guard, fuse, printed part | 18 | 18 | [s:dwt] [S:lc] [E] |
+| Protection, PD, converters, regulators, MCU | 24 | 24 | `power.md` 8: ICs sourced; inductors, passives [E] |
 | PHY, connectors, sensors, audio | 41 | 41 | [E]; RTL8211FD +$1 [S:lc] |
 | Cables: HDMI, USB | 15 | 15 | [E] |
 | Heatsink and heat path | 20 | 20 | [E] |
 | Printed case and grip | 65 | 65 | [E] |
 | Front plate, mesh, gasket | 30 | 30 | [E] |
 | Inserts, grommets, straps, tripod insert | 20 | 20 | [E] |
-| **Total, pack and charger owned** | **824** | **867** | |
-| With 2 x 5 Ah and charger (+$125-170) | 949-994 | 992-1,037 | [s:dwkit] |
-| Makita LXT dock instead (-$5) | 819 | 862 | [C, E] |
-| With thermal option, pack owned (+$180) | 1,004 | 1,047 | [S:therm] |
+| **Total, pack and charger owned** | **827** | **870** | |
+| With 2 x 5 Ah and charger (+$125-170) | 952-997 | 995-1,040 | [s:dwkit] |
+| Makita LXT dock instead (-$8) | 819 | 862 | [C, E] |
+| With thermal option, pack owned (+$180) | 1,007 | 1,050 | [S:therm] |
 
-Screen, host and dock are $273 of it.
+Screen, host and dock are $276 of it.
 
 ## 9. Thermal camera (option only)
 
@@ -476,7 +476,7 @@ Buy TC001 for resolution and price; Lepton for a documented, open module that so
   on Linux, sunlight, AR film. Power at half brightness is estimated. 4D's mini HDMI cabling.
   Shipping and duty from Waveshare. Field monitors' and marketplace kits' pages were not opened.
 - Camera: lens and holder size, horizontal FOV, latency, distortion, stock.
-- Power: nothing built or simulated; what to measure first is in `power.md` 8.
+- Power: nothing built; what only a bench can settle is in `power.md`, "Reviewed".
 - Packs: **no pack was opened or measured by us.** Before relying on one: what is on each contact,
   resistance, capacity, what stops at low voltage.
 - Pack facts are teardowns of a few, often old, models. Current DeWalt, Bosch, Einhell and Milwaukee

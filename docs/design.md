@@ -50,7 +50,7 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Size | about 230 x 175 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
 | Temperature | limited by the screen: 0-60 C (outdoor screen -20..70) | -20..+50 C | [dev §3]; host and pack not checked | open |
-| Cost, one unit, no pack | $824 (128), $867 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
+| Cost, one unit, no pack | $827 (128), $870 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
 
 The reference also has, and we have **not designed**: leak-rate estimate, PRPD, audio monitoring,
 off-screen source marks, 4-channel analog input, fill lights, GPS and mobile data; thermal is an

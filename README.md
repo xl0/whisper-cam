@@ -26,7 +26,7 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/architecture-options.md`](docs/architecture-options.md) | Data rates, compute, FPGA and host options, cost, first experiment |
 | [`docs/array.md`](docs/array.md) | Simulated: how many microphones, where, what they can tell apart, and the compute |
 | [`docs/device.md`](docs/device.md) | Screen, camera, battery, case and front, with cost and power of one unit |
-| [`docs/power.md`](docs/power.md) | Rails, protection, start-up and shutdown, with component values. **Do not build from it yet: a review found faults, now being fixed** |
+| [`docs/power.md`](docs/power.md) | Rails, protection, start-up and shutdown, with component values. Reviewed on paper, never built |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
 | [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |
