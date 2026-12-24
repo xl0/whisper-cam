@@ -174,7 +174,7 @@ Conf is for the part identity. The marking column is what we could actually read
 
 | Marking as read | Likely part | Function | Conf | Seen | Image |
 |---|---|---|---|---|---|
-| `Y70` / `#520`, 16-pad QFN, x26 | ADI ADAU7118 | 8-ch PDM to I2S/TDM, clocks mics | said [1] | [5:45][t345], [7:38][t458] | [marking][i-y70] |
+| `Y70` / `#520`, 16-pad QFN, x26 | ADI ADAU7118 | 8-ch PDM to I2S/TDM, clocks mics | read [1] | [5:45][t345], [7:38][t458] | [marking][i-y70] |
 | not legible, gold can, x208 | Syntiant (ex-Knowles) SPH6855LM4H-1 | PDM mic, bottom port | said, a guess [2] | [9:36][t576] | [mics][i-mic] |
 | `ESS` logo, number not legible, x2 | ESS 32-bit stereo ADC | analog channels | said (ESS logo read) [3] | [7:39][t459], [8:19][t499] | [analog][i-ana] |
 | `LM334 M` (National), x4 | LM334M | current source, likely IEPE bias | read; use inferred | [9:25][t565] | [analog][i-ana] |
@@ -184,7 +184,8 @@ Conf is for the part identity. The marking column is what we could actually read
 | `100` inductor, SOT-23s, tantalums | 10 uH + regulators | analog supplies | inferred | [8:19][t499] | [analog][i-ana] |
 
 1. The narrator names it and shows its datasheet ([10:53][t653]). Fits what is on the board: 16 pads, 4
-   data lines and 2 clocks per chip, 26 x 8 = 208. We found no source tying code `Y70` to it.
+   data lines and 2 clocks per chip, 26 x 8 = 208. `Y70` is its marking code in the
+   datasheet's ordering guide (`../datasheets/ADAU7118.md`).
 2. The can measures about 3.5 x 2.7 mm on the frames, matching that part's 3.50 x 2.65 [6]. Many
    mics share this size.
 3. 40-pin class QFN. ES9822PRO or ES9842PRO would fit [7]: weak.
@@ -358,7 +359,7 @@ Judgement, not observation.
   decimation logic in it. Decide after checking FPGA I/O and cost.
 - **Check the converter clock limits first**: 100 kHz needs about 192 kS/s, which pins PDM rate,
   decimation and TDM slot width. 8 slots x 32 bit at 192 kHz is 49 MHz; a search result gives the
-  ADAU7118 a 24.576 MHz BCLK maximum (**unverified**, datasheet not yet read); if so, 16-bit slots.
+  ADAU7118 a 24.576 MHz BCLK maximum (confirmed: `../datasheets/ADAU7118.md`), so 16-bit slots.
 - **Mic choice is open.** Pick on measured response to 100 kHz, matching and phase, not on
   their guess.
 - **Decide where to beamform before picking the FPGA.** Option A: FPGA only captures and streams
