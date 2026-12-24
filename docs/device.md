@@ -10,21 +10,28 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 |---|---|---|---|---|
 | Screen | Waveshare **8DP-CAPLCD**: 8 in, 1280 x 800, 400 nit, bonded touch, HDMI [S:ws8w] | $73.99 [S:ws8] | Outdoors: 4D Systems **4DHDMI-80-1280-800-CT-EAR-1000**, 1000 nit [S:4dds] | $124.95 [S:4ddk] |
 | Camera | Arducam **B0201**: IMX291 UVC, 120 deg diagonal, M12 [S:b0201] | EUR 63.90 with VAT, "soon in stock" [S:welec] | Arducam AR0234 USB 3, global shutter, 95 deg (narrower: change lens) [S:ar] | $139.99 [S:ar] |
-| Battery | **NP-F (L-series) pack with USB-C** on contacts; first build a USB-C power bank | about $80 [S:neew]; bank $70 [S:ank] | 12 V tool pack module, or a built-in pack (2.5) | $68-125 |
-| Charger | none: the pack or bank charges itself | $0 | **BQ25798**, for a built-in pack | $2.85 [S:bq] |
-| USB-C PD | **HUSB238**, standalone sink, 12 V or 9 V [S:husb] (replaces HUSB311) | $0.59 [S:husblc] | CH224K [S:ch224] | not checked |
-| Host supply | **6-12.6 V rail straight into the Q6A's 12 V header** through two eFuses [S:q6asch] | about $6 [C] | 12 V boost for 2S, if the 6 V test fails | about $3 [E] |
-| Case | Printed shell (MJF PA12 or PETG), finned aluminium on the top edge | about $60 [E] | Off-the-shelf box with a machined face | not checked |
+| Battery | **18 V tool pack** you own, in a **Makita LXT dock** first; no charging | $10 dock [C, E]; 2 packs + charger $70-200 [s:gench] [s:mkkit] | DeWalt dock that also charges from USB-C (2.5) | about +$40 [C, E] |
+| Charger | the pack's own | $0 | **BQ25756 + BQ77915** on the DeWalt dock only | $6.83 [S:lc] |
+| USB-C PD | **HUSB238**, standalone sink, 20 V else 15 V [S:husb] | $0.59 [S:lc] | CH224K [S:ch224] | not checked |
+| Power chain | **TPS26600** eFuse, **TPS2121** mux, **TPS62933F** bucks to 12 V and 5 V | about $5 for the four ICs [C] | none picked | |
+| Case | Printed shell (MJF PA12 or PETG), finned aluminium on the top edge | about $65 with the grip [E] | Off-the-shelf box with a machined face | not checked |
 | Front | 0.5 mm laser-cut steel, 2.5 mm holes, hydrophobic mesh, 0.3 mm gasket sheet | about $30 [E] | Bare board face and mesh only | about $10 [E] |
 | Thermal (option) | TOPDON TC001, 256 x 192, USB [S:therm] | about $180 [S:therm] | FLIR Lepton 3.5 + PureThermal 3, 160 x 120 [S:therm] | about $292 [S:therm] |
 
-- **One unit: about $890 with 128 microphones, $935 with 208** (section 8), against $720 before.
-  The outdoor screen adds $51.
-- **Power: 11.5 W typical (128), 12.6 W with the screen at full, 22 W peak.** 3.5-3.9 h on 45 Wh
-  usable.
-- **About 230 x 175 x 65 mm, 1.5 kg** [E] (reference: 270 x 190 x 51, 1.5 kg). Either screen fits.
+- **One unit: about $810 with 128 microphones, $855 with 208, without a pack** (section 8); two
+  generic packs and a charger add about $70, a genuine kit $125-200. The outdoor screen adds $51.
+- **Power: 12.3 W typical (128), 13.4 W with the screen at full, 23.5 W peak**, converters included.
+  **2.5 h on a genuine 2 Ah pack, 6 h on 5 Ah**; a generic pack 1.5-5 h.
+- **About 230 x 175 x 65 mm plus a grip with the pack at its foot; 1.6 kg with a 2 Ah pack, 1.9 kg
+  with 5 Ah** [E] (reference: 270 x 190 x 51, 1.5 kg). Either screen fits.
+- **Charging in the camera is safe for no pack through + and - alone**, so not for generic packs.
 
 ## 2. Power
+
+The camera runs from a **5S lithium-ion power tool pack** (15-21 V) in a dock, with bucks to 12 V
+and 5 V. Decided (`PLAN.md`): many people own such a pack. **Assume the pack is a cheap generic
+one**: many builders will have those, and everything that protects the camera and the cells must
+then be in the camera. **[s:x]** below means a search summary; that page was not opened.
 
 ### 2.1 Budget, W
 
@@ -38,124 +45,274 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 | Camera | 1.0 | 1.0 | 1.5 | peak 300 mA at 5 V [S:b0201] |
 | Audio, sensors, Wi-Fi | 0.3 | 0.3 | 1.0 | [E] |
 | Thermal camera | - | - | 0.5 | [E] |
-| Conversion, 12 % of all but the Q6A | 0.7 | 0.7 | 1.2 | [E] |
-| **Total** | **11.5** | **11.8** | **22** | [C] |
-| Screen at 100 % (outdoors) | **12.6** | **12.9** | | [C] |
-| Runtime on 45 Wh usable (90 %) | 3.9 h; 3.6 h bright | 3.8 h; 3.5 h | | [C] |
+| Conversion and protection | 1.4 | 1.5 | 2.4 | [C]: 12 V and 5 V bucks 92 %, the small rails 85 % more, 0.2 W path [E] |
+| **Total, from the pack** | **12.3** | **12.6** | **23.5** | [C] |
+| Screen at 100 % (outdoors) | **13.4** | **13.7** | | [C] |
 
-With the 1000 nit screen (up to 7.5 W [S:4dds]; 4.5 W at half [E]): about 13 W typical, 16.5 W at
-full (2.7 h), 26 W peak [C].
+With the 1000 nit screen (up to 7.5 W [S:4dds]; 4.5 W at half [E]): about 14 W typical, 17 W at
+full, 27 W peak [C]. Peak current at the lowest pack voltage (15.4 V): 1.5 A, 1.8 A with that
+screen, under the 2.23 A limit (2.11 minimum) [C].
 
-Peak is 3.6 A from a 6.2 V pack [C]: inside the eFuse limit of 4.5 A (2.4) and the 10 A a maker
-claims for an NP-F pack. With the 1000 nit screen 4.2 A: little margin to the limit.
+**Run time** [C], usable energy taken as 85 % of real capacity at 18 V nominal [E]:
 
-### 2.2 The 12 V input is not really 12 V
-Read off the Q6A schematic v1.21 [S:q6asch]:
-- Header `J21` (12V, GND, power key) goes to net `ADP12V`, which feeds one fitted load: buck `U41`,
-  **SY81012, input 3.6-16 V** as wired here [S:sy] (2.7 V needs an external VCC, which the
-  board does not give it), enable tied to the input, output 4.2 V system rail.
-- The PM7250B charger's input from that net is through `FB4`, marked not fitted.
-- USB-C reaches the same net through a switch and a fixed 12 V PD sink (CH224D). We do not use it.
-- So a 2S rail (6.0-8.6 V) should run the board directly. **Inferred from a schematic: test it on
-  the bench at 6.0 V under load before the carrier is drawn.** Radxa specifies 12 V only; this is
-  out of specification.
+| Pack | Real Wh | 128, typical | Screen at 100 % |
+|---|---|---|---|
+| **Genuine 2 Ah (the normal case)** | 36 | **2.5 h** | 2.3 h |
+| Genuine 5 Ah | 90 | 6.2 h | 5.7 h |
+| Generic "6 Ah" that holds 1.1 Ah [S:tb] | 20 | 1.4 h | 1.3 h |
+| Generic "6 Ah" that holds 3.9 Ah [S:dwc] | 70 | 4.9 h | 4.5 h |
 
-### 2.3 One input, 6-12.6 V: the battery is a module
-| Source | Q6A, 3.6-16 V | Needs in the camera |
-|---|---|---|
-| **2S pack, 6.0-8.4 V** (NP-F, built-in) | direct, **out of spec, to be tested** | screen from the 5 V buck |
-| **3S pack, 9-12.6 V** (12 V tool packs, built-in) | direct | the same |
-| **USB-C, 9 or 12 V** from a power bank or charger | direct | HUSB238 |
-| 4S, V-mount, up to 16.8 V | **over 16 V** | a buck |
-| 5S, 18 V tool packs, up to 21 V | **over 16 V** | a buck |
+### 2.2 Which pack
 
-The carrier takes 6-12.6 V and does not care what makes it. It has no charger: a module brings its
-own, or the built-in variant adds one. If the Q6A fails at 6 V, 2S needs a 12 V boost (about $3 [E])
-and 3S does not.
+**Shapes.** One dock fits one contact shape. Makita LXT (and its copies), DeWalt 20V MAX (sold as
+18V XR in Europe [E]), Milwaukee M18, Bosch 18V, Ryobi ONE+, Parkside X20V, Einhell Power X-Change,
+and others (HiKOKI, Metabo). Two alliances share a shape across brands: AMPShare (Bosch, 35+ brands)
+and CAS (Metabo, 40+) [s:alli].
 
-### 2.4 Chain
+**How common** (weak evidence):
+- US retail, units, Q4 2025: DeWalt 19 %, Ryobi 19 %, Milwaukee 13 % (region not stated on the
+  page) [S:ob]. A pro readers' poll: Milwaukee, then Makita, then DeWalt [s:ptr].
+- Europe, Japan, Australia: **no figures found**. [E]: Bosch, Makita and DeWalt in trade use;
+  Parkside and Einhell at home in Europe; Makita in Japan and Australia.
+- Generic packs: **Makita LXT copies appear to be the usual one** [E]: most clone teardowns and
+  tests found are LXT, and no-name Chinese tools often use that interface. Not measured; no listing
+  counts. DeWalt copies also exist [S:dwc], Ryobi ones too [S:ph].
+
+**Price and weight**, 2026-12-24, one pack. Most are search summaries and move weekly.
+
+| Pack | Small (2 Ah, 36 Wh) | Medium (4-5 Ah) | With charger | Weight 2 / 5 Ah |
+|---|---|---|---|---|
+| Makita LXT | $75-110 [s:mk2] | 5 Ah $83-90 street [s:mk5], $169 list [S:burns]; GBP 53-64 [s:mkuk] | 2 x 5 Ah + rapid charger $178-199 [s:mkkit] | 0.38 / 0.68 kg [S:mknz] |
+| DeWalt | $36 [S:dw2], $85 at Home Depot [S:dw2] | GBP 45-50 [S:ts] | 2 x 5 Ah + charger $125-170 [s:dwkit] | 0.41-0.46 [s:dww] / 0.62 [S:ts] |
+| Milwaukee M18 | $34 on sale, $119 list [s:mw] | 5 Ah $70-75 on sale, $170 list [s:mw] | 5 Ah + charger $90-135 [s:mw] | about 0.45 [s:mww] / 0.7 [E] |
+| Bosch 18V | $51-89 [s:bo] | EUR 53 up [s:bo] | | [E] as DeWalt |
+| Ryobi ONE+ | $37 [s:ry] | 4 Ah $55 [s:ry] | | [E] as DeWalt |
+| Parkside X20V | EUR 22, 127 x 52 x 84 mm [S:lidl] | 4 Ah EUR 25-35 [s:lidl4]; often sold out | | 0.44 kg [S:lidl] |
+| Einhell | not found | 4 Ah EUR 38-85 [s:ein] | | [E] as DeWalt |
+| Third-party for LXT | 2 x "3 Ah" $29-43 [s:gen] | 2 x "6 Ah" EUR 35 [S:tb] | 2 packs + charger $65-77 [s:gench] | as genuine shell [E] |
+
+- **The earlier "$87-170 for a Makita 5 Ah"**: $170 is list price. Street is about $85-90, and in a
+  kit with a charger each pack costs well under $100.
+- Makita compact packs are 113 x 75 x 45 mm (1.5-2 Ah) [S:mknz].
+
+**Generic packs, what is inside** (few samples):
+
+| Sample | Printed | Measured | Inside |
+|---|---|---|---|
+| LXT copy, AliExpress, 2025, two packs [S:tb] | 6.0 Ah | 1.1 and 1.3 Ah at 10 A to 12.5 V | 10 unmarked cells; board with the yellow connector; no power MOSFET or fuse seen on the photographed side (our reading of the photos) |
+| LXT copy, 9 years old [S:tb] | 4.5 Ah | 2.9 Ah | |
+| DeWalt copy, 2021 [S:dwc] | 6.0 Ah | 3.9 Ah | cell taps, ID and a 10k NTC to B+ brought out; no power MOSFET mentioned |
+
+- LXT copies generally have no per-cell wiring, so no balancing [S:ph]; replacement boards do not
+  monitor cells [S:es]. Others say every clone has some board that stops at a low voltage [S:ph].
+- Genuine against copy in a dead short: copies slower to open, some burning (video, second hand)
+  [s:pf].
+- **Conclusion: assume the pack does nothing**: no cut-off at low voltage or high current, no fuse,
+  no balancing, no thermistor, no data.
+
+### 2.3 What is on the contacts, and what the pack does by itself
+
+| Brand | Contacts besides + and - | Low voltage | Over-current | Overcharge, balance | Temperature | Locks itself |
+|---|---|---|---|---|---|---|
+| Makita LXT | yellow connector: 1-wire data and enable [S:mkp]; **no taps, no NTC** | the tool cuts, told by the pack [s:star] | counted in the pack [S:mkp]; a fusible link in one old pack [S:sev18] | genuine: per-cell measurement readable over data [S:mkp]; old BL1815 no balance wires [S:sev18] | read over data only [S:mkp] | **yes**: dead on a failure code or bad checksum [S:mkp]; charger rejects [S:obi] |
+| Milwaukee M18 | J1, J2 data [S:m18] | the tool cuts [S:htg] | [E] tool | BQ76925 + MCU on board, can balance [S:qg]; users say it does not [s:mbal] | over data [S:m18] | logs abuse and "dumb" charges [S:m18]; **no lockout found** |
+| DeWalt 20V / 18V XR | **C1-C4 (every cell tap), TH (10k NTC to B+), ID** [S:sev3] [S:sev13] | **none** [S:sev3] | none; tool | some packs bleed-balance [S:sev3], others leave it to the charger [S:sev13] | TH, one sensor on the board | no |
+| Bosch 18V | NTC, tool detect [S:gough] | **none seen** [S:gough] | ceramic fuse [S:gough] | board probably balances [S:gough] | NTC contact | not found |
+| Ryobi ONE+ | T contacts [s:ryt] | MOSFETs and protection IC in the pack [S:sevry]; threshold not found | the same, plus a necked strip as fuse [S:sevry] | balance wires to the board [S:sevry] | sensor read by the board | has a permanent failure mode [s:ryl] |
+| Parkside X20V | T: 10k NTC through a transistor [S:pks] | **pack only signals** (T floats, about 13 V); **no MOSFET** [S:pks] | unknown [S:pks] | maker says balancing [S:lidl] | T | no |
+| Einhell PXC | not found | MOSFET in the pack [S:ein23]; threshold not found | the same [E] | one user report of balancing [S:ein25] | NTC between cells [S:ein23] | not found |
+| **Generic** | copies the shape; data usually not answering [E] | **assume none** | **assume none** | **assume none** | **assume none** | no |
+
+The user's memory, checked: **DeWalt brings out the cell taps: yes**. **Makita talks to its charger
+and can lock: yes.** Milwaukee talks: yes; locking: not confirmed. None of this is a maker's
+document; all of it is teardowns and reverse engineering, often of one old pack.
+
+### 2.4 Discharge: what the camera does by itself
+
+Nothing on this list depends on the pack.
+
+| Danger | In the camera |
+|---|---|
+| Over-discharge | pack disconnected at **15.4 V** under load, back at 16.7 V (3.1 / 3.3 V per cell); warning from 16.5 V. High on purpose: one weak cell hides in the sum |
+| Short circuit, over-current | 5 A automotive blade fuse in the dock's + lead (32 V, 1 kA breaking [E] from the MINI series) before any board; eFuse limit 2.23 A |
+| Reverse or wrong contacts | eFuse, -60 V |
+| A wrong or higher-voltage pack | eFuse cut-off above 22.4 V |
+| Inrush and contact bounce as the pack slides in | eFuse output ramp, bidirectional TVS |
+| Drain while off | eFuse shut down: 20 uA, plus divider and MCU, about 50 uA [C, E]: 0.2 Ah in six months. **Still: take the pack out to store it** |
+| Heat | at 1.5 A a pack built for 20 A dissipates under 1 W [C]: no sensor needed to discharge |
+
+**Recognising a bad pack** (firmware, current monitor on the rail):
+- Internal resistance from the camera's own load steps, dV/dI. A good 5S pack with contacts is about
+  0.1-0.25 ohm [E]; warn above 0.5, refuse above 1.
+- Count the energy out. After one full run, show "this pack gave 19 Wh".
+- A sudden fall towards 15.4 V: save and shut down.
+- **Cannot be seen**: cell imbalance, a damaged cell that still conducts, a missing thermistor on a
+  contact that does not exist. The one-pack-weak-cell case can still drive that cell below 2.5 V.
+
+### 2.5 Charging from USB-C
+
+**Why a generic pack must not be charged in the camera.** A charger on + and - sees only the sum of
+five cells. A measured DeWalt pack had one cell group at 0.02 V [S:sev3]. Charged to 20.5 V, the
+four others would be pushed to about **5.1 V each** [C]: fire. Imbalance that is less dramatic does
+the same more slowly. A genuine pack may protect or balance itself; a generic one is assumed not to,
+and the camera cannot tell them apart. There is **no set of conditions** on two terminals that makes
+it safe: not low current, not a timer, not a lower voltage. The LXT shape has no cell taps and no
+thermistor contact to add them.
+
+**By pack, in one line each**
+- **Generic, any shape through + and -: no.**
+- Makita genuine: no. Cell voltages could be read over the reverse-engineered data line [S:mkp], but
+  only genuine packs answer, and firmware would be the only protection. Use the Makita charger.
+- Milwaukee: the same reasoning [S:m18].
+- Bosch, Ryobi, Einhell, Parkside: no. No taps outside.
+- DeWalt (genuine, or a copy that really brings out taps and NTC): **possible**, with the dock
+  below.
+- DeWalt FlexVolt: no (not checked).
+
+**What others do**
+- Makers sell USB-C chargers for their own packs: DeWalt DCB094, 100 W, with hot/cold delay
+  [S:dcb]; Milwaukee 2847-20, 100 W [S:m2847]. They know their pack.
+- Hobby boards (IP2368 and the like) put CC/CV on + and - [S:fiz]: exactly the case above.
+- Makita's own USB adapters only take power out [s:adp].
+- A 2026 recall of 24 / 48 V garden packs with built-in USB-C charging: 34 reports of smoke or fire
+  [S:cpsc]. Charging through a port goes wrong even for companies.
+
+**Options**
+
+| | What | Cost | Verdict |
+|---|---|---|---|
+| **a. No charging** | the pack's own charger; USB-C runs the camera | $0 | **first build, and the default for good** |
+| **b. DeWalt charging dock** | taps and NTC read in hardware; charger on the dock | about +$40 [C, E] | **final device, opt-in**, after fault tests on the bench |
+| c. Any brand, "conservatively" | CC/CV on + and - | about +$15 | **rejected**: see above |
+
+**Recommended.** Ship the first build without charging. Add (b) as a second dock for the final
+device. The LXT dock has no charger on it, so **a generic LXT pack cannot be charged by mistake, and
+no firmware can change that.** If the packs at hand are generic LXT, charge them in the charger they
+came with (and do not trust that charger unattended either).
+
+**The DeWalt dock**
+- **BQ7791500** across the taps (`datasheets/BQ77915.md`): 4.20 / 2.90 V per cell, open wire,
+  over-current, balancing, FETs in the pack's negative lead. No firmware. It also gives the dumb
+  pack a per-cell cut-off on discharge.
+- **BQ25756** buck-boost charger (`datasheets/BQ25756.md`): 20.5 V (4.1 V per cell, what DeWalt's
+  charger was seen to do [S:sev3]), **1 A** (0.5 C for a 2 Ah pack), safety timer.
+- Charging happens only if all of these hold, as transistors in series on its CE pin, so any broken
+  wire means off: USB present; protector CHG **and** DSG on (so no cell under 2.9 V, none over
+  4.2 V); pack thermistor between about 0 and 45 C (window comparator, powered from USB only);
+  MCU enable.
+- MCU also stops it on: cell over 4.2 V (via the flags), 15.4 V not reached after pre-charge, 3 h
+  for 2 Ah or 7 h for 5 Ah, a thermistor reading that never moves (a fitted resistor).
+- A pack with a cell under 2.9 V is refused: recover it in the maker's charger or recycle it.
+
+**Times** [C, E]: 2 Ah about 2.5 h, 5 Ah about 6 h. While the camera runs this needs a 45 W source:
+the MCU sets the charger's input limit to the contract less the camera's peak (about 0.9 A into the
+pack at 45 W). With 30 W, charge only with the camera off.
+
+**The risk, not softened.** This is a home-built lithium charger, built by strangers from our files,
+with no UL or IEC test. A tap wired in the wrong order, a solder bridge, a copy pack with fake taps,
+a cell damaged inside, or one sensor far from the hot cell can each end in a fire. The protector
+cannot see an internal short forming, and the thermistor reads a circuit board, not the cells.
+The dock's instructions must say: not unattended, not overnight, on a non-flammable surface, never a
+swollen, dropped or wet pack; the maker's charger is the recommended way. If that warning is more
+than the project wants to carry, stop at (a).
+
+### 2.6 Circuit
 
 ```mermaid
-flowchart LR
-  USB["USB-C"] --> PD["HUSB238<br/>12 V, else 9 V"] --> E1["eFuse<br/>priority"]
-  MOD["battery module<br/>2S or 3S"] --> E2["eFuse<br/>UVLO, limit"]
-  E1 --> R(("rail<br/>6-12.6 V"))
-  E2 --> R
-  R --> Q6A["Q6A J21"]
-  R --> B5["5 V buck"] --> P["screen, camera,<br/>thermal"]
-  R --> B33["3.3 / 1.1 V bucks"] --> F["FPGA, PHY"]
-  R --> PRE["2.2 V buck"] --> LDO["1.8 V LDO"] --> M["mics, clock buffers"]
+flowchart TD
+  P["pack in dock"] --> F["5 A fuse"] --> E["TPS26600<br/>UVLO, limit, ramp"] --> M["TPS2121<br/>USB first"]
+  U["USB-C 15/20 V<br/>HUSB238"] --> M
+  M --> R(("rail<br/>15-21 V"))
+  R --> B12["12 V buck"] --> Q["Q6A J21"]
+  R --> B5["5 V buck"] --> S["screen, camera, thermal"]
+  B5 --> L["3.3 / 1.1 / 2.2 V bucks, 1.8 V LDO"]
+  U -. "DeWalt dock only" .-> C["BQ25756"] -.-> P
 ```
 
-- **eFuses**: two TPS25947 (TPS259470: 2.7-23 V, 5.5 A, 28 mOhm, blocks reverse current) [S:tps],
-  about $1.3 each [S:tpslc]. USB-C has priority through their `AUXOFF` pin (datasheet 8.2.5), so a
-  plugged cable stops the drain on the battery; battery changes then need no shutdown.
-- **Undervoltage** [C] from [S:tps]: 1 Mohm on top, 215k below on the carrier: off at 6.2 V, on at
-  6.8 V (2S). A 3S module adds 348k in parallel: off at 9.3 V, on at 10.2 V. Current limit 4.5 A
-  (750 ohm) [S:tps].
-- **HUSB238** (`datasheets/HUSB238.md`), set to 12 V and 2.5 A: 12 V from a bank that has it, else
-  9 V, which every 27 W source should offer [C]. Never above the rail's limit.
-- A current and voltage monitor (INA219 class) for the gauge and a clean shutdown [E].
-- **Parts**: about $6 with the HUSB238 [C, E], against charger, PD and pack electronics before.
-- **BQ25798 only for a built-in pack** charged in the camera. It does 2S or 3S by the `PROG`
-  resistor: 8.2k or 13.7k at 750 kHz [S:bqds] (`datasheets/BQ25798.md`). Then: watchdog off,
-  `PFM_FWD_DIS` = 1, D+/D- detection off. With 27 W in and 12 W used, 3.5 h to full while running
-  [E]. It does not charge tool packs: their protection and cell taps belong to their chargers.
+| Part | Job | Price (1), LCSC stock | Extract |
+|---|---|---|---|
+| TPS26600PWPR (C544399) | UVLO 15.4 V, OVP 22.4 V, 2.23 A, reverse, ramp, off switch | $1.54, 5548 [S:lc] | `TPS2660.md` |
+| TPS2121RUXR (C485916) | USB above about 13.5 V takes over; 5 us | $0.85, 43778 [S:lc] | `TPS2121.md` |
+| 2 x TPS62933FDRLR (C5219272) | 12 V and 5 V, 3 A, forced PWM 500 kHz | $1.13, 3702 [S:lc] | `TPS62933.md` |
+| HUSB238_002DD (C7471904) | PD sink: 20 V, else 15 V, at 2 A | $0.59, 17411 [S:lc] | `HUSB238.md` |
+| INA226AIDGSR (C49851) | rail voltage and current: gauge, resistance | $0.67, 1118 [S:lc] | |
+| STM32G031G8U6 (C432211) | power button, shutdown, warnings, charge control | $1.05, 21488 [S:lc] | |
+| HT7533-1 (C347186) | always-on 3.3 V for the MCU, from pack or USB through diodes; 30 V input [E] | $0.05, 210240 [S:lc] | |
+| SMBJ24CA (C19077579) | TVS on the pack input (USB side: not picked) | $0.05, 297437 [S:lc] | |
+| Littelfuse 0297005.WXNV (C151093) | the fuse, in the dock; holder not picked | $0.10, 8795 [S:lc] | |
+| Dock only: BQ25756RRVR (C19272232) | charger | $5.15, 3967 [S:lc] | `BQ25756.md` |
+| Dock only: BQ7791500PWR (C2876946) | protector | $1.68, 229 [S:lc] | `BQ77915.md` |
+| Dock only: 6 x BSZ097N04LS (C412744) | 40 V FETs, charger and protector | $0.52, 813 [S:lc] | |
+| Dock only: LM393 (C67470) | thermistor window | $0.06 [S:lc] | |
 
-### 2.5 Battery
+- **Power path.** Plugging USB-C moves the load off the pack; pulling it moves it back in
+  microseconds, as long as a pack is in. So: USB-C alone runs the camera with no pack; packs swap
+  with USB-C in, without shutdown. Without USB-C a swap means a shutdown; no bridge cell or
+  supercapacitor.
+- **Sources** [s:pd]: above 27 W a source offers 15 V, above 45 W also 20 V. **Needed: 30 W or
+  more**; 45 W to charge while running. 27 W and smaller give 9 V: ignored, and the screen says so
+  if the camera is on a pack. No pack and a weak source: the MCU keeps the bucks off.
+- **12 V rail.** The Q6A's `J21` takes it straight to its own buck (SY81012, 3.6-16 V [S:sy])
+  [S:q6asch]: as Radxa specifies. The pack rail must never reach it: a failed 12 V buck puts 21 V
+  there. A 16 V clamp plus the eFuse is [E], to be designed with the schematic.
+- **Gauge.** From voltage under known current, plus energy counted since the pack went in. The pack
+  gives no state of charge; cell chemistry is unknown, so show bars and minutes, not percent.
+- **Margins that are thin**: TPS2121 is rated 22 V (24 absolute) against a 21 V pack and a 20 V USB
+  source: see its extract.
 
-Extra cost: what one builder pays beyond a carrier without any of it, with the $6 input stage.
-Hours at 12 W [C]; usable energy taken as 90 % of rated (power bank 85 %, 5S 84 %) [E]. In C and D
-a charger (about $50) and a dock are [E].
+### 2.7 The dock
 
-| Option | Extra cost | Hours | Weight, size | For | Against |
-|---|---|---|---|---|---|
-| A. Built-in pack + BQ25798 | about $91 [C] | 3.6 (47 Wh) | 280 g, 74 x 57 x 38 [S:ten] | charges in the camera | no good pack found in ones |
-| **B. NP-F pack with USB-C** | about $96; plain pack about $58 + charger | 3.5 (47 Wh) to 5.7 (76 Wh claimed) | 380 g, 70 x 39 x 84 [S:neew] | cheap, swaps, many makers, charges itself | 2S: Q6A test; claims unverified |
-| C. M12 or Bosch 12 V | about $200; $31 if owned | 2.4 (3 Ah), 4.9 (6 Ah) | 6 Ah: 385 g Bosch [S:bosch]; stem in the grip | 3S, near Radxa's 12 V; best grip | cut-off not to be trusted; one brand |
-| D. 18 V tool pack + buck | about $160; $24 if owned | 6 (5 Ah) | 0.6-0.7 kg [S:lxt] | people own them; long | heavy, buck, same protection doubt |
-| **E. USB-C power bank** | about $76; $6 if owned | 5 (72 Wh) | 431 g, 158 x 74 x 26 [S:ank] | nothing to design; certified product | cable, noise unknown, auto-off |
-| F. V-mount | about $175 [E] | 3.8 (50 Wh) | 340 g [S:vb50] | good USB-C output | over 16 V; price |
+The carrier is brand-neutral. A **dock** is a printed part with bought terminals, the fuse, and for
+DeWalt its board. To the carrier: pack + and -; the charging dock adds USB power, ground, charge
+enable and I2C.
 
-**Recommended**
-- **First build: E.** No battery or charger in the camera: a bank on a cable or in a holder.
-- **Final: B**, an NP-F contact plate on the same input. A pack with its own USB-C port needs no
-  charger; any other L-series pack fits too. C stays possible as a second printed module.
-- Not swappable (A) loses the second half of a working day: after 3-4 h it is on a cord. Running
-  from USB-C while charging solves that at a desk; in the field it means a power bank, which is E.
-- **No bridge battery or supercapacitor**: 20 s at 12 W from 12 to 7 V needs about 5 F at 12.6 V
-  [C], series cells with balancing. Swap with USB-C plugged, or shut down.
+**First: Makita LXT.** It is the shape the generic packs most likely have, needs only + and -, has
+cheap terminal blocks (about $1, or $13-16 with a shell and leads [s:term]), and its genuine packs
+are good ones. Second: DeWalt, for charging. Others: contributions; Parkside and Einhell need only +
+and -.
 
-**Tool packs and protection.** No measurement or full teardown of any 12 V pack's cut-off was found.
-- Milwaukee: the tool cuts off, not the pack, says one article, without measurements [S:m12p].
-- Makita and Bosch: sources contradict each other; Bosch's forum evidence is 18 V [S:boschp].
-- Parkside 20 V: the pack flags low voltage on a signal pin and leaves the cut to the load [S:pks].
-- So **assume none**: the module needs the undervoltage cut-off and current limit above, a fuse
-  (about 7 A), and no charging. This sees the pack, not the cells: one weak cell can still go low,
-  and the pack's thermistor is not read. NP-F protection is a maker's claim only (10 A [S:npfa]).
+- **Terminals**: bought, never printed or bent from strip. The DeWalt dock needs all eight contacts:
+  a charger's replacement terminal block (DCB112/115 type, aftermarket [s:dwt]), not the two-blade
+  adapter shells sold everywhere. **Fit and price not checked.**
+- **Retention**: the pack's own rails and latch, which the dock must copy. A camera swung by its
+  grip must not shed 0.7 kg: print in PA12 or PETG, four screws into the frame, test by dropping a
+  dummy.
+- **Short circuit**: contacts recessed so that a coin or key cannot bridge them with the pack off; a
+  wall between + and -; fuse within a few cm of the + contact; wires in sleeves; nothing metal in
+  the pack well. At 21 V, creepage is not the issue (0.5 mm on a dry board is plenty [E]); water and
+  metal debris are: keep 5 mm or more between terminals and open downwards so water drains [E]. **A
+  pack outdoors is not IP rated: claim nothing.**
+- **Copies of packs vary** in rail fit [E]: leave the latch adjustable.
 
-**A: packs sold one at a time** (none found with PCM, thermistor, UN38.3 and 50 Wh together)
-- Tenergy 3S2P, $77, 47.5 Wh: PCM (9.0 V, 6.5 A), thermistor on request, UN38.3 not listed [S:ten].
-- 2S2P 21700, 72 Wh, $68-84 (Nexus), $125 (MaxAmps, states UN38.3): thermistor not confirmed
-  [S:21700]. RS PRO 2S2P 7 Ah, GBP 75 [S:rsp].
-- RRC2057 stays the certified fallback: $118, SMBus gauge, `datasheets/RRC2057.md`.
+**Where 0.4-0.7 kg goes** [E, C]. Body 1.2 kg with the dock and grip, 8 in screen facing the user.
+- **Proposed: the pack is the foot of a pistol grip under the body**, as on a drill, sliding in from
+  behind. It counterweights: with the body's weight 12 cm above the hand and the pack 8 cm below,
+  the combined centre is 4-7 cm above the hand [C]. It adds no depth, and the camera can stand on
+  it.
+- On the back: adds 45-65 mm to the depth, moves the weight towards the face and tips the wrist.
+- Keep side strap anchors for two hands. Mock it up with a printed shell and a weight before design.
 
-**The rest**
-- **B**: Neewer NW-F970U, 76 Wh claimed, USB-C 45 W both ways, $80 [S:neew]; Sony's own is 47 Wh
-  [S:sony]; plain third-party packs about $42 [S:npf]. Own printed plate with two contacts, about
-  $10 [E]. One user measured 55-57 Wh from packs labelled 47.5 [S:kf]; no lab test found.
-- **C, D**: M12 6 Ah about $120 [S:m12b]; Bosch GBA 6 Ah GBP 73 [S:bosch]; Makita 5 Ah $87-170
-  [S:lxt]. Printed docks or bought terminal adapters ($12-50). Own adapter: say "fits", no logos,
-  patents **not checked**.
-- **E**: e.g. Anker A1383, 72 Wh, 12 V and 9 V at 3 A, $70 [S:ank]. Banks switch off below some
-  tens of mA [S:anka], so only when the camera sleeps. Plugging another device into a bank can
-  drop the output [S:pbr]: use it alone. Its converter is a second noise source: measure.
-- **Noise**: A, B and C put cells straight on the rail; D and E add a converter.
-- **Supply in five years** [E]: NP-F, tool platforms and banks should last; a given pack listing (A)
-  may not. **Safety**: builders buy finished packs, never cells.
-- **Transport**: from 2027, two power banks and 18 spare batteries per passenger, up to 100 Wh
-  each, cabin only, banks not recharged on board [S:iata]. Shipping a lone pack is dangerous goods:
-  builders buy it themselves.
+**Patents and names** (public sources; not legal advice, no search of claims)
+- Milwaukee's battery adapter patent US7183745: expired (Google's assumption, anticipated 2021)
+  [S:pat].
+- Makita has sued a seller of replacement packs over patents and marks [s:kas]; Milwaukee won a
+  large verdict on battery-pack patents [s:snap]. Neither is about printed docks; **shape and design
+  patents on the rails were not checked**.
+- Names: "fits Makita LXT packs" is descriptive use. No logos, no brand colours, no "Makita" in a
+  product or file name that suggests endorsement. Do not ship third-party CAD without its licence.
+
+### 2.8 Rejected
+
+| Alternative | Why not |
+|---|---|
+| USB-C power bank | decided for tool packs; a cable or holder, auto-off at low load, a second converter. It still works through the USB-C port, if it gives 15 V |
+| Sony NP-F (L-series) pack | 2S: 12 V would need a boost; fewer people own them |
+| 12 V tool packs (M12, Bosch 12 V) | 3S; same protection doubts; fewer owners than 18 V |
+| Built-in pack with charger | no good pack found in ones; no swapping in the field |
+
+**Air travel**, from 2027: 18 spare batteries and two power banks per passenger, up to 100 Wh each,
+in the cabin [S:iata]; a 5 Ah tool pack is 90 Wh. **Safety**: builders buy finished packs, never
+cells.
 
 ## 3. Screen
 
@@ -265,21 +422,25 @@ frequencies is not published.
 | Source | Frequency | In band? | Rule |
 |---|---|---|---|
 | Buck or boost in PWM | 0.3-2 MHz | no | forced PWM everywhere; no part that cannot |
-| Same at light load (PFM, skip, burst) | anywhere down to audio | **yes** | never; BQ25798 `PFM_FWD_DIS` = 1 if fitted |
+| 12 V and 5 V bucks, TPS62933F | 500 kHz, fixed, no spread spectrum [S:tpsb] | no | only the F variant: the others skip pulses or go down to 30 kHz |
+| Same at light load (PFM, skip, burst) | anywhere down to audio | **yes** | never; the small rail bucks too |
+| Charger on the DeWalt dock, BQ25756 | 400 kHz; **PFM by default** at the end of charge [S:bq756] | **yes if left** | MCU clears `EN_PFM` or feeds a SYNC clock; do not trust maps while charging until measured |
+| Pack protector balancing | switches about every 0.5 s [S:bq779] | no | only above 3.8 V per cell; listen for its edges |
 | Q6A's input buck | about 1 MHz forced PWM, MODE 62k (table lists 60.4k) [S:sy] | no, if so | listen to it; its PMIC rails are unknown |
 | Backlight PWM | not published | **yes, with harmonics** | **measure first.** Try 100 % duty; external PWM as high as the driver takes; else a DC-dimmed driver |
 | LCD line rate, 1280 x 800 at 60 Hz | about 51 kHz, 102, at the HDMI timing [C] | **yes** | panel capacitors and glass may sing; distance, and it faces away from the array |
 | Array UDP stream, 100 MB/s in 1440-byte packets | about 70 kHz [C] | **yes** | FPGA current per packet: pace and decouple so supply ripple does not follow; do not use jumbo frames (11 kHz) |
 | USB high-speed microframes | 8 kHz | **yes** | keep USB cables and VBUS filters off the array board |
 | Load steps (GPU 25 maps/s, display 60 Hz) | harmonics into kHz | partly | bulk capacitance at each load, not Class 2 ceramic |
-| USB-C charger or power bank | seen at 22-36 kHz on the reference (`teardown/`) | **yes** | warn in the UI while plugged in; measure battery-only |
+| USB-C charger | seen at 22-36 kHz on the reference (`teardown/`) | **yes** | warn in the UI while plugged in; measure pack-only |
 
 Rules for the later layout:
 - Array board gets one clean input: LDO at the array, with over 40 dB rejection at 100 kHz [E], fed
   by a small pre-buck at 1 MHz or more. Ferrite and film or C0G/polymer capacitors after it.
 - **No Class 2 ceramic near microphones** (their datasheet says so), and none with ripple on it on
   the array board: they are loudspeakers. Molded inductors, saturation well above peak.
-- All bucks, eFuses and the battery on the carrier, behind the array, never on it.
+- All bucks and protection on the carrier, the charger on its dock, the pack in the grip: all behind
+  the array, never on it.
 - No fan, no vibrator, no buzzer.
 - Firmware can switch off each source in turn; the array itself is the noise meter. That test goes
   into bring-up.
@@ -288,18 +449,20 @@ Rules for the later layout:
 
 ```mermaid
 flowchart LR
-  A["front plate,<br/>gasket, mesh"] --- B["array board 1.0 mm"] --- C["camera, carrier,<br/>Q6A and battery side by side"] --- D["8 in screen"]
+  A["front plate,<br/>gasket, mesh"] --- B["array board 1.0 mm"] --- C["camera, carrier,<br/>Q6A side by side"] --- D["8 in screen"]
+  C --- G["grip below,<br/>dock and pack at its foot"]
 ```
 
 - **Make**: two-part shell, MJF PA12 ordered as a service, or FDM PETG/ASA at home; heat-set
-  inserts; front plate laser-cut; battery contacts and bay printed. No machining needed for one unit.
+  inserts; front plate laser-cut; dock and grip printed. No machining needed for one unit.
 - **Size** [E]: width set by the screen (199 for the wider one + walls), height by the array (132 mm
-  disc, about 145 mm board) plus the heatsink, depth by camera or battery behind the array plus the
-  screen: about **230 x 175 x 65 mm, 1.5 kg** (screen 400 g, NP-F pack 380 g, the rest [E]). Leave
-  room for a right-angle HDMI and USB plug behind the screen. An NP-F pack is
-  39 mm thick: whether it fits behind the array is **not checked**; else it hangs under the case.
-- **Grip**: a strap on each side, as the reference; 1/4-20 insert in the bottom for a tripod or a
-  pistol grip, which it lacks.
+  disc, about 145 mm board) plus the heatsink, depth by camera behind the array plus the screen:
+  about **230 x 175 x 65 mm** without the grip. The pack no longer sits inside.
+- **Weight** [E]: screen 400 g, the rest of the body 720 g, dock and grip 100 g: **1.2 kg bare**,
+  plus 0.38 kg (2 Ah) or 0.68 kg (5 Ah) [S:mknz]: **1.6 / 1.9 kg**. Leave room for a right-angle
+  HDMI and USB plug behind the screen.
+- **Grip**: a pistol grip under the body with the pack at its foot (2.7), a strap anchor on each
+  side as the reference, and a 1/4-20 insert for a tripod.
 - **Cooling** [C]: array in front and screen behind, so the free faces are the edges. Put a finned
   aluminium extrusion (about 180 x 50 mm) **on the top face**, with an aluminium bar or heat pipe
   to the Q6A's SoC. With fins at 3 times the face area and 8 W/m2K: about 4 K/W, so 5 W average is
@@ -355,7 +518,7 @@ is in the table.
 ## 8. Cost of one unit
 
 Replaces the estimates in `architecture-options.md` 9 (option A). No shipping, duty, tools or
-USB-C charger (about $20). Boards come in fives at least: the spares are not counted.
+USB-C charger (30 W or more, about $20). Boards come in fives at least: the spares are not counted.
 
 | Item | 128 mics | 208 mics | Basis |
 |---|---|---|---|
@@ -367,19 +530,21 @@ USB-C charger (about $20). Boards come in fives at least: the spares are not cou
 | Storage (SD, UFS or NVMe) | 20 | 20 | [E] |
 | Screen | 74 | 74 | [S:ws8]; outdoor screen +$51 [S:4ddk] |
 | Camera | 66 | 66 | [S:welec], converted [E] |
-| Battery (NP-F, USB-C) and contacts | 90 | 90 | [S:neew]; contacts [E] |
-| Input stage, PD, converters | 22 | 22 | TPS25947, HUSB238 sourced; rest [E] |
+| LXT dock: terminals, fuse, printed part | 10 | 10 | [s:term] [S:lc] [E] |
+| Protection, PD, converters, MCU | 18 | 18 | 2.6: ICs $7 sourced; inductors, passives, small rails [E] |
 | Carrier: PHY, connectors, sensors, audio | 40 | 40 | [E] |
 | Cables: HDMI, USB | 15 | 15 | [E] |
 | Heatsink and heat path | 20 | 20 | [E] |
-| Printed case | 60 | 60 | [E] |
+| Printed case and grip | 65 | 65 | [E] |
 | Front plate, mesh, gasket | 30 | 30 | [E] |
 | Inserts, grommets, straps, tripod insert | 20 | 20 | [E] |
-| **Total** | **891** | **934** | |
-| With thermal option | 1,071 | 1,114 | [S:therm] |
+| **Total, pack and charger owned** | **812** | **855** | |
+| With two generic packs and charger (+$70) | 882 | 925 | [s:gench]; quality unknown (2.2) |
+| With a genuine kit, 2 x 5 Ah and charger (+$199) | 1,011 | 1,054 | [s:mkkit] |
+| DeWalt charging dock instead (+$40) | 852 | 895 | [C, E] |
+| With thermal option, pack owned (+$180) | 992 | 1,035 | [S:therm] |
 
-Screen, host and battery are $348 of it. A power bank for the first build instead of the NP-F pack
-and contacts is $20 less, or $90 less if one is at hand.
+Screen, host and dock are $268 of it.
 
 ## 9. Thermal camera (option only)
 
@@ -395,24 +560,32 @@ Buy TC001 for resolution and price; Lepton for a documented, open module that so
 
 ## Not checked
 
-- Anything on hardware. Q6A from 6-12.6 V; its power with our load.
+- Anything on hardware. The Q6A's power with our load.
 - Screen: everything on the bench: brightness, PWM frequency, DDC/CI through the RA620, EDID, touch
   on Linux, sunlight, AR film. Power at half brightness is estimated. 4D's mini HDMI cabling.
   Shipping and duty from Waveshare. Field monitors' and marketplace kits' pages were not opened.
 - Camera: lens and holder size, horizontal FOV, latency, distortion, stock.
-- Battery: NP-F certificates, real capacity, protection trip and contact parts; the Neewer figures
-  and most prices are search summaries. Tool packs' cut-off, on a bench. Power banks' noise and
-  port behaviour. TPS25947 priority circuit and inrush; HUSB238 falling back to 9 V on a real
-  source. Whether an NP-F pack fits the case. RRC2057 live price. USD from GBP and AUD.
+- Power: nothing built or simulated. All divider and timing values; TPS2121 voltage margin and USB
+  hot-plug; eFuse with contact bounce; 16 V clamp on the 12 V rail; fuse holder and breaking
+  capacity; HT7533 datasheet; inductors; efficiency figures.
+- Packs: **no pack was opened or measured by us.** Put the packs at hand on a bench first: capacity,
+  resistance, what stops at low voltage, what is on each contact, cells inside.
+- Pack facts are teardowns of a few, often old, models. Current DeWalt, Bosch, Einhell and Milwaukee
+  boards, any Ryobi threshold, Einhell contacts: not established.
+- DeWalt dock: terminal block fit, taps on current and copy packs, two FETs in the pack's negative
+  lead with a charger, protector behaviour as contacts make in any order, every fault case.
+- Prices and most weights are search summaries. Regional popularity outside the US: nothing found.
+- Patents on rail shapes and docks; no claim was read.
 - Mesh and plate acoustics; a supplier of adhesive-backed mesh and gasket sheets in ones.
 - Thermal modules on the Q6A; export terms (GroupGets asks an end use for thermal cores).
-- CH224K and AR0234 beyond the figures shown. PLAN.md and CODE.md not updated here.
+- CH224K and AR0234 beyond the figures shown.
 - Several prices and the power figures of [S:q6apwr] come from search summaries.
 
 ## Sources
 
 Extracts: `datasheets/8DP-CAPLCD.md`, `4DHDMI-80.md`, `RVT70HSHNWC00.md`, `B0201.md`,
-`RRC2057.md`, `HUSB238.md`, `BQ25798.md`.
+`HUSB238.md`, `TPS2660.md`, `TPS2121.md`, `TPS62933.md`, `BQ25756.md`, `BQ77915.md`
+(`BQ25798.md`, `RRC2057.md`: reference, not used).
 Listings quoted as "search summary" were not opened.
 
 | Key | Source |
@@ -440,33 +613,9 @@ Listings quoted as "search summary" were not opened.
 | welec | https://www.welectron.com/Arducam-B0201-1080P-Low-Light-Wide-Angle-USB-Camera-Module-with-Microphone-for-Computer_1 |
 | ar | https://www.arducam.com/arducam-2-3mp-ar0234-color-global-shutter-usb-3-0-camera-module-without-enclosure.html (search summary) |
 | m12 | https://www.arducam.com/product/arducam-90-degree-wide-angle-1-2-3-m12-mount-with-lens-adapter-for-raspberry-pi-high-quality-camera/ (a similar lens, 14 x 16.3 mm; search summary) |
-| rrc | https://www.farnell.com/datasheets/3098424.pdf |
-| neew | https://neewer.com/products/neewer-nw-f970u-10500mah-np-f970-replacement-battery-pd-fast-charging-66607772 ; B&H (search summary) |
-| sony | https://www.sony.ca/en/electronics/handycam-camcorders-batteries-chargers/np-f970 (search summary) |
-| kf | https://www.kentfaith.com/reviews_17146?page=4 , a user's test (search summary) |
-| npfa | https://www.pbtech.co.nz/product/CAASMR04469/SmallRig-NP-F970-USB-C-Rechargeable-Camera-Battery (search summary) |
-| ten | https://power.tenergy.com/at-tenergy-li-ion-18650-10-8v-4400mah-rechargeable-battery-pack-w-pcb-3s2p-47-52wh-5-7a-rate/ |
-| 21700 | https://nexusbatterysystems.com/collections/21700-packs ; https://maxamps.com/products/li-ion-10000-2s1p-7-2v-battery-pack (search summary) |
-| rsp | https://uk.rs-online.com/web/p/rechargeable-battery-packs/2602989 (search summary) |
-| m12b | https://www.homedepot.com/p/Milwa.../300069523 and Zoro, 48-11-2460 (search summary) |
-| bosch | https://www.bosch-professional.com/gb/en/products/gba-12v-6-0ah-1600A00X7H (search summary) |
-| lxt | listings of Makita BL1850B as search summaries; https://www.toolnut.com/products/makita-bl1850b-18v-lxt-5-0ah-battery |
-| m12p | https://www.howtogeek.com/why-you-shouldnt-use-power-tool-battery-adapters-with-milwaukee/ |
-| boschp | https://www.rc-network.de/threads/schutz-von-bosch-akkupacks.721807/ ; Makita: https://www.printables.com/model/19968 (search summary) |
 | pks | https://positron96.gitlab.io/projects/parkside-battery-protection |
-| ank | https://service.anker.com/product-description/a085g00000GjEw8AAF ; price: TechRadar (search summary) |
-| anka | https://service.anker.com/article-description/What-is-Trickle-Charging-Mode (search summary) |
-| pbr | https://forum.gl-inet.com/t/slate-7-reboots-power-drop-when-anything-else-plugged-into-powerbank/66782 (search summary) |
-| vb50 | https://www.bhphotovideo.com/c/product/1858099-REG/smallrig_3579b_vb50_mini_v_mount_battery.html (search summary) |
 | iata | https://www.cined.com/flying-with-batteries-2027-iata-power-banks-100-wh-18-spare-batteries/ |
-| tps | https://www.ti.com/lit/ds/symlink/tps25947.pdf (SLVSFC9C, sha256 8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4) |
-| tpslc | https://www.lcsc.com/product-detail/C3662799.html , TPS259470ARPWR (search summary) |
-| rrcp | Mouser and Sager listings as search summaries; https://www.sager.com/product/rrc2057-rrc-power-solutions-inc/5188797 |
-| npf | listings as search summaries; https://www.bhphotovideo.com/c/product/1907096-REG/neewer_66606224_tp_f970_np_f970_lithium_battery.html |
-| bq | LCSC C2876593, `datasheets/BQ25798.md` |
-| bqds | https://www.ti.com/lit/ds/symlink/bq25798.pdf , 7.3.6.4 |
 | husb | https://datasheet.lcsc.com/datasheet/pdf/72674abb911931466c12eb9f8308fbe2.pdf |
-| husblc | https://www.lcsc.com/product-detail/C7471904.html |
 | ch224 | https://www.lcsc.com/product-detail/USB-ICs_WCH-Jiangsu-Qin-Heng-CH224K_C970725.html |
 | q6asch | https://dl.radxa.com/dragon/q6a/hw/radxa_dragon_q6a_schematic_v1.21.pdf , sheets "DC-IN" and "PM7250 reserved" |
 | q6apwr | https://sbc.compare/radxa-dragon-q6a , https://sbcwiki.com/news/articles/radxa-dragon-q6a-unboxing-and-first-look/ , https://clemmie.fr/radxa-dragon-q6a-blazing-fast-qualcomm-sbc/ |
@@ -476,3 +625,61 @@ Listings quoted as "search summary" were not opened.
 | therm | https://computingforgeeks.com/best-thermal-camera/ (prices checked there 2026-11) |
 | tcapp | https://github.com/RWS-HeNa93/thermal-imaging-app |
 | p2 | https://hackaday.com/2023/06/19/review-infiray-p2-pro-thermal-camera/ |
+| alli | toolcompatibility.com and pyrodice.de guides to AMPShare and CAS |
+| ob | https://openbrand.com/newsroom/blog/power-tools-market-trends-infographic |
+| ptr | https://www.protoolreviews.com/who-makes-the-best-tools/ |
+| mk2 | zoro.com, detailing.com listings of BL1820B |
+| mk5 | walmart.com/ip/909385261 and /c/brand/makita-usa-batteries |
+| burns | https://www.burnstools.com/bl1850b-18v-lxt-li-ion-battery-5-0ah |
+| mkuk | pricespy.co.uk, powertoolsuk.co.uk listings (some years old) |
+| mkkit | slickdeals.net deals 20297118, 20363685, Oct-Nov 2026 |
+| mknz | https://www.makita.co.nz/products/compare/batteries-18v-li-ion/ |
+| dw2 | https://slicehardware.com/power-tool-battery-deals/dewalt-20v-max-2-ah-battery-dcb203-price-history-and-deals-2/ (prices of 2026-12-16) |
+| ts | https://www.toolstoreuk.co.uk/dewalt-dcb184-18v-xr-5ah-li-ion-battery/p1842 |
+| dwkit | tools.woot.com and walmart.com, DCB205-2CK |
+| dww | gexpro.com, icecat.biz listings of DCB203 |
+| mw | trackpin.co and camelcamelcamel.com, 48-11-1820, 48-11-1850, 48-59-1850, Dec 2026 |
+| mww | retailer listings of 48-11-1820 |
+| bo | autoblog.com deal (April 2026), ebay.de listings |
+| ry | toolbatteryprices.com, Dec 2026 |
+| lidl | https://www.lidl.de/p/parkside-20v-2-ah-akku-pap-20-b1-mit-cell-balancing/p100391931 |
+| lidl4 | lidl.de PAP 20 B3 listings; giga.de |
+| ein | https://geizhals.at/einhell-power-x-change-werkzeug-akku-18v-4511396-a1619226.html (July 2026) |
+| gen | walmart.com/ip/1038870881 and other listings |
+| gench | budgetbuzz.deals listings of LXT-compatible 2-packs with charger, Nov-Dec 2026 |
+| tb | https://techbotch.org/blog/fake-makita-batteries/ (German, Nov 2025); https://www.eevblog.com/forum/dodgy-technology/aliexpress-makita-batteries-18v-fake/ |
+| dwc | https://www.experimental-engineering.co.uk/2021/12/15/dewalt-clone-18v-battery-pack-teardown/ |
+| ph | https://www.pistonheads.com/gassing/topic.asp?h=0&f=207&t=2063822 (forum, also page 2) |
+| es | https://endless-sphere.com/sphere/threads/5s-20a-bms-boards-for-makita-batteries-clones-worth-installing.119959/ (forum) |
+| pf | https://www.projectfarmreviews.com/posts/tool-battery-scam |
+| mkp | https://github.com/rosvall/makita-lxt-protocol |
+| obi | https://github.com/mnh-jansson/open-battery-information , discussion 141 and issue 110 |
+| star | makitatools.com product pages on "Star Protection" |
+| sev18 | https://www.sevarg.net/2020/01/18/makita-and-rayovac-battery-pack/ |
+| sev3 | https://www.sevarg.net/2016/09/11/dewalt-20v-max-30ah-battery-pack/ |
+| sev13 | https://www.sevarg.net/2017/05/13/dewalt-20v-max-13ah-and-18v-nano/ |
+| sevry | https://www.sevarg.net/2017/05/21/ryobi-one-lithium-nicd-tool-battery/ |
+| ryt | https://www.diyelectriccar.com/threads/ryobi-18v-lithium-battery-internals-and-charging.202243/ |
+| ryl | search summary of Ryobi board teardowns |
+| m18 | https://github.com/mnh-jansson/m18-protocol (README, m18.py) |
+| qg | https://quagmirerepair.com/blogs/projects/milwaukee-m18-battery-reverse-engineering |
+| mbal | diysolarforum.com thread 112405 and others |
+| htg | https://www.howtogeek.com/why-you-shouldnt-use-power-tool-battery-adapters-with-milwaukee/ (no measurements) |
+| gough | https://goughlui.com/2026/12/22/tested-teardown-bosch-18v-starter-set-pba-18v-4-0ah-w-c-battery-al-1830-cv-charger/ |
+| ein23 | https://assortedtechstuff.wordpress.com/2023/12/11/einhell-ozito-power-x-change-battery-pack-teardown/ |
+| ein25 | https://assortedtechstuff.wordpress.com/2025/09/20/einhell-ozito-power-x-change-battery-pack-teardown-2025-update/ |
+| dcb | https://www.dewalt.com/product/dcb094k/usb-charging-kit ; manual N884410 (sha256 dcc88faf963aefdd2b81e188565fcd52a7102126c0b1fc1b65edf390cfe4a479) |
+| m2847 | https://www.milwaukeetool.com/products/details/m18-top-off-charger-power-supply/2847-20 |
+| fiz | https://github.com/FranzImsch/parkside-adapter |
+| adp | search summary of Makita ADP05 / ADP15 pages |
+| cpsc | https://www.cpsc.gov/Recalls/2026/Greenworks-Tools-Recalls-24V-and-48V-Kobalt-Yard-Power-Tools-with-USB-C-Batteries-Due-to-Risk-of-Serious-Injury-from-Fire-Hazard |
+| lc | LCSC product data, `https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=C...`, 2026-12-24 |
+| pd | TI SSZTB41 (search summary) |
+| tpsb | `datasheets/TPS62933.md` |
+| bq756 | `datasheets/BQ25756.md` |
+| bq779 | `datasheets/BQ77915.md` |
+| term | eBay, Amazon, AliExpress listings of LXT terminal blocks and adapters |
+| dwt | Amazon and AliExpress listings of DCB112/115 terminal holders |
+| pat | https://patents.google.com/patent/US7183745 |
+| kas | scribd.com/document/340420043, Makita v. Kastar complaint |
+| snap | dailyreporter.com, 2017, Milwaukee v. Snap-on |

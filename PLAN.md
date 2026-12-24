@@ -40,8 +40,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/test-plan.md`, `docs/tile-requirements.md`
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
       Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
-- [ ] Rework power in `docs/device.md` 2 for the 18 V tool battery: which brand's dock first,
-      protection, 12 V converter, USB-C input, charging
+- [x] Power for the 18 V tool battery: `docs/device.md` 2. Makita LXT dock first; the camera assumes
+      that the pack protects nothing. Proposed: no charging of packs without cell taps (one dead
+      cell would overcharge the others); a DeWalt dock could charge, later
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
