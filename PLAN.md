@@ -81,8 +81,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       and multipliers. Also builds for a Colorlight i5 with the 32-microphone tile: `gateware/`,
       `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
-- [ ] Toolkit for the touch app (Qt, Slint, web-based): touch, licence, start-up time. After the
-      engine works
+- [x] Touch app: functions, toolkit, structure, start-up: `docs/app.md`. Proposed: Qt 6 QML beside a
+      service that owns the engine. Waits for the user: the toolkit, a trial in a container (packages
+      listed there), one or two physical keys
+- [ ] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
+      seconds for freeze and pre-trigger, saving without stopping reception
+- [ ] Requirements of the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
       verify which channel is which with an off-axis source; an adjustable PDM sample point;
       a decimator with a proper FIR; the port through the board shifts the resonance

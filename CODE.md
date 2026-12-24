@@ -25,6 +25,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
   registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
+- `docs/app.md`: functions of the touch app, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
