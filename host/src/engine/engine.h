@@ -37,6 +37,13 @@ struct Config {
     Settings    settings;
 };
 
+struct Peak {
+    float ux, uy;                 // direction cosines
+    float level;                  // band power of this source alone, dB re full scale
+    float strength;               // of the sharpened map there, dB below its maximum (<= 0)
+    float focus;                  // distance in metres at which it reads strongest; 0 = far
+};
+
 // Grids are in direction cosines as the camera sees them (+x right, +y up):
 // ux = -span_x..span_x over nx points, uy likewise; value at [iy * nx + ix].
 struct Result {
@@ -47,6 +54,11 @@ struct Result {
     std::vector<float> levels;        // band power, re int16 full scale squared
     std::vector<float> functional;    // the same, sharpened; do not read levels off it
     std::vector<float> spectrum;      // mean power of a microphone per bin, all bins
+    // The sources heard, loudest first: peaks of the sharpened map (it has no sidelobes to speak of)
+    // whose level stands out of the noise. Levels are fitted jointly, so that one source's sidelobes
+    // are not counted into another. Empty in silence.
+    std::vector<Peak> sources;
+    float    threshold = 0;           // levels below this (linear, as in `levels`) are noise
     float    bin0_hz = 0, bin_hz = 0;
     float    band_lo = 0, band_hi = 0;    // Hz actually mapped
     float    focus = 0;               // as in Settings; < 0: the maps combine a sweep
@@ -68,15 +80,6 @@ struct Status {
     bool     ended = false;       // unpaced playback reached the end
     std::string error;            // set if the engine stopped by itself
 };
-
-struct Peak {
-    float ux, uy;                 // direction cosines
-    float level;                  // of the levels map there, dB re full scale
-    float strength;               // of the sharpened map there, dB below its maximum (<= 0)
-};
-// Sources: the local maxima of the sharpened map (it has no sidelobes to speak of) within range_db of
-// its maximum, ordered by their level in the levels map (the sharpened map's values are not levels).
-std::vector<Peak> find_peaks(const Result& r, float range_db = 35, int max = 8);
 
 class Engine {
 public:

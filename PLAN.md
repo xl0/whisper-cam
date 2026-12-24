@@ -32,8 +32,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 
 - [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
 - [x] Focus: automatic, 0.33 to 3 m and beyond in five steps, one per map, best per direction
-- [ ] No sources listed when there is none (silence gives eight now), and the level of a weak source
-      beside a strong one (5 dB low now): leak rates depend on it
+- [x] No sources listed in silence; levels of weak sources beside strong ones within about 1 dB
+- [ ] Limits to look at with real recordings: a source 25 dB below its neighbour is not listed at
+      4.5 degrees; 10-20 ms of CPU per map on a laptop, more on ARM
 - [ ] One table from position to channel, data line and clock net, used by board, gateware and host.
       The host assumes an order now. FPGA clocks: 13, each through a 1:4 buffer to 4 groups of 4
 - [x] Test and calibration plan, and what the 32-microphone tile must carry:

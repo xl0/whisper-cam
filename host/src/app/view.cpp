@@ -87,6 +87,8 @@ struct Viewer {
                 const float* p = &d[size_t(j) * r.nx + i];
                 const float v = (p[0] * (1 - a) + p[1] * a) * (1 - b) + (p[r.nx] * (1 - a) + p[r.nx + 1] * a) * b;
                 if (v <= floor) continue;
+                // nothing is painted where the level map is within the noise
+                if (r.levels[size_t(std::lround(fy)) * r.nx + std::lround(fx)] <= r.threshold) continue;
                 auto& q = c.px[size_t(y) * W + x];
                 q = Canvas::mix(q, colour((v - floor) / range[functional]), std::min((v - floor) / 3, 1.f) * 0.7f);
             }
@@ -183,7 +185,7 @@ struct Viewer {
         if (camera.empty()) test_picture();
         else camera_picture();
         overlay(r);
-        const auto peaks = find_peaks(r, 35, 5);      // the same sources on either map
+        const std::vector<Peak> peaks(r.sources.begin(), r.sources.begin() + std::min<size_t>(r.sources.size(), 5));
         markers(peaks);
         spectrum(r);
         panel(r, st, peaks);

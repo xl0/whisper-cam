@@ -117,7 +117,7 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
     f << ",\"agreement\":";
     list(r.agreement);
     f << ",\"peaks\":[";
-    const auto peaks = find_peaks(r);
+    const auto& peaks = r.sources;
     for (size_t i = 0; i < peaks.size(); i++)
         f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":" << peaks[i].level
           << ",\"strength\":" << peaks[i].strength << "}";
@@ -145,7 +145,7 @@ static void report(const Result& r, const Status& s, const Times& t) {
     printf("packets %llu, lost %llu, rejected %llu, FPGA dropped %llu, map periods skipped %llu, bad mics %zu\n",
            (unsigned long long)s.packets, (unsigned long long)s.lost, (unsigned long long)s.rejected,
            (unsigned long long)s.fpga_dropped, (unsigned long long)s.skipped, s.bad.size());
-    for (auto& p : find_peaks(r))
+    for (auto& p : r.sources)
         printf("  peak az %6.1f el %6.1f deg  %6.1f dBFS  (%.1f dB in the sharpened map)\n",
                std::asin(p.ux) * 180 / M_PI, std::asin(p.uy) * 180 / M_PI, p.level, p.strength);
     if (!r.agreement.empty()) {
@@ -164,6 +164,7 @@ static int run_engine(Options o) {
     Engine engine(o.config);
     Result r;
     Times times;
+    size_t heard = 0, loud = 0;          // sources listed, over all maps; maps with any
     engine.start();
     if (rec) engine.record(o.seconds > 0 ? o.seconds : 1);
     const auto t0 = std::chrono::steady_clock::now();
@@ -174,6 +175,8 @@ static int run_engine(Options o) {
             times.gpu.push_back(r.gpu_s);
             times.beam.push_back(r.gpu_beam_s);
             times.cpu.push_back(r.cpu_s);
+            heard += r.sources.size();
+            loud += !r.sources.empty();
         }
         const Status s = engine.status();
         if (!s.error.empty()) throw std::runtime_error(s.error);
@@ -188,6 +191,7 @@ static int run_engine(Options o) {
     }
     if (times.gpu.empty()) throw std::runtime_error("no maps: nothing received?");
     report(r, s, times);
+    printf("sources listed: %zu, in %zu of %zu maps\n", heard, loud, times.gpu.size());
     if (!o.out.empty()) write_outputs(o.out, r, s);
     return 0;
 }

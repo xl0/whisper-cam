@@ -67,6 +67,20 @@ def signal(kind, level, f1, f2, n, rng):
     return x
 
 
+def diffuse(p, f, level, n, rng):
+    """(mics, freqs): an isotropic noise field, flat up to 120 kHz. Its coherence between microphones
+    a distance d apart is sin(kd)/(kd); one matrix square root per 250 Hz."""
+    d = np.linalg.norm(p[:, None] - p[None], axis=2)
+    out = np.zeros((len(p), len(f)), complex)
+    # irfft of unit complex Gaussians (re, im of variance 1) has variance 4 (len(f) - 1) / n^2
+    scale = 32768 * 10 ** (level / 20) * n / (2 * np.sqrt(len(f) - 1))
+    for block in np.array_split(np.arange(len(f)), int(FS / 2 / 250)):
+        l, v = np.linalg.eigh(np.sinc(2 * f[block].mean() * d / C))
+        w = rng.standard_normal((len(p), len(block))) + 1j * rng.standard_normal((len(p), len(block)))
+        out[:, block] = scale * (v * np.sqrt(np.maximum(l, 0))) @ w
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("out")
@@ -75,6 +89,7 @@ def main():
     ap.add_argument("--array", default=__file__.rsplit("/", 2)[0] + "/docs/array-208.csv")
     ap.add_argument("--seconds", type=float, default=0.5, help="length of the period")
     ap.add_argument("--noise", type=float, default=-60, help="each microphone's own, dBFS rms over 0-120 kHz")
+    ap.add_argument("--diffuse", type=float, help="sound from all around, dBFS rms at each microphone")
     ap.add_argument("--gain-spread", type=float, default=0, help="dB, uniform +-")
     ap.add_argument("--phase-spread", type=float, default=0, help="rad rms, constant over frequency")
     ap.add_argument("--cal-out", help="write the true gains and phases as a calibration file")
@@ -95,6 +110,8 @@ def main():
         kind, az, el, dist, level, f1, *f2 = text.split(",")
         x = signal(kind, float(level), float(f1), float(f2[0]) if f2 else None, n, rng)
         spec += arrivals(p, f, float(az), float(el), float(dist)) * np.fft.rfft(x)
+    if args.diffuse is not None:
+        spec += diffuse(p, f, args.diffuse, n, rng)
     gain = 10 ** (rng.uniform(-1, 1, n_mics) * args.gain_spread / 20)
     phase = rng.standard_normal(n_mics) * args.phase_spread
     spec *= (gain * np.exp(1j * phase))[:, None]

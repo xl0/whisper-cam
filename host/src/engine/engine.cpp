@@ -214,6 +214,14 @@ void Engine::Impl::work_loop() {
                         r.levels[i] = levels[i];
                     }
         }
+        std::vector<float> focus{s.focus};
+        if (automatic) {
+            focus.assign(std::begin(SWEEP), std::end(SWEEP));
+            focus.push_back(0);
+        }
+        const auto q0 = Clock::now();
+        beam->find_sources(r, focus);
+        r.cpu_s += std::chrono::duration<double>(Clock::now() - q0).count();
         r.number = ++number;
         {
             std::lock_guard<std::mutex> lock(m);
@@ -324,38 +332,3 @@ size_t Engine::save(const std::string& path) {
 
 std::vector<std::string> Engine::devices() { return Vk::list(); }
 
-std::vector<Peak> find_peaks(const Result& r, float range_db, int max) {
-    const auto& map = r.functional;
-    const int w = r.nx, h = r.ny;
-    if (map.empty()) return {};
-    auto db = [](float v) { return 10 * std::log10(std::max(v, 1e-20f)); };
-    const float top = db(*std::max_element(map.begin(), map.end()));
-    std::vector<std::pair<float, int>> found;          // level, point
-    for (int y = 0; y < h; y++)
-        for (int x = 0; x < w; x++) {
-            const float v = map[y * w + x];
-            if (!(v > 0) || db(v) < top - range_db) continue;
-            bool peak = true;
-            for (int j = std::max(y - 1, 0); j <= std::min(y + 1, h - 1); j++)
-                for (int i = std::max(x - 1, 0); i <= std::min(x + 1, w - 1); i++)
-                    if (map[j * w + i] > v) peak = false;
-            if (peak) found.push_back({r.levels[y * w + x], y * w + x});
-        }
-    std::sort(found.rbegin(), found.rend());
-    std::vector<Peak> out;
-    for (auto& [level, i] : found) {
-        const int x = i % w, y = i / w;
-        auto vertex = [&](int step) {    // of the parabola through 3 samples, in dB
-            float a = db(map[i - step]), b = db(map[i]), c = db(map[i + step]), q = a - 2 * b + c;
-            return q < 0 ? std::clamp(0.5f * (a - c) / q, -0.5f, 0.5f) : 0.f;
-        };
-        const float fx = x + (x > 0 && x < w - 1 ? vertex(1) : 0), fy = y + (y > 0 && y < h - 1 ? vertex(w) : 0);
-        Peak p{r.span_x * (2 * fx / (w - 1) - 1), r.span_y * (2 * fy / (h - 1) - 1), db(level), db(map[i]) - top};
-        bool near = false;
-        for (auto& q : out) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
-        if (near) continue;
-        out.push_back(p);
-        if (int(out.size()) == max) break;
-    }
-    return out;
-}

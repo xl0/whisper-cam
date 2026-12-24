@@ -154,6 +154,7 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
     const int N = array.size(), n = int(geo.channel.size()), k = cfg.snaps, groups = k / 4;
 
     spec.resize(size_t(NBINS) * N * k);
+    noise.assign(NBINS, 0);
     spectra(window, N, k, spec.data(), cfg.threads);
     out.spectrum.assign(NBINS, 0);
 #pragma omp parallel for num_threads(cfg.threads)
@@ -191,6 +192,10 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
             float* l = &lambda[size_t(b) * k];
             cf* ub = &u[size_t(b) * n * k];
             eigen_snapshots(x.data(), n, k, l, ub);
+            // the median eigenvalue: sources, however loud, take only a few of the k
+            std::vector<float> sorted(l, l + k);
+            std::nth_element(sorted.begin(), sorted.begin() + k / 2, sorted.end());
+            noise[b] = sorted[k / 2] * k / n;
             float max = 1e-30f, trace = 0;
             for (int i = 0; i < k; i++) { max = std::max(max, l[i]); trace += l[i]; }
             bins[b].trace = trace;

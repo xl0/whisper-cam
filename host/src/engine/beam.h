@@ -15,6 +15,9 @@ public:
     // window: WINDOW samples x array.size() channels. dead: channels to leave out.
     void process(const int16_t* window, const std::vector<bool>& dead, Result& out);
     void set(const Settings& s);                 // band, focus, check
+    // Fill r.sources and r.threshold from r's maps and the last window processed. focus: metres to
+    // try for each source, 0 = far.
+    void find_sources(Result& r, const std::vector<float>& focus);
     const Settings& settings() const { return cfg; }
     const std::string& device() const { return vk->name; }
     void reset_check();
@@ -38,7 +41,8 @@ private:
     int      lo = 0, hi = NBINS;               // the band, in bins
     Buffer   b_mics, b_snap, b_weight, b_bins, b_beam, b_z, b_blocks, b_out, r_out, r_beam;
     VkPipeline p_direct, p_blocks, p_combine, p_resample;
-    std::vector<cf>    spec;
+    std::vector<cf>    spec;                     // calibrated, of the last window
+    std::vector<float> noise;                    // per bin: the power of one microphone's noise
     std::vector<float> check_sum, check_weight;
     size_t   beam_points = 0;
     int      check_count = 0;                  // bins the self-check has used

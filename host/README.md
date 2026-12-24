@@ -35,7 +35,7 @@ With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alon
 
 | Check | Command |
 |---|---|
-| maps against the reference simulator, focus, self-check | `python3 test.py` (30-80 s, by the load) |
+| maps against the reference simulator, source lists, self-check | `python3 test.py` (40-80 s, by the load) |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
 
@@ -43,7 +43,8 @@ With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alon
 
 ```
 src/engine/   library wcam_engine: no window system, no SDL
-  engine.h    the whole interface          engine.cpp   capture, playback, ring, peaks
+  engine.h    the whole interface          engine.cpp   capture, playback, ring, focus sweep
+  sources.cpp which peaks are sources, and their levels
   beam.cpp    grids, blocks, GPU passes, self-check    dsp.cpp   FFT, eigen-decomposition
   array.cpp   positions, calibration       vk.cpp       Vulkan compute
   platform_linux.cpp   sockets and thread priority: all that is Linux
@@ -57,9 +58,9 @@ sim.py        scenes -> recordings        test.py, bench.py
 
 `Engine(Config)` opens the source and its own Vulkan device; `start()`, `stop()`;
 `next(Result&, timeout)` copies out the newest result; `configure(Settings)` changes band, focus and
-self-check while running; `status()`; `record(seconds)` and `save(path)`. `find_peaks(Result, ...)`
-is a plain function. A `Result` holds both maps on a grid of direction cosines, the spectrum, the
-self-check, costs, and the array time of its window. Errors in the constructor throw; later ones
+self-check while running; `status()`; `record(seconds)` and `save(path)`. A `Result` holds the list of
+sources, both maps on a grid of direction cosines, the noise threshold, the spectrum, the self-check,
+costs, and the array time of its window. Errors in the constructor throw; later ones
 appear in `status().error`.
 
 ### Method
@@ -108,9 +109,36 @@ there. The worst loss from 0.33 m to infinity is 0.7 dB at 100 kHz (level map). 
 the price is that each distance is looked at 5 times a second and a change takes up to 200 ms to
 show in full. A burst much shorter than 200 ms is seen at one distance only.
 
-**Sources** (the markers and the list) are the peaks of the sharpened map, which has no sidelobes,
-ranked and labelled by the level map. A source more than 35 dB below the strongest in the sharpened
-map is not listed.
+### Sources and their levels
+
+The markers, the list and `Result.sources`. Levels will become leak rates, and silence must list
+nothing, so a peak of a map is only a candidate:
+
+1. **Candidates**: up to 16 peaks of the sharpened map, which has no sidelobes, within 35 dB of its
+   maximum.
+2. **Distance** of each: the one at which its beam is strongest, loudest candidate first, with the
+   louder ones projected out (their sidelobes are stronger than a weak source, more so out of focus).
+3. **Level**: per bin, what each candidate's beam reads is the sum of all candidates' powers times
+   their patterns there; solving that removes the others' sidelobes. With the diagonal removed those
+   are negative as often as positive: without this a source 25 dB under another read 5 dB low.
+4. **Test**: the level, less the level map's median (what diffuse sound adds everywhere), must exceed
+   that median again plus 9 standard deviations of what noise alone puts into the map. The noise per
+   bin is the median eigenvalue, which loud sources do not raise.
+
+Measured, simulated, 208 microphones, full band, auto focus:
+
+| | |
+|---|---|
+| False alarms: microphone noise, diffuse sound; full band, 30-31 and 3-8 kHz | none in 950 maps (38 s), so under 0.3 % of maps |
+| Largest noise candidate, of the 9 standard deviations needed | 5.3 (microphone noise), 9.6 (diffuse, 30-31 kHz, no floor) |
+| Weakest source listed, over -60 dBFS microphone noise | -89 dBFS (noise 30-50 kHz or a 40 kHz tone); -91 mostly not |
+| Weakest source listed, in -55 dBFS diffuse sound | -76 dBFS |
+| A source 25 dB under another, levels | within 1.1 dB at 6 deg and more apart, 0.4 m to far, with 0.2 rad phase errors |
+| The same, closer | not listed at 4.5 deg (30-50 kHz) |
+
+A source more than 35 dB below the strongest in the sharpened map is not listed. A narrow source is
+found about 10 dB deeper if only its band is selected (computed). Reflections are coherent copies and
+are not modelled.
 
 Levels are band power at the array's centre in dB re int16 full scale squared (a full-scale sine is
 -3 dB). Read levels off the level map only.
@@ -140,7 +168,7 @@ header, which gives its length. Sequence numbers and times are as received, so l
 interpolated over frequency, held beyond the ends.
 
 **Headless output**: `PREFIX_levels.npy`, `PREFIX_functional.npy` (ny x nx, linear power), and
-`PREFIX.json` (band, span, peaks of both maps, spectrum, self-check, timing).
+`PREFIX.json` (band, span, sources, spectrum, self-check, timing).
 
 ## Receiving without loss
 
@@ -170,7 +198,7 @@ Full band, 2.3-99.8 kHz:
 - At 210 MHz, the throttled clock: 208 two-stage FP16 8.4 ms (28 %), direct FP16 13 ms (at least 54 %).
 - Medians are 2-15 times the fastest: the other work on the GPU.
 - CPU, FFT and eigen-decomposition, 4 threads: 12-35 ms of wall time per full-band map (20-50 kHz:
-  9 ms).
+  9 ms). The source list adds 10-20 ms (2 threads, load 30-60): on an ARM CPU this needs watching.
 - lavapipe (CPU driver), 208, full band, two-stage: 1.1 s per map. Same results.
 
 **For the QCS6490** (peak 404 FP32 / 790 FP16 GMAC/s), *if* its GPU reached the same share of peak,
@@ -190,7 +218,7 @@ a quarter of that chip's bandwidth; and the CPU side needs a measurement on its 
 | two-stage | -0.7 to +0.4 dB | within 0.3 deg | **0 to 2.5 dB higher** | 0.2 to 2.2 dB low |
 
 The last figure depends on where the source sits between the coarse directions: the 0.4 dB of phase
-error at a block's rim, times nu. Read levels off the level map, which `find_peaks` does.
+error at a block's rim, times nu. Levels never come from the sharpened map.
 
 ## Not done
 
