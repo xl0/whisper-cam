@@ -4,7 +4,8 @@ An open-hardware, handheld acoustic camera: a microphone array and a video camer
 direction of each sound drawn over the picture. Meant for finding gas and air leaks,
 electrical discharge and noisy machinery, from about 2 to 100 kHz.
 
-**State: research. There is no hardware or firmware yet, and nothing here has been tested.**
+**State: research. There is no hardware yet. The FPGA design and the host software run in simulation;
+nothing has been tested on a real microphone.**
 
 The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
 13 cm across. This project is independent and not affiliated with CRYSOUND.
@@ -13,10 +14,10 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 
 | Document | Contents |
 |---|---|
+| [`docs/design.md`](docs/design.md) | **Start here**: target spec, block diagram, boards, risks |
 | [`PLAN.md`](PLAN.md) | Intent, decisions, to-do list |
 | [`host/`](host/README.md) | The camera's software: runs today on a simulated array, with a viewer |
 | [`gateware/`](gateware/README.md) | The FPGA design that captures the microphones, tested in simulation ([fit report](docs/fpga-fit.md)) |
-| [`docs/design.md`](docs/design.md) | **Start here**: target spec, block diagram, boards, risks |
 | [`docs/CRY8124.md`](docs/CRY8124.md) | Published specifications of the reference, its siblings and its competitors |
 | [`docs/teardown/`](docs/teardown/README.md) | What is inside it, from [The Signal Path's teardown](https://youtu.be/kRz14Y0_JNc) |
 | [`docs/fcc/`](docs/fcc/README.md) | What its FCC filings show, and those of its 64-microphone sibling |
