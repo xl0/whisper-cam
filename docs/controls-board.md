@@ -1,7 +1,7 @@
 # Controls: bezel keys, encoders and grip, as a USB keyboard
 The camera is worked by physical controls, touch is extra (user's decision). **Nothing built or
-measured**; a proposal the app's designer will comment on. **[S]** sourced, **[C]** calculated,
-**[E]** estimated or our choice. The power button stays on the carrier (`carrier-board.md` J7).
+measured**. What each key does: [`app.md`](app.md) "Controls", whose logic uses these keys, places and
+codes. **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice. The power button stays on the carrier (`carrier-board.md` J7).
 ## 1. Verdict
 **Its own board with a small microcontroller, a standard USB HID keyboard: take it.** No driver,
 testable on any PC, the host stays replaceable. A keypad controller on I2C (TCA8418 type, about $1)
@@ -29,7 +29,7 @@ Screen 8DP-CAPLCD: glass 194 x 119 mm, active 172.22 x 107.64 [S] `8DP-CAPLCD.md
 
 - **15 soft keys**, faces 12 x 12, pitch 20 (sides) and 30 (bottom) [E]; labels drawn on screen
   beside each. **2 encoders** with push at the lower corners, 16 mm knobs. Front about 228 x 140:
-  inside the 230 x 175 case.
+  inside the 230 x 182 case.
 - **Either hand**: everything is mirror symmetric and the grip is central. One hand holds (trigger,
   stick, select), the other works the bezel. A software "left hand" setting swaps the side columns.
 - **Trigger**, two stages: half = freeze, full = capture. **Stick** chooses a source; **select**, a
@@ -66,15 +66,18 @@ keys on top, parts behind.
 - **Keys**, each pad to ground, internal pull-up, no matrix: L1-L5, R1-R5, B1-B5 on PB0-PB14.
 - **Encoders**: A, B, push on PA3-PA5 (E1), PA6-PA8 (E2); 10 k up, 10 nF to ground on A and B.
 - **Grip inputs**: PA0 trigger, PA1 stick X, PA2 stick Y (each 1 k + 100 nF), PB15 select.
-- **Backlight**: PA9 (PWM) - 2N7002 - a red or amber 0603 LED with 1 k from VBUS at each key, a
-  light ring in the mat or bezel [E]. Dimmed with the screen: the host sends the level in a
+- **Backlight**: PA9 (PWM) - 2N7002 - a white 0603 LED with 1 k from VBUS at each key, a light ring
+  in the mat or bezel [E]. Not red or amber: the screen keeps those for alerts. One light per key,
+  dark when the key does nothing, would suit the app better: open, needs an LED driver. Dimmed with the screen: the host sends the level in a
   vendor-defined HID report (second interface, `hidraw`, one udev rule); stored as the start value.
 - SWD: 3V3, SWDIO PA13, SWCLK PA14, GND, NRST pads.
 
 **G (grip board)**: the stick, DRV5055A3 (100 nF) at the trigger magnet, the select pads; no ICs else.
 
-**Keycodes** (proposal): side keys F13-F22; bottom Shift+F13-F17; encoders Ctrl+F13-F18 (turn
+**Keycodes**: side keys F13-F22; bottom Shift+F13-F17; encoders Ctrl+F13-F18 (turn
 left, right, push); trigger stages Ctrl+F19, F20; stick arrows (with hysteresis), select Enter.
+**Firmware**: key down within 10 ms of the press (the software holds the map and mutes from then);
+an encoder step, some 20 to a turn, is one press and release.
 ## 5. Connectors and wiring
 | J1 on K, to the Q6A's USB-A (JST GH 4) | 1 VBUS | 2 D- | 3 D+ | 4 GND |
 |---|---|---|---|---|
@@ -101,7 +104,7 @@ remapped, and PC15 unused, so it is not quite out of pins.)
 | EC11E1834403 detentless, push (2) | C361165, 1.89, 1306 | EC11E153440D C370992, 1.80, 221 |
 | DRV5055A3QDBZR | C266128, 0.66, 9200 | AH49ENTR-G1 C314698, 0.91, **178** |
 | TMR stick YTMR-YG13-011 | C52677830, 3.12, **130** | YTMR-YG20-001 C49564904, 4.05, **58** |
-| LED KT-0603R (15) | C2286, 0.01, 6.5 M | any 0603 |
+| LED, white, 0603 (15) | not chosen | any |
 | 2N7002 | C8545, 0.02 | C12779 |
 | J1 SM04B-GHS-TB | C189895, 0.30, 110000 | A1257WR-S-4P C225127 |
 | J2, G: SM06B-GHS-TB (2) | C133065, 0.26, 39000 | JST PH, if the GH is too small |
@@ -113,7 +116,6 @@ $40 in materials, or custom tooling $300-800 (not quoted); knobs, O-rings, boot 
 - Every acoustic claim above: the measurement in 3, on the tile or the first array.
 - Mat maker, pill and snap: samples pressed with a glove.
 - Stick and encoder sizes against the grip and bezel: their drawings, a printed mock-up.
-- Count and meaning of keys, keycodes: the app's designer.
 - Screen centring in its glass; side width against the case: the maker's STEP file.
 
 [bx]: https://na.industrial.panasonic.com/products/switches-encoders-interface-devices/switches/lineup/light-touch-tactile-switches/series/79217

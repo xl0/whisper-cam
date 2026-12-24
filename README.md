@@ -30,7 +30,8 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/array-board.md`](docs/array-board.md) | What to draw: microphones, FPGA and Ethernet. Not reviewed yet |
 | [`docs/carrier-board.md`](docs/carrier-board.md) | What to draw: power, control, connectors. Not reviewed yet |
 | [`docs/controls-board.md`](docs/controls-board.md) | Keys round the screen, knobs, trigger and stick: a proposal |
-| [`docs/app.md`](docs/app.md) | The touch app: what it must do, which toolkit, start-up |
+| [`docs/app.md`](docs/app.md) | The camera's app: controls in the style of a cockpit, toolkit, start-up |
+| [`app/`](app/README.md) | Its logic and background service: run today on a simulated camera, driven by key names |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
 | [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |

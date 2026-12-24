@@ -25,7 +25,12 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
   registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
-- `docs/app.md`: functions of the touch app, toolkit comparison, processes, boot.
+- `app/`: the camera's app without its graphics. `ui-core/`: keys, pages and state, keys in, a
+  description of the screen out; the Qt view is to be a thin layer over it. `service/`: `wcamd` owns
+  engine, camera and files, talks over a Unix socket (protocol: `app/README.md`). `cli/`: drives it
+  by key names and draws the screen as SVG.
+- `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
+- `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.
 - `docs/array-board.md`, `docs/carrier-board.md`, `docs/controls-board.md`: what to draw for each board:
   circuits, values, connectors with pin tables, layout rules, test points. Rails stay in `power.md`.

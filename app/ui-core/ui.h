@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: MIT
+// The camera's user interface without its graphics: keys and service messages in; a description of
+// the screen and messages for the service out. No window library, no clock of its own: every call
+// that needs the time takes it (CLOCK_MONOTONIC, seconds). The controls: ../../docs/app.md.
+#pragma once
+#include <map>
+#include <string>
+#include <vector>
+#include "proto.h"
+
+namespace ui {
+
+// Physical controls, as ../../docs/controls-board.md has them. L1..L5 and R1..R5 are the soft keys
+// beside the screen, top to bottom, B1..B5 those under it, left to right; KL, KR the knobs at the lower
+// corners; T1, T2 the trigger's stages; TU..TR the thumb stick and TP its select key.
+enum Key {
+    L1, L2, L3, L4, L5, R1, R2, R3, R4, R5, B1, B2, B3, B4, B5,
+    KL_CCW, KL_CW, KL_PUSH, KR_CCW, KR_CW, KR_PUSH,
+    T1, T2, TU, TD, TL, TR, TP,
+    NKEYS
+};
+const char* key_name(Key k);
+int key_from_name(const std::string& name);          // -1: no such key
+// The key board is a USB HID keyboard: the Linux input code (KEY_*) of each key and the modifier it
+// is sent with, and back.
+struct Code { int evdev; bool shift, ctrl; };
+Code key_code(Key k);
+int key_from_code(Code c);                           // -1: not one of ours
+
+enum class Page { live, setup, gallery, confirm, note };
+const char* page_name(Page p);
+
+enum class Act {
+    none,
+    freeze, capture, note, rec, listen, gallery, scene, focus, floor, volume, view, setup, live,
+    band_down, band_up, band_width, band_full, value_down, value_up, value_reset,
+    source_prev, source_next, narrow, widen, trigger, trigger_full,
+    row_up, row_down, change_down, change_up, item_prev, item_next, del, confirm_del, keep,
+    leave, export_item, spell, erase, space, done, cancel, wheel_prev, wheel_next, add,
+};
+
+// What a key does on a page, with the hand on the grip the right one (else L and R are exchanged).
+struct Bind {
+    Key k;
+    Act act;
+    const char* label;       // soft keys: what stands beside it; others: for the manual and the hints
+    Act held = Act::none;    // if not none: `act` on release, `held` after LONG_PRESS
+    bool repeats = false;    // held down, it acts again and again
+};
+const std::vector<Bind>& bindings(Page p);
+
+constexpr double LONG_PRESS = 0.6, REPEAT_AFTER = 0.5, REPEAT_EVERY = 0.15;
+constexpr double KNOB_BORROWED = 8;          // s of rest after which the value knob is range again
+
+// The layout of the 1280 x 800 screen, for the view and for touch. Each soft label stands where its
+// key is: side keys 20 mm apart, bottom keys 30 mm, on a 172 x 108 mm picture (controls-board.md 2).
+struct Rect { int x, y, w, h; };
+constexpr int WIDTH = 1280, HEIGHT = 800, SOFT_KEYS = 15;
+constexpr Rect STATUS_BAR{150, 0, 980, 44}, PICTURE{150, 44, 980, 551}, SPECTRUM{150, 600, 980, 92},
+    HINTS{150, 696, 980, 50};
+Rect soft_rect(Key k);                       // of L1..B5
+Rect knob_rect(int column);                  // 0 left, 1 right
+// The camera model: a direction (as the maps have it) to a screen pixel inside PICTURE, and back.
+constexpr float HFOV_DEG = 105;              // of the camera; not yet calibrated
+bool project(float ux, float uy, float& x, float& y);      // false: outside the picture
+void unproject(float x, float y, float& ux, float& uy);
+
+enum class Level { plain, advisory, caution, warning };
+struct Text { std::string text; Level level = Level::plain; };
+struct Label { std::string text, value; bool lit = false; };     // empty text: the key does nothing
+struct Marker {
+    int id = 0;
+    float ux = 0, uy = 0;
+    std::string text;
+    bool selected = false, echo = false, outside = false;
+};
+struct Row { std::string text, value; bool cursor = false; };
+
+// Everything to show, apart from the camera picture, the map and the spectrum (see Model).
+struct Screen {
+    Page page = Page::live;
+    Label soft[SOFT_KEYS];           // L1..B5 as mounted
+    Label knob[2];                   // left, right
+    std::vector<Text> status;        // the bar: mode, band, focus, range, recording, battery
+    std::vector<Text> alerts;        // the most urgent first
+    bool picture = false, map = false, spectrum = false;
+    std::vector<Marker> markers;
+    std::vector<std::string> list;   // of sources, beside the picture
+    std::string title;
+    std::vector<Row> rows;           // setup, gallery, note
+    std::string entry;               // the note being written
+    std::string hints;               // what the grip does
+    float range_db = 10, floor_db = -1000, band_lo = 0, band_hi = 0;
+};
+std::string describe(const Screen& s);       // as text, one item a line
+
+struct Source { int id; float ux, uy, level_db, focus; bool outside; int echo_of; };
+struct Grid {                // direction cosines -span..span, value at [iy * nx + ix], +y up
+    int nx = 0, ny = 0;
+    float span_x = 0, span_y = 0;
+    float threshold = 0;     // levels below this (linear) are noise: nothing is drawn there
+    std::vector<float> levels, sharp;
+};
+struct Spectrum { float bin0 = 0, bin = 0; std::vector<float> db; };
+struct Item { std::string id, kind, when, note; };
+
+// What the service has told us.
+struct Model {
+    std::map<std::string, std::string> settings = default_settings();
+    std::map<std::string, std::string> state;
+    double state_time = 0;
+    std::vector<Source> sources;
+    Grid map, preview_map;
+    Spectrum all, beam;              // of the array; of the selected source
+    std::string frame, preview;      // JPEG
+    std::vector<Item> items;
+};
+
+class Ui {
+public:
+    void key(Key k, bool down, double t);
+    void tick(double t);                             // long press, repeat, time-outs
+    void release_all() { held.clear(); }             // the key board went away
+    void message(const Msg& m, double t);            // from the service
+    std::vector<Msg> take();                         // for the service
+    Screen screen(double t) const;
+    const Model& model() const { return m; }
+    Page page() const { return page_; }
+    int selected() const { return selected_; }
+
+    // Touch and a USB keyboard: extras, everything here can be done with keys.
+    void touch(int x, int y, double t);
+    void drag_band(int x0, int x1, double t);        // across the spectrum
+    void type(const std::string& text);              // into the note
+
+private:
+    struct Down { const Bind* bind; double since, next; bool done; };
+    Model m;
+    std::vector<Msg> out;
+    std::map<int, Down> held;
+    Page page_ = Page::live, note_from = Page::live;
+    int selected_ = 0, chosen = 0;                   // chosen: by the user; 0 = the loudest
+    bool frozen = false, recording = false, listening = false;
+    Act knob = Act::none;                            // what borrows the value knob
+    double knob_until = 0, now = 0;
+    bool width_mode = false, spelling = false;
+    int row = 0, item = 0, wheel = 0;
+    std::string entry, note_id, last_saved;
+    Text notice;                                     // what has just happened
+    double notice_until = 0;
+
+    Key mirrored(Key k) const;
+    const Bind* bound(Key k) const;                  // k as mounted
+    bool enabled(Act a) const;
+    void act(Act a, double pressed);
+    void go(Page p);
+    void send(Msg msg) { out.push_back(std::move(msg)); }
+    void set(const std::string& key, const std::string& value);
+    double setting(const std::string& key) const;
+    std::string setting_text(const std::string& key) const { return m.settings.at(key); }
+    void band(double lo, double hi);
+    void turn(int dir);                              // the value knob
+    void change_row(int dir);
+    void select();
+    void show_item();
+    void note_add();
+};
+
+}

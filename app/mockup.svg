@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="800" viewBox="0 0 1280 800" font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1280" height="800" fill="#05070a" />
+<rect x="150" y="44" width="980" height="551" fill="#20262c" />
+<text x="640" y="74" font-size="20" fill="#8a96a3" text-anchor="middle" xml:space="preserve">camera picture</text>
+<image x="150" y="44" width="980" height="551" preserveAspectRatio="none" xlink:href="data:image/png;base64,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"/>
+<circle cx="507.485" cy="271.313" r="26" fill="none" stroke="#e8edf2" stroke-width="4"/>
+<text x="541.485" y="278.313" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" stroke="#000000" stroke-width="4" paint-order="stroke" xml:space="preserve">-31 dB  ~1 m</text>
+<circle cx="745.799" cy="350.848" r="14" fill="none" stroke="#e8edf2" stroke-width="2"/>
+<circle cx="1114" cy="244.362" r="14" fill="none" stroke="#e8edf2" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="160" y="70" font-size="17" fill="#e8edf2" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke" xml:space="preserve">&gt; 1  -31 dB  ~1 m</text>
+<text x="160" y="94" font-size="17" fill="#8a96a3" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke" xml:space="preserve">  2  -38 dB</text>
+<text x="160" y="118" font-size="17" fill="#8a96a3" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke" xml:space="preserve">  3  OUT -35 dB</text>
+<text x="160" y="585" font-size="14" fill="#e8edf2" text-anchor="start" stroke="#000000" stroke-width="4" paint-order="stroke" xml:space="preserve">levels dB (rel.)</text>
+<rect x="150" y="600" width="980" height="92" fill="#0b1016" />
+<rect x="346" y="600" width="98" height="92" fill="#1c3350" />
+<polyline fill="none" stroke="#9fd0ff" stroke-width="1.5" points="150,627.648 154.594,623.56 159.188,632.245 163.781,637.494 168.375,630.599 172.969,630.034 177.562,639.763 182.156,640.308 186.75,632.738 191.344,636.27 195.938,644.897 200.531,640.961 205.125,635.031 209.719,642.051 214.312,647.611 218.906,640.489 223.5,637.995 228.094,646.898 232.688,648.15 237.281,639.898 241.875,641.673 246.469,650.301 251.062,647.073 255.656,639.99 260.25,645.702 264.844,651.922 269.438,645.171 274.031,641.211 278.625,649.465 283.219,651.744 287.812,643.315 292.406,643.589 297,652.298 301.594,650.102 306.188,642.25 310.781,646.724 315.375,653.625 319.969,647.487 324.562,642.13 329.156,649.345 333.75,652.094 338.344,642.71 342.938,639.859 347.531,645.985 352.125,641.396 356.719,628.438 361.312,626.178 365.906,627.72 370.5,616.6 375.094,605.203 379.688,608.303 384.281,611.186 388.875,604 393.469,604.517 398.062,617.783 402.656,623.815 407.25,621.34 411.844,629.141 416.438,642.275 421.031,642.228 425.625,638.17 430.219,646.133 434.812,653.013 439.406,646.524 444,643.352 448.594,651.865 453.188,653.521 457.781,644.945 462.375,645.688 466.969,654.17 471.562,651.294 476.156,643.584 480.75,648.469 485.344,654.936 489.938,648.399 494.531,643.629 499.125,651.406 503.719,654.183 508.312,645.699 512.906,645.118 517.5,653.76 522.094,652.122 526.688,643.909 531.281,647.67 535.875,654.919 540.469,649.297 545.062,643.501 549.656,650.622 554.25,654.587 558.844,646.448 563.438,644.584 568.031,653.207 572.625,652.852 577.219,644.324 581.812,646.879 586.406,654.752 591,650.17 595.594,643.481 600.188,649.788 604.781,654.854 609.375,647.243 613.969,644.14 618.562,652.552 623.156,653.489 627.75,644.836 632.344,646.13 636.938,654.45 641.531,651.013 646.125,643.58 650.719,648.933 655.312,654.988 659.906,648.075 664.5,643.803 669.094,651.817 673.688,654.025 678.281,645.442 682.875,645.446 687.469,654.029 692.062,651.813 696.656,643.802 701.25,648.082 705.844,654.991 710.438,648.931 715.031,643.584 719.625,651.022 724.219,654.452 728.812,646.131 733.406,644.845 738,653.498 742.594,652.554 747.188,644.145 751.781,647.256 756.375,654.864 760.969,649.792 765.562,643.491 770.156,650.187 774.75,654.762 779.344,646.888 783.938,644.341 788.531,652.872 793.125,653.221 797.719,644.6 802.312,646.473 806.906,654.611 811.5,650.641 816.094,643.526 820.688,649.33 825.281,654.949 829.875,647.697 834.469,643.947 839.062,652.165 843.656,653.798 848.25,645.159 852.844,645.752 857.438,654.238 862.031,651.458 866.625,643.689 871.219,648.471 875.812,655.008 880.406,648.541 885,643.671 889.594,651.393 894.188,654.273 898.781,645.809 903.375,645.109 907.969,653.754 912.562,652.226 917.156,643.975 921.75,647.629 926.344,654.939 930.938,649.401 935.531,643.519 940.125,650.572 944.719,654.637 949.312,646.536 953.906,644.559 958.5,653.169 963.094,652.928 967.688,644.379 972.281,646.824 976.875,654.742 981.469,650.257 986.062,643.495 990.656,649.722 995.25,654.88 999.844,647.323 1004.44,644.113 1009.03,652.497 1013.62,653.547 1018.22,644.892 1022.81,646.072 1027.41,654.423 1032,651.091 1036.59,643.599 1041.19,648.862 1045.78,654.997 1050.38,648.154 1054.97,643.781 1059.56,651.752 1064.16,654.07 1068.75,645.503 1073.34,645.392 1077.94,653.988 1082.53,651.884 1087.12,643.83 1091.72,648.009 1096.31,654.986 1100.91,649.009 1105.5,643.572 1110.09,650.951 1114.69,654.486 1119.28,646.196 1123.88,644.797 1128.47,653.447 1130,652.617 1130,644.181 1130,647.185 1130,654.847 1130,649.869 1130,643.49 1130,650.112 1130,654.785 1130,646.958 1130,644.302 1130,652.813 1130,653.276 1130,644.646 1130,646.407 1130,654.583 1130,650.715 1130,643.536 1130,649.254 1130,654.96 1130,647.771 1130,643.918 1130,652.099 1130,653.844 1130,645.213 1130,645.692 1130,654.2 1130,651.529 1130,643.709 1130,648.396 1130,655.007 1130,648.617 1130,643.652 1130,651.322 1130,654.31 1130,645.871 1130,645.057 1130,653.706 1130,652.291 1130,644.006 1130,647.556 1130,654.926 1130,649.477 "/>
+<text x="346" y="689" font-size="13" fill="#8a96a3" text-anchor="middle" xml:space="preserve">20 kHz</text>
+<text x="542" y="689" font-size="13" fill="#8a96a3" text-anchor="middle" xml:space="preserve">40 kHz</text>
+<text x="738" y="689" font-size="13" fill="#8a96a3" text-anchor="middle" xml:space="preserve">60 kHz</text>
+<text x="934" y="689" font-size="13" fill="#8a96a3" text-anchor="middle" xml:space="preserve">80 kHz</text>
+<text x="1124" y="616" font-size="13" fill="#8a96a3" text-anchor="end" xml:space="preserve">all sound</text>
+<text x="160" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">LIVE</text>
+<text x="246" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">BAND 20-30 kHz</text>
+<text x="477" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">FOCUS AUTO</text>
+<text x="650" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">RANGE 10 dB</text>
+<text x="837.5" y="30" font-size="22" fill="#40d8e8" text-anchor="start" font-weight="bold" xml:space="preserve">REC 0:42</text>
+<text x="981.5" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">LISTEN</text>
+<text x="1096.5" y="30" font-size="22" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">BATT 72 %</text>
+<rect x="501" y="551" width="278" height="34" fill="#000000" fill-opacity="0.75" stroke="#ffb000" stroke-width="2"/>
+<text x="640" y="575" font-size="20" fill="#ffb000" text-anchor="middle" font-weight="bold" xml:space="preserve">2 MICROPHONES OFF</text>
+<rect x="0" y="67" width="5" height="72" fill="#5a6672" />
+<text x="18" y="110" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">FREEZE</text>
+<rect x="0" y="215" width="5" height="72" fill="#5a6672" />
+<text x="18" y="258" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">CAPTURE</text>
+<rect x="0" y="364" width="5" height="72" fill="#5a6672" />
+<text x="18" y="396" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">NOTE</text>
+<text x="18" y="422" font-size="18" fill="#40d8e8" text-anchor="start" xml:space="preserve">0007</text>
+<rect x="0" y="513" width="5" height="72" fill="#40d8e8" />
+<rect x="8" y="513" width="134" height="72" fill="none" stroke="#40d8e8" stroke-width="2"/>
+<text x="18" y="545" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">REC</text>
+<text x="18" y="571" font-size="18" fill="#40d8e8" text-anchor="start" xml:space="preserve">0:42</text>
+<rect x="0" y="661" width="5" height="72" fill="#40d8e8" />
+<rect x="8" y="661" width="134" height="72" fill="none" stroke="#40d8e8" stroke-width="2"/>
+<text x="18" y="693" font-size="19" fill="#e8edf2" text-anchor="start" font-weight="bold" xml:space="preserve">LISTEN</text>
+<text x="18" y="719" font-size="18" fill="#40d8e8" text-anchor="start" xml:space="preserve">ON</text>
+<rect x="1275" y="67" width="5" height="72" fill="#5a6672" />
+<text x="1262" y="99" font-size="19" fill="#e8edf2" text-anchor="end" font-weight="bold" xml:space="preserve">SCENE</text>
+<text x="1262" y="125" font-size="18" fill="#40d8e8" text-anchor="end" xml:space="preserve">LEAK</text>
+<rect x="1275" y="215" width="5" height="72" fill="#5a6672" />
+<text x="1262" y="247" font-size="19" fill="#e8edf2" text-anchor="end" font-weight="bold" xml:space="preserve">FOCUS</text>
+<text x="1262" y="273" font-size="18" fill="#40d8e8" text-anchor="end" xml:space="preserve">AUTO</text>
+<rect x="1275" y="364" width="5" height="72" fill="#5a6672" />
+<text x="1262" y="396" font-size="19" fill="#e8edf2" text-anchor="end" font-weight="bold" xml:space="preserve">MIN LEVEL</text>
+<text x="1262" y="422" font-size="18" fill="#40d8e8" text-anchor="end" xml:space="preserve">OFF</text>
+<rect x="1275" y="513" width="5" height="72" fill="#5a6672" />
+<text x="1262" y="545" font-size="19" fill="#e8edf2" text-anchor="end" font-weight="bold" xml:space="preserve">VOLUME</text>
+<text x="1262" y="571" font-size="18" fill="#40d8e8" text-anchor="end" xml:space="preserve">5</text>
+<rect x="1275" y="661" width="5" height="72" fill="#5a6672" />
+<text x="1262" y="693" font-size="19" fill="#e8edf2" text-anchor="end" font-weight="bold" xml:space="preserve">OVERLAY</text>
+<text x="1262" y="719" font-size="18" fill="#40d8e8" text-anchor="end" xml:space="preserve">ALL</text>
+<rect x="154" y="796" width="80" height="4" fill="#5a6672" />
+<text x="194" y="780" font-size="19" fill="#e8edf2" text-anchor="middle" font-weight="bold" xml:space="preserve">GALLERY</text>
+<rect x="377" y="796" width="80" height="4" fill="#5a6672" />
+<text x="417" y="780" font-size="19" fill="#e8edf2" text-anchor="middle" font-weight="bold" xml:space="preserve">NARROW</text>
+<rect x="823" y="796" width="80" height="4" fill="#5a6672" />
+<text x="863" y="780" font-size="19" fill="#e8edf2" text-anchor="middle" font-weight="bold" xml:space="preserve">WIDEN</text>
+<rect x="1046" y="796" width="80" height="4" fill="#5a6672" />
+<text x="1086" y="780" font-size="19" fill="#e8edf2" text-anchor="middle" font-weight="bold" xml:space="preserve">SETUP</text>
+<text x="6" y="770" font-size="14" fill="#8a96a3" text-anchor="start" font-weight="bold" xml:space="preserve">CENTRE</text>
+<text x="6" y="792" font-size="17" fill="#e8edf2" text-anchor="start" xml:space="preserve">25 kHz</text>
+<text x="1274" y="770" font-size="14" fill="#8a96a3" text-anchor="end" font-weight="bold" xml:space="preserve">RANGE</text>
+<text x="1274" y="792" font-size="17" fill="#e8edf2" text-anchor="end" xml:space="preserve">10 dB</text>
+<text x="640" y="716" font-size="15" fill="#8a96a3" text-anchor="middle" xml:space="preserve">TRIGGER freeze, full or hold: capture</text>
+<text x="640" y="738" font-size="15" fill="#8a96a3" text-anchor="middle" xml:space="preserve">STICK &lt;&gt; source   ^v band width   SELECT listen</text>
+</svg>

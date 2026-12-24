@@ -1,0 +1,764 @@
+// SPDX-License-Identifier: MIT
+#include "ui.h"
+#include <algorithm>
+#include <cmath>
+
+namespace ui {
+
+namespace {
+
+// The codes of docs/controls-board.md 4: side keys F13..F22, bottom Shift+F13..F17, knobs
+// Ctrl+F13..F18, trigger Ctrl+F19, F20; the stick is the arrows, its select key Enter.
+struct KeyInfo { const char* name; Code code; };
+constexpr int F13 = 183;             // KEY_F13; F14.. follow
+constexpr KeyInfo KEYS[NKEYS] = {
+    {"L1", {F13}}, {"L2", {F13 + 1}}, {"L3", {F13 + 2}}, {"L4", {F13 + 3}}, {"L5", {F13 + 4}},
+    {"R1", {F13 + 5}}, {"R2", {F13 + 6}}, {"R3", {F13 + 7}}, {"R4", {F13 + 8}}, {"R5", {F13 + 9}},
+    {"B1", {F13, true}}, {"B2", {F13 + 1, true}}, {"B3", {F13 + 2, true}}, {"B4", {F13 + 3, true}},
+    {"B5", {F13 + 4, true}},
+    {"KL-", {F13, false, true}}, {"KL+", {F13 + 1, false, true}}, {"KL", {F13 + 2, false, true}},
+    {"KR-", {F13 + 3, false, true}}, {"KR+", {F13 + 4, false, true}}, {"KR", {F13 + 5, false, true}},
+    {"T1", {F13 + 6, false, true}}, {"T2", {F13 + 7, false, true}},
+    {"TU", {103}}, {"TD", {108}}, {"TL", {105}}, {"TR", {106}}, {"TP", {28}},
+};
+
+struct Scene { const char* name; double lo, hi; };
+// The bands are placeholders until tried on real leaks and discharges.
+constexpr Scene SCENES[] = {
+    {"FULL", 2000, 100000}, {"LEAK", 20000, 30000}, {"DISCHARGE", 30000, 50000}, {"MACHINE", 5000, 20000},
+};
+constexpr double LOWEST = 2000, HIGHEST = 100000;
+constexpr double WIDTHS[] = {2000, 5000, 10000, 20000, 40000, HIGHEST - LOWEST};
+
+const std::vector<std::string>& focus_steps() {
+    static const std::vector<std::string> s = {"auto", "0.3", "0.4", "0.5", "0.7", "1", "1.5", "2", "3", "5", "0"};
+    return s;
+}
+std::vector<std::string> numbers(int from, int to, int step) {
+    std::vector<std::string> v;
+    for (int i = from; i <= to; i += step) v.push_back(std::to_string(i));
+    return v;
+}
+struct Choice { const char* key; const char* title; std::vector<std::string> values; };
+const std::vector<Choice>& choices() {
+    static const std::vector<Choice> c = [] {
+        std::vector<std::string> floor = numbers(-100, -20, 2);
+        floor.insert(floor.begin(), "off");
+        return std::vector<Choice>{
+            {"hand", "HAND ON THE GRIP", {"right", "left"}},
+            {"map", "MAP", {"sharp", "level"}},
+            {"view", "OVERLAY", {"0", "1", "2"}},
+            {"range", "MAP RANGE", numbers(3, 30, 1)},
+            {"floor", "MIN LEVEL", floor},
+            {"focus", "FOCUS", focus_steps()},
+            {"volume", "VOLUME", numbers(0, 10, 1)},
+            {"raw", "RAW AUDIO WITH CAPTURE", {"off", "on"}},
+            {"check", "MICROPHONE SELF-CHECK", {"off", "on"}},
+            {"bright", "BRIGHTNESS", numbers(20, 100, 20)},
+        };
+    }();
+    return c;
+}
+const Choice& choice(const std::string& key) {
+    for (const auto& c : choices())
+        if (key == c.key) return c;
+    std::abort();
+}
+
+const char* const PHRASES[] = {"leak", "at flange", "at thread", "at valve", "at hose", "discharge",
+                               "bearing noise", "tag fitted", "checked, ok"};
+constexpr int NPHRASES = int(std::size(PHRASES));
+const std::string LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789-.,/#";
+
+std::string value_text(const std::string& key, const std::string& v) {
+    if (key == "focus") return v == "auto" ? "AUTO" : v == "0" ? "FAR" : v + " m";
+    if (key == "range") return v + " dB";
+    if (key == "floor") return v == "off" ? "OFF" : v + " dB";
+    if (key == "view") return v == "0" ? "ALL" : v == "1" ? "MARKS" : "PICTURE";
+    if (key == "bright") return v + " %";
+    std::string s = v;
+    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return char(std::toupper(c)); });
+    return s;
+}
+std::string khz(double hz) {
+    char b[24];
+    std::snprintf(b, sizeof b, hz < 10000 ? "%.1f" : "%.0f", hz / 1000);
+    return b;
+}
+std::string clock_text(double seconds) {
+    const int s = int(seconds);
+    char b[24];
+    std::snprintf(b, sizeof b, "%d:%02d", s / 60, s % 60);
+    return b;
+}
+std::vector<float> floats(const std::string& blob) {
+    std::vector<float> v(blob.size() / sizeof(float));
+    if (!v.empty()) std::memcpy(v.data(), blob.data(), v.size() * sizeof(float));
+    return v;
+}
+Grid grid(const Msg& msg, size_t at) {       // nx ny span_x span_y threshold at words[at]; levels, sharp
+    Grid g;
+    g.nx = int(msg.num(at)), g.ny = int(msg.num(at + 1));
+    g.span_x = float(msg.num(at + 2)), g.span_y = float(msg.num(at + 3));
+    g.threshold = float(msg.num(at + 4));
+    const std::vector<float> v = floats(msg.blob);
+    const size_t n = size_t(g.nx) * g.ny;
+    if (v.size() != 2 * n) return Grid();
+    g.levels.assign(v.begin(), v.begin() + n);
+    g.sharp.assign(v.begin() + n, v.end());
+    return g;
+}
+
+}
+
+const char* key_name(Key k) { return KEYS[k].name; }
+int key_from_name(const std::string& name) {
+    for (int k = 0; k < NKEYS; k++)
+        if (name == KEYS[k].name) return k;
+    return -1;
+}
+Code key_code(Key k) { return KEYS[k].code; }
+int key_from_code(Code c) {
+    for (int k = 0; k < NKEYS; k++) {
+        const Code& x = KEYS[k].code;
+        if (c.evdev == x.evdev && c.shift == x.shift && c.ctrl == x.ctrl) return k;
+    }
+    return -1;
+}
+const char* page_name(Page p) {
+    constexpr const char* n[] = {"LIVE", "SETUP", "GALLERY", "DELETE?", "NOTE"};
+    return n[int(p)];
+}
+
+// L: the free hand's column, what is done. R: what is looked at. B: pages, band, and the way back (B3).
+const std::vector<Bind>& bindings(Page p) {
+    using A = Act;
+    static const std::vector<Bind> live = {
+        {L1, A::freeze, "FREEZE"}, {L2, A::capture, "CAPTURE"}, {L3, A::note, "NOTE"}, {L4, A::rec, "REC"},
+        {L5, A::listen, "LISTEN"},
+        {R1, A::scene, "SCENE"}, {R2, A::focus, "FOCUS"}, {R3, A::floor, "MIN LEVEL"},
+        {R4, A::volume, "VOLUME"}, {R5, A::view, "OVERLAY"},
+        {B1, A::gallery, "GALLERY"}, {B2, A::narrow, "NARROW"}, {B3, A::live, "LIVE"}, {B4, A::widen, "WIDEN"},
+        {B5, A::setup, "SETUP"},
+        {KL_CCW, A::band_down, "band -"}, {KL_CW, A::band_up, "band +"},
+        {KL_PUSH, A::band_width, "centre/width; hold: full", A::band_full},
+        {KR_CCW, A::value_down, "value -"}, {KR_CW, A::value_up, "value +"}, {KR_PUSH, A::value_reset, "reset"},
+        {T1, A::freeze, "freeze", A::capture}, {T2, A::capture, "capture"},
+        {TU, A::widen, "wider", A::none, true}, {TD, A::narrow, "narrower", A::none, true},
+        {TL, A::source_prev, "source left"}, {TR, A::source_next, "source right"}, {TP, A::listen, "listen"},
+    };
+    static const std::vector<Bind> setup = {
+        {B3, A::live, "LIVE"},
+        {KL_CCW, A::row_up, "row up"}, {KL_CW, A::row_down, "row down"}, {KL_PUSH, A::change_up, "next value"},
+        {KR_CCW, A::change_down, "value -"}, {KR_CW, A::change_up, "value +"}, {KR_PUSH, A::value_reset, "default"},
+        {T1, A::leave, "live"},
+        {TU, A::row_up, "row up", A::none, true}, {TD, A::row_down, "row down", A::none, true},
+        {TL, A::change_down, "value -", A::none, true}, {TR, A::change_up, "value +", A::none, true},
+        {TP, A::change_up, "next value"},
+    };
+    static const std::vector<Bind> gallery = {
+        {L3, A::note, "NOTE"}, {R1, A::export_item, "EXPORT"}, {R4, A::del, "DELETE"}, {B3, A::live, "LIVE"},
+        {KL_CCW, A::item_prev, "older"}, {KL_CW, A::item_next, "newer"}, {KL_PUSH, A::note, "note"},
+        {KR_CCW, A::value_down, "range -"}, {KR_CW, A::value_up, "range +"}, {KR_PUSH, A::value_reset, "reset"},
+        {T1, A::leave, "live"},
+        {TU, A::item_prev, "older", A::none, true}, {TD, A::item_next, "newer", A::none, true},
+        {TP, A::note, "note"},
+    };
+    static const std::vector<Bind> confirm = {
+        {R3, A::confirm_del, "YES, DELETE"}, {B3, A::keep, "KEEP"},
+        {TL, A::keep, "keep"}, {T1, A::leave, "live"},
+    };
+    static const std::vector<Bind> note = {
+        {L1, A::spell, "SPELL"}, {L2, A::erase, "DELETE CHAR", A::none, true}, {L3, A::done, "DONE"},
+        {L4, A::space, "SPACE"}, {B3, A::cancel, "CANCEL"},
+        {KL_CCW, A::wheel_prev, "previous"}, {KL_CW, A::wheel_next, "next"}, {KL_PUSH, A::add, "add"},
+        {KR_PUSH, A::done, "done"},
+        {T1, A::done, "done, live"},
+        {TU, A::wheel_prev, "previous", A::none, true}, {TD, A::wheel_next, "next", A::none, true},
+        {TL, A::erase, "delete", A::none, true}, {TR, A::space, "space"}, {TP, A::add, "add"},
+    };
+    switch (p) {
+    case Page::live: return live;
+    case Page::setup: return setup;
+    case Page::gallery: return gallery;
+    case Page::confirm: return confirm;
+    default: return note;
+    }
+}
+
+Rect soft_rect(Key k) {
+    constexpr int SIDE_Y[5] = {103, 251, 400, 549, 697}, BOTTOM_X[5] = {194, 417, 640, 863, 1086};
+    if (k >= B1) return {BOTTOM_X[k - B1] - 100, HINTS.y + HINTS.h + 4, 200, HEIGHT - HINTS.y - HINTS.h - 4};
+    return {k >= R1 ? PICTURE.x + PICTURE.w : 0, SIDE_Y[k % 5] - 48, 150, 96};
+}
+Rect knob_rect(int column) { return {column ? WIDTH - 94 : 0, 750, 94, 50}; }
+
+// A pinhole camera on the array's axis: no lens model, no parallax yet.
+static float focal() { return PICTURE.w / 2 / std::tan(HFOV_DEG / 2 * 3.14159265f / 180); }
+bool project(float ux, float uy, float& x, float& y) {
+    const float uz = std::sqrt(std::max(1 - ux * ux - uy * uy, 1e-4f));
+    x = PICTURE.x + PICTURE.w / 2.f + focal() * ux / uz;
+    y = PICTURE.y + PICTURE.h / 2.f - focal() * uy / uz;
+    return x >= PICTURE.x && x < PICTURE.x + PICTURE.w && y >= PICTURE.y && y < PICTURE.y + PICTURE.h;
+}
+void unproject(float x, float y, float& ux, float& uy) {
+    const float a = (x - PICTURE.x - PICTURE.w / 2.f) / focal(), b = (PICTURE.y + PICTURE.h / 2.f - y) / focal();
+    const float n = std::sqrt(1 + a * a + b * b);
+    ux = a / n, uy = b / n;
+}
+
+Key Ui::mirrored(Key k) const {
+    if (setting_text("hand") != "left") return k;
+    if (k <= L5) return Key(k + 5);
+    if (k <= R5) return Key(k - 5);
+    if (k >= KL_CCW && k <= KL_PUSH) return Key(k + 3);
+    if (k >= KR_CCW && k <= KR_PUSH) return Key(k - 3);
+    return k;
+}
+const Bind* Ui::bound(Key k) const {
+    const Key logical = mirrored(k);
+    for (const auto& b : bindings(page_))
+        if (b.k == logical) return &b;
+    return nullptr;
+}
+bool Ui::enabled(Act a) const {
+    switch (a) {
+    case Act::note: return page_ == Page::live ? !last_saved.empty() : !m.items.empty();
+    case Act::del: case Act::export_item: case Act::item_prev: case Act::item_next: return !m.items.empty();
+    case Act::none: return false;
+    case Act::widen: return setting("band_hi") - setting("band_lo") < HIGHEST - LOWEST;
+    case Act::narrow: return setting("band_hi") - setting("band_lo") > WIDTHS[0];
+    case Act::live: return page_ != Page::live || frozen;       // dark while there is nothing to leave
+    default: return true;
+    }
+}
+
+void Ui::key(Key k, bool down, double t) {
+    now = t;
+    auto it = held.find(k);
+    if (down) {
+        if (it != held.end()) return;            // the keyboard's own repeat
+        send({"click", fmt_time(t)});            // keys click in ultrasound: the service holds the map
+        const Bind* b = bound(k);
+        held[k] = {b, t, t + REPEAT_AFTER, false};
+        if (k == T2) {                           // the second stage: the moment is the first's
+            auto first = held.find(T1);
+            if (first != held.end()) {
+                if (first->second.done) return;
+                first->second.done = true;
+                if (b && enabled(b->act)) act(b->act, first->second.since);
+                return;
+            }
+        }
+        if (b && b->held == Act::none && enabled(b->act)) {
+            held[k].done = true;
+            act(b->act, t);
+        }
+    } else {
+        if (it == held.end()) return;
+        send({"click", fmt_time(t)});
+        const Down d = it->second;
+        held.erase(it);
+        if (d.bind && d.bind->held != Act::none && !d.done && enabled(d.bind->act)) act(d.bind->act, d.since);
+    }
+}
+
+void Ui::tick(double t) {
+    now = t;
+    for (auto& [k, d] : held) {
+        if (!d.bind) continue;
+        if (d.bind->held != Act::none && !d.done && t - d.since >= LONG_PRESS) {
+            d.done = true;
+            act(d.bind->held, d.since);
+        } else if (d.bind->repeats && t >= d.next && d.bind == bound(Key(k))) {
+            d.next = t + REPEAT_EVERY;
+            act(d.bind->act, t);
+        }
+    }
+    if (knob != Act::none && t > knob_until) knob = Act::none;
+}
+
+double Ui::setting(const std::string& key) const { return std::strtod(setting_text(key).c_str(), nullptr); }
+void Ui::set(const std::string& key, const std::string& value) {
+    if (m.settings[key] == value) return;
+    m.settings[key] = value;
+    send({"set", key, value});
+}
+void Ui::band(double lo, double hi) {
+    const double w = std::min(hi - lo, HIGHEST - LOWEST);
+    lo = std::clamp(lo, LOWEST, HIGHEST - w);
+    set("band_lo", fmt(std::round(lo / 100) * 100));
+    set("band_hi", fmt(std::round((lo + w) / 100) * 100));
+}
+static std::string step(const std::vector<std::string>& v, const std::string& now, int dir, bool wrap) {
+    int i = int(std::find(v.begin(), v.end(), now) - v.begin());
+    const int n = int(v.size());
+    if (i == n) i = 0;
+    i = wrap ? (i + dir + n) % n : std::clamp(i + dir, 0, n - 1);
+    return v[i];
+}
+void Ui::turn(int dir) {
+    const char* key = knob == Act::focus ? "focus" : knob == Act::floor ? "floor"
+                    : knob == Act::volume ? "volume" : "range";
+    set(key, step(choice(key).values, setting_text(key), dir, false));
+    knob_until = now + KNOB_BORROWED;
+}
+void Ui::change_row(int dir) {
+    const Choice& c = choices()[row];
+    set(c.key, step(c.values, setting_text(c.key), dir, true));
+}
+void Ui::select() {
+    int best = 0;
+    bool there = false;
+    const Source* loudest = nullptr;
+    for (const auto& s : m.sources) {
+        there |= s.id == chosen;
+        if (!loudest || (loudest->outside && !s.outside) || (loudest->outside == s.outside && s.level_db > loudest->level_db))
+            loudest = &s;
+    }
+    if (!there) chosen = 0;
+    best = chosen ? chosen : loudest ? loudest->id : 0;
+    if (best == selected_) return;
+    selected_ = best;
+    m.beam.db.clear();                               // it is of the last one
+    send({"select", std::to_string(best)});
+}
+void Ui::show_item() {
+    if (item < int(m.items.size())) send({"show", m.items[item].id});
+}
+void Ui::note_add() {
+    if (spelling)
+        entry += LETTERS[wheel];
+    else
+        entry += (entry.empty() || entry.back() == ' ' ? "" : " ") + std::string(PHRASES[wheel]);
+}
+void Ui::go(Page p) {
+    const Page from = page_;
+    page_ = p;
+    knob = Act::none;
+    width_mode = false;
+    if (p == Page::gallery && from != Page::confirm && from != Page::note) {
+        item = 1 << 30;                     // the newest, once the list is here
+        send({"items"});
+    }
+}
+
+void Ui::act(Act a, double pressed) {
+    const double t = now;
+    const double lo = setting("band_lo"), hi = setting("band_hi"), mid = (lo + hi) / 2, width = hi - lo;
+    switch (a) {
+    case Act::freeze:
+        frozen = !frozen;
+        if (frozen) send({"freeze", fmt_time(pressed)});
+        else send({"unfreeze"});
+        break;
+    case Act::capture: send({"capture", fmt_time(pressed)}); break;
+    case Act::note: {
+        if (page_ == Page::gallery) {
+            item = std::min(item, int(m.items.size()) - 1);
+            note_id = m.items[item].id;
+            entry = m.items[item].note;
+        } else {
+            note_id = last_saved;
+            entry.clear();
+            for (const auto& i : m.items)
+                if (i.id == note_id) entry = i.note;
+        }
+        note_from = page_;
+        spelling = false;
+        wheel = 0;
+        go(Page::note);
+        break;
+    }
+    case Act::rec:
+        recording = !recording;
+        send({"rec", recording ? "1" : "0"});
+        break;
+    case Act::listen:
+        listening = !listening;
+        send({"audio", listening ? "1" : "0"});
+        break;
+    case Act::gallery: go(Page::gallery); break;
+    case Act::setup: row = 0; go(Page::setup); break;
+    case Act::leave: go(Page::live); break;
+    case Act::live:
+        if (page_ != Page::live) go(Page::live);
+        else act(Act::freeze, pressed);                      // on the live page: out of a frozen picture
+        break;
+    case Act::scene: {
+        size_t next = 0;
+        for (size_t i = 0; i < std::size(SCENES); i++)
+            if (lo == SCENES[i].lo && hi == SCENES[i].hi) next = (i + 1) % std::size(SCENES);
+        band(SCENES[next].lo, SCENES[next].hi);
+        break;
+    }
+    case Act::focus: case Act::floor: case Act::volume:
+        knob = knob == a ? Act::none : a;
+        knob_until = t + KNOB_BORROWED;
+        break;
+    case Act::view: set("view", step(choice("view").values, setting_text("view"), 1, true)); break;
+    case Act::band_down: case Act::band_up: {
+        const int dir = a == Act::band_up ? 1 : -1;
+        if (width_mode) act(dir > 0 ? Act::widen : Act::narrow, pressed);
+        else if (width >= HIGHEST - LOWEST) band(20000, 40000);       // full: make a window first
+        else {
+            const double c = mid * std::pow(2.0, dir / 6.0);
+            band(c - width / 2, c + width / 2);
+        }
+        break;
+    }
+    case Act::band_width: width_mode = !width_mode; break;
+    case Act::band_full: width_mode = false; band(LOWEST, HIGHEST); break;
+    case Act::narrow: case Act::widen: {
+        double w = width, centre = mid;
+        if (a == Act::widen) {
+            for (double x : WIDTHS)
+                if (x > width + 1) { w = x; break; }
+        } else {
+            for (double x : WIDTHS)
+                if (x < width - 1) w = x;
+            // onto the sound: the middle of what lies within 10 dB of the strongest bin in the band, of the
+            // selected source (or of the array)
+            const Spectrum& s = m.beam.db.empty() ? m.all : m.beam;
+            auto in_band = [&](size_t i) { const double f = s.bin0 + i * s.bin; return f >= lo && f <= hi; };
+            size_t peak = s.db.size();
+            for (size_t i = 0; i < s.db.size(); i++)
+                if (in_band(i) && (peak == s.db.size() || s.db[i] > s.db[peak])) peak = i;
+            if (peak < s.db.size()) {
+                size_t a = peak, b = peak;
+                while (a > 0 && in_band(a - 1) && s.db[a - 1] > s.db[peak] - 10) a--;
+                while (b + 1 < s.db.size() && in_band(b + 1) && s.db[b + 1] > s.db[peak] - 10) b++;
+                centre = s.bin0 + (a + b) / 2.0 * s.bin;
+            }
+            centre = std::clamp(centre, lo + w / 2, std::max(lo + w / 2, hi - w / 2));
+        }
+        if (w != width) band(centre - w / 2, centre + w / 2);
+        break;
+    }
+    case Act::value_down: turn(-1); break;
+    case Act::value_up: turn(1); break;
+    case Act::value_reset: {
+        const char* key = page_ == Page::setup ? choices()[row].key
+                        : knob == Act::focus ? "focus" : knob == Act::floor ? "floor"
+                        : knob == Act::volume ? "volume" : "range";
+        set(key, default_settings().at(key));
+        knob = Act::none;
+        break;
+    }
+    case Act::source_prev: case Act::source_next: {
+        if (m.sources.empty()) break;
+        std::vector<Source> s = m.sources;                  // left to right, as they are seen
+        std::sort(s.begin(), s.end(), [](const Source& x, const Source& y) { return x.ux < y.ux; });
+        int i = 0;
+        for (size_t j = 0; j < s.size(); j++)
+            if (s[j].id == selected_) i = int(j);
+        chosen = s[(i + (a == Act::source_next ? 1 : s.size() - 1)) % s.size()].id;
+        select();
+        break;
+    }
+    case Act::row_up: row = std::max(row - 1, 0); break;
+    case Act::row_down: row = std::min(row + 1, int(choices().size()) - 1); break;
+    case Act::change_down: change_row(-1); break;
+    case Act::change_up: change_row(1); break;
+    case Act::item_prev: case Act::item_next: {
+        const int to = std::clamp(item + (a == Act::item_next ? 1 : -1), 0, int(m.items.size()) - 1);
+        if (to != item) item = to, show_item();
+        break;
+    }
+    case Act::del: go(Page::confirm); break;
+    case Act::confirm_del:
+        if (item < int(m.items.size())) send({"delete", m.items[item].id});
+        if (item < int(m.items.size()) && m.items[item].id == last_saved) last_saved.clear();
+        go(Page::gallery);
+        send({"items"});
+        break;
+    case Act::keep: go(Page::gallery); break;
+    case Act::export_item:
+        if (item < int(m.items.size())) send({"export", m.items[item].id});
+        break;
+    case Act::spell: spelling = !spelling; wheel = 0; break;
+    case Act::erase:
+        if (!entry.empty()) entry.pop_back();
+        break;
+    case Act::space: entry += ' '; break;
+    case Act::done: {
+        send({"note", note_id, entry});
+        for (auto& i : m.items)
+            if (i.id == note_id) i.note = entry;
+        const bool trigger = held.count(T1);
+        go(trigger ? Page::live : note_from);
+        break;
+    }
+    case Act::cancel: go(note_from); break;
+    case Act::wheel_prev: case Act::wheel_next: {
+        const int n = spelling ? int(LETTERS.size()) : NPHRASES;
+        wheel = (wheel + (a == Act::wheel_next ? 1 : n - 1)) % n;
+        break;
+    }
+    case Act::add: note_add(); break;
+    default: break;
+    }
+}
+
+void Ui::message(const Msg& msg, double t) {
+    now = t;
+    const std::string& v = msg.verb();
+    if (v == "set") {
+        if (m.settings.count(msg.str(1))) m.settings[msg.str(1)] = msg.str(2);
+    } else if (v == "state") {
+        m.state.clear();
+        for (size_t i = 1; i < msg.words.size(); i++) {
+            const size_t eq = msg.words[i].find('=');
+            if (eq != std::string::npos) m.state[msg.words[i].substr(0, eq)] = msg.words[i].substr(eq + 1);
+        }
+        m.state_time = t;
+        frozen = m.state["frozen"] == "1";
+        recording = m.state.count("rec") && m.state["rec"] != "-1";
+        listening = m.state["audio"] == "1";
+    } else if (v == "map") {                        // number time frozen nx ny span_x span_y threshold
+        m.map = grid(msg, 4);
+    } else if (v == "sources") {                    // then id,ux,uy,level,focus,outside,echo_of each
+        m.sources.clear();
+        for (size_t i = 1; i < msg.words.size(); i++) {
+            Source s{};
+            int outside = 0;
+            if (std::sscanf(msg.words[i].c_str(), "%d,%f,%f,%f,%f,%d,%d", &s.id, &s.ux, &s.uy, &s.level_db,
+                            &s.focus, &outside, &s.echo_of) == 7) {
+                s.outside = outside;
+                m.sources.push_back(s);
+            }
+        }
+        select();
+    } else if (v == "spectrum") {                   // all|beam bin0 bin, dB as floats
+        Spectrum& s = msg.str(1) == "beam" ? m.beam : m.all;
+        s.bin0 = float(msg.num(2)), s.bin = float(msg.num(3));
+        s.db = floats(msg.blob);
+    } else if (v == "frame") {
+        m.frame = msg.blob;
+    } else if (v == "items") {
+        m.items.clear();
+    } else if (v == "item") {                       // id kind when note
+        m.items.push_back({msg.str(1), msg.str(2), msg.str(3), msg.str(4)});
+    } else if (v == "itemsend") {
+        item = std::clamp(item, 0, std::max(int(m.items.size()) - 1, 0));
+        if (page_ == Page::gallery) {
+            m.preview.clear();
+            m.preview_map = Grid();
+            show_item();
+        }
+    } else if (v == "preview") {
+        m.preview = msg.blob;
+    } else if (v == "previewmap") {                 // id nx ny span_x span_y threshold
+        m.preview_map = grid(msg, 2);
+    } else if (v == "saved") {
+        last_saved = msg.str(1);
+        notice = {"SAVED " + last_saved, Level::advisory};
+        notice_until = t + 3;
+    } else if (v == "msg") {                        // level text
+        notice = {msg.str(2), msg.str(1) == "warning" ? Level::warning
+                              : msg.str(1) == "caution" ? Level::caution : Level::advisory};
+        notice_until = t + 4;
+    }
+}
+
+std::vector<Msg> Ui::take() {
+    std::vector<Msg> o;
+    o.swap(out);
+    return o;
+}
+
+Screen Ui::screen(double t) const {
+    Screen s;
+    s.page = page_;
+    auto state = [&](const char* k) {
+        auto it = m.state.find(k);
+        return it == m.state.end() ? std::string() : it->second;
+    };
+    const double lo = setting("band_lo"), hi = setting("band_hi");
+    s.band_lo = float(lo), s.band_hi = float(hi);
+    s.range_db = float(setting("range"));
+    if (setting_text("floor") != "off") s.floor_db = float(setting("floor"));
+    const std::string rec_time = recording ? clock_text(std::max(std::strtod(state("rec").c_str(), nullptr), 0.0)) : "";
+    const char* scene = "CUSTOM";
+    for (const auto& c : SCENES)
+        if (lo == c.lo && hi == c.hi) scene = c.name;
+
+    for (const auto& b : bindings(page_)) {
+        const Key k = mirrored(b.k);             // the table is logical; where is it mounted?
+        if (k >= SOFT_KEYS || !enabled(b.act)) continue;
+        Label l{b.label, "", false};
+        switch (b.act) {
+        case Act::freeze: l.lit = frozen; if (frozen) l.value = "FROZEN"; break;
+        case Act::rec: l.lit = recording; l.value = rec_time; break;
+        case Act::listen: l.lit = listening; l.value = listening ? "ON" : "OFF"; break;
+        case Act::scene: l.value = scene; break;
+        case Act::focus: l.value = value_text("focus", setting_text("focus")); l.lit = knob == b.act; break;
+        case Act::floor: l.value = value_text("floor", setting_text("floor")); l.lit = knob == b.act; break;
+        case Act::volume: l.value = setting_text("volume"); l.lit = knob == b.act; break;
+        case Act::view: l.value = value_text("view", setting_text("view")); break;
+        case Act::note: if (page_ == Page::live) l.value = last_saved; break;
+        case Act::spell: l.text = spelling ? "PHRASES" : "SPELL"; break;
+        default: break;
+        }
+        s.soft[k] = l;
+    }
+
+    const int left = setting_text("hand") == "left";      // which side the free hand's knob is on
+    Label &kl = s.knob[left], &kr = s.knob[!left];
+    switch (page_) {
+    case Page::live: {
+        kl = {width_mode ? "WIDTH" : "CENTRE",
+              hi - lo >= HIGHEST - LOWEST ? "FULL" : khz(width_mode ? hi - lo : (lo + hi) / 2) + " kHz", width_mode};
+        const char* key = knob == Act::focus ? "focus" : knob == Act::floor ? "floor"
+                        : knob == Act::volume ? "volume" : "range";
+        const char* name = knob == Act::focus ? "FOCUS" : knob == Act::floor ? "MIN"
+                         : knob == Act::volume ? "VOLUME" : "RANGE";
+        kr = {name, value_text(key, setting_text(key)), knob != Act::none};
+        break;
+    }
+    case Page::setup: kl = {"ROW", "", false}; kr = {"CHANGE", "", false}; break;
+    case Page::gallery:
+        kl = {"CHOOSE", "", false};
+        kr = {"RANGE", value_text("range", setting_text("range")), false};
+        break;
+    case Page::note: kl = {spelling ? "LETTER" : "PHRASE", "+ ADD", false}; kr = {"PUSH", "DONE", false}; break;
+    default: break;
+    }
+
+    // the bar: what must always be in sight
+    s.status.push_back({page_ != Page::live ? page_name(page_) : frozen ? "FROZEN" : "LIVE",
+                        frozen && page_ == Page::live ? Level::advisory : Level::plain});
+    s.status.push_back({hi - lo >= HIGHEST - LOWEST ? "BAND FULL" : "BAND " + khz(lo) + "-" + khz(hi) + " kHz"});
+    s.status.push_back({"FOCUS " + value_text("focus", setting_text("focus"))});
+    s.status.push_back({"RANGE " + setting_text("range") + " dB"});
+    if (s.floor_db > -999) s.status.push_back({"MIN " + setting_text("floor") + " dB"});
+    if (recording) s.status.push_back({"REC " + rec_time, Level::advisory});
+    if (listening) s.status.push_back({"LISTEN"});
+    const std::string batt = state("batt");
+    const int percent = batt.empty() ? -1 : std::atoi(batt.c_str());
+    s.status.push_back({percent < 0 ? "BATT --" : "BATT " + std::to_string(percent) + " %",
+                        percent < 0 ? Level::plain : percent <= 5 ? Level::warning
+                        : percent <= 15 ? Level::caution : Level::plain});
+
+    // alerts: nothing unless something needs attention
+    auto alert = [&](Level l, const std::string& text) { s.alerts.push_back({text, l}); };
+    if (m.state.empty() || t - m.state_time > 2) alert(Level::warning, "NO SERVICE");
+    else {
+        const double disk = std::strtod(state("disk").c_str(), nullptr);
+        if (!state("error").empty()) alert(Level::warning, "ENGINE STOPPED: " + state("error"));
+        if (state("nomap") == "1") alert(Level::warning, "NO SOUND DATA");
+        if (percent >= 0 && percent <= 5) alert(Level::warning, "BATTERY " + batt + " % - CHANGE NOW");
+        else if (percent >= 0 && percent <= 15) alert(Level::caution, "BATTERY LOW");
+        if (disk < 100) alert(Level::warning, "STORAGE FULL");
+        else if (disk < 1000) alert(Level::caution, "STORAGE LOW");
+        if (state("camera") == "0") alert(Level::caution, "NO CAMERA");
+        if (state("lost") != "0" && !state("lost").empty()) alert(Level::caution, "SOUND DATA LOST");
+        if (std::atoi(state("bad").c_str()) > 0) alert(Level::caution, state("bad") + " MICROPHONES OFF");
+    }
+    if (t < notice_until) s.alerts.push_back(notice);
+    for (const auto& x : m.sources)
+        if (x.id == selected_ && page_ == Page::live) {
+            if (x.echo_of >= 0) alert(Level::advisory, "POSSIBLE REFLECTION");
+            if (x.outside) alert(Level::advisory, "SOURCE OUT OF VIEW");
+        }
+    std::stable_sort(s.alerts.begin(), s.alerts.end(), [](const Text& a, const Text& b) { return a.level > b.level; });
+
+    const int view = int(setting("view"));
+    if (page_ == Page::live) {
+        s.picture = true;
+        s.map = view == 0;
+        s.spectrum = view == 0;
+        int n = 0;
+        for (const auto& x : m.sources) {
+            const bool sel = x.id == selected_;
+            std::string text = fmt(std::round(x.level_db)) + " dB";
+            if (x.focus > 0) text += "  ~" + fmt(x.focus, 2) + " m";    // the nearest of the engine's few distances
+            if (x.outside) text = "OUT " + text;
+            if (x.echo_of >= 0) text += "  ECHO?";
+            if (view < 2) s.markers.push_back({x.id, x.ux, x.uy, text, sel, x.echo_of >= 0, x.outside});
+            if (view == 0) s.list.push_back((sel ? "> " : "  ") + std::to_string(++n) + "  " + text);
+        }
+        s.hints = "TRIGGER freeze, full or hold: capture\nSTICK <> source   ^v band width   SELECT listen";
+    } else if (page_ == Page::setup) {
+        s.title = "SETUP";
+        for (size_t i = 0; i < choices().size(); i++)
+            s.rows.push_back({choices()[i].title, value_text(choices()[i].key, setting_text(choices()[i].key)),
+                              int(i) == row});
+        s.hints = "STICK ^v row   <> change\nTRIGGER live";
+    } else if (page_ == Page::gallery || page_ == Page::confirm) {
+        s.picture = true;
+        s.map = view < 2;
+        const int n = int(m.items.size()), at = std::min(item, n - 1);
+        s.title = !n ? "NOTHING CAPTURED" : "CAPTURE " + std::to_string(at + 1) + " OF " + std::to_string(n);
+        if (page_ == Page::confirm && n) s.title = "DELETE " + m.items[at].id + "?";
+        const int first = std::clamp(at - 1, 0, std::max(n - 3, 0));      // three lines, the chosen one among them
+        for (int i = first; i < std::min(n, first + 3); i++)
+            s.rows.push_back({m.items[i].id + "  " + m.items[i].kind + "  " + m.items[i].when, m.items[i].note,
+                              i == at});
+        s.hints = page_ == Page::confirm ? "STICK < keep\nTRIGGER live" : "STICK ^v choose   SELECT note\nTRIGGER live";
+    } else {
+        s.title = "NOTE ON " + note_id;
+        s.entry = entry + "_";
+        const int n = spelling ? int(LETTERS.size()) : NPHRASES, show = spelling ? 4 : 3;
+        for (int d = -show; d <= show; d++) {
+            const int i = ((wheel + d) % n + n) % n;
+            s.rows.push_back({spelling ? std::string(1, LETTERS[i]) : PHRASES[i], "", d == 0});
+        }
+        s.hints = "STICK ^v choose   SELECT add   < delete   > space\nTRIGGER done";
+    }
+    return s;
+}
+
+std::string describe(const Screen& s) {
+    std::string o = std::string("page ") + page_name(s.page) + "\n";
+    auto line = [&](const std::string& x) { o += x + "\n"; };
+    constexpr const char* LEVEL[] = {"", " [advisory]", " [caution]", " [warning]"};
+    for (const auto& x : s.status) line("status " + x.text + LEVEL[int(x.level)]);
+    for (const auto& x : s.alerts) line("alert " + x.text + LEVEL[int(x.level)]);
+    for (int k = 0; k < 12; k++)
+        if (!s.soft[k].text.empty())
+            line(std::string("key ") + key_name(Key(k)) + " " + s.soft[k].text +
+                 (s.soft[k].value.empty() ? "" : " = " + s.soft[k].value) + (s.soft[k].lit ? " *" : ""));
+    for (int i = 0; i < 2; i++)
+        if (!s.knob[i].text.empty() || !s.knob[i].value.empty())
+            line(std::string("knob ") + (i ? "KR " : "KL ") + s.knob[i].text + " = " + s.knob[i].value);
+    if (!s.title.empty()) line("title " + s.title);
+    if (s.page == Page::note) line("entry " + s.entry);
+    for (const auto& r : s.rows) line(std::string(r.cursor ? "row> " : "row  ") + r.text + (r.value.empty() ? "" : " : " + r.value));
+    for (const auto& m : s.markers) line("marker " + std::to_string(m.id) + (m.selected ? " selected " : " ") + m.text);
+    for (const auto& x : s.list) line("list " + x);
+    return o;
+}
+
+void Ui::touch(int x, int y, double t) {
+    now = t;
+    auto in = [&](Rect r) { return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h; };
+    for (int k = 0; k < SOFT_KEYS; k++)
+        if (in(soft_rect(Key(k)))) {
+            const Bind* b = bound(Key(k));
+            if (b && enabled(b->act)) act(b->act, t);
+            return;
+        }
+    if (page_ == Page::live && in(PICTURE)) {          // the marker nearest the finger
+        float best = 80 * 80;
+        for (const auto& s : m.sources) {
+            float px, py;
+            project(s.ux, s.uy, px, py);
+            const float d = (px - x) * (px - x) + (py - y) * (py - y);
+            if (d < best) best = d, chosen = s.id;
+        }
+        select();
+    }
+}
+void Ui::drag_band(int x0, int x1, double t) {
+    now = t;
+    if (page_ != Page::live) return;
+    auto hz = [](int x) { return std::clamp(double(x - SPECTRUM.x) / SPECTRUM.w, 0.0, 1.0) * HIGHEST; };
+    const double a = hz(std::min(x0, x1)), b = hz(std::max(x0, x1));
+    band(a, std::max(b, a + WIDTHS[0]));
+}
+void Ui::type(const std::string& text) {
+    if (page_ == Page::note) entry += text;
+}
+
+}

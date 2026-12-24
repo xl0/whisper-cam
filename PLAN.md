@@ -86,10 +86,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/fpga-fit.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
 - [x] App: functions, toolkit, structure, start-up: `docs/app.md`
-- [ ] Controls: `docs/app.md` "Controls". The key board is proposed in `docs/controls-board.md`; its key
-      count and codes follow the app. Measure the ultrasound of its switches before choosing them
-- [ ] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
+- [x] Controls: `docs/app.md` "Controls"; the key board: `docs/controls-board.md`
+- [ ] Measure the ultrasound of the key board's switches before choosing them
+- [x] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
 - [ ] App's screen in Qt 6, built in a Debian tree under `.local/` (`agent-loop/qt/`)
+- [ ] App, later: picture with the map drawn in, playing clips, phone page, link to the power MCU,
+      a file for the note phrases, scene bands from real leaks
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [ ] Engine: subtract the gateware filters' delay from the host time
