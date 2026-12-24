@@ -56,18 +56,23 @@ def build(n_mics, top="top", start=0):
     exe = out / "sim"
     sources = sorted((GW / "rtl").glob("*.v")) + [GW / "sim/ecp5_sim.v", GW / "sim/tb.cpp"]
     with locked(out):
-        inputs = sources + list((GW / "coef").glob("*.hex"))
-        if exe.exists() and exe.stat().st_mtime > max(p.stat().st_mtime for p in inputs):
-            return exe
-        out.mkdir(exist_ok=True)
         cflags = f"-DN_MICS={n_mics} -std=c++17 -O2" + (" -DTOP_I5" if top == "top_i5" else "")
         cmd = [SUITE / "bin/verilator", "--cc", "--exe", "--build", "-j", "1", "-O3",
-               "--x-assign", "unique", "--top-module", top, "--prefix", "Vtop",
+               "--x-assign", "unique", "--pins-inout-enables", "--top-module", top, "--prefix", "Vtop",
                f"-GN_MICS={n_mics}", f"-GMIC_START={start}", f'-GCOEF_DIR="{GW / "coef"}"',
+               "-GPOLL_BITS=16",               # poll the PHY every 0.68 ms
                "-CFLAGS", cflags, "-Wno-fatal", "-Wno-WIDTH", "--Mdir", out, "-o", "sim", *sources]
+        cmd = [str(c) for c in cmd]
+        inputs = sources + list((GW / "coef").glob("*.hex"))
+        built = out / "command"                # the command of the simulator that is there
+        if (exe.exists() and built.exists() and built.read_text() == "\n".join(cmd)
+                and exe.stat().st_mtime > max(p.stat().st_mtime for p in inputs)):
+            return exe
+        out.mkdir(exist_ok=True)
         with open(out / "build.log", "w") as log:
-            if subprocess.run([str(c) for c in cmd], cwd=GW, stdout=log, stderr=log).returncode:
+            if subprocess.run(cmd, cwd=GW, stdout=log, stderr=log).returncode:
                 raise RuntimeError(f"Verilator failed, see {out / 'build.log'}")
+        built.write_text("\n".join(cmd))
     return exe
 
 
@@ -151,13 +156,17 @@ def stimulus(n_mics, seconds, fs):
 
 
 def simulate(name, n_mics, bits, writes, seconds, top="top", start=0, **mic):
-    """writes: [(seconds, address, value, corrupt)]. Returns the packets received."""
+    """writes: [(seconds, address, value, corrupt)]; an address that is a name changes the PHY
+    model (tb.cpp) instead. mic: tb.cpp's options. Returns the packets received."""
     exe = build(n_mics, top, start)
     out = BUILD / "run" / name
     out.mkdir(parents=True, exist_ok=True)
     (out / "bits").write_bytes(np.packbits(bits, axis=1, bitorder="little").tobytes())
     lines = []
     for t, addr, value, *bad in writes:
+        if isinstance(addr, str):
+            lines.append(f"{int(t * CLK)} @{addr}={value}")
+            continue
         f = control_frame(addr, value)
         if bad:
             f = f[:-1] + bytes([f[-1] ^ 1])
@@ -425,6 +434,128 @@ def test_start(n_mics=32, periods=300):
           f" {len(packets)} packets, none during a start")
 
 
+def phy_words(packets, start, end):
+    """The status words of the packets stamped within [start, end) seconds."""
+    return {p.status_addr: p.status_data for p in packets if start * CLK <= p.time < end * CLK}
+
+
+def test_phy():
+    """MDIO against the PHY model: status in the stream, the host's register access, link loss, a
+    100 Mbit/s link and a PHY that stops answering. The samples must not notice any of it."""
+    bits, _ = stimulus(208, 0.015, 4.8e6)
+    led = BUILD / "run/phy/led"
+    read, write, phy = rx.REG_MDIO, rx.REG_MDIO_DATA, 1 << 8
+    packets = simulate("phy", 208, bits, [
+        (20e-6, 0, 1),
+        (2.0e-3, "idle", 7),
+        (2.5e-3, read, phy | 2),
+        (4.0e-3, write, 0x0101), (4.05e-3, read, 0x8000 | phy | 4),
+        (5.2e-3, read, phy | 4),
+        (6.0e-3, "link", 0), (8.0e-3, "link", 1),
+        (10.0e-3, "speed", 100), (11.5e-3, "speed", 1000),
+        (13.0e-3, "phy", -1),
+    ], 0.015, led=led)
+
+    state = lambda **k: k["phy"] << 8 | 32 | k["full"] << 4 | k["speed"] << 2 | k["link"] << 1 | k["answered"]
+    up = state(phy=1, full=1, speed=2, link=1, answered=1)
+    s = phy_words(packets, 1.0e-3, 2.0e-3)
+    assert (s[48], s[49], s[50]) == (up, 0, 0), s
+    print(f"    {rx.phy_text(s)}")
+    s = phy_words(packets, 3.2e-3, 4.0e-3)
+    assert s[50] == 7 and s[52] == 0x001C and s[51] & 0xdfff == 0x4000 | phy | 2, s
+
+    # the host's side of the register access, on the packets that came of it
+    for at, reg, want in ((2.5e-3, 2, 0x001C), (5.2e-3, 4, 0x0101)):
+        sent = []
+        replay = iter(p for p in packets if p.time >= (at - 0.9e-3) * CLK)
+        got = rx.mdio(lambda a, v: sent.append((a, v)), lambda: next(replay), reg)
+        assert (got, sent) == (want, [(rx.REG_MDIO, phy | reg)]), (got, sent)
+    print("    register 2 read, register 4 written and read back")
+
+    s = phy_words(packets, 7.6e-3, 8.0e-3) | phy_words(packets, 7.0e-3, 8.0e-3)
+    assert s[48] == state(phy=1, full=0, speed=0, link=0, answered=1) and s[49] == 1, s
+    assert phy_words(packets, 9.1e-3, 10.0e-3)[48] == up
+
+    gap = [p for p in packets if 10.05e-3 * CLK <= p.time < 11.5e-3 * CLK]
+    assert not gap, f"{len(gap)} packets sent at 100 Mbit/s"
+    cut = next(i for i, p in enumerate(packets) if p.time >= 11.5e-3 * CLK)
+    for part in (packets[:cut], packets[cut:]):
+        n, _ = match_model(stream(part), bits, 0, 0)
+        print(f"    {len(part)} packets, {n} samples equal the model")
+    assert packets[cut].time < 11.6e-3 * CLK and packets[-1].time > 14.9e-3 * CLK
+
+    s = phy_words(packets, 14.0e-3, 15.0e-3)
+    assert s[48] & 0xff == 32 and s[49] == 2 and s[50] == 7, s
+    print(f"    {rx.phy_text(s)}")
+
+    t, on = np.loadtxt(led).T
+    at = lambda ms: int(on[np.searchsorted(t, ms * 1e6) - 1])
+    got = [at(ms) for ms in (5, 7.5, 9.5, 11, 12.5, 14.5)]
+    assert got == [1, 0, 1, 0, 1, 1], f"LED {got}"
+
+
+def test_physcan():
+    """top_i5 does not know its PHY's address: the search for it, and none answering at all."""
+    bits, _ = stimulus(32, 0.015, 4.8e6)
+    stream_on = (20e-6, 0, 1)
+    packets = simulate("physcan", 32, bits, [stream_on, (7.0e-3, "phy", 9), (7.0e-3, rx.REG_PHY_ADDRESS, 9)],
+                       0.015, top="top_i5", phy=3)
+    for start, end, address in ((1.0e-3, 7.0e-3, 3), (8.0e-3, 15.0e-3, 9)):
+        s = phy_words(packets, start, end)
+        assert s[48] == address << 8 | 0x3b, (hex(s[48]), address)
+        print(f"    {rx.phy_text(s)}")
+    packets = simulate("nophy", 32, bits, [stream_on], 0.008, top="top_i5", phy=-1)
+    s = phy_words(packets, 1.0e-3, 8.0e-3)
+    assert s[48] & 0xff == 32 and s[49] == 0, hex(s[48])
+    print(f"    {rx.phy_text(s)}")
+    match_model(stream(packets), bits[:int(0.008 * 4.8e6)], 0, 0)
+
+
+# the time stamp of a sound at the microphones, and the host's correction for it
+TIMEBASE = r"""
+#include <cstdio>
+#include "timebase.h"
+int main() {
+    Timebase t;
+    double array, host, stamp;
+    int n;
+    if (std::scanf("%d %lf", &n, &stamp) != 2) return 1;
+    while (n-- && std::scanf("%lf %lf", &array, &host) == 2) t.add(array, host);
+    std::printf("%.9f\n", t.host(stamp));
+}
+"""
+
+
+def test_pulse(offset=100.0):
+    """A pulse of sound at a known time, through the gateware, then the host's conversion."""
+    fs, centre = 4.8e6, 6000.0                   # PDM periods: 1.25 ms
+    t = np.arange(int(0.0022 * fs))[:, None] + 0.5 * (np.arange(64) % 2)
+    bits = sigma_delta(0.5 * np.exp(-0.5 * ((t - centre) / 50) ** 2))
+    packets = simulate("pulse", 64, bits, [(20e-6, 0, 1)], 0.0022)
+    pcm = stream(packets).astype(float)
+    ticks = packets[0].time + 400 * np.arange(len(pcm))
+    sent = 20 * centre                           # tick at which the pulse's middle was at the mics
+    near = np.abs(ticks - sent - 5000) < 15000
+    pcm = pcm[:, ::2]                            # the even mics sample on the whole periods
+    stamp = (pcm[near] * ticks[near, None]).sum(0) / pcm[near].sum(0)
+    assert np.ptp(stamp) < 10 and pcm[near].max() > 10000, "no clean pulse"
+    stamp = stamp.mean()
+    print(f"    stamped {(stamp - sent) / CLK * 1e6:.3f} us after the sound")
+
+    out = BUILD / "run/pulse"
+    (out / "time.cpp").write_text(TIMEBASE)
+    subprocess.run(["g++", "-std=c++17", "-I", GW.parent / "host/src/engine", out / "time.cpp",
+                    "-o", out / "time"], check=True)
+    # each packet arrives `offset` after its last sample was stamped, on the host's clock
+    ends = [(p.time + 400 * len(p.data)) / CLK for p in packets]
+    said = subprocess.run([out / "time"], input=f"{len(ends)} {stamp / CLK:.12f} "
+                          + " ".join(f"{e:.9f} {e + offset:.9f}" for e in ends),
+                          check=True, capture_output=True, text=True).stdout
+    late = float(said) - (sent / CLK + offset)
+    print(f"    the host's time of it is off by {late * 1e6:+.3f} us")
+    assert abs(late) < 0.1e-6
+
+
 def find_rows(got, bits):
     for lag in range(len(bits) - len(got)):
         if np.array_equal(got[:4], bits[lag:lag + 4]):
@@ -556,6 +687,9 @@ TESTS = {
     "raw128": _case(test_raw, 128),                      # the fullest link at 4.8 MHz
     "raw208": _case(test_raw, 208),
     "start": ((32, "top", 300), test_start, {}),
+    "phy": ((208, "top", 0), test_phy, {}),
+    "physcan": ((32, "top_i5", 0), test_physcan, {}),
+    "pulse": ((64, "top", 0), test_pulse, {}),
     "alias480": ((208, "top", 0), test_alias, dict(rate=0)),
     "alias384": ((208, "top", 0), test_alias, dict(rate=1)),
     "clip": _case(test_clip, 64),

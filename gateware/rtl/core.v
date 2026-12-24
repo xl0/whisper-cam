@@ -6,6 +6,8 @@ module core #(
     // PDM periods at 2.4 MHz after reset (60 ms) before the clock goes up: SPH0641LU4H must not
     // power up into its ultrasonic clock. 0: none.
     parameter MIC_START = 144000,
+    parameter [4:0] PHY_ADDR = 5'd1,  // where to look for the PHY first
+    parameter POLL_BITS = 24,         // the PHY is polled every 2^POLL_BITS clocks
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
     parameter COEF_DIR = "coef"
@@ -24,7 +26,13 @@ module core #(
     input  wire [7:0]       rxd,
     input  wire             rx_dv,
     input  wire             rx_err,
-    output wire             streaming
+    output wire             mdc,
+    output wire             mdio_o,
+    output wire             mdio_oe,
+    input  wire             mdio_i,
+    // On while streaming; else blinks: fast, the PHY does not answer; slow, no link; short bursts,
+    // a link below gigabit; off, ready.
+    output reg              led
 );
     // ---- control: from the receiver to clk ----
     wire        ctl_toggle;
@@ -56,7 +64,41 @@ module core #(
     reg [4:0]        flush;     // datapath reset after a mode change
     wire             dp_rst = rst || flush != 0 || starting;
     reg [47:0]       now;
-    assign streaming = enable;
+
+    // RXC is 125, 25 or 2.5 MHz by the link's speed. Below gigabit the transmitter's bytes would
+    // go out garbled: nothing is streamed. Measured here, not asked of the PHY: it is this port's.
+    reg [7:0] rx_div = 8'd0;          // toggles bit 7 every 128 RXC periods: 98 clocks at gigabit
+    always @(posedge rx_clk) rx_div <= rx_div + 8'd1;
+    reg [2:0] rxc_sync;
+    reg [8:0] rxc_since;              // clocks since the last toggle; stops at 511
+    reg       rxc_fast;
+    wire      rxc_edge = rxc_sync[2] ^ rxc_sync[1];
+    always @(posedge clk) begin
+        rxc_sync  <= {rxc_sync[1:0], rx_div[7]};
+        rxc_since <= rxc_edge ? 9'd0 : &rxc_since ? rxc_since : rxc_since + 9'd1;
+        if (rxc_edge) rxc_fast <= !rxc_since[8];
+        else if (&rxc_since) rxc_fast <= 1'b0;
+        if (rst) begin
+            rxc_since <= 9'h1FF;
+            rxc_fast  <= 1'b0;
+        end
+    end
+
+    wire [5:0]  status_addr;
+    wire        phy_answered, phy_link;
+    wire [15:0] phy_status;
+    mdio #(.PHY_ADDR(PHY_ADDR), .POLL_BITS(POLL_BITS)) u_mdio (
+        .clk(clk), .rst(rst), .mdc(mdc), .mdio_o(mdio_o), .mdio_oe(mdio_oe), .mdio_i(mdio_i),
+        .data_write(ctl_write && wr_addr == 16'h0030),
+        .cmd_write(ctl_write && wr_addr == 16'h0031),
+        .addr_write(ctl_write && wr_addr == 16'h0032),
+        .value(wr_data), .clear(clear), .rxc_fast(rxc_fast), .status_addr(status_addr[2:0]),
+        .status(phy_status), .answered(phy_answered), .link(phy_link));
+
+    always @(posedge clk)
+        led <= phy_answered && !phy_link ? now[26] :
+               !rxc_fast ? now[26] && now[23] :
+               enable || (!phy_answered && now[23]);
 
     // raw PDM of more than 128 mics only fits the link at 3.84 MHz
     localparam RAW_SLOW = N_MICS > 128;
@@ -128,7 +170,6 @@ module core #(
     wire [47:0]        raw_time, frame_time;
     wire               s1_valid, s1_last;
     wire signed [16:0] s1_a, s1_b;
-    wire [5:0]         status_addr;
     wire [15:0]        bad_word;
     wire [8:0]         bad_count;
 
@@ -168,6 +209,10 @@ module core #(
             default: ;
         endcase
     end
+    // words 48 to 52 are the PHY's
+    wire        status_phy = status_addr[5:4] == 2'd3 && status_addr[3:0] < 4'd5;
+    reg         status_is_phy;
+    always @(posedge clk) status_is_phy <= status_phy;
 
     wire        buf_clk = tx_clk;
     wire [11:0] buf_addr;
@@ -176,12 +221,12 @@ module core #(
     wire [43:0] lengths;
 
     reg send;                            // registered: the reset terms reach far
-    always @(posedge clk) send <= enable && !dp_rst;
+    always @(posedge clk) send <= enable && !dp_rst && rxc_fast;
 
     packetizer #(.N_MICS(N_MICS)) u_packetizer (
         .clk(clk), .rst(rst), .restart(dp_rst), .enable(send), .raw(raw),
         .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(status_addr),
-        .status_data(status_data), .overflows(overflows), .clear(clear),
+        .status_data(status_is_phy ? phy_status : status_data), .overflows(overflows), .clear(clear),
         .in_valid(raw ? raw_valid : pcm_valid),
         .in_first(raw ? raw_first : pcm_first),
         .in_data(raw ? raw_word : pcm_data),

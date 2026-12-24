@@ -155,8 +155,9 @@ I/O); TXDLY (24), RXDLY (25) to 2V5 (PHY adds both delays); PLLOFF (23) down; PH
 26 down (address 1). **TXDLY and RXDLY get an unfitted 4.7 k footprint to ground too**, for either
 level. `pins.py` sets `PULLMODE=NONE` on the RGMII inputs: the default pull-down would load the strap
 pull-ups when the PHY samples them.
-**Timing**: receive uses the FPGA's delay cells (`RX_DELAY`, `io_ecp5.v`), transmit the PHY's. MDC,
-MDIO: not yet driven. No series resistors on TX; each direction's group length-matched +-2 mm [E].
+**Timing**: receive uses the FPGA's delay cells (`RX_DELAY`, `io_ecp5.v`), transmit the PHY's. MDC and
+MDIO are driven by the gateware (`rtl/mdio.v`: 1.5 MHz, PHY address 1). No series resistors on TX;
+each direction's group length-matched +-2 mm [E].
 
 ## 6. Connector, temperature, currents
 **J1** to the carrier: 2 x 10, 2.54 mm shrouded box header, straight ribbon, 20 cm or less.
@@ -197,7 +198,7 @@ stand 4 V unpowered [S][tmp].
 | PHY RXC, RXD, RXCTL to bank 2 | DVDD_RG and VCCIO2 one rail | no back-feed |
 | PHY CLKOUT to L16 | both 3V3 | level not given; a 3.3 V bank reads either |
 | MDIO, PHY and F15 | 1.5 k to 2V5, the pad's and bank 2's rail | idle high; FPGA's weak pull-down loses; off with its rail |
-| MDC, F14 to PHY | 4.7 k down | low while blank and while the gateware leaves it undriven |
+| MDC, F14 to PHY | 4.7 k down | low while blank; 1.5 MHz bursts when the gateware polls, then low |
 | `phy_rst_n` | 4.7 k down beats the blank FPGA | PHY held until the gateware releases it |
 | Oscillator to P11 | same 3V3 (ferrite) | no back-feed |
 | Flash DO, CSSPIN, DONE, INITN | 3V3 pull-ups | flash deselected in reset |

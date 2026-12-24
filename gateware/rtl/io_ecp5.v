@@ -12,6 +12,8 @@ module io_ecp5 #(
     // Lattice's SCLK_CENTERED, for a PHY that delays RXC: 0.52 ns of setup and of hold are enough.
     // The simulation has no such delays, and nextpnr does not check them.
     parameter RX_DELAY = 39,
+    parameter [4:0] PHY_ADDR = 5'd1,  // see mdio.v
+    parameter POLL_BITS = 24,
     parameter COEF_DIR = "coef"
 ) (
     input  wire              clk,         // 96 MHz
@@ -26,7 +28,9 @@ module io_ecp5 #(
     input  wire [3:0]        rgmii_rxd,
     input  wire              rgmii_rx_ctl,
     output wire              phy_rst_n,
-    output wire              led          // streaming
+    output wire              phy_mdc,
+    inout  wire              phy_mdio,
+    output wire              led          // see core.v
 );
     // reset: held until the PLL locks, then released in each clock domain
     reg [3:0] rst_sys = 4'hf, rst_tx = 4'hf, rst_rx = 4'hf;
@@ -44,11 +48,11 @@ module io_ecp5 #(
         else if (!phy_cnt[20]) phy_cnt <= phy_cnt + 21'd1;
     assign phy_rst_n = phy_cnt[20];
 
-    wire             pdm_clk_i, tx_en, streaming;
+    wire             pdm_clk_i, tx_en, mdio_o, mdio_oe;
+    assign phy_mdio = mdio_oe ? mdio_o : 1'bz;
     wire [7:0]       txd, rxd;
     wire [1:0]       rx_ctl;
     wire [LINES-1:0] q0, q1;
-    assign led = streaming;
 
     genvar i;
     generate
@@ -72,9 +76,11 @@ module io_ecp5 #(
     DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_rxctl_dly (.A(rgmii_rx_ctl), .Z(rx_ctl_d));
     IDDRX1F u_rxctl (.D(rx_ctl_d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rx_ctl[0]), .Q1(rx_ctl[1]));
 
-    core #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_core (
+    core #(.N_MICS(N_MICS), .MIC_START(MIC_START), .PHY_ADDR(PHY_ADDR),
+           .POLL_BITS(POLL_BITS), .COEF_DIR(COEF_DIR)) u_core (
         .clk(clk), .rst(rst_sys[3]), .pdm_clk(pdm_clk_i), .q0(q0), .q1(q1),
         .tx_clk(tx_clk), .tx_rst(rst_tx[3]), .txd(txd), .tx_en(tx_en),
         .rx_clk(rgmii_rxc), .rx_rst(rst_rx[3]), .rxd(rxd), .rx_dv(rx_ctl[0]),
-        .rx_err(rx_ctl[0] ^ rx_ctl[1]), .streaming(streaming));
+        .rx_err(rx_ctl[0] ^ rx_ctl[1]), .mdc(phy_mdc), .mdio_o(mdio_o), .mdio_oe(mdio_oe),
+        .mdio_i(phy_mdio), .led(led));
 endmodule

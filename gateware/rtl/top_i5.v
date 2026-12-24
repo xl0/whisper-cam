@@ -7,6 +7,10 @@ module top_i5 #(
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
     parameter MIC_START = 144000,
+    // Where the module's B50612Ds answer is in none of our sources: the search starts at 0 and takes
+    // the first. Both PHYs share MDC and MDIO, so that may be the other port's (register 0x32).
+    parameter [4:0] PHY_ADDR = 5'd0,
+    parameter POLL_BITS = 24,
     parameter COEF_DIR = "coef"
 ) (
     input  wire              clk_osc,     // 25 MHz
@@ -19,7 +23,9 @@ module top_i5 #(
     input  wire [3:0]        rgmii_rxd,
     input  wire              rgmii_rx_ctl,
     output wire              phy_rst_n,
-    output wire              led_n        // low while streaming
+    output wire              phy_mdc,
+    inout  wire              phy_mdio,
+    output wire              led_n        // low while streaming; see core.v
 );
     // 96 MHz from 25 needs two PLLs: 25 -> 120 (VCO 600), then 120 / 5 * 4 = 96 (VCO 576)
     wire clk100, clk120, clk, locked1, locked2;
@@ -47,9 +53,11 @@ module top_i5 #(
 
     // The default RX_DELAY: the B50612D delays RXC after reset. LiteEth uses 80 on this module, which
     // by the datasheets needs up to 2 ns of setup where the PHY promises 1.2: try it if frames fail.
-    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_io (
+    io_ecp5 #(.N_MICS(N_MICS), .MIC_START(MIC_START), .PHY_ADDR(PHY_ADDR), .POLL_BITS(POLL_BITS),
+              .COEF_DIR(COEF_DIR)) u_io (
         .clk(clk), .tx_clk(rgmii_rxc), .locked(locked1 && locked2),
         .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
-        .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .led(led));
+        .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .phy_mdc(phy_mdc),
+        .phy_mdio(phy_mdio), .led(led));
 endmodule

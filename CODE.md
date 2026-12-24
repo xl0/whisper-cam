@@ -23,14 +23,15 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `gateware/`: Verilog for the ECP5: PDM capture, two FIR stages to 240 kS/s, UDP over gigabit
   Ethernet. Same core for the array and for a Colorlight i5 with the tile. `sim/run.py` compares
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
-  registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so.
+  registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so. Below a
+  gigabit link nothing is streamed: only the LED and the host's own network card can tell.
 - `docs/device.md`: the parts around the array, power budget, cost of one unit.
 - `app/`: the camera's app. `ui-core/`: keys, pages and state, keys in, a description of the screen
   out, no Qt. `service/`: `wcamd` owns engine, camera and files, talks over a Unix socket (protocol:
   `app/README.md`). `qt/`: `wcam-ui`, a thin QML view over `ui-core`; `qt/try.sh --bezel` shows it on
   a PC with the device's keys drawn round it, `qt/test` tests it headless. The screen, not the
-  service, draws a capture's report picture (it has the fonts) and hands it over to be stored. `cli/`: drives the service
-  by key names and draws the screen as SVG.
+  service, draws a capture's report picture (it has the fonts) and hands it over to be stored.
+  `cli/`: drives the service by key names and draws the screen as SVG.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
 - `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.

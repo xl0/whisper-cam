@@ -88,24 +88,23 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] App: functions, toolkit, structure, start-up: `docs/app.md`
 - [x] Controls: `docs/app.md` "Controls"; the key board: `docs/controls-board.md`
 - [ ] Measure the ultrasound of the key board's switches before choosing them
-- [x] App without its graphics: `app/` (logic of the controls, service, end-to-end test)
-- [x] App's screen in Qt 6: `app/qt/`, run on a PC only, with software rendering
+- [x] App: `app/`: controls, service, screen in Qt 6, report pictures with the map drawn in, clips
+      with sound, the owner's note phrases. On a PC only, with software rendering
 - [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time
 - [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
-- [x] App: report picture with the map drawn in, clips with sound played in the gallery, the owner's
-      note phrases from a file
 - [ ] App: exported clips as an ordinary video with the map drawn in; sources marked on playback
+- [ ] App: when no sound arrives, say why: no link, or a link below gigabit (the network card knows)
 - [ ] App, later: phone page (to decide: whose Wi-Fi, how access is protected), link to the power
       MCU, scene bands from real leaks
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
-- [ ] Engine: subtract the gateware filters' delay from the host time
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
 - [x] Both read twice by a separate reader against the datasheets, findings worked in: may be drawn.
       A placement of the parts among the microphones fits (`docs/array-208-placement.csv`); traces
       not tried
 - [ ] Draw them, once the KiCad framework is usable
-- [ ] Gateware: use MDC and MDIO (balls F14, F15) to read the PHY's link and errors
+- [x] Gateware: reads the PHY's link and errors, holds the stream below gigabit. Against a model only
+- [ ] With a Colorlight i5 in hand: at which addresses its PHYs answer, blink rates, a 100 Mbit/s link
 - [ ] With a Dragon Q6A in hand: `J21`'s mate, is the 40-pin header shrouded, UART6, GPIO57 at boot,
       JTAG over GPIO
 - [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:

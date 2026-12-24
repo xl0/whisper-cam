@@ -3,10 +3,11 @@
 """Receive the array's stream, and control the gateware. Needs numpy.
 
     whisper_rx.py [--fpga 192.168.77.255] [--seconds 5] [--raw] [--rate384] [--gain 0]
-                  [--offset HC] [--save out.npy]
+                  [--offset HC] [--save out.npy] [--mdio REG[=VALUE]] [--phy-address N]
 
 Sends the control packets (the FPGA streams to whoever sent the last one), then receives, counts
-lost packets and prints the levels and the bad-microphone list. Formats: ../README.md.
+lost packets and prints the levels, the bad-microphone list and the PHY's state. --mdio reads or
+writes a register of the PHY instead. Formats: ../README.md.
 """
 import argparse
 import socket
@@ -19,6 +20,8 @@ import numpy as np
 CONTROL_PORT = 5000
 HEADER = struct.Struct("<2sBBHHIIHHHHH")
 REG_CTRL, REG_CLEAR, REG_OFFSET = 0x00, 0x01, 0x10
+REG_MDIO_DATA, REG_MDIO, REG_PHY_ADDRESS = 0x30, 0x31, 0x32
+ST_PHY, ST_LOSSES, ST_ERRORS, ST_MDIO, ST_MDIO_DATA = range(48, 53)
 CLOCK_HZ = 96e6
 
 
@@ -56,6 +59,42 @@ def parse(payload):
                   bool(flags >> 9 & 1), bad, addr, value, data)
 
 
+def phy_text(status):
+    """The PHY's words of the stream's status fields, {address: value}."""
+    v = status.get(ST_PHY)
+    if v is None:
+        return "PHY: nothing heard of it"
+    if not v & 1:
+        return f"PHY: no answer on MDIO (address {v >> 8 & 31})"
+    speed = ("10 Mbit/s", "100 Mbit/s", "1000 Mbit/s", "speed not negotiated")[v >> 2 & 3]
+    link = f"{speed} {'full' if v & 16 else 'half'} duplex" if v & 2 else "no link"
+    return (f"PHY {v >> 8 & 31}: {link}; link lost {status.get(ST_LOSSES, 0)} times, "
+            f"{status.get(ST_ERRORS, 0)} idle errors")
+
+
+def mdio(write, packet, reg, value=None):
+    """Read, or with a value write, a register of the PHY through the gateware. write(address,
+    value) sends a control packet; packet() returns the next stream packet, which must be coming.
+    Returns what was read; raises if the PHY did not answer."""
+    def status(addr, ok=lambda v: True):
+        for _ in range(100_000):        # over a second of the fastest stream
+            p = packet()
+            if p.status_addr == addr and ok(p.status_data):
+                return p.status_data
+        raise TimeoutError(f"status {addr} did not come: control packet lost?")
+
+    phy = status(ST_PHY) >> 8 & 31
+    toggle = status(ST_MDIO) >> 13 & 1
+    if value is not None:
+        write(REG_MDIO_DATA, value)
+    write(REG_MDIO, (value is not None) << 15 | phy << 8 | reg)
+    echo = status(ST_MDIO, lambda v: v >> 13 & 1 != toggle)
+    if value is None:
+        if not echo >> 14 & 1:
+            raise OSError(f"the PHY at {phy} did not answer")
+        return status(ST_MDIO_DATA)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--fpga", default="192.168.77.255", help="where to send control (broadcast)")
@@ -65,6 +104,8 @@ def main():
     ap.add_argument("--gain", type=int, default=0, choices=range(8), help="times 2**GAIN")
     ap.add_argument("--offset", type=int, help="sampling point of all groups, half clocks (5.2 ns)")
     ap.add_argument("--save", help="write the samples to this .npy file")
+    ap.add_argument("--mdio", metavar="REG[=VALUE]", help="read or write a register of the PHY")
+    ap.add_argument("--phy-address", type=int, help="where the gateware shall look for the PHY")
     args = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -76,6 +117,20 @@ def main():
 
     def write(addr, value):
         sock.sendto(control_payload(addr, value), (args.fpga, CONTROL_PORT))
+
+    if args.phy_address is not None:
+        write(REG_PHY_ADDRESS, args.phy_address)
+    if args.mdio:
+        reg, _, value = args.mdio.partition("=")
+        write(REG_CTRL, 1)          # the answer comes in the stream
+        try:
+            got = mdio(write, lambda: parse(sock.recv(1472)), int(reg, 0),
+                       int(value, 0) if value else None)
+        finally:
+            write(REG_CTRL, 0)
+        if got is not None:
+            print(f"register {int(reg, 0)}: 0x{got:04x}")
+        return
 
     # receive into one buffer; parsing waits until the end so that it cannot cause losses. It is
     # allocated before the stream starts: clearing this much memory takes long enough to overflow.
@@ -110,6 +165,7 @@ def main():
     print(f"{len(data)} records of {data.shape[1]} channels")
     print(f"sampling points in use: {[status[16 + g] for g in range(13) if status.get(16 + g)]}")
     print(f"bad microphones: {bad or 'none'}")
+    print(phy_text(status))
     if not args.raw:
         level = 20 * np.log10(np.maximum(data.std(axis=0), 1e-3) / 32768)
         print(f"rms level, dBFS: median {np.median(level):.1f}, "

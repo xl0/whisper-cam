@@ -9,6 +9,8 @@ module top #(
     // its line i is the i-th fitted line of the board, by the constraints (scripts/pins.py).
     parameter CLOCKS = 13,
     parameter MIC_START = 144000,
+    parameter [4:0] PHY_ADDR = 5'd1,  // the board's straps
+    parameter POLL_BITS = 24,
     parameter COEF_DIR = "coef"
 ) (
     input  wire              clk_osc,     // 24 MHz
@@ -22,7 +24,9 @@ module top #(
     input  wire [3:0]        rgmii_rxd,
     input  wire              rgmii_rx_ctl,
     output wire              phy_rst_n,
-    output wire              led          // streaming
+    output wire              phy_mdc,
+    inout  wire              phy_mdio,
+    output wire              led          // see core.v
 );
     // 24 MHz * 4 = 96 MHz (VCO 576 MHz)
     wire clk, locked;
@@ -35,9 +39,11 @@ module top #(
         .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b0),
         .PHASESTEP(1'b0), .PHASELOADREG(1'b0), .ENCLKOP(1'b0));
 
-    io_ecp5 #(.N_MICS(N_MICS), .CLOCKS(CLOCKS), .MIC_START(MIC_START), .COEF_DIR(COEF_DIR)) u_io (
+    io_ecp5 #(.N_MICS(N_MICS), .CLOCKS(CLOCKS), .MIC_START(MIC_START), .PHY_ADDR(PHY_ADDR),
+              .POLL_BITS(POLL_BITS), .COEF_DIR(COEF_DIR)) u_io (
         .clk(clk), .tx_clk(clk125), .locked(locked),
         .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
-        .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .led(led));
+        .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .phy_mdc(phy_mdc),
+        .phy_mdio(phy_mdio), .led(led));
 endmodule

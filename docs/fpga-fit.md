@@ -27,7 +27,9 @@ about right for RAM and multipliers, twice too high for logic.
 
 Placed on the balls of the channel table (`array-208-wiring.csv`), not on arbitrary ones.
 
-Not in the design, so not in the numbers: MDIO, host SPI, I2C.
+Not in the numbers: host SPI and I2C (not in the design), and the MDIO poller, link-speed check and
+LED codes added since: at 208 they cost 383 LUT, 256 flip-flops and 2 I/O (on the i5 385 and 256), and
+all clocks are still met: 116-120 MHz at 96, 147 and more at 125 (2 seeds); i5 106-107 and 129-132.
 
 The link at 208 mics **[C]**: 799 Mbit/s of samples, 858 Mbit/s on the wire with all headers; raw
 PDM at 3.84 MHz is 851.
@@ -169,7 +171,8 @@ the default is also the last setting allowed, and it leaves about 5 ns beyond a 
   registered in its I/O cell (the build checks the count), but pad delays are not analysed. RGMII
   receive was checked by hand against the ECP5 datasheet (table 3.22), and needed `RX_DELAY`.
   Crossings between the three clocks are not analysed either.
-- **The PHY**: RGMII with a real part and its delay straps.
+- **The PHY**: RGMII with a real part and its delay straps; MDIO, which has only met a model
+  (`gateware/sim/tb.cpp`); where the i5's PHYs answer on it.
 - **Pins**: the array board's are a first assignment. A moved ball needs a new place and route; 104
   inputs toggling on the 1.8 V banks have not been looked at.
 - **The i5**: pins taken from published files, never on a module. Its transmit clock is the PHY's

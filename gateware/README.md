@@ -16,7 +16,7 @@ No code taken from other projects.
 
 ```
 sh scripts/fetch-tools.sh        # pinned OSS CAD Suite into ../.local/tools, Linux x64, 0.7 GB
-python3 sim/run.py               # all tests, 4 at a time, 2 to 3 min; numpy, scipy, g++
+python3 sim/run.py               # all tests, 4 at a time, some minutes; numpy, scipy, g++
 python3 scripts/build.py         # 208, 128, 64 mics x seeds 1-4: resources, clocks, bitstreams
 python3 scripts/build.py --board i5            # 32 mics on the i5; --phy 1 for its other PHY
 python3 scripts/filters.py       # redesign the filters: tables in coef/, computed response
@@ -31,7 +31,8 @@ Simulated: 32, 64, 100, 128, 208.
 |---|---|
 | `rtl/top_ecp5.v`, `top_i5.v` | clocks of each board |
 | `rtl/io_ecp5.v` | resets, I/O cells; shared by the tops |
-| `rtl/core.v` | registers, status, clock domain crossings |
+| `rtl/core.v` | registers, status, clock domain crossings, link speed, LED |
+| `rtl/mdio.v` | the PHY's management port: poller, the host's register access |
 | `rtl/pdm_capture.v` | PDM clock, sampling point |
 | `rtl/decim_s1.v` | 48-tap FIR on the 1-bit streams to 480 kS/s; raw words; stuck-line detection |
 | `rtl/decim_s2.v` | 48-tap symmetric FIR to 240 kS/s, droop correction, gain, saturation |
@@ -56,8 +57,9 @@ write register 0x02.
 
 `scripts/pins.py --board i5 [--phy 0|1]`. All LVCMOS33: **the tile's microphones run at 3.3 V**.
 Data lines and clocks as in the table of `tile-requirements.md`, on headers P3 and P4. PHY 0 is used
-by default. RXD and RX_CTL are delayed 2 ns in the FPGA and TXC by the PHY, as LiteEth does on this
-board. The LED (U16) is low while streaming.
+by default. RXD and RX_CTL are delayed about 1 ns in the FPGA (`RX_DELAY`, see `top_i5.v`) and TXC
+by the PHY. The LED (U16) is low when "on" (see "The PHY and the LED"). MDC is N5 and MDIO P5 (the
+FPGA's pull-up on), one pair for both PHYs.
 
 ## Board interface, array
 
@@ -87,7 +89,7 @@ then the tests.
 |---|---|---|
 | 0 | 1.8 V | `pdm_clk` 2 (LVCMOS18); `pdm_d` 22 (LVCMOS18) |
 | 1 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 25 (LVCMOS18) |
-| 2 | 2.5 V | `phy_rst_n` F13 (LVCMOS25); `rgmii_rx_ctl` F12 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` D14 (LVCMOS25); `rgmii_txc` B15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
+| 2 | 2.5 V | `phy_mdc` F14 (LVCMOS25); `phy_mdio` F15 (LVCMOS25); `phy_rst_n` F13 (LVCMOS25); `rgmii_rx_ctl` F12 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` D14 (LVCMOS25); `rgmii_txc` B15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
 | 3 | 3.3 V | `clk125` L16 (LVCMOS33); `clk_osc` P11 (LVCMOS33); `led` R16 (LVCMOS33) |
 | 6 | 1.8 V | `pdm_clk` 3 (LVCMOS18); `pdm_d` 29 (LVCMOS18) |
 | 7 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 28 (LVCMOS18) |
@@ -107,7 +109,37 @@ its bank's voltage (nextpnr and ecppack do not check), and `run.py channels` com
   clock delays. RXD and RX_CTL also pass a delay in the FPGA (`RX_DELAY`, `io_ecp5.v`): without it
   the I/O registers need 3.0 ns of hold, and the PHY gives 1.2. Neither simulation nor place and route
   would notice. `PHYRSTB` is a 3.3 V input of the PHY and reads 2.5 V.
-- No MDIO, I2C or host SPI. Trace lengths and what they do to the timing: `../docs/fpga-fit.md`.
+- MDC F14, MDIO F15 (the board's 1.5 k pull-up): see "The PHY and the LED".
+- No I2C or host SPI. Trace lengths and what they do to the timing: `../docs/fpga-fit.md`.
+
+## The PHY and the LED
+
+**MDIO** (`mdio.v`): MDC 1.5 MHz. Every 175 ms registers 1, 4, 5, 9 and 10 are read: standard
+ones, so the RTL8211FD and the i5's B50612D alike. A PHY answers if it pulls the turnaround bit
+low; no answer reads as "no PHY, no link", never as a link. The array board's PHY is at address 1
+(straps); the i5's addresses are **in none of our sources**: until one PHY has answered, all 32
+addresses are tried. On the i5 the first may be the other port's: set it with register 0x32. MDIO
+decides nothing about the stream.
+
+**Below gigabit** nothing is streamed. The gateware has no 10 or 100 Mbit/s mode (208 and 128
+microphones would not fit 100 Mbit/s anyway): it measures RXC, 25 MHz at 100 Mbit/s, and holds the
+stream until it is 125 MHz again. It cannot receive control packets or send status at that speed, so
+**the host learns it from its own network card** (`/sys/class/net/*/speed`) and the board from the
+LED. A packet in the host therefore always reports gigabit.
+
+| LED | State |
+|---|---|
+| on | streaming |
+| off | gigabit link, or the PHY not yet polled; not asked to stream |
+| fast blink, 6 Hz | the PHY does not answer on MDIO, and nothing streams |
+| slow blink, 0.7 Hz | the PHY says: no link |
+| bursts of fast blinks | RXC is not 125 MHz: a 10 or 100 Mbit/s link |
+
+A blank or unclocked FPGA leaves it dark. The blink rates are not simulated.
+
+**A register**: `whisper_rx.py --mdio 1` reads, `--mdio 9=0x0200` writes, at the polled address;
+`--phy-address N` changes that. Both need a working gigabit link: without one the LED is all there
+is. A page other than 0 (RTL8211F: register 31) makes the poll read that page: set it back.
 
 ## Sampling point
 
@@ -136,9 +168,12 @@ status fields of the stream.
 | Address | Value |
 |---|---|
 | 0x00 | bit 0 stream on; bit 1 raw PDM (above 128 mics forces 3.84 MHz); bit 2 PDM 3.84 MHz; bits 6:4 gain (x 2^n) |
-| 0x01 | any: clear the dropped-packet counter |
+| 0x01 | any: clear the dropped-packet, lost-link and idle-error counters |
 | 0x02 | any: run the microphone start-up again (60 ms) |
 | 0x10 + g | sampling point of group `g`, hc |
+| 0x30 | the data of the next MDIO write |
+| 0x31 | MDIO access: bit 15 write, bits 12:8 PHY address, bits 4:0 register |
+| 0x32 | PHY address to poll, bits 4:0 |
 
 A change of rate or format restarts capture and filters.
 
@@ -168,6 +203,11 @@ A change of rate or format restarts capture and filters.
 | 3 | number of bad microphones |
 | 16 + g | sampling point of group `g` in use (after clamping) |
 | 32 + w | bad microphones `16w` to `16w+15`, bit 0 first |
+| 48 | PHY: bit 0 answers, bit 1 link, bits 3:2 speed (0 10M, 1 100M, 2 1000M, 3 not negotiated), bit 4 full duplex, bit 5 RXC at 125 MHz, bits 12:8 its address |
+| 49 | times the link was lost since reset or 0x01 |
+| 50 | idle errors counted by the PHY's 1000BASE-T receiver (register 10), summed; 0x01 clears |
+| 51 | last finished MDIO access: bit 15 write, bit 14 answered (reads), bit 13 toggles with each, bits 12:8 PHY, 4:0 register |
+| 52 | what it read |
 
 **PCM**: a record is one sample of every channel, i16, channel 0 first; 400 ticks apart. Full-scale PDM is
 +-32768 at gain 0. Records per packet: 3 at 208 mics, 5 at 128, 11 at 64, 22 at 32.
@@ -200,8 +240,11 @@ the default limit:
 Not measured over a real network card. `whisper_rx.py` is a bring-up tool for the tile, not a
 receiver for 208.
 
-**Time**: the newest PDM period in a sample's filter window began 28 ticks before the stamped time.
-The filters' group delay, 53.85 us (55.08 at 3.84 MHz), comes on top. Mic `2i+1` is sampled half a
+**Time**: a sample holds the sound of 54.15 us before its stamp (55.4 at 3.84 MHz): the filters'
+group delay, 53.85 us (55.08), and 28 ticks of pipeline, the newest PDM period of its window having
+begun that long before the stamp. Stamps and recordings keep this; the host takes it off where it
+turns them into its own time (`host/src/engine/timebase.h`; it could not be done here, the host
+measures its clock against the stamps). `run.py pulse` checks both ends. Mic `2i+1` is sampled half a
 PDM period after mic `2i` (104 ns; 125 ns at 3.84): correct it in the steering weights.
 
 **Bad microphone**: over 17 ms its bit never changed, or never differed from its partner's. A dead
