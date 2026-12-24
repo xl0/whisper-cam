@@ -13,7 +13,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Microphones and positions
 
-- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853), one footprint.
+- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853, no longer sold by LCSC on
+  2026-12-24: DigiKey), one footprint.
 - Port holes: 16 x 0.6 mm, 16 x 0.8 mm, non-plated [E]. **Ground ring inner diameter opened to 1.2
   mm on all 32** (Knowles: 1.025 [S]), so only the hole differs. Check the fab's hole-to-copper rule.
 - Positions: 16 whole pairs of `array-208.csv`, the patch 46 mm across around (5, 4) mm of the array,
@@ -49,7 +50,7 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
   output; 33 ohm footprint in series at each buffer input. Enable tied on.
 - **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
   unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
-- **Supply**: VMIC from a low-noise LDO fed by the header's 5 V, **3.3 V with the i5** (see below),
+- **Supply**: VMIC from a low-noise LDO (candidate: TPS7A9001, C840111) fed by the header's 5 V, **3.3 V with the i5** (see below),
   set to 1.8 V by one resistor. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
   32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
   for measuring current or feeding an outside supply. No switcher on the tile.
@@ -92,13 +93,7 @@ straight ribbons of **10 cm or less** connect them. Take pin numbers from the
 
 ## Cost
 
-| Item | USD | Mark |
-|---|---|---|
-| 112 SPH0655 ($0.475) + 112 LU4H ($2.19) | 300 | [S] LCSC, `microphones.md` |
-| 7 boards, assembly, other parts, shipping | 200-300 | E |
-| i5 + extension board | 25-55 | [S][ali] |
-| Ethernet adapter, ribbons, headers | 25 | E |
-| **Total** | **about $550-700** | E |
+About **$750** for seven boards, the i5 and what goes with them: list in `first-order.md` 1.
 
 ## Gateware
 

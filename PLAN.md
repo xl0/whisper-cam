@@ -39,10 +39,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Echoes: simulated; reflections of noise are placed right and marked. Tones near a wall can still
       give ghosts 10-16 dB down
 - [x] Loud sources outside the view: found, listed as such, marked at the edge of the picture
-- [ ] First order, one round, when the design is complete: the 32-microphone tile and all that settles
-      an open question (Colorlight i5 and Ethernet adapter, Dragon Q6A, screen, camera, one DeWalt
-      pack and terminal block). List with links and prices: to write. The array board is ordered
-      only after the tile is measured
+- [ ] First order, one round, when the design is complete: `docs/first-order.md`, about $1,750, of
+      which $265 could be left out. The tile must be drawn first. Was not to be had on 2026-12-24: the
+      Dragon Q6A 8 GB. The array board is ordered only after the tile is measured
 - [x] Power design to schematic level: rails, protection, start-up, cell guard: `docs/power.md`
 - [x] `docs/power.md` reviewed three times by a separate reader; the schematic can be drawn from it
 - [ ] Before the carrier's layout: converter stability with 100 and 330 uF, on an evaluation board

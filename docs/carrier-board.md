@@ -34,8 +34,8 @@ resistors); D+ A6+B6, D- A7+B7 to HUSB238; SBU open; GND; shell to GND. Panel op
 wall, or a board-edge mount there.
 
 **J3, computer's 12 V** (B3B-XH): 1 `+12V`, 2 `GND`, 3 `PWR_KEY` (2N7002 drain), in the order of the
-Q6A's `J21`: 1 ADP12V_IN, 2 GND, 3 PWR_ON_KEY [S][q6a]. **J21's pitch and mating part are not
-published: measure**; make the cable with that end.
+Q6A's `J21`: 1 ADP12V_IN, 2 GND, 3 PWR_ON_KEY [S][q6a]. **J21 is a plain 1 x 3 at
+2.54 mm** by Radxa's placement drawing [C]: no lock is drawn; confirm on a board.
 **Reversed, this plug puts 12 V on the Q6A's power key line** (100 ohm, 5 V ESD diode [S][q6a]).
 Use a polarised mate; if J21 takes none, glue the plug, mark both ends and **meter pin 1 before the
 first plug**.
@@ -176,7 +176,7 @@ About **$260, or $130 a working board**: parts for two and spares 60 (ICs 18 a b
 a unit.
 
 ## 10. Open, and what decides it
-- J21's pitch and mate, whether the 40-pin header is shrouded, UART6 in the device tree: a Q6A.
+- What sits in J21, whether the 40-pin header is shrouded, UART6 in the device tree: a Q6A.
 - GPIO57's state at boot; JTAG bit-bang speed and edges over two ribbons and the translator; the
   UART through its translator: a Q6A and any ECP5 board.
 - Converter stability with 100 and 330 uF, eFuse delay, PD chargers: `power.md`, "Reviewed".

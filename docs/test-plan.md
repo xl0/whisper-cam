@@ -23,7 +23,7 @@ State on 2026-12-24. Nothing here is measured. **[S]** sourced (link), **[C]** c
 
 ## Equipment
 
-Not counted: computer, multimeter, the tile and its FPGA board (about $550-700 [E]). A 100 MHz
+Not counted: computer, multimeter, the tile and its FPGA board (`first-order.md`). A 100 MHz
 oscilloscope is needed only for the scope check of bit timing; the scan in gateware works without.
 
 | Item | Used for | Minimal | Better | Mark |
@@ -37,10 +37,10 @@ oscilloscope is needed only for the scope check of bit timing; the scan in gatew
 | Used PCB 378C01 (1/4 in capsule + preamp) | reference | - | $750-999 | [S][e1] [S][e2], search summaries |
 | Constant-current (ICP) supply for it, home built | reference | - | $20 | E |
 | E1DA Cosmos ADC, 384 kS/s, or a USB scope | digitises the reference | - | $320 | [S][cos] EUR 299, marked discontinued |
-| SensComp 604142 electrostatic transducer | clean tones and sweeps 20-100 kHz | - | $40 | [S][sc] $36.62 at 10 pieces; singles not checked |
+| SensComp 604142 electrostatic transducer | clean tones and sweeps 20-100 kHz | - | $366 | [S][sc] $36.62, **10 pieces minimum** |
 | 150 V bias and drive amplifier for it | | - | $60 | E |
 | Laser-drilled orifices 5, 10, 25 um, fittings | leak limit (system tests) | - | $150-350 | E, no price found |
-| **Total** | | **about $130** | **about $1500-1900** | |
+| **Total** | | **about $130** | **about $1800-2200** | |
 
 Reference options looked at:
 

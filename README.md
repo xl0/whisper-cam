@@ -33,6 +33,7 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 | [`docs/app.md`](docs/app.md) | The camera's app: controls in the style of a cockpit, toolkit, start-up |
 | [`app/`](app/README.md) | Its logic and background service: run today on a simulated camera, driven by key names |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
+| [`docs/first-order.md`](docs/first-order.md) | What to buy to settle the open questions before the main boards, and what to try first |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
 | [`docs/microphones.md`](docs/microphones.md) | Choosing an ultrasonic MEMS microphone |
 | [`docs/datasheets/`](docs/datasheets) | An extract per part: limits, what the design relies on, what is easy to get wrong |

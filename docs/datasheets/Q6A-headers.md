@@ -20,7 +20,9 @@ https://docs.radxa.com/en/dragon/q6a/hardware-use/pin-gpio (read 2026-12-24).
 ## J21, power
 
 3 pins: 1 ADP12V_IN, 2 GND, 3 PWR_ON_KEY. The board's own USB-C also feeds ADP12V_IN through a
-PMOS. **Pitch and mating part not published.**
+PMOS. Three holes at 2.54 mm, plain outline 8.1 x 3.1 mm, 12V nearest the corner: scaled from
+https://dl.radxa.com/dragon/q6a/hw/radxa_dragon_q6a_components_placement_map_v1.21.pdf, where the
+40-pin header's outline comes out right. The mating part is not published.
 
 ## Other
 

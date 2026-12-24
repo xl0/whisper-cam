@@ -36,6 +36,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   circuits, values, connectors with pin tables, layout rules, test points. Rails stay in `power.md`.
   `docs/array-208-placement.csv`: parts among the microphones, found and checked by
   `agent-loop/array/place.py`; a proposal that the layout may change.
+- `docs/first-order.md`: shopping list, each item with the question it settles; what to do first.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
