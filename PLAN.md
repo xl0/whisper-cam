@@ -20,7 +20,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Battery: an 18 V power tool pack (5 cells in series, 15-21 V) in a dock, with a converter to 12 V.
-  Many people own one. USB-C runs the camera and, wanted, charges the pack.
+  Many people own one. USB-C runs the camera; it does not charge the pack for now.
 - The device runs plain Linux with one full-screen touch app, not Android. Reversible: the engine
   (capture and beamforming) is a library with a small interface and does not know about the
   screen, so a move to Android would replace only the app around it.
@@ -40,9 +40,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/test-plan.md`, `docs/tile-requirements.md`
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`. To confirm on the bench: the
       Dragon Q6A running straight from a 2S battery (6.0-8.4 V instead of 12 V)
-- [x] Power for the 18 V tool battery: `docs/device.md` 2. Makita LXT dock first; the camera assumes
-      that the pack protects nothing. Proposed: no charging of packs without cell taps (one dead
-      cell would overcharge the others); a DeWalt dock could charge, later
+- [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
+      nothing
+- [ ] Which pack shape gets the first dock, on merit alone. The carrier board is the same for all
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
