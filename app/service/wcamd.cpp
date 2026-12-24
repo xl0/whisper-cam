@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
+#include <termios.h>
 #include <sys/prctl.h>
 #include <sys/wait.h>
 #include <sys/socket.h>
@@ -39,6 +40,9 @@ static const char* USAGE = R"(wcamd [options]
   --file REC       play a recording, over and over; else receive: --port N (5005), --fpga IP
   --array CSV      microphone positions       --mics N (208)    --cal CSV
   --camera DEV     /dev/videoN, or "sim" (default)
+  --mcu PATH       serial port of the power microcontroller (../firmware/power): battery and halt
+  --on-halt CMD    run by the shell when it asks to shut down, after the files are finished
+                   (default: only say so in the log)
   --history S      seconds of the past kept for freeze and pre-trigger (5; 100 MB/s at 208 mics)
   --no-audio       listening makes no sound
   --sim            accept the "sim" and "quit" messages (tests)
@@ -55,6 +59,8 @@ constexpr double CLIP_MOST = 300;          // s
 constexpr size_t PAYLOAD_MOST = 8 << 20;   // bytes a client may send as one message
 constexpr double SOUND_AHEAD = 0.2;        // s of a playing clip's sound given to the sound card early
 constexpr size_t BACKLOG = 4 << 20;        // bytes a slow client may have waiting before frames are dropped
+constexpr double MCU_STALE = 3;            // s after its last line that the battery is still vouched for
+constexpr double HALT_SAVING_MOST = 20;    // s waited for raw audio; the microcontroller cuts power at 30
 
 volatile sig_atomic_t stopping = 0;
 void on_signal(int) { stopping = 1; }
@@ -62,7 +68,7 @@ void on_signal(int) { stopping = 1; }
 double now_s() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 struct Options {
-    std::string socket, data = "wcam-data", export_dir, link, exporter = "wcam-ui", camera = "sim";
+    std::string socket, data = "wcam-data", export_dir, link, exporter = "wcam-ui", camera = "sim", mcu, on_halt;
     Config engine;
     bool audio = true, sim = false;
 };
@@ -112,6 +118,7 @@ public:
             else
                 SDL_PauseAudioDevice(speaker, 0);
         }
+        if (!o.mcu.empty()) open_mcu(o.mcu);
         listen_on(o.socket);
     }
     ~Service() {
@@ -120,6 +127,7 @@ public:
         if (saver.valid()) saver.wait();
         flush_settings();
         for (auto& c : clients) close(c.fd);
+        if (mcu >= 0) close(mcu);
         if (server >= 0) close(server), unlink(opt.socket.c_str());
     }
 
@@ -133,6 +141,8 @@ public:
             play_on(now);
             watch_export();
             finish_raw();
+            read_mcu(now);
+            halt_when_saved(now);
             if (now >= next_state) {
                 next_state = now + 0.1;
                 load_phrases();
@@ -212,6 +222,88 @@ private:
     double next_state = 0;
     int sim_batt = -1;
     bool sim_camera_off = false;
+
+    // the power microcontroller: its last status line (firmware/power/README.md)
+    int mcu = -1;
+    std::string mcu_in;
+    Pairs power;
+    double power_at = 0;
+    double halt_since = 0;                 // 0: not asked to
+    bool halted = false;                   // the command has been run
+    pid_t halter = -1;
+
+    // --- power ---
+    void open_mcu(const std::string& path) {
+        mcu = open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
+        termios t{};
+        if (mcu < 0 || tcgetattr(mcu, &t)) throw std::runtime_error("cannot open the serial port " + path);
+        cfmakeraw(&t);
+        t.c_cflag |= CLOCAL | CREAD;
+        cfsetspeed(&t, B115200);
+        if (tcsetattr(mcu, TCSANOW, &t)) throw std::runtime_error("cannot set up the serial port " + path);
+        tcflush(mcu, TCIFLUSH);
+    }
+    // Lines "$S k=v ...*XX", XX the XOR of what is between $ and *. Anything else is noise.
+    void read_mcu(double now) {
+        if (mcu < 0) return;
+        char b[512];
+        const ssize_t n = read(mcu, b, sizeof b);
+        if (n <= 0) return;                      // nothing there: what we know goes stale
+        mcu_in.append(b, size_t(n));
+        for (size_t end; (end = mcu_in.find('\n')) != std::string::npos; mcu_in.erase(0, end + 1)) {
+            std::string line = mcu_in.substr(0, end);
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            const size_t from = line.rfind('$'), star = line.rfind('*');
+            if (from == std::string::npos || star == std::string::npos || star < from || line.size() != star + 3) continue;
+            unsigned sum = 0;
+            for (size_t i = from + 1; i < star; i++) sum ^= uint8_t(line[i]);
+            char want[3];
+            std::snprintf(want, sizeof want, "%02X", sum);
+            if (line.compare(star + 1, 2, want)) continue;
+            std::istringstream words(line.substr(from + 1, star - from - 1));
+            std::string w;
+            if (!(words >> w) || w != "S") continue;
+            power.clear();
+            while (words >> w)
+                if (const size_t eq = w.find('='); eq != std::string::npos) power[w.substr(0, eq)] = w.substr(eq + 1);
+            power_at = now;
+            if (power["state"] == "halt") halt_asked(now);
+            else halt_since = 0, halted = false;
+        }
+        if (mcu_in.size() > 512) mcu_in.clear();
+    }
+    // Finish what is being written. An export takes minutes and leaves nothing half done: stopped.
+    void halt_asked(double now) {
+        if (halt_since) return;
+        halt_since = now;
+        fprintf(stderr, "wcamd: the microcontroller asks to shut down (%s)\n", power["why"].c_str());
+        stop_export();
+        stop_clip();
+        flush_settings();
+    }
+    void halt_when_saved(double now) {
+        if (halter > 0 && waitpid(halter, nullptr, WNOHANG) == halter) halter = -1;
+        if (!halt_since || halted) return;
+        const bool saving = !raw_path.empty() ||
+                            (saver.valid() && saver.wait_for(std::chrono::seconds(0)) != std::future_status::ready);
+        if (saving && now - halt_since < HALT_SAVING_MOST) return;
+        halted = true;
+        flush_settings();
+        sync();
+        if (opt.on_halt.empty()) {
+            fprintf(stderr, "wcamd: files are finished; no --on-halt command, so nothing is shut down\n");
+            return;
+        }
+        fprintf(stderr, "wcamd: files are finished; running: %s\n", opt.on_halt.c_str());
+        const char* command = opt.on_halt.c_str();
+        halter = fork();
+        if (halter == 0) {                          // only system calls until exec
+            close_range(3, ~0u, 0);
+            execl("/bin/sh", "sh", "-c", command, static_cast<char*>(nullptr));
+            _exit(127);
+        }
+        if (halter < 0) fprintf(stderr, "wcamd: cannot run it\n");
+    }
 
     // --- engine ---
     Settings engine_settings() const {
@@ -507,6 +599,7 @@ private:
     // --- exporting a clip ---
     void start_export(const std::string& id) {
         if (job.pid > 0) return tell("caution", "AN EXPORT IS RUNNING");
+        if (halt_since) return tell("caution", "SHUTTING DOWN");
         if (clip && id == clip_id) return tell("caution", "STILL RECORDING");
         const std::string from = store.path(id), to = opt.export_dir, cannot = "error cannot run " + opt.exporter + "\n";
         const char* argv[] = {opt.exporter.c_str(), "--export-clip", from.c_str(), to.c_str(), nullptr};
@@ -643,8 +736,21 @@ private:
               kv("phrases", phrases.error),
               kv("link", link_fault),
               kv("export", job.pid < 0 ? "" : job.id + ":" + std::to_string(job.percent))};
-        // The battery comes from the microcontroller over UART (power.md 5); that link is to be written.
         if (sim_batt >= 0) m.words.push_back(kv("batt", std::to_string(sim_batt)));
+        if (power_at && now - power_at < MCU_STALE) {
+            auto pass = [&](const char* from, const char* to) {
+                if (power.count(from)) m.words.push_back(kv(to, power.at(from)));
+            };
+            if (sim_batt < 0) pass("batt", "batt");
+            pass("min", "batt_min");
+            pass("temp", "pack_temp");
+            pass("warn", "power_warn");
+            if (power["src"] == "usb") m.words.push_back(kv("usb", "1"));
+            if (power["state"] == "halt") {
+                pass("left", "halt_left");
+                m.words.push_back(kv("halt", power["why"]));
+            }
+        }
         return m;
     }
     void broadcast(const Msg& m) {
@@ -765,6 +871,7 @@ private:
     }
     void start_clip() {
         if (clip) return;
+        if (halt_since) return tell("caution", "SHUTTING DOWN");
         if (store.free_mb() < 100) {
             tell("warning", "STORAGE FULL");
             return;
@@ -971,6 +1078,8 @@ Options parse(int argc, char** argv) {
         else if (a == "--mics") o.engine.mics = std::stoi(value());
         else if (a == "--cal") o.engine.calibration = value();
         else if (a == "--camera") o.camera = value();
+        else if (a == "--mcu") o.mcu = value();
+        else if (a == "--on-halt") o.on_halt = value();
         else if (a == "--history") o.engine.settings.history = std::stof(value());
         else if (a == "--threads") o.engine.settings.threads = std::stoi(value());
         else if (a == "--device") o.engine.settings.device = value();

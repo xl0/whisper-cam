@@ -36,6 +36,10 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
 - `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.
 - `docs/power.md`: the power design to schematic level, on paper.
+- `firmware/power/`: the power microcontroller. `power.c` is all behaviour, no registers; `test.c` runs
+  it in a model of the circuit, `live.c` in real time on a pty against `wcamd --mcu`. The register
+  layer `stm32g031.c` has never run. Two pitfalls: its clock wraps after 49.7 days, so old times are
+  dragged along; it can read the pack only while the pack's eFuse is on.
 - `docs/array-board.md`, `docs/carrier-board.md`, `docs/controls-board.md`: what to draw for each board:
   circuits, values, connectors with pin tables, layout rules, test points. Rails stay in `power.md`.
   `docs/array-208-placement.csv`: parts among the microphones, found and checked by

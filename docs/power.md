@@ -142,7 +142,7 @@ at 3 us, the saturated inductor down to 10 %, a 23.4 V source behind 0.05 Ohm:
   tolerance; capacitance behind a cable is not counted. ESR adds about 0.1 V [E]. Check load steps.
 - Assumed: the low-side switch never helps, no wiring inductance (nothing under 1 us is shown).
 - Then the TVS sits on the pack's 21 V (17-43 W). The MCU sees the eFuse signal and within ms sets
-  `SHDN` low, converters off, USB off, red light until the button. With a dead MCU the TVS fails
+  `SHDN` low, converters off, USB off, red light, latched. With a dead MCU the TVS fails
   short and the pack eFuse limits and latches.
 - Screen and camera limits are unpublished. A second fault (eFuse shorted too) is not covered. Cover
   the Q6A's own USB-C, which reaches the same node.
@@ -211,39 +211,62 @@ One short between neighbours (3-4) or one open wire gives a dead camera or a ref
 
 **Drain with the pack left in, off** [C, E]: about 60 uA (eFuse 20, protectors and `PRES` 22, `UVLO`
 string 9.5, `TH` 3.8, MCU and regulator 6, TVS 1): **0.27 Ah in six months**. Take the pack out to store.
+**Not in that sum**: the rail signals' 100 k to 3.3 V, if the unpowered eFuses hold the pin low
+(about 25 uA; **measure**, and pull up from a rail if so), and after a rail fault `USB off`, which
+stays driven (27 uA through its 100 k).
 
 ## 5. Microcontroller, power-on and shutdown
 
 **STM32G031G8U6** (UFQFPN28), supplied by a **TPS7B8133** (`TPS7B81.md`) through a BAV70 from pack +
-and USB; 1 uF 50 V in, 2.2 uF out. In Stop mode when off.
+and USB; 1 uF 50 V in, 2.2 uF out. In Stop 1 when off (option bit `IWDG_STOP` cleared, or the
+watchdog wakes it), with the ADC, INA226 and TMP102 shut down. Firmware, the serial protocol and the
+choices made where this section is silent: `../firmware/power/README.md`.
 
 | Pin | Signal and circuit |
 |---|---|
 | PA0 | button to ground, internal pull-up (wake) |
-| PA1 | pack voltage: `UVLO` node through 1 M, 10 nF at the pin (x 0.0712) |
-| PA4, PA5, PA6 | `TH` to ground 4.7 M / 820 k, 10 nF; pack eFuse output 470 k / 68 k; VBUS 470 k / 82 k |
+| PA1 | spare |
+| PA4, PA5, PA6 | `TH` to ground 4.7 M / 820 k, 10 nF; pack eFuse output 470 k / 68 k, 10 nF (the pack's voltage); VBUS 470 k / 82 k |
 | PC6 | pack eFuse `SHDN` through 33 k (open drain); **driven low first thing at every boot** |
 | PA2, PA3, PA7 | UART to 40-pin 18 and 16 (UART6; 100 ohm in PA2's line, 1 k in PA3's; ground 14; 8 and 10 are the boot console); host on: 100 k from the Q6A's 3.3 V (pin 1), 1 M to ground |
 | PB0, PB1 | 12 V and 5 V converter `EN` |
 | PC14, PA15 | rail eFuse signals (in); USB off (out, `OV1`; PC13-15 must not source current [S]) |
 | PB3, PB4 | NTC test current (2N7002, 2.2 k from `TH`); host power key (2N7002 on `J21` pin 3); **both gates 100 k down** |
-| PA8; PB6, PB7 | `CP2` divider; I2C1 to INA226 |
+| PA8; PB6, PB7 | `CP2` divider; I2C1 to INA226 (A0, A1 to ground: 0x40) and the array's TMP102 (0x48) |
 | PB5, PB8; PA13, PA14 | LED red, green by the button; programming header |
 
 Pins exist on this package with these functions (ST DS12992 p.33, 36-39). PB2 does not.
 - **NTC**: 10 k to B+ in the pack [S:dw]; a 50 ms pulse every 2 s (the pin's RC is 7 ms), R = 2.2 k x
-  (Vpack / Vth - 1) [C]. Warn at 55 C, halt at 60 (beta 3435 [E]); pin leakage may cost a few K.
-- **Press** (0.3 s): `SHDN` released, pack at 16.3 V or more, or USB at 13.5 V or more. 5 V on;
-  100 ms; 12 V on; if the host's 3.3 V is not there in 3 s, pulse its power key 200 ms. A weak
-  source and no pack: red blink.
+  (Vidle / Vpulsed - 1), both read at `TH` (same divider: its tolerance drops out) [C]. Warn at 55 C,
+  halt at 60 (beta 3435 [E]); pin leakage may cost a few K. A dock with no `TH` wire (Makita) needs
+  `ntc off` typed once, or it does not start on the pack.
+- **Pack voltage is read at the eFuse's output** (PA5), plus 0.15 ohm x the INA226's current while the
+  pack feeds (the eFuse's typical; 0.08-0.25 leaves about 0.15 V at 1.5 A). It is there only with
+  `SHDN` released, which is when it is judged. Pin leakage (±70 nA worst, DS12992) is 0.03 V here.
+  Without the INA226 the pack reads low by the drop, about 0.2 V: warning and halt come that much
+  early, and there is no gauge current, minutes, resistance or weak-pack halt.
+- **Press** (0.3 s): `SHDN` released, pack at 16.3 V or more at the eFuse's output (it may not turn
+  on below 17.5 V: then it reads nothing), or USB at 13.5 V or more. 5 V on; 100 ms; 12 V on; if the
+  host's 3.3 V is not there 3 s later, pulse its power key 200 ms (**measure** how long the Q6A takes:
+  if more than 3 s, the pulse may switch it off). A weak source and no pack: red blink.
+- **Rail signals**: one pin for both, low until the 12 V eFuse is up: expected good 200 ms after the
+  start, then low for 2 ms latches.
 - **Short press when on**: "halt" over UART, a host service runs `poweroff`; when the host's 3.3 V
   falls (or after 30 s) 12 V and 5 V off, `SHDN` low. **Hold 6 s**: off at once.
-  5 V stays off 1 s before a restart.
+  5 V stays off 1 s before a restart. A short press is 0.3-6 s, acted on at release.
+- **Host's 3.3 V falls with nothing asked** (it shut itself down): off after 5 s, so that a reboot
+  may pass (**measure** whether pin 1 drops in one). A host that never comes up: stays on.
 - **Pack low**: warn below 17 V; halt after 5 s below **16.3 V** (the
   eFuse may cut anywhere up to 16.1 V, and may not turn on below 17.5 V).
 - **eFuse output gone while running**: converters off, latched, so a recovering pack does not cycle
-  the host. **Pack pulled** without USB: power stops at once; the filesystem must survive that.
-- **Gauge** (INA226 and pack voltage): bars and minutes; warn above 0.5 ohm, refuse above 1 [E].
+  the host. A new press starts again. **Pack pulled** without USB: power stops at once; the
+  filesystem must survive that.
+- **A latched fault** (this or the rail signals) shows red for a minute, then dark: the pack may be
+  nearly empty. A short tap shows it again.
+- **Gauge** (INA226 and pack voltage): bars and minutes; warn above 0.5 ohm, halt above 1 [E] (it
+  takes a load step to measure, so it cannot refuse the start).
+- **USB or pack** is inferred from VBUS (13.5 V up, 13 V down), not read from the mux, whose own
+  threshold is 13.1-13.9 V: between them the pack rules may be off while the pack feeds.
 
 ## 6. Test each unit
 
@@ -271,9 +294,10 @@ resistors; each TVS fitted, right type and way round; polymer capacitors 100 and
 3. Power off, `EN` to ground, 1 k on each rail eFuse output. Second supply into the **12 V converter
    output**, raise from 12 V: eFuse output gone at 13.25-13.7 V, do not pass 14.5 V. The same on 5 V:
    gone at 5.4-5.6 V, do not pass 6.0 V. **A rail that does not cut is not used.**
-4. Program. 19.0 V on the pack input, type the multimeter's reading over UART (the MCU stores the
-   factor). Dock, pack: press, green. USB-C charger alone: starts. Then screen and array; measure
-   5 V. Last, the Q6A.
+4. Program. 19.0 V on the pack input, **10 k from `TH` to it**, serial adapter on 40-pin header pins
+   16, 18, 14 with its 3.3 V on the host-on line (PA2 is silent without). Press; once green, type
+   `cal <mV read on the multimeter>` (accepted only while on; stored). Dock, pack: press, green.
+   USB-C charger alone: starts. Then screen and array; measure 5 V. Last, the Q6A.
 
 ## 7. Worst cases [C unless said]
 
@@ -282,7 +306,7 @@ resistors; each TVS fitted, right type and way round; polymer capacitors 100 and
 | Full pack 21.0 V | eFuse cut-off 21.5 minimum; TPS2121 22 V recommended, 24 absolute; converters 30 V |
 | USB 15 V +5 % = 15.75 V | under `OV1` 18 V; attach is at 5 V [E] |
 | Pack plug ringing | TVS 39 V; eFuse 62, MCU regulator 45. Guard ICs (36 V) behind their filters; FETs 60 V |
-| Pack reversed | eFuse blocks; `PA1` (1 M) and `SHDN` (33 k) limit the current into `RTN`-referred pins |
+| Pack reversed | eFuse blocks; `SHDN` (33 k) limits the current into its `RTN`-referred pin |
 | 15.4 V, peak 25 W | 1.62 A, limit 2.11 minimum. 1000 nit screen: 29 W, 1.87 A |
 | USB 14.25 V, peak | 1.75 A of 2 A. **1000 nit screen at peak: 2.0 A, the whole contract** |
 | 50 C: 5 V converter at 2.3 A | about 1 W, 60 K rise at 60 C/W (TI's board): 110 C of 125. **At 3 A (1000 nit peak) over 125 C: rework the 5 V rail before fitting that screen** |

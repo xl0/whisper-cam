@@ -46,7 +46,7 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 | Gallery: view, play, delete, export to USB | none | done; a clip also leaves as an ordinary video (AVI, drawn in) |
 | Listen to a source, shifted to audible; its spectrum | `listen`, `audio`, `heard` | done; never heard on a sound card |
 | Settings | `configure` | done; brightness does nothing yet (DDC, untested) |
-| Battery, temperature, shutdown | none | not done: UART to the MCU (`power.md` 5), protocol to write |
+| Battery, temperature, shutdown | none | done with the MCU simulated (`power.md` 5, `../firmware/power/`): files are finished before the power goes |
 | Self-check, bad channels | `check`, `agreement`, `Status.bad` | bad count shown; no guided screen or history |
 | Health line | `lost`, `skipped`, `error` | done; engine restarted after an error |
 | Phone page: view, capture, download | none | the socket protocol only, no web server |

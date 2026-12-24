@@ -685,6 +685,34 @@ static void link_reasons() {
     CHECK(says("down", "0").empty());                               // sound comes: nothing to explain
 }
 
+// what the service passes on from the power microcontroller
+static void power() {
+    Rig r;
+    auto say = [&](std::vector<std::string> more) {
+        Msg m{"state", "camera=1", "lost=0", "disk=50000"};
+        m.words.insert(m.words.end(), more.begin(), more.end());
+        r.send(m);
+        return r.u.screen(r.t);
+    };
+    auto bar = [](const Screen& s) { return s.status.back().text; };
+    auto alerted = [](const Screen& s, const char* text, Level l) {
+        for (const auto& a : s.alerts)
+            if (a.text == text) return a.level == l;
+        return false;
+    };
+    CHECK(bar(say({"batt=60", "batt_min=107"})) == "BATT 60 % 107 min");
+    CHECK(bar(say({"batt=60", "usb=1", "batt_min=107"})) == "BATT 60 % USB");
+    CHECK(bar(say({"usb=1"})) == "USB");
+    Screen s = say({"batt=40", "power_warn=low,hot,weak", "pack_temp=57"});
+    CHECK(alerted(s, "BATTERY LOW", Level::caution) && alerted(s, "BATTERY HOT 57 C", Level::caution));
+    CHECK(alerted(s, "BATTERY WEAK", Level::caution) && s.alerts.size() == 3);
+    CHECK(say({"batt=3", "usb=1"}).alerts.empty());                 // the pack is not what runs us
+    CHECK(alerted(say({"batt=2", "halt=low", "halt_left=28"}), "BATTERY EMPTY - SHUTTING DOWN, 28 s", Level::warning));
+    CHECK(alerted(say({"batt=50", "halt=button", "halt_left=30"}), "SHUTTING DOWN, 30 s", Level::warning));
+    CHECK(alerted(say({"halt=hot", "halt_left=9"}), "BATTERY TOO HOT - SHUTTING DOWN, 9 s", Level::warning));
+    CHECK(r.u.screen(r.t + 3).alerts.at(0).text == "NO SERVICE");   // no countdown from a hung service
+}
+
 static void phrases_and_battery() {
     Rig r;
     r.send({"saved", "0002"});
@@ -736,6 +764,7 @@ int main() {
     clip_sources_and_export();
     link_reasons();
     phrases_and_battery();
+    power();
     protocol();
     printf("%d checks, %d failed\n", checks, failed);
     return failed != 0;

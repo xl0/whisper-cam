@@ -65,7 +65,7 @@ class Rig:
         self.env = dict(os.environ, OMP_NUM_THREADS=THREADS, SDL_AUDIODRIVER="dummy")
         self.daemon = None
 
-    def start(self):
+    def start(self, *more):
         fake = self.work / "exporter"
         if not fake.exists():
             fake.write_text(EXPORTER)
@@ -74,7 +74,7 @@ class Rig:
         args = [self.build / "wcamd", "--socket", self.sock, "--data", self.work / "data", "--export", self.work / "usb",
                 "--exporter", fake,
                 "--file", self.work / "scene.wcr", "--mics", str(MICS), "--threads", THREADS, "--history", "3",
-                "--camera", "sim", "--sim"]
+                "--camera", "sim", "--sim", *more]
         if self.device:
             args += ["--device", self.device]
         self.daemon = subprocess.Popen(args, env=self.env, stdout=open(self.work / "wcamd.log", "a"), stderr=subprocess.STDOUT)
@@ -90,6 +90,15 @@ class Rig:
             self.daemon.wait(10)
         if how == signal.SIGKILL:
             self.sock.unlink()
+
+    def keys_while(self, sending, *steps):
+        """keys(), with `sending` repeated meanwhile."""
+        with ThreadPoolExecutor(1) as pool:
+            done = pool.submit(self.keys, *steps)
+            while not done.done():
+                sending()
+                time.sleep(0.2)
+            return done.result()
 
     def keys(self, *steps):
         """Run wcamctl over these steps; returns what `show` printed."""
@@ -164,6 +173,128 @@ def contents(folder):
 
 def of(messages, verb):
     return [m for m in messages if m[0][0] == verb]
+
+
+class Mcu:
+    """A pty playing the power microcontroller (firmware/power/README.md)."""
+
+    def __init__(self):
+        self.master, slave = os.openpty()
+        self.path = os.ttyname(slave)
+        os.close(slave)
+
+    def raw(self, data):
+        os.write(self.master, data)
+
+    def line(self, text, sum=None):
+        x = 0
+        for byte in text.encode():
+            x ^= byte
+        self.raw(b"$%s*%02X\r\n" % (text.encode(), x if sum is None else sum))
+
+
+def power(rig):
+    """Battery, warnings and halt: from the serial line to the state, the files and the command."""
+    work, data = rig.work, rig.work / "data" / "captures"
+    mcu, halted = Mcu(), work / "halted"
+    # the command looks at what is on the disk when it runs
+    command = f"cat {data}/0001/meta >> {halted}; echo SHUT >> {halted}"
+    rig.start("--mcu", mcu.path, "--on-halt", command, "--no-audio")
+    c = Client(rig.sock)
+
+    def state(want, sending):
+        """Repeat the line until the state has these words (None: has no such key)."""
+        def now(got):
+            states = of(got, "state")
+            return dict(w.split("=", 1) for w in states[-1][0][1:]) if states else None
+
+        got, end = [], time.time() + 20
+        while time.time() < end:
+            sending()
+            got = c.read(0.15)
+            s = now(got)
+            if s is not None and all(s.get(k) == v for k, v in want.items()):
+                return got
+        check(False, f"state {want}, got {now(got)}")
+        return got
+
+    state({"batt": None, "halt": None}, lambda: None)
+    on = "S state=on src=pack mv=19300 batt=62 ma=1500 min=99 mohm=90 temp=31 array=312 later=1"
+    state({"batt": "62", "batt_min": "99", "pack_temp": "31", "usb": None, "halt": None}, lambda: mcu.line(on))
+
+    # noise, a wrong sum, a line cut off, a flood without an end: none of it is believed or harmful
+    def noise():
+        mcu.raw(os.urandom(300).replace(b"$", b"?") + b"x" * 2000 + b"\n$S state=on bat")
+        mcu.line("S state=on batt=1", sum=0x55)
+        mcu.raw(b"$S state=halt why=low left=3*00\r\n\x00\xff")
+        mcu.line("R cal ok 65536")
+
+    for _ in range(5):
+        noise()
+    got = c.read(0.5)
+    check(all("batt=62" in m[0] and not any(w.startswith("halt") for w in m[0]) for m in of(got, "state")[-2:]),
+          f"noise is dropped: {of(got, 'state')[-1:]}")
+    state({"batt": "61"}, lambda: (mcu.raw(b"\x00garbage"), mcu.line("S state=on src=pack batt=61")))
+    screen = rig.keys_while(lambda: mcu.line("S state=on batt=61 min=98"), "until:BATT 61", "show")
+    check("status BATT 61 % 98 min" in screen, "the screen:\n" + screen)
+    state({"batt": "61", "usb": "1", "power_warn": "low,hot"},
+          lambda: mcu.line("S state=on src=usb batt=61 temp=57 warn=low,hot"))
+    time.sleep(3.5)
+    state({"batt": None, "usb": None}, lambda: None)          # silent: not vouched for any more
+    check(not halted.exists(), "nothing shut down yet")
+
+    c.send("capture", 0)
+    c.until(lambda got: of(got, "saved"))
+    c.send("note", "0001", "before the end")
+    c.send("rec", 1)
+    c.read(1.5)
+    clip = data / "0002"
+    check("seconds" not in pairs(clip / "meta"), "a clip being recorded")
+    got = state({"halt": "low", "halt_left": "28"}, lambda: mcu.line("S state=halt why=low left=28 src=pack batt=2"))
+    got += c.read(0.5)
+    check("seconds" in pairs(clip / "meta"), "halt finishes the clip")
+    for _ in range(10):
+        mcu.line("S state=halt why=low left=27 src=pack batt=2")
+        c.send("rec", 1)
+        got += c.read(0.1)
+    check("SHUTTING DOWN" in [m[0][2] for m in of(got, "msg")] and len(list(data.iterdir())) == 2,
+          "no new clip while halting")
+    text = halted.read_text() if halted.exists() else ""
+    check(text.count("SHUT") == 1 and "before%20the%20end" in text,
+          f"the command ran once, after the files were written: {text!r}")
+    check(rig.daemon.poll() is None, "the service itself stays")
+    rig.stop()
+
+    # without a command: only said
+    rig.start("--mcu", mcu.path, "--no-audio")
+    c = Client(rig.sock)
+    state({"halt": "button"}, lambda: mcu.line("S state=halt why=button left=30"))
+    c.read(0.5)
+    check("no --on-halt command" in (work / "wcamd.log").read_text() and rig.daemon.poll() is None,
+          "by default nothing is shut down")
+    os.close(mcu.master)                                      # the other side goes: the service goes on
+    time.sleep(3.5)
+    state({"batt": None, "halt": None}, lambda: None)
+    rig.stop()
+
+    # the firmware itself at the other end, from the button to the rails
+    firmware, down = ROOT / "firmware" / "power", work / "down"
+    subprocess.run(["cc", "-std=c11", "-O1", firmware / "live.c", firmware / "power.c", "-lm", "-lutil", "-o", work / "live"],
+                   check=True)
+    live = subprocess.Popen([work / "live", down], stdout=subprocess.PIPE, text=True)
+    rig.start("--mcu", live.stdout.readline().strip(), "--on-halt", f"touch {down}", "--no-audio")
+    c = Client(rig.sock)
+    got = state({"pack_temp": "20", "halt": None}, lambda: None)
+    said = dict(w.split("=", 1) for w in of(got, "state")[-1][0][1:])
+    check(60 <= int(said.get("batt", 0)) <= 80 and said.get("batt_min", "").isdigit(), f"the firmware's battery: {said}")
+    live.send_signal(signal.SIGUSR1)
+    state({"halt": "button"}, lambda: None)
+    try:
+        check(live.wait(15) == 0, "power is cut after the host is down")
+    except subprocess.TimeoutExpired:
+        live.kill()
+        check(False, "power is cut in the end")
+    rig.stop()
 
 
 def later(rig):
@@ -653,8 +784,8 @@ def main():
         leaks = [a for k in (LEAK_A, LEAK_B) for a in ("--source", "noise,%g,%g,1.5,%g,%g,%g" % k)]
         subprocess.run([sys.executable, ROOT / "host" / "sim.py", work / "scene.wcr", "--mics", str(MICS), *leaks],
                        check=True, env=dict(os.environ, OMP_NUM_THREADS=THREADS, OPENBLAS_NUM_THREADS=THREADS))
-        # two services side by side, each with its own data: the keys' run, and the protocol's
-        others = [work / "protocol", work / "link"]
+        # services side by side, each with its own data
+        others = [work / "protocol", work / "link", work / "power"]
         for other in others:
             (other / "usb").mkdir(parents=True, exist_ok=True)
             (other / "scene.wcr").unlink(missing_ok=True)
@@ -662,7 +793,7 @@ def main():
         rigs = [Rig(args.build.resolve(), w, args.device) for w in (work, *others)]
         try:
             with ThreadPoolExecutor(3) as pool:
-                for done in [pool.submit(job, rig) for job, rig in zip((run, later, link), rigs)]:
+                for done in [pool.submit(job, rig) for job, rig in zip((run, later, link, power), rigs)]:
                     done.result()
         finally:
             for rig in rigs:

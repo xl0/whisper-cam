@@ -27,7 +27,8 @@ on the MCU's I2C1 (JST GH SM04B-GHS-TB C189895; alt CJT C225127).
 
 ## 2. Connectors
 **J1, dock** (B4P-VH, 3.96 mm, 10 A): 1 `PACK+`, 2 not fitted (remove the pin), 3 `TH`, 4 `PACK-`.
-The fuse is in the dock. 0.75 mm2 wire.
+The fuse is in the dock. 0.75 mm2 wire. The Makita dock has no `TH`: pin 3 stays empty, and `ntc off`
+is typed once (`power.md` 5).
 
 **J2, USB-C** (TYPE-C-31-M-12, power only): VBUS A4/A9/B4/B9; CC1 A5, CC2 B5 to HUSB238 (no other
 resistors); D+ A6+B6, D- A7+B7 to HUSB238; SBU open; GND; shell to GND. Panel opening in the case
@@ -92,6 +93,9 @@ the key board takes its power and data from one USB cable to the Q6A (`controls-
 - **PA2 (UART TX) stays high-impedance until `HOST_ON`**, and again when it falls: an idle-high
   output through 100 ohm would feed an unpowered Q6A's translator.
 - **J5 pin 18**: 100 ohm, above.
+- **Pack voltage**: PA5's divider on the eFuse output (470 k / 68 k) with 10 nF at the pin. PA1 is
+  spare: no divider or capacitor on it.
+- **INA226 A0 and A1 to ground** (address 0x40).
 - Rails for the budget: the B0201 camera is a USB camera fed by the **Q6A**, so its 0.2-0.3 A at 5 V
   moves from the 5 V rail to the 12 V rail (+0.15 A peak); no change of parts.
 
@@ -116,7 +120,8 @@ the key board takes its power and data from one USB cable to the Q6A (`controls-
 Loops or 1 mm holes that take a clip: `PACK+`, `PACK-`, `RTN`, `EF_OUT`, `VBUS`, `MUX_OUT`,
 `SH_OUT`, `CONV12`, `CONV5` (step C3 feeds a supply in here), `RAIL12`, `RAIL5`, `2V2`, `3V3_MCU`,
 and three ground posts. Pads: `UVLO`, `OVP`, `OV1`, `PR1`, `CP2`, `EN12`, `EN5`, `SHDN`, `RAIL_FLT`,
-`SCL`, `SDA`, `UART` two, `NRST`. All on the side that faces the back of the case.
+`SCL`, `SDA`, `UART` two, `HOST_ON` (J6 pin 1: the bench adapter's 3.3 V goes here or on the pin),
+`NRST`. All on the side that faces the back of the case.
 
 ## 6. Board, place, cooling
 - **4 layers, 1.6 mm, about 100 x 65 mm, parts on one side** [E]. Stack: parts and power, ground,

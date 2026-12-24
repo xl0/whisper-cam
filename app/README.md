@@ -141,7 +141,7 @@ Service to client:
 | Message | |
 |---|---|
 | `hello 1`, then every `set`, `state`, `sources`, `phrases` | on connecting |
-| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link` |
+| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link`; from the power microcontroller also `batt_min usb pack_temp(C) power_warn(low,hot,weak) halt(why) halt_left(s)` |
 | `phrases PHRASE...` | when the file changes; none: the built-in list |
 | `sources ID,UX,UY,DB,FOCUS,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up |
 | `map NUMBER HOST_TIME FROZEN NX NY SPAN_X SPAN_Y THRESHOLD +N` | level map, then sharpened, NX*NY floats each |
@@ -180,6 +180,15 @@ folder), `off` (port down: `carrier` cannot be read), `down` (no link: cable, bo
 Empty: packets come, or nothing can be said. Without `--link`, or with `--file`, never set. Linux
 only reads of `carrier` and `speed`: any folder of plain files will do for a test.
 
+**Battery and halt** (`wcamd --mcu /dev/ttyS6`): status lines of the power microcontroller
+(`../firmware/power/README.md`) at 115200 8N1; nothing is sent to it. Lines with a wrong sum are
+dropped; 3 s without one and the screen says `BATT --` again. On `state=halt` the clip being
+recorded is closed, a running export stopped, settings and raw audio written (waited for 20 s at
+most), `sync`, then `--on-halt CMD` is run by `sh`, once; no new clip or export is started. Without
+`--on-halt` it is only logged: nothing is ever powered off by default. On the device:
+`--on-halt 'systemctl poweroff'`, with the right to do that for the service's user. The port must
+not be the boot console.
+
 **Export** (`wcamd --export DIR`): `DIR/NAME/` gets the capture's files as they are, `NAME` the time
 it was made and its number, as `2026-12-24_061606_0001`; the screen says `EXPORTED NAME`. The same
 capture exported again replaces its folder. Another camera's, or one that a wrong clock gave the same
@@ -210,8 +219,8 @@ an error is started again every 2 s.
 - The screen on the device: EGLFS, its GPU, the touch panel. Its brightness setting (nothing acts on
   it).
 - Clips recorded before sources were logged have no rings, on playback and exported.
-- Battery and temperature: the UART link to the microcontroller, and `halt` from it (`../docs/power.md`
-  5). Key backlight level (`../docs/controls-board.md` 4).
+- Key backlight level (`../docs/controls-board.md` 4). The array's temperature, which the
+  microcontroller reports (`array=`), is not used.
 - Web server. Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
 - Never run: a real camera, the array, a sound card, a key board, an ARM CPU. Load on the device unknown.
 - Scene bands are fixed in `ui.cpp`.

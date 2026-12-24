@@ -44,6 +44,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       Dragon Q6A 8 GB. The array board is ordered only after the tile is measured
 - [x] Power design to schematic level: rails, protection, start-up, cell guard: `docs/power.md`
 - [x] `docs/power.md` reviewed three times by a separate reader; the schematic can be drawn from it
+- [x] Firmware of the power microcontroller and its link to the app: `firmware/power/`. Behaviour
+      tested in a model of the circuit; the register layer has never run
+- [ ] With the first carrier board: that register layer, sleep current, pull-ups on the rail signals
 - [x] Converter stability with 100 and 330 uF: computed, feed-forward and three more ceramics added
 - [ ] First carrier board, before the Q6A is plugged in: load steps, eFuse delay, converter noise
 - [x] Beamformer as Vulkan compute, fed by a simulated array over UDP: `host/`. First version
@@ -93,8 +96,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] App's screen on the Q6A: GPU load beside the beamforming, touch, the key board, start-up time,
       time to export a 5 minute clip, a real USB stick
 - [ ] Before giving out a device image: Qt's video part loads FFmpeg, which Debian builds as GPL
-- [ ] App, later: H.264 export, as phones do not play the present video; phone page (to decide: whose Wi-Fi, how access is protected), link to the power
-      MCU, scene bands from real leaks
+- [ ] App, later: H.264 export, as phones do not play the present video; phone page (to decide: whose
+      Wi-Fi, how access is protected); scene bands from real leaks
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
 - [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`

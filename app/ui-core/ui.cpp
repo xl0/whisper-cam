@@ -908,9 +908,11 @@ Screen Ui::screen(double t) const {
     const bool sound = served && state("nomap") != "1";
     const std::string batt = served ? state("batt") : "";
     const int percent = batt.empty() ? -1 : std::atoi(batt.c_str());
-    s.status.push_back({percent < 0 ? "BATT --" : "BATT " + std::to_string(percent) + " %",
-                        percent < 0 ? Level::plain : percent <= 5 ? Level::warning
-                        : percent <= 15 ? Level::caution : Level::plain});
+    std::string power = percent < 0 ? "BATT --" : "BATT " + std::to_string(percent) + " %";
+    if (served && state("usb") == "1") power = percent < 0 ? "USB" : power + " USB";
+    else if (served && !state("batt_min").empty()) power += " " + state("batt_min") + " min";
+    s.status.push_back({power, percent < 0 ? Level::plain : percent <= 5 ? Level::warning
+                               : percent <= 15 ? Level::caution : Level::plain});
 
     // alerts: nothing unless something needs attention
     auto alert = [&](Level l, const std::string& text) { s.alerts.push_back({text, l}); };
@@ -927,8 +929,18 @@ Screen Ui::screen(double t) const {
                                   : link == "silent"           ? "NO SOUND: LINK OK, NO DATA FROM ARRAY"
                                                                : "NO SOUND DATA");
         }
-        if (percent >= 0 && percent <= 5) alert(Level::warning, "BATTERY " + batt + " % - CHANGE NOW");
-        else if (percent >= 0 && percent <= 15) alert(Level::caution, "BATTERY LOW");
+        const std::string halt = state("halt"), warn = "," + state("power_warn") + ",";
+        auto warned = [&](const char* w) { return warn.find("," + std::string(w) + ",") != std::string::npos; };
+        if (!halt.empty()) {             // the power goes whatever is done here: say when, and why
+            const std::string why = halt == "low" ? "BATTERY EMPTY" : halt == "hot" ? "BATTERY TOO HOT"
+                                    : halt == "weak" ? "BATTERY TOO WEAK" : halt == "ntc" ? "NO BATTERY THERMISTOR" : "";
+            alert(Level::warning, (why.empty() ? "" : why + " - ") + "SHUTTING DOWN, " + state("halt_left") + " s");
+        }
+        const bool usb = state("usb") == "1";        // then the pack is not what runs us
+        if (!usb && percent >= 0 && percent <= 5) alert(Level::warning, "BATTERY " + batt + " % - CHANGE NOW");
+        else if (!usb && ((percent >= 0 && percent <= 15) || warned("low"))) alert(Level::caution, "BATTERY LOW");
+        if (warned("hot")) alert(Level::caution, "BATTERY HOT " + state("pack_temp") + " C");
+        if (warned("weak")) alert(Level::caution, "BATTERY WEAK");
         if (disk < 100) alert(Level::warning, "STORAGE FULL");
         else if (disk < 1000) alert(Level::caution, "STORAGE LOW");
         if (state("camera") == "0") alert(Level::caution, "NO CAMERA");

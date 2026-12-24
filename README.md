@@ -23,6 +23,7 @@ marking the leaks is the real software.*
 | [`PLAN.md`](PLAN.md) | Intent, decisions, to-do list |
 | [`host/`](host/README.md) | The camera's software: runs today on a simulated array, with a viewer |
 | [`gateware/`](gateware/README.md) | The FPGA design that captures the microphones, tested in simulation ([fit report](docs/fpga-fit.md)) |
+| [`firmware/power/`](firmware/power/README.md) | Power button, battery, safe shutdown: the small controller's firmware, tested against a simulated circuit |
 | [`docs/CRY8124.md`](docs/CRY8124.md) | Published specifications of the reference, its siblings and its competitors |
 | [`docs/teardown/`](docs/teardown/README.md) | What is inside it, from [The Signal Path's teardown](https://youtu.be/kRz14Y0_JNc) |
 | [`docs/fcc/`](docs/fcc/README.md) | What its FCC filings show, and those of its 64-microphone sibling |
@@ -50,4 +51,4 @@ written by AI agents: check a figure against its source before relying on it.
 ## Licence
 
 - Hardware, gateware and documents: [CERN-OHL-S-2.0](LICENSE). Changes you distribute must stay open.
-- Software, including the scripts in `agent-loop/`: [MIT](LICENSE-MIT).
+- Software, including `firmware/` and the scripts in `agent-loop/`: [MIT](LICENSE-MIT).
