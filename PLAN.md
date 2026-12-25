@@ -75,6 +75,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
       80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
       without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
+      - [ ] Schematic, `hardware/tile/`: one group of four and a buffer drawn, to be looked over; then
+            the other seven, supply, connectors, test points
+      - [ ] Board; stack from the fab; impedance and supply drop with `kicad-physics`
 - [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on the host's GPU
