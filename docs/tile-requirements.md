@@ -84,6 +84,20 @@ straight ribbons of **10 cm or less** connect them. Take pin numbers from the
 | Clock, buffer 0 / buffer 1 (header P4) | E1 / A2 |
 | 5 V, 3V3, GND | as on the headers; connect every ground pin |
 
+## Numbers for the checks of the layout
+
+For `kicad-physics` (impedance, voltage drop). At VMIC = 3.3 V.
+
+| Number | Value |
+|---|---|
+| Clock nets, target | 50 ohm single-ended, 10 % [E]: the buffer's output is 50 ohm at 3.3 V, 60 at 1.8 V [S][lmk] |
+| Clock edge at the buffer | 0.35 ns typical, 0.7 maximum, 20-80 % into 5 pF [S][lmk]; no minimum given. Slower with four microphones on the net. Check with 0.35 |
+| Data lines | no target: short, slow; check the plane under them and coupling from the clocks |
+| Load per microphone | 2 mA [S], 64 mA for all |
+| Load per clock buffer | about 4 mA at 4.8 MHz [C, from 33 mA at 100 MHz and 30 pF a net]; the datasheet's 40 mA is for 100 MHz |
+| Source of VMIC | the LDO's output pad; drop counted to each microphone's VDD |
+| Stack | **open**: take the fab's own, 1.0 and 1.6 mm, when quoting. With the same prepreg in both, the same track width fits both |
+
 ## Mechanics
 
 - 4 x M2.5 at (+-30, +-30) mm from the patch centre for plate and gasket; 2 x 2.0 mm dowel holes at
