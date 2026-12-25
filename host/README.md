@@ -47,6 +47,7 @@ With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alon
 | saving, freeze, pre-trigger, latency, host times, over loopback | `python3 test.py save freeze pretrigger latency time` (80 s) |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
+| distances: spread, bias, what is claimed | `python3 ranges.py` (some minutes) |
 
 ## Structure
 
@@ -62,7 +63,7 @@ src/engine/   library wcam_engine: no window system, no SDL
   packet.h    the gateware's packet
 src/app/      clients: main.cpp (headless commands, sender), view.cpp, camera.cpp (V4L2)
 shaders/      direct | blocks + combine, then resample
-sim.py        scenes -> recordings        test.py, bench.py, echoes.py
+sim.py        scenes -> recordings        test.py, bench.py, echoes.py, ranges.py
 ```
 
 ### Engine interface
@@ -130,7 +131,7 @@ nothing, so a peak of a map is only a candidate:
 0. **Outside the map** ("Out of view"): sources there are found first, and join the candidates.
 1. **Candidates**: up to 16 peaks of the sharpened map, which has no sidelobes, within 35 dB of its
    maximum.
-2. **Distance** of each: the one at which its beam is strongest, loudest candidate first, with the
+2. **Distance** of each: where its beam is strongest ("Distance"), loudest candidate first, with the
    louder ones projected out (their sidelobes are stronger than a weak source, more so out of focus).
 3. **Level**: per bin, what each candidate's beam reads is the sum of all candidates' powers times
    their patterns there; solving that removes the others' sidelobes. With the diagonal removed those
@@ -143,7 +144,8 @@ Measured, simulated, 208 microphones, full band, auto focus:
 
 | | |
 |---|---|
-| False alarms: microphone noise, diffuse sound; full band, 30-31 and 3-8 kHz | none in 950 maps (38 s), so under 0.3 % of maps |
+| False alarms: microphone noise, diffuse sound; full band and 3-8 kHz; noise in 30-31 kHz | none in 400 maps of each |
+| The same, diffuse sound in 30-31 kHz | 17 in 2000 maps |
 | Largest noise candidate, of the 9 standard deviations needed | 5.3 (microphone noise), 9.6 (diffuse, 30-31 kHz, no floor) |
 | Weakest source listed, over -60 dBFS microphone noise | -89 dBFS (noise 30-50 kHz or a 40 kHz tone); -91 mostly not |
 | Weakest source listed, in -55 dBFS diffuse sound | -76 dBFS |
@@ -171,6 +173,66 @@ inverted or misplaced channels stand out. A source straight ahead cannot show a 
   of `line` among the fitted lines), + 1 for the microphone with SELECT low.
 - Odd channels are sampled half a PDM period (104 ns) later; the engine corrects that.
 - Channels the array reports bad are left out (the gateware flags both of a pair).
+
+## Distance
+
+A distance shows in how curved the wavefront is, so what is found is 1/distance. The beam's power is
+taken at the five focus distances and far, on every third bin of the current window;
+the top of a parabola in 1/distance through the logarithms of the strongest and its two neighbours is
+`Peak.focus`, and the levels are fitted there. Evaluating the beam at more distances gains nothing:
+simulated, 8-99 kHz, narrow and wide, the parabola's bias and rms equal those of the continuous maximum.
+
+`Peak.doubt` says how well it is known: 1/distance ± doubt, about 95 %. It is twice the rms of
+- what phase errors of the microphones can pose as curvature (0.2 rad assumed; a fixed pattern, so no
+  averaging over time helps): for one strong source about 2.3 / f, in 1/m with f in kHz,
+- what noise adds, from the fitted level and the noise in each bin,
+
+both using the frequencies the source is heard in and the array's extent as seen from its direction.
+With the focus set by hand no distance is looked for. So, for a strong source, 208 microphones:
+
+| Source at, kHz | 10 | 20 | 40 | 70 | 100 |
+|---|---|---|---|---|---|
+| Distance known to a third (the app shows `~`) up to, m | 1.4 | 3 | 6 | 10 | 14 |
+| Farthest it can be said to be beyond (`>`), m | 4 | 8 | 17 | 30 | 43 |
+
+In noise (simulated, 2 m, -60 dBFS microphone noise, median doubt in 1/m):
+
+| Level, dBFS | -35 | -65 | -75 | -80 | -85 | -88 |
+|---|---|---|---|---|---|---|
+| 8-12 kHz | 0.23 | 0.23 | 0.37 | 0.89 | 2.7 | 5.4 |
+| 30-50 kHz | 0.056 | 0.057 | 0.065 | 0.090 | 0.19 | 0.33 |
+| 80-99 kHz | 0.026 | 0.026 | 0.029 | 0.036 | 0.057 | 0.087 |
+
+`ranges.py`, 0.2 rad rms phase errors the engine does not know, median of 11 maps, m:
+
+| Source \ true distance | 0.4 | 0.7 | 1 | 1.5 | 2 | 3 | 5 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| noise 20-60 kHz | 0.41 | 0.69 | 0.99 | 1.58 | 2.06 | 2.94 | 5.8 | 12.5 |
+| the same, 40 deg off axis | 0.41 | 0.69 | 1.00 | 1.60 | 2.11 | 2.84 | 5.7 | 14.4 |
+| noise 8-12 kHz | 0.44 | 0.67 | 0.97 | 1.93 | 2.31 | 2.76 | 12.2 | 64 |
+| noise 80-99 kHz | 0.40 | 0.70 | 1.00 | 1.54 | 2.03 | 3.0 | 5.4 | 10.3 |
+| tone 40.8 kHz | 0.40 | 0.69 | 1.00 | 1.37 | 1.95 | 3.2 | 4.3 | 12.5 |
+| 20-60 kHz at -75 dBFS | 0.41 | 0.69 | 1.00 | 1.58 | 2.08 | 2.90 | 5.6 | 12.6 |
+| 30-50 kHz at -85 dBFS | 0.41 | 0.68 | 0.98 | 1.55 | 2.04 | 2.37 | 5.4 | 16.6 |
+| beside another, 8 deg | 0.40 | 0.69 | 1.04 | 1.46 | 2.08 | 3.1 | 4.5 | 9.8 |
+
+- Rms error of 1/distance for a strong source: under 0.01 /m with true phases; with 0.2 rad errors
+  0.01 (80-99 kHz) to 0.12 /m (8-12 kHz). The truth is within the doubt in
+  about 9 of 10 cases and more, also 40 degrees off axis, for a tone and with a second source 8 degrees
+  away.
+- A steady source's distance is steady: no smoothing over time. A faint one's moves within its doubt,
+  and the app may then change between `~` and `>` when it is near the limit between them.
+- Cost: part of the source list's. With 1 or 2 sources it takes about 1 ms more than the times in
+  "Out of view", "Cost" (one thread, loaded 5900HX).
+- **Wrong with a small doubt**, where paths or sources cannot be told apart (simulated): a 40 kHz tone
+  1.5 m away, a wall 5 cm beside it, is put at 9 m; 3 m away with the wall at 30 cm, at 4.5 m. Noise in
+  the same places is within 0.02 /m. Over 70 random scenes with a wall 3 cm to 1 m beside the source,
+  5 of the 60 distances the app would show were off by more than 1.5 times, tones no more often than
+  noise. Two noise sources 1-3 degrees apart, the farther one 3 dB
+  weaker and 5 m away, are listed as one: at 1.7-1.9 m if the nearer is 1.5 m away, at 3.2-3.4 m if 3 m.
+- Phase errors that grow with frequency were not simulated. A speed of sound other than
+  343 m/s scales 1/distance by the same few per cent. In a band whose number of bins divides by
+  three the search does not reach a tone on its last bin: its distance can then be anything.
 
 ## Echoes
 

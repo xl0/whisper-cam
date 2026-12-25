@@ -95,18 +95,26 @@ std::string clock_text(double seconds) {
 std::string band_text(double lo, double hi) {
     return hi - lo >= HIGHEST - LOWEST ? "BAND FULL" : "BAND " + khz(lo) + "-" + khz(hi) + " kHz";
 }
-bool parse_source(const std::string& word, Source& s) {      // id,ux,uy,level,focus,outside,echo_of
+bool parse_source(const std::string& word, Source& s) {      // id,ux,uy,level,focus,doubt,outside,echo_of
     int outside = 0;
-    if (std::sscanf(word.c_str(), "%d,%f,%f,%f,%f,%d,%d", &s.id, &s.ux, &s.uy, &s.level_db, &s.focus, &outside,
-                    &s.echo_of) != 7)
+    if (std::sscanf(word.c_str(), "%d,%f,%f,%f,%f,%f,%d,%d", &s.id, &s.ux, &s.uy, &s.level_db, &s.focus, &s.doubt,
+                    &outside, &s.echo_of) != 8)
         return false;
     s.outside = outside;
     return true;
 }
+// The distance of a source (app/README.md, "sources"): itself where 1/distance is known to a third,
+// else what it is at least, if that is a metre or more, else nothing.
+std::string distance_text(const Source& x) {
+    const float w = x.focus > 0 ? 1 / x.focus : 0;
+    if (w > 0 && 3 * x.doubt <= w) return "  ~" + fmt(x.focus < 10 ? x.focus : std::round(x.focus), 2) + " m";
+    const float least = std::floor(1 / (w + x.doubt));
+    return least >= 1 ? "  >" + fmt(least) + " m" : "";
+}
 // A source as it is marked on the picture.
 Marker marker(const Source& x, bool selected) {
     std::string text = fmt(std::round(x.level_db)) + " dB";
-    if (x.focus > 0) text += "  ~" + fmt(x.focus, 2) + " m";    // the nearest of the engine's few distances
+    text += distance_text(x);
     if (x.outside) text = "OUT " + text;
     if (x.echo_of >= 0) text += "  ECHO?";
     Marker k{x.id, x.ux, x.uy, text, selected, x.echo_of >= 0, x.outside};
@@ -663,7 +671,7 @@ void Ui::message(const Msg& msg, double t) {
         // how far the newest frame is ahead of the middle of this map's 40 ms
         if (msg.str(3) != "1" && !frames.empty())
             lag += 0.3 * (std::clamp(frames.back().first - msg.num(2) - 0.02, 0.0, 0.3) - lag);
-    } else if (v == "sources") {                    // then id,ux,uy,level,focus,outside,echo_of each
+    } else if (v == "sources") {                    // then id,ux,uy,level,focus,doubt,outside,echo_of each
         m.sources.clear();
         for (size_t i = 1; i < msg.words.size(); i++) {
             Source s{};

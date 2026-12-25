@@ -132,7 +132,7 @@ static void mock(const std::string& page, const std::string& path) {
     u.message({"state", "frozen=0", "rec=42", "audio=1", "disk=52000", "camera=1", "nomap=0", "lost=0", "bad=2", "batt=72"}, t);
     u.message({"set", "band_lo", "20000"}, t);
     u.message({"set", "band_hi", "30000"}, t);
-    u.message({"sources", "1,-0.33,0.12,-31,1,0,-1", "2,0.27,-0.08,-38,0,0,-1", "3,0.86,0.1,-35,0,1,-1"}, t);
+    u.message({"sources", "1,-0.33,0.12,-31,1,0.03,0,-1", "2,0.27,-0.08,-38,0,10,0,-1", "3,0.86,0.1,-35,0,10,1,-1"}, t);
     Msg map{"map", "1", "0", "0", "49", "41", "0.73", "0.62", "1e-9"};
     std::vector<float> v(2 * 49 * 41);
     for (int j = 0; j < 41; j++)

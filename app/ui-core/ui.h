@@ -125,7 +125,7 @@ struct Screen {
 };
 std::string describe(const Screen& s);       // as text, one item a line
 
-struct Source { int id; float ux, uy, level_db, focus; bool outside; int echo_of; };
+struct Source { int id; float ux, uy, level_db, focus, doubt; bool outside; int echo_of; };
 struct Grid {                // direction cosines -span..span, value at [iy * nx + ix], +y up
     int nx = 0, ny = 0;
     float span_x = 0, span_y = 0;

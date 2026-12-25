@@ -214,7 +214,7 @@ Service to client:
 | `phone SSID PASSWORD URL` or `phone` | when phone access is switched: what SETUP shows, or off |
 | `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link`; from the power microcontroller also `batt_min usb pack_temp(C) power_warn(low,hot,weak) halt(why) halt_left(s)` |
 | `phrases PHRASE...` | when the file changes; none: the built-in list |
-| `sources ID,UX,UY,DB,FOCUS,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up |
+| `sources ID,UX,UY,DB,FOCUS,DOUBT,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up; distance: "Distance" below |
 | `map NUMBER HOST_TIME FROZEN NX NY SPAN_X SPAN_Y THRESHOLD +N` | level map, then sharpened, NX*NY floats each |
 | `spectrum all/beam BIN0_HZ BIN_HZ +N` | dB |
 | `frame T +N` | camera JPEG; while frozen, the frozen one only |
@@ -225,6 +225,13 @@ Service to client:
 | `previewstill ID +N` | with `show` of a picture: its report picture; empty: none yet |
 | `changed ID` | a picture's note changed: its report picture is gone |
 | `playing ID POS LENGTH 0/1` | 10 a second while running, and after `play`; `preview` and `previewmap` of that moment come with it |
+
+**Distance** of a source, from the array's centre: `FOCUS` in m (0: no curvature to be seen) and
+`DOUBT` in 1/m. 1/distance is within 1/`FOCUS` ± `DOUBT` (1/`FOCUS` = 0 for 0), about 95 %; 10:
+nothing is known, as with the focus set by hand. So it is from 1/(1/`FOCUS` + `DOUBT`) to
+1/(1/`FOCUS` - `DOUBT`), or without end if that is not positive. The screen and the phone show `~1.5 m`
+where `DOUBT` is at most a third of 1/`FOCUS`; else `>2 m`, the lower end in whole metres; else, under
+1 m, no distance. How good it is: `../host/README.md`, "Distance".
 
 The socket has no authentication: whoever may open it may do all of this, and reads the hotspot's
 password.

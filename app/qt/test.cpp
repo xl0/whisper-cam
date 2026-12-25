@@ -370,7 +370,7 @@ public:
         const std::pair<const char*, std::string> lines[] = {
             {"kind", "picture"}, {"when", "2026-12-24 14:03:11"}, {"note", note}, {"band_lo", "20000"},
             {"band_hi", "30000"}, {"focus", "auto"}, {"range", "10"}, {"floor", "off"}, {"map", "sharp"},
-            {"sources", "1,-0.33,0.12,-31,1,0,-1 2,0.27,-0.08,-38,0.5,0,-1"}, {"selected", "1"}, {"nx", "49"},
+            {"sources", "1,-0.33,0.12,-31,1,0.03,0,-1 2,0.27,-0.08,-38,0.5,0.03,0,-1"}, {"selected", "1"}, {"nx", "49"},
             {"ny", "41"}, {"span_x", "0.73"}, {"span_y", "0.62"}, {"threshold", "1e-9"}};
         for (const auto& [k, v] : lines) o += encode({k, v});
         return o;
@@ -384,7 +384,7 @@ public:
         send(p);
         send(map_msg({"previewmap", playing}));
         if (!clip_frames.empty())
-            send({"previewsources", playing, "1", "1,-0.33,0.12,-31,1,0,-1", "2,0.27,-0.08,-38,0.5,0,-1"});
+            send({"previewsources", playing, "1", "1,-0.33,0.12,-31,1,0.03,0,-1", "2,0.27,-0.08,-38,0.5,0.03,0,-1"});
         send({"playing", playing, fmt(pos), fmt(LENGTH), run ? "1" : "0"});
     }
     void sources_now() {
@@ -399,7 +399,7 @@ public:
     std::map<std::string, std::string> settings = default_settings(), state = {
         {"frozen", "0"}, {"rec", "-1"}, {"audio", "0"}, {"disk", "52000"}, {"camera", "1"}, {"nomap", "0"},
         {"lost", "0"}, {"bad", "0"}, {"batt", "72"}};
-    std::vector<std::string> sources = {"1,-0.33,0.12,-31,1,0,-1", "2,0.27,-0.08,-38,0,0,-1", "3,0.86,0.1,-35,0,1,-1"};
+    std::vector<std::string> sources = {"1,-0.33,0.12,-31,1,0.03,0,-1", "2,0.27,-0.08,-38,0,10,0,-1", "3,0.86,0.1,-35,0,10,1,-1"};
     std::vector<std::string> got;                   // messages from the view, as words
     std::vector<Msg> items = {{"item", "0006", "picture", "10:41", ""},
                               {"item", "0007", "picture", "10:44", "leak at flange"},
@@ -683,8 +683,8 @@ static void edges_and_pages(const QString& out) {
     for (const auto& [k, v] : std::map<std::string, std::string>{{"floor", "-100"}, {"band_lo", "34800"},
                                                                 {"band_hi", "44800"}, {"range", "30"}, {"hand", "left"}})
         fake.send({"set", k, v});
-    fake.sources = {"1,-0.33,0.12,-31,1,0,-1", "2,0.27,-0.08,-38,0.33,0,-1", "3,0.86,0.1,-35,0,1,-1",
-                    "4,0.7,-0.3,-41,5,0,0", "5,-0.6,-0.25,-44,3,0,-1", "6,-0.1,0.45,-47,0,0,-1"};
+    fake.sources = {"1,-0.33,0.12,-31,1,0.03,0,-1", "2,0.27,-0.08,-38,0.33,0.03,0,-1", "3,0.86,0.1,-35,0,10,1,-1",
+                    "4,0.7,-0.3,-41,5,0.03,0,0", "5,-0.6,-0.25,-44,3,0.03,0,-1", "6,-0.1,0.45,-47,0,10,0,-1"};
     s.wait(400);
     page(s, "full");
     fake.sources = all;
@@ -1002,7 +1002,7 @@ static void make_clip(const QString& dir, Fake& fake, bool old) {
         fake.map_at(k < 20 ? -0.33f : 0.27f, k < 20 ? 0.12f : -0.08f);
         clip.map(t, fake.map_msg({"x"}).blob, 1e-9);
         if (old) continue;
-        clip.line("sources " + fmt_time(t) + (k < 20 ? " 1 1,-0.33,0.12,-31,1,0,-1" : " 2 2,0.27,-0.08,-38,0.5,0,-1"));
+        clip.line("sources " + fmt_time(t) + (k < 20 ? " 1 1,-0.33,0.12,-31,1,0.03,0,-1" : " 2 2,0.27,-0.08,-38,0.5,0.03,0,-1"));
         if (k == 20) clip.line("set " + fmt_time(t) + " range 20");
         for (int c = k * 10; c < k * 10 + 10; c++) {            // pieces of 10 ms
             if (!((c >= 50 && c < 150) || (c >= 250 && c < 350))) continue;

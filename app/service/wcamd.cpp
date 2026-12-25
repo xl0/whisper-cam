@@ -544,7 +544,8 @@ private:
         Msg m{"sources"};
         for (const auto& t : tracks)
             m.words.push_back(std::to_string(t.id) + "," + fmt(t.p.ux, 4) + "," + fmt(t.p.uy, 4) + "," +
-                              fmt(t.p.level, 4) + "," + fmt(t.p.focus, 3) + "," + (t.p.outside ? "1" : "0") +
+                              fmt(t.p.level, 4) + "," + fmt(t.p.focus, 3) + "," + fmt(t.p.doubt, 3) + "," +
+                              (t.p.outside ? "1" : "0") +
                               "," + std::to_string(t.echo_id ? t.echo_id : -1));
         return m;
     }
@@ -576,7 +577,9 @@ private:
         l.band_lo = std::stof(settings.at("band_lo"));
         l.band_hi = std::stof(settings.at("band_hi"));
         const Listen& o = listening_to;
-        if (listening && std::hypot(l.ux - o.ux, l.uy - o.uy) < 0.01f && l.distance == o.distance &&
+        auto curvature = [](float distance) { return distance > 0 ? 1 / distance : 0.f; };
+        if (listening && std::hypot(l.ux - o.ux, l.uy - o.uy) < 0.01f &&
+            std::fabs(curvature(l.distance) - curvature(o.distance)) < 0.1f &&
             l.band_lo == o.band_lo && l.band_hi == o.band_hi)
             return;
         engine->listen(l);

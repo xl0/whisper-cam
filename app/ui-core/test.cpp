@@ -18,7 +18,7 @@ struct Rig {
 
     Rig() {
         service();
-        send({"sources", "1,-0.3,0.1,-40,1,0,-1", "2,0.25,-0.1,-30,0,0,-1"});
+        send({"sources", "1,-0.3,0.1,-40,1,0.03,0,-1", "2,0.25,-0.1,-30,0,10,0,-1"});
     }
     void service(const char* frozen = "0") {
         send({"state", std::string("frozen=") + frozen, "rec=-1", "audio=0", "batt=80", "disk=50000", "lost=0",
@@ -262,7 +262,7 @@ static void values() {
     CHECK(r.u.selected() == 2);                                     // the loudest
     r.tap(TL);
     CHECK(r.u.selected() == 1 && r.last("select") == "select 1");
-    r.send({"sources", "2,0.25,-0.1,-30,0,0,-1"});                   // the chosen one has gone
+    r.send({"sources", "2,0.25,-0.1,-30,0,10,0,-1"});                   // the chosen one has gone
     CHECK(r.u.selected() == 2);
 
     r.tap(KR_CW);
@@ -302,7 +302,7 @@ static void values() {
 // Left is left, up is up, clockwise is more. Three of each: with two, a wrapped step hides a reversal.
 static void directions() {
     Rig r;
-    r.send({"sources", "1,-0.3,0.1,-40,1,0,-1", "2,0.25,-0.1,-30,0,0,-1", "3,0,0,-35,0,0,-1"});
+    r.send({"sources", "1,-0.3,0.1,-40,1,0.03,0,-1", "2,0.25,-0.1,-30,0,10,0,-1", "3,0,0,-35,0,10,0,-1"});
     CHECK(r.u.selected() == 2);                                     // the loudest, at the right
     r.tap(TL);
     CHECK(r.u.selected() == 3);
@@ -455,7 +455,7 @@ static void view() {
         CHECK(r.sent.size() > n && r.last("items") == "items");
         r.tap(B3);
         r.service();
-        r.send({"sources", "1,-0.3,0.1,-40,1,0,-1"});
+        r.send({"sources", "1,-0.3,0.1,-40,1,0.03,0,-1"});
         CHECK(r.last("select") == "select 1" && !r.u.screen(r.t).soft[L1].text.empty());
     }
     {   // a service that hangs: the map and markers go rather than pass for live ones
@@ -520,7 +520,7 @@ static void report() {
     const std::string meta = encode({"kind", "picture"}) + encode({"when", "2026-12-24 14:03:11"}) +
         encode({"note", "leak at flange"}) + encode({"band_lo", "20000"}) + encode({"band_hi", "30000"}) +
         encode({"focus", "1.5"}) + encode({"range", "14"}) + encode({"floor", "-60"}) + encode({"map", "level"}) +
-        encode({"sources", "1,-0.3,0.1,-40,1,0,-1 3,0.25,-0.1,-30,0,0,-1"}) + encode({"selected", "3"}) +
+        encode({"sources", "1,-0.3,0.1,-40,1,0.03,0,-1 3,0.25,-0.1,-30,0,10,0,-1"}) + encode({"selected", "3"}) +
         encode({"nx", "2"}) + encode({"ny", "2"}) + encode({"span_x", "0.5"}) + encode({"span_y", "0.5"}) +
         encode({"threshold", "0"});
     auto file = [&](const std::string& id, const char* name, const std::string& data) {
@@ -636,7 +636,7 @@ static void clip_sources_and_export() {
     r.send({"itemsend"});
     r.send({"playing", "0002", "0", "20", "0"});
     CHECK(r.u.screen(r.t).markers.empty());                         // a clip of before they were logged
-    r.send({"previewsources", "0002", "2", "1,-0.3,0.1,-40,1,0,-1", "2,0.25,-0.1,-30,0,0,-1"});
+    r.send({"previewsources", "0002", "2", "1,-0.3,0.1,-40,1,0.03,0,-1", "2,0.25,-0.1,-30,0,10,0,-1"});
     Screen s = r.u.screen(r.t);
     CHECK(s.markers.size() == 2 && s.markers[0].text == "-40 dB  ~1 m" && !s.markers[0].selected && s.markers[1].selected);
     float x, y;
@@ -644,7 +644,7 @@ static void clip_sources_and_export() {
     CHECK(std::abs(s.markers[0].x - x) < 0.01f && std::abs(s.markers[0].y - y) < 0.01f);
     r.send({"previewsources", "0002", "0"});                        // nothing heard at that moment
     CHECK(r.u.screen(r.t).markers.empty());
-    r.send({"previewsources", "0002", "0", "1,-0.3,0.1,-40,1,0,-1"});
+    r.send({"previewsources", "0002", "0", "1,-0.3,0.1,-40,1,0.03,0,-1"});
     r.tap(TU);                                                      // to the picture: its report shows them
     CHECK(r.u.screen(r.t).markers.empty());
     r.tap(TD);
@@ -749,7 +749,23 @@ static void protocol() {
     }
 }
 
+// A distance is shown only as well as it is known.
+static void distances() {
+    Rig r;
+    auto shown = [&](const char* focus_doubt) {
+        r.send({"sources", std::string("1,0,0,-40,") + focus_doubt + ",0,-1"});
+        return r.u.screen(r.t).markers.at(0).text;
+    };
+    CHECK(shown("1.5,0.2") == "-40 dB  ~1.5 m");
+    CHECK(shown("1.5,0.3") == "-40 dB  >1 m");                      // 1/distance not known to a third
+    CHECK(shown("12.4,0.02") == "-40 dB  ~12 m");
+    CHECK(shown("10,0.12") == "-40 dB  >4 m");
+    CHECK(shown("0,0.06") == "-40 dB  >16 m");                      // no curvature: far
+    CHECK(shown("1,2") == "-40 dB" && shown("0,10") == "-40 dB");   // nothing known
+}
+
 int main() {
+    distances();
     pages();
     labels();
     trigger();

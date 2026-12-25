@@ -690,6 +690,7 @@ def run(rig):
     # --- find the second leak, select it, narrow the band onto it
     both = rig.keys("until:marker 2", "wait:1", "show")
     check("marker 1 selected" in both and both.count("\nmarker ") == 2, "two sources, the louder selected:\n" + both)
+    check(len(re.findall(r"^marker .* ~1\.[3-7] m", both, re.M)) == 2, "both about 1.5 m away:\n" + both)
     narrow = rig.keys("TR", "until:marker 2 selected", "wait:0.6", f"shot:{work}/selected.svg", "TD", "wait:0.8", "TD", "TD", "wait:1.5", "show",
                       f"shot:{work}/narrow.svg")
     lo, hi = map(int, re.search(r"BAND (\d+)-(\d+) kHz", narrow).groups())

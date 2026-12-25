@@ -87,6 +87,19 @@ ECHOES = {
     "floor close under": ("noise,10,0,3,-30,25000,60000", ["y=-0.3"], 1),
     "tone beside a wall": ("tone,10,-5,3,-30,40000", ["x=0.8128"], 1),
 }
+# Distance, with 0.2 rad phase errors: (source, --focus, how far off 1/distance may be in 1/m, least and
+# most doubt). Every map after the first round of the sweep must list the source, and nothing else, at
+# its level and with a doubt in these limits, and the truth must be within the doubt. With the focus set
+# by hand nothing is to be said.
+DISTANCES = {
+    "half way between steps": ("noise,10,5,1.5,-35,20000,60000", "auto", 0.07, 0, 0.1),
+    "distance 40 deg off": ("noise,40,0,2,-35,20000,60000", "auto", 0.07, 0, 0.1),
+    "tone between two bins": ("tone,10,5,1.5,-35,40781.25", "auto", 0.07, 0, 0.1),
+    "far, high": ("noise,-15,8,5,-35,80000,99000", "auto", 0.04, 0, 0.066),   # 0.066: still shown as ~5 m
+    "far, low": ("noise,10,5,5,-35,8000,12000", "auto", 0.25, 0.1, 0.5),
+    "far, faint": ("noise,10,5,3,-85,30000,50000", "auto", 0.2, 0.08, 0.5),
+    "focus set by hand": ("noise,10,5,1.5,-35,20000,60000", "1", 10, 10, 10),
+}
 # swapped channels: the self-check must name them and nothing else
 SWAPS = {"swap across": [10, 150], "swap in pair": [20, 21]}
 
@@ -223,6 +236,30 @@ def listed(name, case, tmp, wcam, extra, fp16):
     bad = len(peaks) != len(truth) or any(p["echo_of"] >= 0 for p in peaks) or any(
         np.hypot(p["ux"] - u, p["uy"] - v) > 0.02 or abs(p["level"] - l) > 1.5 or p["outside"] != out
         for p, (u, v, l, out) in zip(peaks, truth))
+    return text, [name] if bad else []
+
+
+def distances(name, case, tmp, wcam, extra, fp16):
+    src, focus, off, least, most = case
+    rec = scene_of(tmp, "--phase-spread", 0.2, seconds=0.48, sources=[src])
+    run(wcam, "maps", rec, "--focus", focus, "--count", 12, "--log", tmp / "d.log", *extra)
+    az, el, dist, level = map(float, src.split(",")[1:5])
+    u, w = scene.direction(az, el), 1 / dist
+    found, bad = [], False
+    for line in open(tmp / "d.log").read().splitlines()[4:]:      # the sweep has been round once
+        peaks = [[float(v) for v in p.split(",")] for p in line.split()[3:]]
+        if len(peaks) != 1 or np.hypot(peaks[0][0] - u[0], peaks[0][1] - u[1]) > 0.02:
+            bad = True
+            continue
+        _, _, heard, z, doubt = peaks[0]
+        at = 1 / z if z else 0
+        found.append((at, doubt))
+        bad |= abs(heard - level) > 1.5 or not least <= doubt <= most
+        if focus == "auto":
+            bad |= abs(at - w) > min(doubt, off)
+    at, doubt = np.array(found).T if found else (np.array([np.nan]),) * 2
+    text = (f"\n{name}: {len(found)} maps, 1/distance {at.min():.3f} to {at.max():.3f} for {w:.3f}, "
+            f"doubt {doubt.min():.3f} to {doubt.max():.3f}")
     return text, [name] if bad else []
 
 
@@ -482,7 +519,7 @@ def clock(name, _, tmp, wcam, extra, fp16):
             failed.append(f"{name}: jitter {jitter} ms not measured, the sender was late by {behind:.0f} ms: machine too busy")
             continue
         t0 = float(re.search(r"sample 0 at ([\d.]+)", sent)[1])
-        number, ticks, host = np.loadtxt(tmp / "t.log").T
+        number, ticks, host = np.loadtxt(tmp / "t.log", usecols=(0, 1, 2)).T
         at = ticks / 96e6 / 1.0001 - 5198 / 96e6        # less the array's filters (timebase.h)
         error = 1e6 * (host - t0 - at)
         early, settled = error[at < 3], error[at > 4]
@@ -574,7 +611,7 @@ def main():
     args = ap.parse_args()
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
-    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (swapped, SWAPS), (echoes, ECHOES),
+    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (distances, DISTANCES), (swapped, SWAPS), (echoes, ECHOES),
                                         (comb, {"two paths": None}), (restart, {"restart": None}),
                                         (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]

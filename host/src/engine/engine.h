@@ -45,7 +45,12 @@ struct Peak {
     float ux, uy;                 // direction cosines
     float level;                  // band power of this source alone, dB re full scale
     float strength;               // of the sharpened map there, dB below its maximum (<= 0)
-    float focus;                  // distance in metres at which it reads strongest; 0 = far
+    // Distance from the array's centre, m: where its beam is strongest, 0 = too far to show curvature.
+    // With a focus set by hand it is that focus, and doubt says that nothing is known.
+    float focus;
+    // 1/distance lies within 1/focus +- doubt, 1/m (1/focus = 0 for focus 0): about 95 %, for one
+    // source in that direction and microphones whose phases are 0.2 rad off. 10: nothing is known.
+    float doubt = 10;
     // A possible reflection: this one's sound is a delayed copy of that of sources[echo_of] (-1: of
     // none seen), which came by a path `extra` metres shorter. Needs broadband sound: never on tones.
     int   echo_of = -1;

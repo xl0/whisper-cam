@@ -13,6 +13,15 @@ constexpr int   OUTSIDE = 4;         // sources looked for outside the map
 // and what is left must exceed it again, plus K_NOISE standard deviations of what noise alone puts
 // into the levels map. False alarms measured: README.
 constexpr float K_NOISE = 9;
+// Distance. The microphones' phases are taken to be wrong by this much, rms, in a fixed pattern: of
+// that, what looks like curvature cannot be told from distance, however long one looks.
+constexpr float PHASE_ERROR = 0.2f;  // rad
+constexpr float NEAREST = 0.25f;     // m, the nearest distance told
+constexpr float NO_DISTANCE = 10;    // doubt, 1/m: nothing is known
+// The distance search reads every third bin of the band: a tone shows in no bin but its own and about one
+// on either side. The bins are fixed, from the band's lower edge: choosing them by their power, or taking
+// more of a narrow band, lifts the level of noise candidates (the maximum of what the test then reads).
+constexpr int   SEARCH_STEP = 3;
 
 // A source is taken for a delayed copy of another if their beams correlate at least this well, at a
 // delay no other comes near (tones and narrow bands repeat) and that the array's own sidelobes cannot
@@ -310,11 +319,13 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
     };
 
     // A source's distance, and for one outside the map its direction, are where its beam is strongest,
-    // from every fourth bin, with the louder ones projected out of the beam: at a weak source their
+    // from every third bin, with the louder ones projected out of the beam: at a weak source their
     // sidelobes are louder than it, and more so out of focus.
     const int Z = int(focus.size());
     std::vector<Split> some;
-    for (int b = lo; b < hi; b += 4) {
+    std::vector<int> bin;
+    for (int b = lo; b < hi; b += SEARCH_STEP) bin.push_back(b);
+    for (int b : bin) {
         some.emplace_back(n, k);
         load(b, some.back());
     }
@@ -356,7 +367,7 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
 #pragma omp parallel for num_threads(cfg.threads)
         for (int q = 0; q < Q; q++) {
             std::vector<float> gr(n), gi(n);
-            steer(mine, lo + 4 * q, gr.data(), gi.data());
+            steer(mine, bin[q], gr.data(), gi.data());
             project(basis[q], spanned[q], gr.data(), gi.data());
             const float left = norm(gr.data(), gi.data());
             if (left < 0.5f * n) continue;                   // within the beam of those before it
@@ -375,32 +386,47 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
         for (int t = 0; t < T; t++) paths(array, geo.channel, tried[t], tried[t].focus, &to[size_t(t) * n]);
 #pragma omp parallel num_threads(cfg.threads)
         {
-            std::vector<float> mine(T, 0), gr(n), gi(n);
+            std::vector<float> mine(T, 0), one(T), gr(n), gi(n);
 #pragma omp for schedule(dynamic, 4)
-            for (int q = 0; q < Q; q++)
-                for (int t = 0; t < T; t++) {
-                    steer(&to[size_t(t) * n], lo + 4 * q, gr.data(), gi.data());
+            for (int q = 0; q < Q; q++) {
+                int t = 0;                          // a bin counts for all of `tried` or for none
+                for (; t < T; t++) {
+                    steer(&to[size_t(t) * n], bin[q], gr.data(), gi.data());
                     project(basis[q], spanned[q], gr.data(), gi.data());
                     const float left = norm(gr.data(), gi.data());
-                    if (left > 0.5f * n) mine[t] += some[q].beam(gr.data(), gi.data()) / left;
+                    if (!(left > 0.5f * n)) break;
+                    one[t] = some[q].beam(gr.data(), gi.data()) / left;
                 }
+                if (t == T)
+                    for (t = 0; t < T; t++) mine[t] += one[t];
+            }
 #pragma omp critical
             for (int t = 0; t < T; t++) at[t] += mine[t];
         }
         return at;
     };
     // the strongest of `tried` takes p's place
-    auto best = [&](Peak& p, const std::vector<Peak>& tried) {
-        const std::vector<float> at = score(tried);
+    auto best = [&](Peak& p, const std::vector<Peak>& tried, const std::vector<float>& at) {
         const size_t i = std::max_element(at.begin(), at.end()) - at.begin();
         const bool moved = tried[i].ux != p.ux || tried[i].uy != p.uy;
         p = tried[i];
         return moved;
     };
+    // The beam's power at the distances of `focus` (in order of 1/distance), and between them the top of
+    // the parabola in 1/distance through the logarithms of the strongest and its neighbours: the beam
+    // evaluated in between would add nothing.
     auto distance = [&](Peak& p) {
         std::vector<Peak> tried(Z, p);
         for (int z = 0; z < Z; z++) tried[z].focus = focus[z];
-        best(p, tried);
+        if (Z < 3) { p = tried[0]; return; }
+        const std::vector<float> at = score(tried);
+        const int top = int(std::max_element(at.begin(), at.end()) - at.begin()), mid = std::clamp(top, 1, Z - 2);
+        auto w = [&](int z) { return focus[z] > 0 ? 1 / focus[z] : 0.f; };
+        const float left = w(mid - 1) - w(mid), right = w(mid + 1) - w(mid);
+        const float a = std::log(at[mid - 1] / at[mid]) / left, b = std::log(at[mid + 1] / at[mid]) / right;
+        const float bend = (b - a) / (right - left);                   // of the parabola: y = x (a + bend (x - left))
+        const float x = bend < 0 ? std::clamp(w(mid) + (left - a / bend) / 2, 0.f, 1 / NEAREST) : w(top);
+        p.focus = x > 0 ? 1 / x : 0;
     };
 
     // A fresh wide map: what stands out outside the map's directions is found anew. Its peaks are
@@ -448,9 +474,9 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
                         t.ux /= over;
                         t.uy /= over;
                     }
-                    if (!best(p, tried)) break;
+                    if (!best(p, tried, score(tried))) break;
                 }
-            if (!known) distance(p);
+            distance(p);
             if (std::fabs(p.ux) <= r.span_x && std::fabs(p.uy) <= r.span_y) continue;    // the map's to find
             bool near = false;
             for (auto& q : found) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.08f;
@@ -460,7 +486,7 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
             double power = 0;
             std::vector<float> gr(n), gi(n);
             for (int q = 0; q < Q; q++) {
-                steer(&path[found.size() * n], lo + 4 * q, gr.data(), gi.data());
+                steer(&path[found.size() * n], bin[q], gr.data(), gi.data());
                 float trace = 0;
                 const Split& x = some[q];
 #pragma omp simd reduction(+ : trace)
@@ -500,6 +526,7 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
     // Per bin, what each beam reads is the sum over the sources of their power times the others'
     // pattern there (diagonal removed): solve for the powers.
     std::vector<double> power(J, 0);
+    std::vector<float> per_bin(size_t(hi - lo) * J);
 #pragma omp parallel num_threads(cfg.threads)
     {
         Split x(n, k);
@@ -534,14 +561,61 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
             }
             solve(a, p);
             for (int j = 0; j < J; j++) mine[j] += p[j];
+            std::copy(p.begin(), p.end(), &per_bin[size_t(b - lo) * J]);
         }
 #pragma omp critical
         for (int j = 0; j < J; j++) power[j] += mine[j];
     }
 
+    // How well each distance is known: 1/distance is found from the curvature of the wavefront, which
+    // grows with frequency and with the array's extent as seen from the source's direction. From blocks
+    // of bins that the source stands out in: the assumed phase errors, and what noise adds.
+    auto doubt = [&](int j) {
+        if (Z < 3) return NO_DISTANCE;                      // focus set by hand: the distance is not looked for
+        const Peak& p = r.sources[j];
+        // what of the path difference per 1/distance a change of direction cannot make: its rms
+        std::vector<float> h(n), a(9, 0), c(3, 0);
+        for (int i = 0; i < n; i++) {
+            const float x = array.x[geo.channel[i]], y = array.y[geo.channel[i]], pu = x * p.ux + y * p.uy;
+            const float term[3] = {1, x, y};
+            h[i] = (x * x + y * y - pu * pu) / 2;
+            for (int u = 0; u < 3; u++) {
+                c[u] += term[u] * h[i];
+                for (int v = 0; v < 3; v++) a[u * 3 + v] += term[u] * term[v];
+            }
+        }
+        solve(a, c);
+        double spread = 0;
+        for (int i = 0; i < n; i++) {
+            const float left = h[i] - c[0] - c[1] * array.x[geo.channel[i]] - c[2] * array.y[geo.channel[i]];
+            spread += left * left;
+        }
+
+        double s1 = 0, s2 = 0, hiss = 0;       // of power x wavenumber, x wavenumber^2; of the noise in the latter
+        for (int from = lo; from < hi; from += 8) {
+            double sum = 0, var = 0, b1 = 0, b2 = 0;
+            for (int b = from; b < std::min(from + 8, hi); b++) {
+                const double q = per_bin[size_t(b - lo) * J + j], wave = 2 * M_PI * (b + BIN_LO) * BIN_HZ / SOUND;
+                sum += q;
+                var += 2.0 * noise[b] * noise[b] / (double(n) * (n - 1) * k);
+                b1 += q * wave;
+                b2 += q * wave * wave;
+                // noise from every bin: the search reads those the source does not stand out in too
+                hiss += wave * wave * noise[b] * (std::max(q, 0.0) + noise[b] / double(n));
+            }
+            if (sum > 3 * std::sqrt(var)) s1 += b1, s2 += b2;
+        }
+        if (!(s2 > 0 && s1 > 0)) return NO_DISTANCE;
+        // noise: the search takes one bin in SEARCH_STEP, `snaps` snapshots of each
+        const double variance =
+            (PHASE_ERROR * PHASE_ERROR * s1 * s1 + SEARCH_STEP * hiss / (2 * k)) / (spread * s2 * s2);
+        return std::min(float(2 * std::sqrt(variance)), NO_DISTANCE);
+    };
+
     std::vector<Peak> heard;
     for (int j = 0; j < J; j++)
         if (power[j] > r.threshold) {
+            r.sources[j].doubt = doubt(j);
             r.sources[j].level = float(10 * std::log10(power[j] - floor));
             heard.push_back(r.sources[j]);
         }

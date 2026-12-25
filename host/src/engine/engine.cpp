@@ -329,7 +329,7 @@ void Engine::Impl::work_loop() {
         std::vector<float> focus{s.focus};
         if (automatic) {
             focus.assign(std::begin(SWEEP), std::end(SWEEP));
-            focus.push_back(0);
+            focus.insert(focus.begin(), 0);
         }
         const auto q0 = Clock::now();
         beam->find_sources(r, focus, window.data());

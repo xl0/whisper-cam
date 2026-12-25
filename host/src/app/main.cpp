@@ -23,7 +23,7 @@ static const char* USAGE = R"(wcam <command> [options]
                               --history S: keep the past in memory; --record S --before B --at T
                               --save FILE: at T, keep the last B and the next S seconds;
                               --freeze T [--ago S] [--again LO HI]: at T freeze, map (--out), keep all (--save)
-                              --log FILE: a line "number time host_time" per map
+                              --log FILE: per map "number time host_time", then per source "ux,uy,level,focus,doubt"
   listen [FILE] --out X.wav   the sound from --dir AZ EL (deg) at --distance M, --band LO HI (kHz),
                               --carrier KHZ (default automatic), --gain DB (default automatic),
                               --then T AZ EL LO HI (change at second T). FILE: unpaced, all of it;
@@ -158,7 +158,8 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
     const auto& peaks = r.sources;
     for (size_t i = 0; i < peaks.size(); i++)
         f << (i ? "," : "") << "{\"ux\":" << peaks[i].ux << ",\"uy\":" << peaks[i].uy << ",\"level\":" << peaks[i].level
-          << ",\"strength\":" << peaks[i].strength << ",\"echo_of\":" << peaks[i].echo_of
+          << ",\"strength\":" << peaks[i].strength << ",\"focus\":" << peaks[i].focus << ",\"doubt\":" << peaks[i].doubt
+          << ",\"echo_of\":" << peaks[i].echo_of
           << ",\"extra\":" << peaks[i].extra << ",\"outside\":" << peaks[i].outside << "}";
     f << "]";
     f << "}\n";
@@ -312,7 +313,12 @@ static int run_engine(Options o) {
     const double limit = o.seconds > 0 ? o.seconds : 5;
     while (maps ? int(times.gpu.size()) < o.count : rec ? elapsed() < (o.seconds > 0 ? o.seconds : 1) + 1 : elapsed() < limit) {
         if (engine.next(r, 200)) {
-            if (log.is_open()) log << std::fixed << r.number << " " << r.time << " " << r.host_time << std::endl;
+            if (log.is_open()) {
+                log << std::fixed << r.number << " " << r.time << " " << r.host_time;
+                for (const Peak& q : r.sources)
+                    log << " " << q.ux << "," << q.uy << "," << q.level << "," << q.focus << "," << q.doubt;
+                log << std::endl;
+            }
             times.gpu.push_back(r.gpu_s);
             times.beam.push_back(r.gpu_beam_s);
             times.cpu.push_back(r.cpu_s);

@@ -102,8 +102,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       join and to open it: `app/web/`. In a headless Chrome only
 - [ ] Phone page on real phones (iPhone and Android) over real Wi-Fi; the hotspot script; on the device,
       `wcam-web` shut in by systemd and a firewall between the hotspot, SSH and the other networks
-- [ ] A source's distance jumps between the engine's few steps (a leak at 1.5 m: 1 m, 3 m, 1 m):
-      estimate it between them, or steady it
+- [x] Distance of a source, with how well it is known; the app shows `~1.5 m`, `>4 m` or nothing. A
+      wall beside the source, or two sources 1-3 degrees apart, can still make it wrong: `host/README.md`
+- [ ] A false source every 100 maps or so in a 1 kHz wide band with sound from all around: show a
+      source only once it was found in several maps? Then short bursts show later
 - [ ] App, later: H.264 export, as phones do not play the present video; scene bands from real leaks
 - [ ] Key layout, second round, after more use of `app/qt/try.sh --bezel`. Then the key board's firmware
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
