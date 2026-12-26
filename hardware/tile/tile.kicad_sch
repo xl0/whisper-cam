@@ -2668,7 +2668,7 @@
 					)
 				)
 			)
-			(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+			(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2877,7 +2877,7 @@
 					)
 				)
 			)
-			(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+			(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2888,7 +2888,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
+			(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
