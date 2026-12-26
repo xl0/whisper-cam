@@ -21,16 +21,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/array-208-placement.csv"
-SEED = 2
+SEED = 34
 
-# ---- courtyards, mm: (across, along) at angle 0 ----
+# ---- courtyards, mm: (across, along) at angle 0; KiCad's footprints, `wcam` for the microphone ----
 MIC = (2.95, 3.80)              # body 2.65 x 3.5 plus 0.15 a side
 MIC_CENTRE = 0.71               # body's centre from the port, along +y
 MIC_PIN5 = (-0.8375, 2.074)     # seen from the front (through the board)
-CAP = (4.50, 2.10)              # 1206; pad centres at +-1.5 along x
-CAP_PAD = 1.5
+CAP = (4.62, 2.32)              # 1206; pad centres at +-1.475 along x
+CAP_PAD = 1.475
 CHIP = (1.90, 1.00)             # 0402
-BUF = (7.10, 3.40)              # TSSOP-8 with its leads, long side along the leads' span
+BUF = (7.72, 3.52)              # TSSOP-8 with its leads, long side along the leads' span
 # the buffer's supply pin 6 (VDD) at angle 0, seen from the front: the part is on the back, so
 # pin 1 is at +x, +y and pin 6 at -x, one 0.65 mm pitch below the middle
 BUF_PIN6 = (-2.85, -0.325)
@@ -50,10 +50,10 @@ TAB = (-60.0, 60.0, -100.0)     # x from, x to, lowest y
 EDGE = 0.5                      # courtyard to board edge
 
 # ---- limits of the placement ----
-BUF_MAX = 6.0                   # buffer from its csv position
+BUF_MAX = 7.0                   # buffer from its csv position
 CAP_REACH = 1.85                # mic pin 5 to the capacitor's nearer pad, centres
 RS_MAX = 9.0                    # series resistor from its buffer
-LINK_MAX = 10.0                 # supply link from the middle of its four microphones
+LINK_MAX = 12.0                 # supply link from the middle of its four microphones
 
 assert (RING_ID - PORT_HOLE) / 2 >= NPTH_COPPER - 1e-9, "ground ring too close to the port hole"
 PORT_R = PORT_HOLE / 2 + NPTH_COPPER
@@ -236,7 +236,7 @@ def place(seed):
 
     for key in keys:
         put(key, propose(key))
-    for sweep in range(60):
+    for sweep in range(400):
         bad = [k for k in keys if penalty(k, shapes[k]) > 1e-9]
         if sweep % 5 == 0 or not bad:
             print(f"sweep {sweep}: {len(bad)} objects overlap", flush=True)
@@ -247,15 +247,18 @@ def place(seed):
             best = penalty(key, shapes[key]), state[key]
             if best[0] < 1e-9:
                 continue
+            other = 1e9, state[key]
             for _ in range(150 if key[0] == "buf" else 60):
                 s = propose(key)
                 p = penalty(key, board.shapes(key, s))
+                if s != state[key] and p < other[0]:
+                    other = p, s
                 if p < best[0] - 1e-9:
                     best = p, s
                 if p < 1e-9:
                     break
-            if best[1] == state[key] and rnd.random() < 0.3 * 0.9 ** sweep:
-                best = 0.0, propose(key)        # kick: move anyway, the others make room
+            if best[1] == state[key] and rnd.random() < 0.4:
+                best = other                    # stuck: the least bad other place, the others make room
             put(key, best[1])
     parts = [part[:5] for k in keys for part in shapes[k]]
     # a buffer's courtyard is the same turned by 180: face pin 6 to its capacitor

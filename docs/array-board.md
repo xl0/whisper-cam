@@ -48,7 +48,7 @@ class 2 [E; TI suggests ferrite + 10 uF + 1 uF + 0.1 uF: not by microphones].
 
 **Placement**: `array-208-placement.csv`, **a proposal the layout may change**, made and checked by
 `agent-loop/array/place.py`: ports at the csv positions, mics turned about them in 15 degree steps,
-each capacitor, series resistor and link, the buffers within 6 mm of the csv's `buffer_x_mm,
+each capacitor, series resistor and link, the buffers within 7 mm of the csv's `buffer_x_mm,
 buffer_y_mm` (those are patch centres, partly on top of mics). **All 546 courtyards fit**, clear of
 ports (0.8 mm or more from a hole's edge), screws and camera hole; each buffer's pin 6 is turned to
 its capacitor [C; traces and vias not tried].
