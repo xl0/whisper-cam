@@ -13,8 +13,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Microphones and positions
 
-- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853: not at LCSC, 2242 at
-  JLCPCB, seen in its parts data on 2026-12-25), one footprint. Its origin is the port, so KiCad's own
+- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853: not at LCSC, 593 at
+  JLCPCB on 2026-12-26), one footprint. Its origin is the port, so KiCad's own
   position file is 0.71 mm off for the fab: use `hardware/lib-tools/fab.py`.
 - Port holes: 16 x 0.6 mm, 16 x 0.8 mm, non-plated [E]. **Ground ring inner diameter opened to 1.2
   mm on all 32** (Knowles: 1.025 [S]), so only the hole differs. Check the fab's hole-to-copper rule.
@@ -76,7 +76,8 @@ verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is to
 | 32 microphones | 16 data in, 2 clocks out; 153.6 Mbit/s raw at 4.8 MHz, 122.9 as 16 bit 240 kS/s [C] |
 | Ethernet | **no magnetics or jack** on module or extension board [S][eth]: an adapter on header P1, e.g. [colorlight-eth][eth]. Not on the tile |
 
-One 2 x 15 box header with a key, 2.54 mm, through-hole (C5157638), wired pin for pin like the extension board's P3, so a
+One 2 x 15 box header with a key, 2.54 mm, through-hole (C383599; the like of
+it C5157638 had none in stock), wired pin for pin like the extension board's P3, so a
 straight ribbon of **10 cm or less** connects them (P3's own header soldered on top of that board). Take pin numbers from the
 [extension schematic][sch]. There pins 1-15 go along one row and 16-30 back along the other; the
 tile's are numbered odd and even: theirs 1-15 are 2n - 1, 16-30 are 2 (31 - n). **Not checked on a

@@ -5,7 +5,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 **Before clicking:**
 - **The tile is drawn** (`hardware/tile/`), reviewed twice, not ordered. Its prices are estimates.
 - **SPH0641LU4H-1 is gone from LCSC** ("part not found" for C2879853). DigiKey has it [P]; JLCPCB's
-  parts data shows 2242 (2026-12-25): **look at the order page first**, else consignment.
+  parts data shows 593 (2026-12-26; 112 needed): **look at the order page first**, else consignment.
 - **The DeWalt terminal block is unproven** (only a buyer's review says 8 pins, [s]). **Q6A 8 GB:
   in stock nowhere we looked.**
 
@@ -17,7 +17,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | 100 nF C0G 1206, C170182. **Final** | 250: 224 + spare | $28 | LCSC 75575 [L] | |
 | LMK1C1104PWR, C1855734. **Final** | 15: 14 + 1 | $18 | LCSC 9246 [L] | |
 | LDO TPS7A9001DSKR, C840111 (our pick) | 8: 7 + 1 | $13 | LCSC 16036 [L] | 3.3 / 1.8 V |
-| Resistors, other capacitors, keyed header C5157638 | for 7 | $15 [E] | LCSC numbers in the schematic; header's stock not seen | |
+| Resistors, other capacitors, keyed header C383599 | for 7 | $15 [E] | numbers in the schematic, all in stock at JLCPCB 2026-12-26 | |
 | PCB, disc 66 mm with a tab, 4 layers, assembly, X-ray | 5 + 2, two orders | $250 [E] | [JLCPCB](https://jlcpcb.com) | yield |
 | Colorlight i5 v7.0 **with** extension board | 1 | $30 [s] | [AliExpress][i5], not checked | gateware |
 | Ethernet adapter PCB [colorlight-eth][eth] | 5, fab minimum | $8 [E] | JLCPCB, Gerbers in repo | stream |
