@@ -156,6 +156,31 @@ and 11.3 W leaves 5 [C]. QCS6490 at 1.7-4.7 W idle and 10-12 W peak [S:q6apwr] s
 4-6 W with the GPU 10-20 % busy [E]. N150 boards start at 3-5 W idle. For RK3588
 under GPU load, unknown.
 
+## 6a. On our own board: module or bare chip (2026-12-26)
+
+Prices and stock seen that day. "Built" adds a guess for board and assembly ($60-120, no quote), five boards.
+
+| Way | Price each | To be had |
+|---|---|---|
+| CM-Q64 (QCS6490) | none published | no: no shop, date, pinout or schematic |
+| Dragon Q6A 8 GB, by cable | $139 [arace], $180 [allnet] | sold out at both; 6 GB $199, 12 GB $250 [ameridroid] |
+| Radxa CM5 (RK3588S2), 4 / 8 GB | $159 / $219 [arace] | in stock; pins against the Pi's CM5 not compared yet |
+| Bare RK3588, 4 / 8 GB | parts $209-233 / 271-281; built $270-350 / 330-400 | LCSC: chip $64 (182), RK806 power chip, LPDDR4X $74-79 / 124 |
+| Bare RK3576, 4 GB | parts about $140; built $200-260 | LCSC: chip $22 (581); GPU too weak for more than the lightest load |
+| Bare QCS6490 | parts $230 and more | no: its power chips were not found in small numbers; 0.35 mm pitch; signed boot chain |
+
+- **A module is cheaper than its own parts.** Memory is the reason: 4 GB costs $74-79.
+- Bare RK3588: the full one (1088 balls, 0.65 mm), not the S (0.4 mm). Datasheet with ball map is public though marked
+  confidential; closed DDR-init blob; recovers over USB. **No proven KiCad board with it was found.** Expect two spins.
+- **The GPU is the open question for the RK3588**, module or chip: the one open-driver run is from September 2025, 151
+  GFLOPS FP16 = 75 GMAC/s. Of that the matched grid needs 8-16 % at 20-30 kHz, 39-76 % at 30-50 kHz [C]; the fixed
+  grid 55 %. No run with a 2026 Mesa was found.
+- CM-Q64: product brief is now 1.0; the product page says 0 to 60 C.
+
+[arace]: https://arace.tech/products/radxa-dragon-q6a
+[allnet]: https://shop.allnetchina.cn/products/radxa-dragon-q6a
+[ameridroid]: https://ameridroid.com/products/radxa-dragon-q6a
+
 ## 7. Test, and what would change this
 
 **Cheapest test: one Q6A** (about $140-185) and, beside it, the CM3588 already planned, both on
