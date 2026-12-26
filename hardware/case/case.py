@@ -1,0 +1,240 @@
+# SPDX-License-Identifier: CERN-OHL-S-2.0
+"""The whole camera as a FreeCAD model: shell, grip, dock, and blocks of the true size for what goes in. First shape, to judge
+size, places and balance; not for printing. In hardware/case:
+
+    freecadcmd case.py          (FreeCAD 0.21; writes case.FCStd, case.step and, for pictures, OUT/*.obj)
+    freecad live.py             a window that shows case.FCStd and follows each new state
+
+mm. X to the user's right, Y from the front (0: the front plate's face) towards the user, Z up from the front body's bottom.
+Prints: parts that touch where they must not, weight, the centre of gravity and whether it stands on its pack."""
+import math
+import os
+import sys
+import time
+
+import FreeCAD as App
+import Import
+import Part
+from FreeCAD import Vector as V
+
+HERE = os.path.dirname(os.path.abspath(__file__ if '__file__' in globals() else sys.argv[-1]))
+OUT = os.environ.get('OUT', os.path.join(HERE, 'out'))
+REPO = os.path.dirname(os.path.dirname(HERE))
+
+T0 = time.time()
+step = lambda what: print(f'  {time.time() - T0:5.1f} s  {what}', flush=True)
+
+# ---- the shape
+H, WALL = 190, 2.5                                   # height of the front body
+NOSE_W, NOSE_D, NOSE_R = 162, 36, 50                 # front body: width, depth, radius of its upper corners
+BACK_W, BACK_D, BACK_Z, BACK_R = 232, 31, 28, 20     # back body with the screen: from Z = BACK_Z up; total depth NOSE_D + BACK_D - 2
+D = NOSE_D + BACK_D - 2
+ZC = 107                                             # array centre, camera
+GRIP_L, TILT = 96, 8                                 # grip: length below the body, degrees leaning towards the user
+PACK = (76, 113, 44)                                 # DeWalt 2 Ah, about; 5 Ah: 66 high
+
+# ---- helpers
+def rrect(w, h, r, x=0, z=0, y=0, r2=None):
+    """Face in the XZ plane, middle of its lower edge at x, z; r upper, r2 lower corners."""
+    r2 = r if r2 is None else r2
+    a, b = x - w / 2, x + w / 2
+    k = 1 - math.sqrt(.5)
+    P = lambda px, pz: V(px, y, pz)
+    e = [Part.makeLine(P(a + r2, z), P(b - r2, z)), Part.Arc(P(b - r2, z), P(b - r2 * k, z + r2 * k), P(b, z + r2)).toShape(),
+         Part.makeLine(P(b, z + r2), P(b, z + h - r)), Part.Arc(P(b, z + h - r), P(b - r * k, z + h - r * k), P(b - r, z + h)).toShape(),
+         Part.makeLine(P(b - r, z + h), P(a + r, z + h)), Part.Arc(P(a + r, z + h), P(a + r * k, z + h - r * k), P(a, z + h - r)).toShape(),
+         Part.makeLine(P(a, z + h - r), P(a, z + r2)), Part.Arc(P(a, z + r2), P(a + r2 * k, z + r2 * k), P(a + r2, z)).toShape()]
+    return Part.Face(Part.Wire(e))
+
+
+def slab(w, h, r, y0, y1, **kw):
+    return rrect(w, h, r, y=y0, **kw).extrude(V(0, y1 - y0, 0))
+
+
+def box(w, d, h, x, y, z):
+    """Middle of w at x; from y and z on."""
+    return Part.makeBox(w, d, h, V(x - w / 2, y, z))
+
+
+def rounded(s, r, which):
+    return s.makeFillet(r, [e for e in s.Edges if which(e.BoundBox)])
+
+
+def rrect_xy(w, d, r, y, z):
+    f = rrect(w, d, r, z=-d / 2)
+    f.rotate(V(0, 0, 0), V(1, 0, 0), -90)
+    f.translate(V(0, y, z))
+    return f
+
+
+def cyl(r, y0, y1, x, z):
+    return Part.makeCylinder(r, y1 - y0, V(x, y0, z), V(0, 1, 0))
+
+
+def rim(shape, y):
+    """Edges that lie wholly at this depth."""
+    return [e for e in shape.Edges if abs(e.BoundBox.YMin - y) < .01 and abs(e.BoundBox.YMax - y) < .01]
+
+
+def oval(w, d, y, z, n=2.6):
+    """A rounded cross-section of the grip."""
+    pts = [V(math.copysign(abs(math.cos(t)) ** (2 / n), math.cos(t)) * w / 2, y + math.copysign(abs(math.sin(t)) ** (2 / n), math.sin(t)) * d / 2, z)
+           for t in (2 * math.pi * i / 28 for i in range(28))]
+    s = Part.BSplineCurve()
+    s.interpolate(pts, PeriodicFlag=True)
+    return Part.Wire(s.toShape())
+
+
+# ---- the shell
+nose = slab(NOSE_W, H, NOSE_R, 0, NOSE_D, r2=26)
+nose = nose.makeFillet(3, rim(nose, 0))
+back = slab(BACK_W, H - BACK_Z, BACK_R, NOSE_D - 2, D, z=BACK_Z)
+back = back.makeChamfer(9, rim(back, NOSE_D - 2))
+back = back.makeFillet(3.5, rim(back, D))
+chin = slab(134, 66, 16, -4.5, 4, z=2, r2=22).cut(cyl(78.5, -6, 5, 0, ZC))
+chin = chin.makeChamfer(2.2, rim(chin, -4.5))
+GY = 37                                              # the grip's middle at the body
+lean = math.tan(math.radians(TILT))
+at = lambda z: GY - z * lean                         # z below 0: towards the user
+grip = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in
+                      ((58, 60, -2, 3), (46, 53, 0, -9), (35, 45, 2, -25), (36, 47, 1, -52), (34, 45, 0, -78), (42, 58, 0, -GRIP_L))], True)
+pod = Part.makeLoft([oval(w, d, y, z) for w, d, y, z in ((36, 30, 45, -16), (45, 36, 45, 2), (47, 36, 46, BACK_Z + 4))], True)     # thumb's place, behind the grip's top
+FY = at(-GRIP_L)
+dock = Part.makeLoft([Part.Wire(rrect_xy(w, d, 11, FY, z).Edges) for w, d, z in ((62, 92, -GRIP_L + 6), (84, 121, -GRIP_L - 4), (84, 121, -GRIP_L - 15))], True, True)
+body = nose.fuse([back, chin]).removeSplitter()
+handle = grip.fuse([pod, dock]).cut([nose, back]).removeSplitter()
+
+step('outside')
+hollow = slab(NOSE_W - 2 * WALL, H - 2 * WALL, NOSE_R - WALL, WALL, NOSE_D - WALL, z=WALL, r2=26 - WALL)
+hollow = hollow.fuse([slab(NOSE_W - 2 * WALL, H - BACK_Z - 2 * WALL, NOSE_R - WALL, 10, NOSE_D + 1, z=BACK_Z + WALL, r2=8), slab(BACK_W - 2 * WALL, H - BACK_Z - 2 * WALL, BACK_R - WALL, NOSE_D + 7.5, D - WALL, z=BACK_Z + WALL),
+                      slab(BACK_W - 20, H - BACK_Z - 20, BACK_R, NOSE_D - .5, NOSE_D + 8, z=BACK_Z + 10),
+                      slab(122, 60, 6, -4.5 + 1.8, 5, z=5, r2=6).cut(cyl(81, -6, .9, 0, ZC))])
+well = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in ((30, 40, 0, 6), (27, 36, 2, -24), (28, 38, 1, -52), (26, 36, 0, -78), (28, 40, 0, -GRIP_L - 6))], True)
+wire_way = box(28, 26, 8, 0, 8, -3)                  # from the body into the grip
+shell_cut = [wire_way]
+SCREEN_Z = H - 7 - 59.5                              # middle of the screen
+shell = body.cut(hollow)
+handle = handle.cut([well, slab(26, 20, 4, 30, 48, z=2)])
+shell = shell.cut([cyl(75.6, -1, 4, 0, ZC), slab(194.6, 119.6, 2, D - 1.4, D + 1, z=SCREEN_Z - 59.8), slab(186, 116, 1, D - 6, D, z=SCREEN_Z - 58), *shell_cut])
+bumpers = [cyl(30, NOSE_D + 5, D - 5, sx * (BACK_W / 2), z) for sx in (-1, 1) for z in (BACK_Z, H)]
+bumpers = [slab(BACK_W + 5, H - BACK_Z + 5, BACK_R + 2.5, NOSE_D + 8, D - 3, z=BACK_Z - 2.5).cut(slab(BACK_W, H - BACK_Z, BACK_R, NOSE_D - 3, D + 1, z=BACK_Z)).common(b) for b in bumpers]
+
+step('shell')
+
+# ---- what goes in: (name, shape, colour, grams; None: by volume, 1.0 g/cm3 printed shell)
+rows = [[float(v) for v in l.split(',')] for l in open(f'{REPO}/docs/array-208.csv') if l[0] not in '#x']
+mics = [(-r[0], ZC + r[1]) for r in rows]
+SCREWS = [(37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75), (17, -44.75), (29.3, 60.3), (-53.4, 40.5), (-50.6, -44), (60.4, -28.9)]
+B = 1.0                                              # the array board's sound side: behind plate 0.5, mesh 0.1, gasket 0.3
+plate = cyl(75, .1, .6, 0, ZC).cut(cyl(9, 0, 1, 0, ZC)).cut(Part.makeCompound([cyl(1.25, 0, 1, x, z) for x, z in mics]))
+screws = Part.makeCompound([cyl(1.9, -.9, .1, -x, ZC + z) for x, z in SCREWS])
+step('plate')
+board = cyl(72.5, B, B + 1, 0, ZC).fuse(box(120, 1, 60, 0, B, ZC - 100)).cut(cyl(8, 0, 3, 0, ZC))
+k = lambda kx, ky: (kx - 150, ZC + 100 - ky)         # KiCad's place on the array board
+def on_board(w, h, high, kx, ky, turn=0):
+    x, z = k(kx, ky)
+    s = box(w, high, h, x, B + 1, z - h / 2)
+    s.rotate(V(x, 0, z), V(0, 1, 0), turn)
+    return s
+keys = [box(12, 5, 12, x, D - 2, SCREEN_Z + z - 6) for x in (-106, 106) for z in (40, 20, 0, -20, -40)] + \
+       [box(12, 5, 12, x, D - 2, SCREEN_Z - 69 - 6) for x in (-60, -30, 0, 30, 60)]
+keys = [rounded(s, 1.5, lambda b: b.YLength > 4) for s in keys]
+pins = [box(.6, 3, .6, *k(104.7 + 2.54 * i, y)[:1], B - 3, k(0, y)[1] - .3) for i in range(10) for y in (187.46, 190)] + \
+       [box(14, 2.8, 14, k(192, 0)[0], B - 2.8, k(0, 187)[1] - 7)]
+fins = [box(1.6, 27, 14, x, NOSE_D + 1.5, H - 1) for x in range(-84, 85, 8)]
+HY = -26
+trig = at(HY) + 2 - 22.5
+step('parts')
+GREY, DARK, BLACK, GREEN, STEEL, ALU, KEY, GOLD = (.72, .73, .72), (.19, .20, .22), (.08, .08, .09), (.07, .30, .18), (.74, .75, .77), (.70, .71, .73), (.34, .36, .39), (.8, .65, .25)
+P = [
+    ('shell', shell, GREY, None), ('handle', handle, DARK, None), ('bumpers', Part.makeCompound(bumpers), (.13, .13, .14), None),
+    ('front plate', plate, (.42, .44, .47), 58), ('screws', screws, STEEL, 2), ('array board', board, GREEN, 55),
+    ('microphones', Part.makeCompound([box(2.65, 1, 3.5, x, B + 1, z - 1) for x, z in mics]), (.9, .9, .88), 8),
+    ('array connectors', Part.makeCompound([on_board(34, 9.9, 15, 116, 188.7), on_board(18.4, 21.6, 13.3, 192, 189.4), on_board(13, 7, 6, 108, 180), *pins]), BLACK, 25),
+    ('array chips', Part.makeCompound([on_board(14, 14, 1.6, 150, 184, 45), on_board(5, 5, 1, 172, 176)]), DARK, 3),
+    ('camera', box(38, 1.6, 38, 0, 24, ZC - 19).fuse([cyl(7, .2, 24.5, 0, ZC), box(20, 14, 20, 0, 10, ZC - 10), box(12, 8, 6, 0, 25.6, ZC - 12)]), DARK, 35),
+    ('lens', cyl(5.5, -.4, .3, 0, ZC), (.12, .12, .28), 1),
+    ('computer Q6A', box(85, 17, 56, 0, 14, H - WALL - 58.5), (.10, .22, .45), 70),
+    ('heat bar', box(40, 6, 24, 0, 31.5, H - 27), ALU, 15), ('heat sink', box(172, 27, 3, 0, NOSE_D + 1.5, H - 3).fuse([*fins, box(40, 9, 3, 0, 31.5, H - 3)]), ALU, None),
+    ('carrier board', box(110, 1.6, 54, 0, 31, BACK_Z + 4).fuse([box(100, 11, 46, 0, 20, BACK_Z + 8)]), (.15, .35, .25), 70),
+    ('screen', slab(194, 119, 1.5, D - 1.3, D - .2, z=SCREEN_Z - 59.5), BLACK, 250),
+    ('screen picture', box(172.2, .1, 107.6, 0, D - .2, SCREEN_Z - 53.8), (.10, .16, .30), 1),
+    ('screen electronics', box(184, 4, 114.6, 0, D - 5.4, SCREEN_Z - 57.3).fuse(box(110, 8.6, 74, 0, D - 14, SCREEN_Z - 37)), DARK, 155),
+    ('keys', Part.makeCompound(keys), KEY, 12), ('key board', Part.makeCompound([box(15, 1.6, 110, s * 104.5, D - 5, SCREEN_Z - 55) for s in (-1, 1)] + [box(150, 1.6, 14, 0, D - 5, SCREEN_Z - 76)]), GREEN, 30),
+    ('knobs', Part.makeCompound([cyl(8, D - .2, D + 12, s * 100, SCREEN_Z - 69) for s in (-1, 1)] + [cyl(6, D - 9, D - 2.6, s * 100, SCREEN_Z - 69) for s in (-1, 1)]), DARK, 20),
+    ('trigger', rounded(box(13, 13, 27, 0, trig - 8, HY - 13), 3, lambda b: b.XLength > 11), (.95, .45, .10), 5),
+    ('stick', cyl(8, 61, 64.5, -8, 12).fuse(cyl(6, 64.5, 68, -8, 12)), BLACK, 8), ('select key', cyl(4.5, 61, 65.5, 10, 12), (.95, .45, .10), 2),
+    ('power button', cyl(6, D - 6, D + 2, 78, BACK_Z + 11), (.75, .75, .78), 8), ('lights', Part.makeCompound([cyl(1.6, D - 5, D + .6, x, BACK_Z + 11) for x in (56, 64)]), (.85, .25, .1), 1),
+    ('battery pack', rounded(box(*PACK, 0, FY - PACK[1] / 2, -GRIP_L - 15 - PACK[2]), 5, lambda b: b.ZLength > 40 or b.ZMax < -GRIP_L - 50), (.16, .16, .17), 430),
+]
+P.append(('tripod thread', Part.makeCylinder(4.5, 7, V(-48, 18, -.2)).cut(Part.makeCylinder(3.1, 8, V(-48, 18, -.5))), GOLD, 3))
+P.append(('USB-C', box(3, 9.5, 3.6, -NOSE_W / 2 + 1, 18, 46), BLACK, 1))
+strap = [Part.makeTorus(7, 2, V(s * (BACK_W / 2 + 4), NOSE_D + 16, H - 34), V(0, 1, 0)) for s in (-1, 1)]
+P.append(('strap rings', Part.makeCompound(strap), STEEL, 20))
+
+step('list')
+
+# ---- checks
+TOUCH = {('shell', n) for n in ('handle', 'bumpers', 'tripod thread', 'USB-C', 'screws', 'keys', 'knobs', 'trigger', 'stick', 'select key', 'power button', 'lights', 'strap rings', 'heat sink', 'heat bar')} | \
+        {('handle', 'trigger'), ('handle', 'stick'), ('handle', 'select key'), ('handle', 'battery pack'), ('front plate', 'screws'), ('heat bar', 'heat sink'), ('bumpers', 'strap rings'), ('keys', 'key board'), ('key board', 'knobs'), ('camera', 'lens'), ('screen', 'screen picture'), ('array board', 'array connectors'), ('array board', 'camera')}
+for i, (a, sa, *_) in enumerate(P):
+    for b, sb, *_ in P[i + 1:]:
+        if (a, b) in TOUCH or not sa.BoundBox.intersect(sb.BoundBox):
+            continue
+        c = sa.common(sb)
+        if c.Volume > 1:
+            bb = c.BoundBox
+            print(f'! {a} and {b}: {c.Volume:.0f} mm3 at x {bb.XMin:.0f}..{bb.XMax:.0f} y {bb.YMin:.0f}..{bb.YMax:.0f} z {bb.ZMin:.0f}..{bb.ZMax:.0f}')
+step('collisions')
+mass, moment = 0, V(0, 0, 0)
+for n, s, c, g in P:
+    g = g if g is not None else s.Volume / 1000 * (2.7 if n == 'heat sink' else 1.05)
+    bb = s.BoundBox
+    m = getattr(s, 'CenterOfMass', None) or bb.Center
+    mass, moment = mass + g, moment + V(m.x, m.y, m.z) * g
+    if n in ('shell', 'handle', 'heat sink'):
+        print(f'{n}: {g:.0f} g')
+cg = moment * (1 / mass)
+zf = -GRIP_L - 15 - PACK[2]
+front, rear = cg.y - (FY - PACK[1] / 2), FY + PACK[1] / 2 - cg.y
+print(f'weight {mass:.0f} g without cables and screws; balance at y {cg.y:.0f}, z {cg.z:.0f}; the grip there is at y {at(-40):.0f}')
+print(f'on its pack: tips at {math.degrees(math.atan(front / (cg.z - zf))):.0f} deg to the front, {math.degrees(math.atan(rear / (cg.z - zf))):.0f} back, {math.degrees(math.atan(PACK[0] / 2 / (cg.z - zf))):.0f} sideways')
+bb = Part.makeCompound([s for _, s, *_ in P]).BoundBox
+print(f'overall {bb.XLength:.0f} x {bb.YLength:.0f} x {bb.ZLength:.0f} mm; body {BACK_W} x {D} x {H}')
+
+# ---- files
+doc = App.newDocument('whisper_cam')
+objs = []
+for n, s, c, g in P:
+    o = doc.addObject('Part::Feature', n.replace(' ', '_'))
+    o.Label, o.Shape = n, s
+    o.addProperty('App::PropertyColor', 'Paint').Paint = c      # live.py shows it
+    objs.append(o)
+doc.recompute()
+doc.saveAs(os.path.join(HERE, 'case.FCStd'))
+Import.export(objs, os.path.join(HERE, 'case.step'))
+os.makedirs(OUT, exist_ok=True)
+
+
+def obj(name, parts, cut=None):
+    """Wavefront file with a colour per part, for f3d."""
+    with open(f'{OUT}/{name}.obj', 'w') as f, open(f'{OUT}/{name}.mtl', 'w') as m:
+        f.write(f'mtllib {name}.mtl\n')
+        base = 1
+        for i, (n, s, c, g) in enumerate(parts):
+            if cut:
+                s = s.cut(cut)
+            pts, tri = s.tessellate(.25)
+            m.write(f'newmtl m{i}\nKd {c[0]} {c[1]} {c[2]}\nKs .2 .2 .2\nNs 40\n')
+            f.write(f'o {n.replace(" ", "_")}\nusemtl m{i}\n' + ''.join(f'v {p.x:.3f} {p.z:.3f} {p.y:.3f}\n' for p in pts))
+            f.write(''.join(f'f {a + base} {c_ + base} {b + base}\n' for a, b, c_ in tri))
+            base += len(pts)
+
+
+step('files')
+obj('whole', P)
+obj('cut', P, Part.makeBox(200, 200, 600, V(0.01, -60, -300)))
+obj('open', [p for p in P if p[0] not in ('shell', 'handle', 'bumpers', 'front plate', 'screws')])
+print('written')
+sys.stdout.flush()
+os._exit(0)

@@ -63,6 +63,9 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   after every change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing:
   `docs/array-208-balls.csv` goes through `wiring.py` into the tables and `pins.py`; changing a ball means
   schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
+- `hardware/case/`: the whole camera as a FreeCAD model, first shape: `freecadcmd case.py` builds it from numbers at its
+  head, says what collides, the weight, the balance and whether it stands; `freecad live.py` is a window that follows
+  each new state. The parts inside are blocks of true size; screw bosses, seams and cables are missing.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.

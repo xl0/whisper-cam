@@ -359,6 +359,11 @@ Rules for the later layout:
 
 ## 6. Case
 
+**First shape, 2026-12-26** (`hardware/case/`, picture `img/case-first.jpg`): body 232 x 190 x 65 mm, on its 2 Ah pack 358 mm
+high, **1.87 kg** [C, E]; it stands on the pack (tips at 11 degrees sideways, 15 to the front); balance lies over the
+grip, 75 mm above the hand. A narrow front body holds the array, a chin 4.5 mm proud covers the pins in the array's
+tab, the wider back body with screen and keys ends 28 mm higher, which leaves the thumb its place behind the grip's top.
+
 ```mermaid
 flowchart LR
   A["front plate,<br/>gasket, mesh"] --- B["array board 1.0 mm"] --- C["camera, carrier,<br/>Q6A side by side"] --- D["8 in screen"]
