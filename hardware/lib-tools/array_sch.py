@@ -123,3 +123,294 @@ if 'B0' not in have:
                 ref = first[q.at, q.ref[:1]]
                 head = ref.rstrip('0123456789')
                 e.set(q, new_ref=f'{head}{int(ref[len(head):]) + b * step(ref)}')
+
+# ---- from here on every sheet is used once; nets between them are global labels. Values and numbers of the parts:
+R = lambda value, lcsc, **kw: dict(value=value, footprint=R0402, LCSC=lcsc, **kw)
+R33, R22, R4K7, R100K = R('33', 'C25105'), R('22', 'C25092'), R('4.7k', 'C25900'), R('100k', 'C25741')
+C100N = dict(value='100n 16V X7R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C1525')
+C1U = dict(value='1u 25V X5R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C52923')
+C10U = dict(value='10u 10V X5R', footprint='Capacitor_SMD:C_0603_1608Metric', LCSC='C1691')
+BEAD = dict(value='120R@100MHz', footprint='Inductor_SMD:L_0603_1608Metric', LCSC='C14709')
+import os
+repo = os.path.dirname(os.path.dirname(os.path.dirname(session.project)))
+wiring = [l.strip().split(',') for l in open(f'{repo}/docs/array-208-wiring.csv') if l[0].isdigit()]
+
+
+def one_sheet(name, file, at, size):
+    """Makes a sheet on the root sheet, returns its page."""
+    with sch.edit(f'Sheet {name}', sheet=1) as e:
+        e.create(sheet_symbol(name, file, P(*at), P(25.4, 12.7)))
+    return page(name, size)
+
+
+def net(e, name, pin, stub=5.08):
+    e.power('GND', pin) if name == 'GND' else e.label(name, pin, kind='global', stub=stub)
+
+
+def two(e, lib, at, a, b, stub=2.54, **kw):
+    """A two-pin part, upright, net a above and b below."""
+    p = e.place(lib, at=P(*at), **kw)
+    net(e, a, p.pin(1), stub)
+    net(e, b, p.pin(2), stub)
+    return p
+
+
+# ---- data lines and clocks: series resistors at the FPGA, pull-downs not fitted
+if 'Lines' not in have:
+    n = one_sheet('Lines', 'lines.kicad_sch', (38.1, 182.88), 'PS_A2')
+    for b in range(BUFFERS):
+        with sch.edit(f'Data lines and clock of buffer {b}', sheet=n) as e:
+            for i in range(8):
+                line, (x, y) = 8 * b + i, P(45.72 + i * 60.96, 33.02 + b * 27.94)
+                r = e.place('Device:R', at=(x, y), angle=90, ref=f'R{201 + line}', **ZERO)
+                d = e.place('Device:R', at=P(x + 11.43, y + 6.35), ref=f'R{401 + line}', **R100K)
+                e.label(f'PDM{line}', r.pin(1), kind='global', stub=2.54)
+                corner = P(x + 11.43, y)
+                e.wire(r.pin(2), corner)
+                e.wire(corner, d.pin(1))
+                e.wire(corner, P(x + 16.51, y))
+                e.label(f'FD{line}', P(x + 16.51, y), kind='global')
+                e.power('GND', d.pin(2))
+            r = e.place('Device:R', at=P(541.02, 33.02 + b * 27.94), angle=90, ref=f'R{601 + b}', **R33)
+            e.label(f'FCLK{b}', r.pin(1), kind='global', stub=2.54)
+            e.label(f'CLKB{b}', r.pin(2), kind='global', stub=2.54)
+    with sch.edit('Pull-downs not fitted', sheet=n) as e:
+        for line in range(104):
+            e.set(f'R{401 + line}', dnp=True)
+
+# ---- FPGA
+if 'FPGA' not in have:
+    n = one_sheet('FPGA', 'fpga.kicad_sch', (76.2, 182.88), 'PS_A2')
+    ball = {r[3]: f'FD{int(r[0])}' for r in wiring} | {r[7]: f'FCLK{int(r[1])}' for r in wiring}
+    ball |= dict(zip('B15 B16 C14 C15 C16 D14 K16 D16 E14 E15 E16 F12 F13 F14 F15 L16 P11 R16'.split(),
+                     'TXC TXD0 TXD1 TXD2 TXD3 TXCTL RXC RXD0 RXD1 RXD2 RXD3 RXCTL PHYRSTB MDC MDIO CLK125 CLK24 LED'.split()))
+    ball |= {'R10': 'CFG2', 'P10': 'CFG1', 'N10': 'CFG0', 'R9': 'PROGRAMN', 'T9': 'INITN', 'P9': 'DONE', 'N9': 'MCLK', 'N8': 'CSSPIN', 'R8': 'SN',
+             'T8': 'MOSI', 'T7': 'MISO', 'M7': 'FIO2', 'N7': 'FIO3', 'T10': 'TCK', 'R11': 'TDI', 'T11': 'TMS', 'M10': 'TDO'}
+    RAIL = {'VCC': '1V1', 'VCCAUX': '2V5_AUX', 'VCCIO0': '1V8_LOG', 'VCCIO1': '1V8_LOG', 'VCCIO6': '1V8_LOG', 'VCCIO7': '1V8_LOG',
+            'VCCIO2': '2V5', 'VCCIO3': '3V3', 'VCCIO8': '3V3'}
+    for unit in range(1, 9):
+        with sch.edit(f'FPGA unit {unit}', sheet=n) as e:
+            u = e.place('wcam:LFE5U-25F-xBG256', at=P(81.28 + ((unit - 1) % 4) * 137.16, 73.66 + ((unit - 1) // 4) * 106.68), unit=unit, ref='U20', LCSC='C1550762')
+            grounds = sorted((q for q in u.pins if q.name == 'GND'), key=lambda q: q.at)
+            if grounds:                         # 27 balls on one line
+                y = P(grounds[0].at[1] + 5.08)[0]
+                for q in grounds:
+                    e.wire(q, (q.at[0], y))
+                e.wire((grounds[0].at[0], y), (grounds[-1].at[0], y))
+                e.power('GND', P(u.at[0], y))
+            for pin in u.pins:
+                name = pin.name.split('/')[0]
+                if name == 'GND':
+                    continue
+                elif name in RAIL:
+                    e.label(RAIL[name], pin, kind='global', stub=2.54)
+                elif pin.number in ball:
+                    e.label(ball.pop(pin.number), pin, kind='global', stub=2.54)
+                else:
+                    e.no_connect(pin)
+    assert not ball, ball
+    # decoupling: (rail, how many 10 uF, 1 uF, 100 nF), docs/array-board.md 3
+    k, x, y = 401, 40.64, 292.1
+    for rail, tens, ones, hundreds in (('1V1', 3, 0, 6), ('2V5_AUX', 1, 0, 2), ('1V8_LOG', 4, 0, 8), ('2V5', 1, 0, 2), ('3V3', 1, 0, 2), ('3V3', 0, 1, 1)):
+        with sch.edit(f'Decoupling of the FPGA, {rail}', sheet=n) as e:
+            for kind in [C10U] * tens + [C1U] * ones + [C100N] * hundreds:
+                two(e, 'Device:C', (x, y), rail, 'GND', ref=f'C{k}', **kind)
+                k, x = k + 1, x + 25.4
+                if x > 560:
+                    x, y = 40.64, y + 38.1
+    with sch.edit('Bead of the auxiliary supply', sheet=n) as e:
+        b = e.place('Device:FerriteBead', at=P(x + 12.7, y), ref='FB1', angle=90, **BEAD)
+        net(e, '2V5', b.pin(1))
+        net(e, '2V5_AUX', b.pin(2))
+        e.power('PWR_FLAG', b.pin(2))
+
+
+def chip(e, lib, at, nets, stub=5.08, open_pins=(), **kw):
+    """A part with a net on each pin: {number: net}; pins of one net and place (stacked) once; `open_pins` left open."""
+    u = e.place(lib, at=P(*at), **kw)
+    done = set()
+    for pin in u.pins:
+        if pin.at in done:
+            continue
+        done.add(pin.at)
+        if pin.number in nets:
+            net(e, nets[pin.number], pin, stub)
+        elif pin.number in open_pins:
+            e.no_connect(pin)
+        elif pin.type != 'no_connect':
+            raise ValueError(f'{kw.get("ref")}: pin {pin.number} {pin.name} has no net')
+    return u
+
+
+def point(e, at, name, ref):
+    """A test point with its ground beside it."""
+    t = e.place('Connector:TestPoint_2Pole', at=P(*at), ref=ref, value=name, footprint='wcam:TestPoint_2Pads_SMD_P2.54mm')
+    e.label(name, t.pin(1), kind='global', stub=2.54)
+    e.power('GND', t.pin(2), stub=2.54)
+
+
+# ---- supplies
+if 'Power' not in have:
+    n = one_sheet('Power', 'power.kicad_sch', (114.3, 182.88), 'PS_A3')
+    k = 501
+    for i, (rail, ref) in enumerate((('1V8_A', 'U24'), ('1V8_B', 'U25'))):
+        x, y = 114.3, 50.8 + i * 55.88
+        with sch.edit(f'Microphone supply {rail}', sheet=n) as e:
+            b = e.place('Device:FerriteBead', at=P(x - 63.5, y - 2.54), angle=90, ref=f'FB{2 + i}', **BEAD)
+            net(e, '2V2', b.pin(1), 2.54)
+            net(e, f'{rail}_IN', b.pin(2), 2.54)
+            e.power('PWR_FLAG', b.pin(2))
+            two(e, 'Device:C', (x - 30.48, y + 5.08), f'{rail}_IN', 'GND', ref=f'C{k}', **C1U)
+            chip(e, 'Regulator_Linear:TPS7A20xxxDBV', (x, y), {'1': f'{rail}_IN', '2': 'GND', '3': f'{rail}_IN', '5': rail},
+                 ref=ref, value='TPS7A2018PDBVR', LCSC='C963430')
+            two(e, 'Device:C', (x + 35.56, y + 5.08), rail, 'GND', ref=f'C{k + 1}', **C1U)
+            k += 2
+    with sch.edit('1.8 V of the FPGA', sheet=n) as e:
+        b = e.place('Device:FerriteBead', at=P(50.8, 160.02), angle=90, ref='FB4', **BEAD)
+        net(e, '1V8_A', b.pin(1), 2.54)
+        net(e, '1V8_LOG', b.pin(2), 2.54)
+        e.power('PWR_FLAG', b.pin(2))
+    with sch.edit('3.3 V', sheet=n) as e:
+        x, y = 300.99, 50.8
+        two(e, 'Device:C', (x - 38.1, y + 5.08), '5V', 'GND', ref='C505', **C1U)
+        chip(e, 'wcam:TLV75733PDYD', (x, y), {'1': '5V', '3': '5V', '5': '3V3', '2': 'GND', '6': 'GND'}, ref='U26', LCSC='C22399950')
+        two(e, 'Device:C', (x + 38.1, y + 5.08), '3V3', 'GND', ref='C506', **C10U)
+    with sch.edit('2.5 V', sheet=n) as e:
+        x, y = 300.99, 106.68
+        two(e, 'Device:C', (x - 38.1, y + 5.08), '3V3', 'GND', ref='C507', **C1U)
+        chip(e, 'Regulator_Linear:TLV75725PDBV', (x, y), {'1': '3V3', '3': '3V3', '5': '2V5', '2': 'GND'}, ref='U27', value='TLV75725PDBVR', LCSC='C2872563')
+        two(e, 'Device:C', (x + 38.1, y + 5.08), '2V5', 'GND', ref='C508', **C10U)
+    with sch.edit('1.1 V, after 3.3 V', sheet=n) as e:
+        x, y = 300.99, 165.1
+        two(e, 'Device:C', (x - 38.1, y + 5.08), '2V2', 'GND', ref='C509', **C1U)
+        chip(e, 'Regulator_Linear:TLV75801PDRV', (x, y), {'6': '2V2', '4': 'CORE_EN', '1': '1V1', '2': 'CORE_FB', '3': 'GND', '7': 'GND'},
+             ref='U28', value='TLV75801PDRVR', LCSC='C2876308')
+        two(e, 'Device:R', (x + 38.1, y - 2.54), '1V1', 'CORE_FB', ref='R701', **R('10k', 'C25744'))
+        two(e, 'Device:R', (x + 38.1, y + 25.4), 'CORE_FB', 'GND', ref='R702', **R('10k', 'C25744'))
+        two(e, 'Device:C', (x + 63.5, y + 5.08), '1V1', 'GND', ref='C510', **C10U)
+        two(e, 'Device:R', (x - 63.5, y - 2.54), '3V3', 'CORE_EN', ref='R703', **R('10k', 'C25744'))
+        two(e, 'Device:C', (x - 63.5, y + 25.4), 'CORE_EN', 'GND', ref='C511', value='220n 16V X7R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C16772')
+    with sch.edit('Test points of the rails', sheet=n) as e:
+        for i, rail in enumerate(('5V', '2V2', '1V8_A', '1V8_B', '1V8_LOG', '3V3', '2V5', '1V1', '1V0')):
+            point(e, (50.8 + (i % 3) * 45.72, 203.2 + (i // 3) * 15.24), rail, f'TP{i + 1}')
+
+# ---- Ethernet
+if 'Ethernet' not in have:
+    n = one_sheet('Ethernet', 'ethernet.kicad_sch', (152.4, 182.88), 'PS_A3')
+    with sch.edit('PHY', sheet=n) as e:
+        chip(e, 'wcam:RTL8211FD', (160.02, 86.36), {
+            '20': 'TXC', '18': 'TXD0', '17': 'TXD1', '16': 'TXD2', '15': 'TXD3', '19': 'TXCTL', '27': 'PHY_RXC', '25': 'RXD0', '24': 'RXD1', '23': 'RXD2',
+            '22': 'RXD3', '26': 'RXCTL', '13': 'MDC', '14': 'MDIO', '12': 'PHYRSTB', '35': 'PHY_CLKOUT', '1': 'MDI0_P', '2': 'MDI0_N', '4': 'MDI1_P',
+            '5': 'MDI1_N', '6': 'MDI2_P', '7': 'MDI2_N', '9': 'MDI3_P', '10': 'MDI3_N', '36': 'XTAL_IN', '37': 'XTAL_OUT', '39': 'RSET', '32': 'CFG_EXT',
+            '33': 'CFG_LDO0', '34': 'CFG_LDO1', '30': '1V0', '29': '3V3', '11': '3V3_PHYA', '40': '3V3_PHYA', '28': '2V5', '3': '1V0', '8': '1V0', '38': '1V0',
+            '21': '1V0', '41': 'GND'}, open_pins=('31',), ref='U23', LCSC='C2687133')
+    with sch.edit('Jack', sheet=n) as e:
+        chip(e, 'wcam:HR911130C', (299.72, 76.2), {
+            '1': 'JACK_CT', '2': 'MDI0_P', '3': 'MDI0_N', '4': 'MDI1_P', '7': 'MDI1_N', '5': 'MDI2_P', '6': 'MDI2_N', '8': 'MDI3_P', '9': 'MDI3_N',
+            '10': 'SHIELD', 'SH': 'SHIELD'}, open_pins=('11', '12', '13', '14'), ref='J3', LCSC='C50933')
+        two(e, 'Device:C', (254, 127), 'JACK_CT', 'GND', ref='C521', **C100N)
+        two(e, 'Device:C', (284.48, 127), 'SHIELD', 'GND', ref='C522', value='1n 2kV X7R', footprint=C1206, LCSC='C9196')
+        two(e, 'Device:R', (314.96, 127), 'SHIELD', 'GND', ref='R721', **R('1M', 'C26083'))
+        two(e, 'Device:R', (345.44, 127), 'SHIELD', 'GND', ref='R722', **ZERO)
+    with sch.edit('Crystal, reference, series resistors', sheet=n) as e:
+        c = e.place('Device:Crystal_GND24', at=P(284.48, 170.18), ref='Y2', value='25MHz 12pF', footprint='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', LCSC='C9006')
+        net(e, 'XTAL_IN', c.pin(1))
+        net(e, 'XTAL_OUT', c.pin(3))
+        e.power('GND', c.pin(2))
+        for i, (a, ref) in enumerate((('XTAL_IN', 'C523'), ('XTAL_OUT', 'C524'))):
+            two(e, 'Device:C', (254 + i * 60.96, 205.74), a, 'GND', ref=ref, value='15p C0G', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C1548')
+        two(e, 'Device:R', (345.44, 170.18), 'RSET', 'GND', ref='R723', **R('2.49k 1%', 'C25884'))
+        two(e, 'Device:R', (375.92, 170.18), 'PHY_RXC', 'RXC', ref='R724', **R22)
+        two(e, 'Device:R', (375.92, 205.74), 'PHY_CLKOUT', 'CLK125', ref='R725', **R22)
+    with sch.edit('Straps and pulls', sheet=n) as e:
+        up_down = [('CFG_EXT', '3V3', 0), ('CFG_LDO0', '3V3', 0), ('CFG_LDO1', 'GND', 0), ('RXD1', '2V5', 0), ('RXD0', '2V5', 0), ('RXD2', 'GND', 0), ('RXD3', '2V5', 0),
+                   ('PHY_RXC', 'GND', 0), ('RXCTL', 'GND', 0), ('PHYRSTB', 'GND', 0), ('MDC', 'GND', 0), ('RXD1', 'GND', 1), ('RXD0', 'GND', 1)]
+        for i, (a, b, unfitted) in enumerate(up_down):
+            two(e, 'Device:R', (33.02 + (i % 7) * 27.94, 170.18 + (i // 7) * 38.1), *((b, a) if b != 'GND' else (a, b)), ref=f'R{731 + i}', **R4K7)
+        two(e, 'Device:R', (33.02 + 6 * 27.94, 208.28), '2V5', 'MDIO', ref='R744', **R('1.5k', 'C25867'))
+    with sch.edit('Not fitted', sheet=n) as e:
+        for ref in ('R722', 'R742', 'R743'):
+            e.set(ref, dnp=True)
+    with sch.edit('Decoupling of the PHY', sheet=n) as e:
+        caps = [('3V3', C100N), ('3V3_PHYA', C100N), ('3V3_PHYA', C100N), ('3V3_PHYA', C10U), ('2V5', C100N), ('2V5', C1U), ('1V0', C1U), ('1V0', C100N), ('1V0', C100N),
+                ('1V0', C100N), ('1V0', C100N)]
+        for i, (rail, kind) in enumerate(caps):
+            two(e, 'Device:C', (33.02 + i * 27.94, 254), rail, 'GND', ref=f'C{531 + i}', **kind)
+        b = e.place('Device:FerriteBead', at=P(363.22, 251.46), angle=90, ref='FB5', **BEAD)
+        net(e, '3V3', b.pin(1), 2.54)
+        net(e, '3V3_PHYA', b.pin(2), 2.54)
+        e.power('PWR_FLAG', b.pin(2))
+    with sch.edit('Test points of the PHY', sheet=n) as e:
+        for i, name in enumerate(('CLK125', 'MDC', 'MDIO', 'PHYRSTB')):
+            point(e, (38.1, 38.1 + i * 15.24), name, f'TP{11 + i}')
+
+# ---- configuration, clock, connectors, temperature
+if 'Config' not in have:
+    n = one_sheet('Config', 'config.kicad_sch', (190.5, 182.88), 'PS_A2')
+    with sch.edit('Flash', sheet=n) as e:
+        chip(e, 'Memory_Flash:W25Q128JVS', (96.52, 60.96), {'1': 'CSSPIN', '2': 'MISO', '3': 'FIO2', '4': 'GND', '5': 'MOSI', '6': 'FLASH_CLK', '7': 'FIO3', '8': '3V3'},
+             ref='U21', value='W25Q128JVSIQ', LCSC='C97521')
+        two(e, 'Device:R', (147.32, 60.96), 'MCLK', 'FLASH_CLK', ref='R751', **R33)
+        two(e, 'Device:C', (172.72, 60.96), '3V3', 'GND', ref='C551', **C100N)
+        two(e, 'Device:C', (198.12, 60.96), '3V3', 'GND', ref='C552', **C1U)
+    with sch.edit('Configuration pins', sheet=n) as e:
+        pulls = [('CFG2', 'GND', ZERO), ('CFG1', '3V3', R4K7), ('CFG0', 'GND', ZERO), ('PROGRAMN', '3V3', R4K7), ('INITN', '3V3', R4K7), ('DONE', '3V3', R4K7),
+                 ('MCLK', '3V3', R('1k', 'C11702')), ('CSSPIN', '3V3', R4K7), ('SN', '3V3', R4K7), ('MOSI', '3V3', R('10k', 'C25744')), ('FIO2', '3V3', R4K7),
+                 ('FIO3', '3V3', R4K7), ('TCK', 'GND', R4K7), ('TDI', '3V3', R4K7), ('TMS', '3V3', R4K7), ('TDO', '3V3', R4K7)]
+        for i, (a, b, kind) in enumerate(pulls):
+            two(e, 'Device:R', (45.72 + (i % 8) * 27.94, 116.84 + (i // 8) * 38.1), *((b, a) if b != 'GND' else (a, b)), ref=f'R{752 + i}', **kind)
+    with sch.edit('Oscillator, LED', sheet=n) as e:
+        chip(e, 'Oscillator:ASE-xxxMHz', (96.52, 208.28), {'1': '3V3_OSC', '2': 'GND', '3': 'OSC_OUT', '4': '3V3_OSC'}, ref='Y1', value='OXETGLJANF-24MHZ', LCSC='C295524')
+        b = e.place('Device:FerriteBead', at=P(45.72, 198.12), angle=90, ref='FB6', **BEAD)
+        net(e, '3V3', b.pin(1), 2.54)
+        net(e, '3V3_OSC', b.pin(2), 2.54)
+        e.power('PWR_FLAG', b.pin(2))
+        two(e, 'Device:C', (147.32, 208.28), '3V3_OSC', 'GND', ref='C553', **C100N)
+        two(e, 'Device:C', (172.72, 208.28), '3V3_OSC', 'GND', ref='C554', **C1U)
+        two(e, 'Device:R', (198.12, 208.28), 'OSC_OUT', 'CLK24', ref='R768', **R33)
+        two(e, 'Device:R', (223.52, 208.28), 'LED', 'LED_A', ref='R769', **R('1k', 'C11702'))
+        d = e.place('Device:LED', at=P(223.52, 243.84), angle=90, ref='D1', value='green', footprint='LED_SMD:LED_0603_1608Metric', LCSC='C72043')
+        net(e, 'LED_A', d.pin('A'), 2.54)
+        e.power('GND', d.pin('K'))
+    with sch.edit('Connector to the carrier', sheet=n) as e:
+        names = '5V 5V GND GND 2V2 2V2 GND GND H_TCK GND H_TMS H_TDI H_TDO nJTAG_EN GND SCL SDA 3V3_MCU GND GND'.split()
+        chip(e, 'Connector_Generic:Conn_02x10_Odd_Even', (345.44, 71.12), {str(i + 1): s for i, s in enumerate(names)}, stub=12.7, ref='J1', value='to the carrier',
+             footprint='Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical', LCSC='C2977593')
+        two(e, 'Device:C', (411.48, 60.96), '5V', 'GND', ref='C555', **C10U)
+        two(e, 'Device:C', (436.88, 60.96), '2V2', 'GND', ref='C556', **C10U)
+        for i, rail in enumerate(('5V', '2V2', '3V3_MCU')):
+            at = P(462.28 + i * 25.4, 60.96)
+            e.label(rail, at, kind='global')
+            e.power('PWR_FLAG', at)
+        at = P(538.48, 60.96)
+        e.power('PWR_FLAG', at)
+        e.wire(at, P(538.48, 66.04))
+        e.power('GND', P(538.48, 66.04))
+    with sch.edit('JTAG from the carrier, high-impedance without 3.3 V', sheet=n) as e:
+        gates = {1: ('H_TCK', 'TCK'), 2: ('H_TMS', 'TMS'), 3: ('H_TDI', 'TDI'), 4: ('TDO', 'TDO_R')}
+        for unit in range(1, 6):
+            u = e.place('74xx:74LVC125', at=P(325.12 + (unit - 1) * 50.8, 149.86), unit=unit, ref='U22', value='74LVC125APW', LCSC='C6059',
+                        footprint='Package_SO:TSSOP-14_4.4x5mm_P0.65mm')
+            if unit == 5:
+                net(e, '3V3', u.pin('14'))
+                net(e, 'GND', u.pin('7'))
+                continue
+            enable, a, y = {1: '123', 2: '456', 3: ('10', '9', '8'), 4: ('13', '12', '11')}[unit]
+            net(e, 'nJTAG_EN', u.pin(enable))
+            net(e, gates[unit][0], u.pin(a), 2.54)
+            net(e, gates[unit][1], u.pin(y), 2.54)
+        two(e, 'Device:R', (325.12, 203.2), 'TDO_R', 'H_TDO', ref='R770', **R('330', 'C25104'))
+        two(e, 'Device:R', (353.06, 203.2), 'H_TCK', 'GND', ref='R771', **R100K)
+        for i, name in enumerate(('H_TMS', 'H_TDI', 'nJTAG_EN')):
+            two(e, 'Device:R', (381 + i * 27.94, 203.2), '3V3', name, ref=f'R{772 + i}', **R100K)
+        two(e, 'Device:C', (464.82, 203.2), '3V3', 'GND', ref='C557', **C100N)
+    with sch.edit('JTAG on the bench', sheet=n) as e:
+        chip(e, 'Connector:Conn_ARM_JTAG_SWD_10', (337.82, 271.78), {'1': '3V3', '2': 'TMS', '3': 'GND', '4': 'TCK', '6': 'TDO', '8': 'TDI', '9': 'GND'}, open_pins=('10',),
+             ref='J2', value='JTAG', footprint='Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD', LCSC='C2962219')
+    with sch.edit('Temperature at the rim', sheet=n) as e:
+        chip(e, 'Sensor_Temperature:TMP102xxDRL', (431.8, 271.78), {'1': 'SCL', '2': 'GND', '4': 'GND', '5': '3V3_MCU', '6': 'SDA'}, open_pins=('3',), ref='U30',
+             value='TMP102AIDRLR', LCSC='C99269')
+        two(e, 'Device:C', (482.6, 271.78), '3V3_MCU', 'GND', ref='C558', **C0G)
+    with sch.edit('Test points of the configuration, clock inputs', sheet=n) as e:
+        for i, name in enumerate(['DONE', 'INITN', 'PROGRAMN', 'CLK24'] + [f'CLKB{b}' for b in range(BUFFERS)]):
+            point(e, (50.8 + (i % 6) * 45.72, 299.72 + (i // 6) * 15.24), name, f'TP{15 + i}')

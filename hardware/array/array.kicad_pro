@@ -879,6 +879,26 @@
     [
       "c16be6b5-637a-4695-bf66-581f0aee3898",
       "B12"
+    ],
+    [
+      "aadd3699-effc-4b1f-adea-67802d791c2d",
+      "Lines"
+    ],
+    [
+      "09e3c897-5dc1-4a08-9099-a52bd446c7be",
+      "FPGA"
+    ],
+    [
+      "fdecb6f4-ef36-4d31-8c71-2d96e37d8bd2",
+      "Power"
+    ],
+    [
+      "f3b29b3d-9969-44fd-8013-c99bac8ca20c",
+      "Ethernet"
+    ],
+    [
+      "64b50d26-600c-48c4-97f4-29ca9f435176",
+      "Config"
     ]
   ],
   "text_variables": {},
