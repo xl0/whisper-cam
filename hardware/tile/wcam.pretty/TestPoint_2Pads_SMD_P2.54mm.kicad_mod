@@ -7,7 +7,7 @@
 		(property "Reference" "REF**"
 			(at 0 0 0)
 			(layer "F.SilkS")
-			(uuid "50cbcdd0-f5ab-4a5d-8708-6cace2343d2d")
+			(uuid "3e00deb0-e828-4a90-b39d-5d9649bc34fc")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17,7 +17,7 @@
 		(property "Value" "TestPoint_2Pads_SMD_P2.54mm"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "f9a1a259-cff1-490d-bfa5-0cfdb20dbf21")
+			(uuid "687ba36d-89aa-4480-8aea-129db1d1d7be")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28,7 +28,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7c6c0c5a-008c-479e-9e3c-fd533a4adc6f")
+			(uuid "0b3199ab-df81-4f02-a11e-f3cb6796442c")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -39,7 +39,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "61310254-f2c5-45d4-b2fb-4b4b216990e6")
+			(uuid "948277e1-f7b5-4fb9-9fd4-f20bee43f71a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -55,7 +55,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "63427551-2ac2-4cf1-86c2-32b50de6bbdd")
+			(uuid "5d20f7a0-2229-4cc3-91ca-45d04ba83ef7")
 		)
 		(fp_line
 			(start -1 1)
@@ -65,7 +65,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "8f99183c-4c1b-42e7-a72f-0b7e941204f9")
+			(uuid "3f2cd247-f57b-41b7-82c5-69ca440a713c")
 		)
 		(fp_line
 			(start 3.54 -1)
@@ -75,7 +75,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "45dcdad3-847c-409b-b29f-91c8ecdc9eb5")
+			(uuid "67011160-6597-4b72-8eb6-7606f715c8cf")
 		)
 		(fp_line
 			(start 3.54 1)
@@ -85,19 +85,19 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "bb263de5-e272-4b1a-b88a-44c533462955")
+			(uuid "91284594-5ed2-4880-9b2a-c3b1efa45b39")
 		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask")
-			(uuid "1699820e-39a8-45e4-af51-027dfb0684e9")
+			(uuid "2721f2d3-e33a-4cfb-a4a7-aa7635f7413e")
 		)
 		(pad "2" smd rect
 			(at 2.54 0)
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask")
-			(uuid "c49219e9-cfa7-4055-b6d8-2749c334cf5a")
+			(uuid "8c41fa76-abcc-4789-93dd-402ca295c32b")
 		)
 		(embedded_fonts no)
 	)

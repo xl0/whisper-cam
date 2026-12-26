@@ -53,7 +53,7 @@ for hole in HOLES:
         else:
             i.offset.y = PORT_Y
         fp.add_item(i)
-    for layer, x, top, bottom, width in ((L.BL_F_SilkS, 1.44, -2.63, 1.09, 0.12), (L.BL_F_CrtYd, 1.58, -2.77, 1.23, 0.05),
+    for layer, x, top, bottom, width in ((L.BL_F_SilkS, 1.44, -2.63, 1.09, 0.12), (L.BL_F_CrtYd, 1.475, -2.61, 1.19, 0.05),
                                          (L.BL_F_Fab, 1.325, -2.52, 0.98, 0.1)):
         corners = [(-x, top), (x, top), (x, bottom), (-x, bottom)]
         if layer == L.BL_F_SilkS:
