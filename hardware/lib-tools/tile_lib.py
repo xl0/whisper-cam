@@ -5,9 +5,10 @@ Rewrites the library's items; parts already placed keep their old copy until upd
 import math
 import os
 
-from kipy.board_types import BoardArc, BoardLayer as L, BoardSegment, Footprint, Footprint3DModel, Pad
+from kipy.board_types import BoardArc, BoardLayer as L, BoardSegment, Footprint, Footprint3DModel, Pad, Zone
 from kipy.common_types import LibraryTableEntry
-from kipy.geometry import Vector2
+from kipy.geometry import PolygonWithHoles, PolyLineNode, Vector2
+from kipy.proto.board import board_types_pb2 as bt
 from kipy.proto.board.board_types_pb2 import PadStackShape, PadType
 from kipy.proto.common.types.base_types_pb2 import ElectricalPinType as E, GraphicFillType
 from kipy.proto.common.types.library_types_pb2 import LibraryTableScope as S, LibraryType as T
@@ -68,12 +69,34 @@ for hole in HOLES:
     for a in (45, 135, 225, 315):
         arc = BoardArc()
         arc.layer = L.BL_F_Paste
-        arc.start, arc.mid, arc.end = (at(r * math.cos(math.radians(d)), r * math.sin(math.radians(d))) for d in (a - 25, a, a + 25))
+        arc.start, arc.mid, arc.end = (at(r * math.cos(math.radians(d)), r * math.sin(math.radians(d))) for d in (a - 28.5, a, a + 28.5))
         arc.attributes.stroke.width = round(w * 1e6)
         fp.add_item(arc)
+    # no via within 0.2 mm of the ring's mask opening: solder that runs into one opens the acoustic seal
+    keep = Zone()
+    keep.type = bt.ZT_RULE_AREA
+    keep.proto.ClearField('copper_settings')
+    keep.layers = [L.BL_F_Cu, L.BL_In1_Cu, L.BL_In2_Cu, L.BL_B_Cu]
+    keep.name = 'no vias at the ring'
+    keep.proto.rule_area_settings.keepout_vias = True
+    outline = PolygonWithHoles()
+    for k in range(32):
+        a = k * math.pi / 16
+        outline.outline.append(PolyLineNode.from_point(at(0.98 * math.cos(a), 0.98 * math.sin(a))))
+    outline.outline.closed = True
+    keep.outline = outline
+    fp.add_item(keep)
     fp.reference_field.text.position, fp.value_field.text.position = at(0, -3.5), at(0, 2.1)
     fp.value_field.text.value = fp.proto.id.entry_name
     client.save_library_footprint(fp)
+
+# --- the regulator: KiCad's land, whose model does not exist, with the model of the same body
+fp = client.get_library_footprint('Package_DFN_QFN:Texas_S-PDSO-N10_EP1.2x2mm', pcb.api.document)
+fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'Texas_DSK_WSON-10'
+for i in fp.items:
+    if isinstance(i, Footprint3DModel):
+        i.filename = '${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm.step'
+client.save_library_footprint(fp)
 
 # --- a test point with its ground beside it, both flat: KiCad's own has holes
 fp = Footprint()

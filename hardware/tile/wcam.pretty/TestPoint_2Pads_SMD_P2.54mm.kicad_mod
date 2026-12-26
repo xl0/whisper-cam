@@ -7,7 +7,7 @@
 		(property "Reference" "REF**"
 			(at 0 0 0)
 			(layer "F.SilkS")
-			(uuid "d6905d11-2d90-4538-b66d-a14ed2ae5586")
+			(uuid "824d120a-7f66-4ff5-99b8-54fe84b49aed")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17,7 +17,7 @@
 		(property "Value" "TestPoint_2Pads_SMD_P2.54mm"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "f835dbf6-663c-4fe2-a113-173af133b22e")
+			(uuid "99426305-2880-440e-bb6c-743213423b1a")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28,7 +28,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7acf681a-6748-4d33-8663-6b3c0f5b7e77")
+			(uuid "576c461d-6fcd-4087-a405-aa47add0a7b9")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -39,7 +39,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "5c4f1bc2-1135-4c2f-998b-9b7c8468b01e")
+			(uuid "9285f45e-0cb9-4730-90b6-bcd8845aa1ee")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -55,7 +55,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "7e8e09c2-2a64-4743-bc1f-c3eefbb14cc9")
+			(uuid "3ff99651-b9b7-4000-8014-04dc193098fa")
 		)
 		(fp_line
 			(start -1 1)
@@ -65,7 +65,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "5e83ad81-1797-406e-90ed-131fbc24a9e5")
+			(uuid "cf080723-be7c-46a5-8042-a1db572bfe85")
 		)
 		(fp_line
 			(start 3.54 -1)
@@ -75,7 +75,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "ef2f0ff1-ef11-49fb-94ad-f7a0069e6101")
+			(uuid "8b46fe95-b987-4197-a5a9-162f2bb378be")
 		)
 		(fp_line
 			(start 3.54 1)
@@ -85,19 +85,19 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "31c949bd-d7f3-49be-bec7-7a9e932fbb99")
+			(uuid "5a9ea5b5-3437-46f5-9415-5b7d69c4836c")
 		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask")
-			(uuid "d7fdb064-0d78-4329-8e06-5ef318effee7")
+			(uuid "eb616ae5-caf8-424c-873d-c62e482545d9")
 		)
 		(pad "2" smd rect
 			(at 2.54 0)
 			(size 1.5 1.5)
 			(layers "F.Cu" "F.Mask")
-			(uuid "60c97c0f-adaa-48be-b370-5937c347a7f7")
+			(uuid "177d6db5-e933-47e6-a5a8-d258ee62f3a1")
 		)
 		(embedded_fonts no)
 	)
