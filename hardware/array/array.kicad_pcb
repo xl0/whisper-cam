@@ -10758,7 +10758,7 @@
 		(layer "F.Cu")
 		(uuid "0fd46e20-1719-45dd-9923-bb1bd4053dc7")
 		(transform
-			(translate 276.89 36.21)
+			(translate 204 170)
 			(rotate 0)
 			(scale 1 1)
 		)
@@ -19564,7 +19564,7 @@
 		(layer "F.Cu")
 		(uuid "1d729bf1-4d5f-43b8-a4b1-64c7af4b8b25")
 		(transform
-			(translate 279.99 36.21)
+			(translate 96 158)
 			(rotate 0)
 			(scale 1 1)
 		)
@@ -126045,7 +126045,7 @@
 		(layer "F.Cu")
 		(uuid "baa26198-a5a1-4de1-845e-98ea6b5ca167")
 		(transform
-			(translate 273.79 36.21)
+			(translate 97 57.5)
 			(rotate 0)
 			(scale 1 1)
 		)
