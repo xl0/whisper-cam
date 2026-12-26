@@ -4,6 +4,7 @@
 __pycache__/
 
 # KiCad's own
+.history/
 *.kicad_prl
 *-backups/
 fp-info-cache
