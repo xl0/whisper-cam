@@ -69,7 +69,8 @@ banks 0, 1, 6, 7). `1V8_B`: buffers 6-12 (112; 62). At 208 mics `1V8_B` takes up
 38, 41, 42** also the series resistor and the link. All 13 buffers fitted.
 
 ## 3. FPGA: LFE5U-25F-7BG256I
-At (0, -82), back face, turned 90 degrees (`wiring.py`). Balls [S][lat]:
+At (0, -84), back face, turned 45 degrees: corner A1 towards the disc, the network's side towards the jack.
+(`wiring.py` still has (0, -82); it follows when the lines get their final balls.) Balls [S][lat]:
 
 | Supply | Balls | Voltage | At the balls [S][lat] |
 |---|---|---|---|

@@ -122,7 +122,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Both read twice by a separate reader against the datasheets, findings worked in: may be drawn.
       A placement of the parts among the microphones fits (`docs/array-208-placement.csv`); traces
       not tried
-- [ ] Draw them, once the KiCad framework is usable
+- [x] Array board: schematic, reviewed; microphones, buffers, FPGA, network chip and connectors placed
+- [ ] Array board: small parts in the tab; routing on 4 layers. In trials all but 18 of 158 data and
+      supply nets fit; which FPGA ball takes which line is free, and choosing that while routing is being
+      tried. Then planes, checks, review, order files, the 128-microphone build
+- [ ] Carrier and controls boards: draw
 - [x] Gateware: reads the PHY's link and errors, holds the stream below gigabit. Against a model only
 - [ ] With a Colorlight i5 in hand: at which addresses its PHYs answer, blink rates, a 100 Mbit/s link
 - [ ] With a Dragon Q6A in hand: `J21`'s mate, is the 40-pin header shrouded, UART6, GPIO57 at boot,

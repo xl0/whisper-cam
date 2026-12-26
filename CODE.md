@@ -48,14 +48,18 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `docs/array-208-placement.csv`: parts among the microphones, found and checked by
   `agent-loop/array/place.py`; a proposal that the layout may change.
 - `docs/first-order.md`: shopping list, each item with the question it settles; what to do first.
-- `hardware/tile/`: KiCad 11 project of the 32-microphone test board, routed, not
-  reviewed. Microphones and capacitors stand as in `docs/array-208-placement.csv`; the microphones' 3.3 V is
+- `hardware/tile/`: KiCad 11 project of the 32-microphone test board, routed and
+  reviewed, not ordered; `ORDER.md` is its checklist. Microphones and capacitors stand as in `docs/array-208-placement.csv`; the microphones' 3.3 V is
   a copper area under the patch, ground on both inner layers. In KiCad the front is the side with the
   parts, so the array's coordinates (seen from the sound side) are mirrored: x = 150 - x, y = 100 - y. Its library `wcam` is made
   by `hardware/lib-tools/wcam_lib.py`, the microphone's 3D model by `mic_model.py` (KiCad ships none);
   `fab.py` turns KiCad's export into the fab's files (part middles, order numbers); the footprints' origin is the sound port, so a microphone is
   placed at its coordinate in the array.
-- `hardware/array/`: the 208-microphone board, begun: project and library, nothing drawn.
+- `hardware/array/`: the 208-microphone board. Schematic complete and reviewed (`buffer.kicad_sch` is used 13 times).
+  Microphones, buffers, FPGA, network chip, connectors and flash are placed; nothing is routed. 4 layers.
+  `hardware/lib-tools/array_sch.py`, `array_pcb.py`, `array_lib.py` drew it; `check_array.py` compares the
+  schematic with `docs/array-208*.csv` and the FPGA pins with `gateware/scripts/pins.py`: run it after every
+  change. The FPGA lies at (0, -84), turned 45 degrees; `wiring.py` still reckons with (0, -82).
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
