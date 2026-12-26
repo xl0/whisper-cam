@@ -1,202 +1,135 @@
 # Carrier board: what to draw
-**To be reworked before drawing**: new battery, and the computer itself comes onto this board (`PLAN.md`). In the case model it
-is 172 x 82 mm.
 
-Power, control and the connectors to everything but the Ethernet cable. **Nothing built or
-measured**; not to be drawn until KiCad work resumes. **[S]** sourced, **[C]** calculated, **[E]**
-estimated or our choice. Circuits and values: **`power.md` 3 and 5, to be drawn as written there**;
-this file adds what it leaves open. Array side: `array-board.md`; keys: `controls-board.md`.
+2026-12-26, second version: the computer module sits on it. **Nothing built or measured, not yet reviewed.** **[S]** sourced,
+**[C]** calculated, **[E]** estimated or our choice. Power circuits and values: **`power.md` 3 and 5, to be drawn as written there**;
+this file adds the rest. Array side: `array-board.md` 6; keys: `controls-board.md`; every pin of the module: `radxa-cm5-pins.csv`.
 
 ## 1. What is on it
-| Block | Where it is specified |
+
+| Block | Where |
 |---|---|
-| Pack input: TVS, TPS26600, its divider and settings, RTN island | `power.md` 3 |
-| USB-C sink: HUSB238 (15 V, 2 A; D+, D- and CC to it), SMBJ16A | `power.md` 3, `HUSB238.md` |
-| TPS2121 mux, 47 uF, 10 mOhm shunt, INA226 | `power.md` 3 |
-| 12 V and 5 V: TPS62933F, each with TPS259470A, TVS, polymer | `power.md` 3 |
-| 2.2 V: TPS62A02A (from the 5 V rail) | `power.md` 3 |
-| STM32G031G8U6, TPS7B8133, BAV70, pin table | `power.md` 5 |
-| Connectors below; spare I2C header; test points | here |
+| Inputs, rails, always-on supply, power MCU | `power.md` 3, 5 |
+| Socket for the computer module: Radxa CM5 first, our own RK3588 module later | 2 |
+| Wi-Fi: M.2 E-key socket for a 2230 card, with its own 3.3 V | 3 |
+| USB: hub with four ports; clock chip with coin cell; microSD | 3 |
+| Connectors to everything else | 4 |
 
-No codec, no sensors, no converters for the array (its LDOs are on it).
+Not on it: Ethernet magnetics (4, J5), sound (a USB sound stick on J9), sensors (temperature is on the array), charging.
 
-**Audio**: the Q6A has its own codec (WCD9385) and 3.5 mm jack [S][q6a], enabled in mainline. Bring
-that jack to the case wall with a bought 3.5 mm extension cable; a USB audio dongle is the second
-choice. Nothing on the carrier. (Alternative jack, if one is ever wired: PJ-320D C431535.)
+## 2. The module's socket
 
-**Sensors**: none. Ambient light would only dim the screen, which a key does; orientation changes
-nothing in a camera held upright; temperature is on the array. **J10**, unfitted: 3V3, GND, SCL, SDA
-on the MCU's I2C1 (JST GH SM04B-GHS-TB C189895; alt CJT C225127).
+Three **DF40C-100DS-0.4V(51)** (C597931), 1.5 mm stack [E: Radxa states none]: `XA` = module's U13-A, pins 1-100; `XB` = U13-B, 101-200;
+`XJ` = its J1. Outline 41 x 56 mm, four holes 2.6 mm on 33 x 48. **Placement from Radxa's DXF and STEP, not from this text**: seen from
+the chip's centre, `XA`/`XB` at x -13.08 / 20.98, y 8.13, `XJ` at 4.03, 29.68, holes at x -12.5 / 20.5, y -18.3 / 29.6 [S: STEP]; which
+of the two is `XA`: see the DXF. **Nothing under the module**: its memory comes to 0.3 mm of the carrier [C].
 
-## 2. Connectors
-**J1, dock** (B4P-VH, 3.96 mm, 10 A): 1 `PACK+`, 2 not fitted (remove the pin), 3 `TH`, 4 `PACK-`.
-The fuse is in the dock. 0.75 mm2 wire. The Makita dock has no `TH`: pin 3 stays empty, and `ntc off`
-is typed once (`power.md` 5).
-
-**J2, USB-C** (TYPE-C-31-M-12, power only): VBUS A4/A9/B4/B9; CC1 A5, CC2 B5 to HUSB238 (no other
-resistors); D+ A6+B6, D- A7+B7 to HUSB238; SBU open; GND; shell to GND. Panel opening in the case
-wall, or a board-edge mount there.
-
-**J3, computer's 12 V** (B3B-XH): 1 `+12V`, 2 `GND`, 3 `PWR_KEY` (2N7002 drain), in the order of the
-Q6A's `J21`: 1 ADP12V_IN, 2 GND, 3 PWR_ON_KEY [S][q6a]. **J21 is a plain 1 x 3 at
-2.54 mm** by Radxa's placement drawing [C]: no lock is drawn; confirm on a board.
-**Reversed, this plug puts 12 V on the Q6A's power key line** (100 ohm, 5 V ESD diode [S][q6a]).
-Use a polarised mate; if J21 takes none, glue the plug, mark both ends and **meter pin 1 before the
-first plug**.
-
-**J4, screen power** (B2B-XH): 1 `5V`, 2 `GND`; pigtail to a USB-C plug for the screen's power port
-[S] `8DP-CAPLCD.md` (0.8 A; the outdoor screen 1.5 A). The camera and touch take USB from the Q6A.
-
-**J5, array** (2 x 10 box header, DC3-20): the table in `array-board.md` 6, pin for pin. From this
-side: 5V and 2V2 from the rails; `TDI TDO nJTAG_EN` straight to J6; `TCK` and `TMS` to J6 **through
-47 ohm** (C25118), each with an unfitted 0402 capacitor to ground on the J5 side (the Q6A drives
-weakly and TCK has no ground beside it on J6); SCL, SDA on I2C1; pin 18
-`3V3_MCU` **through 100 ohm** (a shorted ribbon must not take the MCU down); grounds all.
-
-**J6, computer's 40-pin header** (2 x 20 box header, straight ribbon, 20 cm or less):
-
-| Pin | Q6A [S][q6a] | Here |
+| Function | Pins (Radxa CM5) | Here |
 |---|---|---|
-| 1 | 3V3 | `HOST_ON`: 100 k to PA7, **1 M from PA7 to ground** |
-| 2, 4 | 5V | **not connected** |
-| 6, 39 | GND | **not connected** |
-| 9, 14, 20, 25, 30, 34 | GND | GND |
-| 16 | UART6 TX, GPIO26 | 1 k to PA3 |
-| 18 | UART6 RX, GPIO27 | **100 ohm** to PA2 |
-| 19 | GPIO49 (SPI MOSI) | `TDI` |
-| 21 | GPIO48 (MISO) | `TDO` |
-| 22 | GPIO57 | `nJTAG_EN` |
-| 23 | GPIO50 (SCLK) | `TCK`, 47 ohm |
-| 24 | GPIO51 (CS0) | `TMS`, 47 ohm |
-| others | | not connected |
+| Supply | XA 77, 79, 81, 83, 85, 87 | `VM` |
+| HDMI's 5 V | XB 106 | `5V` |
+| Ground | all of them in the table | ground |
+| 3.3 V out | XA 84, 86; XJ 92 | `3V3_HOST`: pull-ups, clock chip, SD, `HOST_ON`. 0.3 A at most [E: limit unknown] |
+| 1.8 V out | XA 88, 90 | test pad |
+| IO reference, **an output** | XA 78 | open |
+| Power key | XA 99 (Radxa); XA 92 on a Pi CM5 | drain of the MCU's 2N7002, by a **three-way solder link**, 99 closed |
+| Reset; maskrom; recovery | XA 92; XA 93; XJ 26 | pads; a small button to ground; pads |
+| HDMI 0 | XB 170/172, 176/178, 182/184, 188/190; 151, 153, 199, 200 | J3; levels and pull-ups are on the module [S] |
+| Ethernet | XA 3-12 | J5 |
+| USB 2, also flashing | XB 103 (-), 105 (+) | USB-C's data, through USBLC6-2SC6. ID (101) and `VBUSDET` (XJ 97) open [S: pulled up on the module] |
+| USB host 0 | XJ 63 (+), 65 (-) | J6, camera, alone on its port |
+| USB host 1 | XJ 45 (+), 47 (-) | hub |
+| PCIe | XB 110/112 clock, 116/118 receive, 122/124 transmit, 102 `CLKREQ`, 109 `PERST` | Wi-Fi; transmit through 220 nF |
+| JTAG to the array | XA 28 MOSI, 100 MISO, 30 CLK, 31 CS0 (SPI0), 21 | `TDI`, `TDO`, `TCK`, `TMS`, `nJTAG_EN` |
+| UART to the MCU | XJ 40 (UART3 TX), 89 (RX) | `PA3` through 1 k, `PA2` through 100 Ohm |
+| Console | XA 55 TX, 51 RX (1.5 Mbaud) | 3-pin header |
+| I2C6 | XJ 69 data, 71 clock | clock chip, 2.2 k up |
+| microSD | XA 57, 61-63, 67, 69, 75 `SD_PWR_ON`; XJ 74 detect | socket |
+| Fan (none fitted) | XJ 18 PWM | pad |
 
-The signals are 3.3 V behind auto-direction level translators [S][q6a]: drive them hard, or pull
-them with more than 50 k. The UART's translator (pins 16, 18) pulls up with 10 k and needs a low of
-0.15 V or less, so 100 ohm on the line it reads (0.05 V [C]). The JTAG pins' holds its last level:
-**the host drives GPIO57 high from boot**. Pins 8 and 10 (UART5) are the Q6A's debug console: boot
-firmware and kernel print there, and a stray character may stop the boot. Hence 16 and 18; Linux must
-enable UART6.
-**Wrong way round**: 6 and 39 open so that a ribbon turned or shifted by a row cannot join the Q6A's
-5 V to ground [C]. Use a keyed housing at both ends; if the Q6A's header is bare (the schematic draws
-a plain 2 x 20), hold the plug by a printed collar or glue, the right way round.
+- **`GPIO1` is 1.8 V**: XA 25, 27, 29, 34-50, 54, 97, XJ 24 and others. None of our nets goes there but `HPD`, which the module divides [S].
+- **A Raspberry Pi CM5 or a CM-Q64** has no `XJ`: camera, hub and MCU's UART then have no host. For a bench test only: 0 Ohm
+  links, unfitted, from XB 103/105 to the hub's input. Set `VM` to 5 V first (`power.md` 3).
 
-**J7, button and light** (B5B-XH, panel wires): 1 `BTN` (PA0), 2 GND, 3 red anode (PB5 - 1 k),
-4 green anode (PB8 - 1 k), 5 cathodes (GND). Button: a sealed momentary push button (PBS-33B type).
-LEDs: two 3 mm, red and yellow-green, in bezel holders.
+## 3. Blocks
 
-**J8, SWD** (2 x 5, 1.27 mm, ARM layout): 1 3V3, 2 SWDIO (PA13), 3 GND, 4 SWCLK (PA14), 5 GND,
-6-8 n/c, 9 GND, 10 NRST.
+**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, PCIe x1; its USB pair (3, 5) to the hub for Bluetooth. `W_DISABLE1`,
+`W_DISABLE2` 10 k to 3.3 V, `PERST`, `CLKREQ` to the module (10 k up), wake open. **3.3 V, 2 A: a second TPS62A02A** from `5V`: 453 k / 100 k
+(3.32 V), 1.0 uH, 10 uF in, 2 x 22 uF out; `EN` from XJ 24 (`WIFI_PWR_EN`, 1.8 V; TPS62A02A turns on at 1.2 V [check]), 100 k down.
+Pins of the socket by the M.2 standard, checked against Radxa's IO board schematic. Antennas: behind the plastic back shell.
 
-**J11, key board 5 V** (B2B-XH): 1 `5V` (rail, after its eFuse), 2 GND; 0.2 A reserved. **Unfitted**:
-the key board takes its power and data from one USB cable to the Q6A (`controls-board.md`).
+**Hub**: CH334R (C4154405) by its datasheet, crystal-free or 12 MHz as that says; fed from `5V`. Ports: 1 screen's touch (J4), 2 key board (J7),
+3 Bluetooth, 4 spare (J9).
 
-## 3. Changes and additions to `power.md`'s circuit
-- **PA7**: the 1 M pull-down above, internal pull off. An internal pull-down (25-55 k) against the
-  100 k series resistor would never read high [C].
-- **PA2 (UART TX) stays high-impedance until `HOST_ON`**, and again when it falls: an idle-high
-  output through 100 ohm would feed an unpowered Q6A's translator.
-- **J5 pin 18**: 100 ohm, above.
-- **Pack voltage**: PA5's divider on the eFuse output (470 k / 68 k) with 10 nF at the pin. PA1 is
-  spare: no divider or capacitor on it.
-- **INA226 A0 and A1 to ground** (address 0x40).
-- Rails for the budget: the B0201 camera is a USB camera fed by the **Q6A**, so its 0.2-0.3 A at 5 V
-  moves from the 5 V rail to the 12 V rail (+0.15 A peak); no change of parts.
+**Clock chip**: PCF8563T/5 (C7440), 32.768 kHz crystal, address 0x51 [S: as HYM8563 on Radxa's board, same registers]; `3V3_HOST` and a CR1220 in
+a holder, each through a Schottky diode (BAT54C). The batteries get taken out: without this the camera forgets the time.
 
-## 4. Every net off a chip: unpowered, reset, carrier off, host powered elsewhere
+**microSD**: TF-01A (C91145), 3.3 V through a P-MOSFET or load switch from `SD_PWR_ON`, 10 k pull-ups as Radxa's IO board.
 
-| Net | State and protection |
+**5 V for what hangs outside**: a PTC each (0.5 A, C269104) for J6, J7, J9 and HDMI; J4 without.
+
+## 4. Connectors
+
+| | Part | Pins |
+|---|---|---|
+| **J1** batteries | B4P-VH, 3.96 mm (C160317) | 1 A+, 2 GND, 3 GND, 4 B+. Fuse 7 A at each battery contact |
+| **J2** USB-C, case wall | TYPE-C-31-M-12 (C165948) | VBUS, GND; CC to HUSB238; A6+B6 D+, A7+B7 D- to the module; SBU open |
+| **J3** HDMI to the screen | HDMI-A, SMD, right angle (C720616) | flat ribbon cable with low plugs, 20-30 cm |
+| **J4** screen | JST GH 5 (C189896) | 1, 2 `5V` (0.8 A, 1 A a pin), 3 D-, 4 D+, 5 GND: a cable to the screen's two USB-C sockets. **Ground carries it all in one pin: 0.8 A of 1.0** |
+| **J5** Ethernet to the array | JST GH 8 or 9, 1.25 mm | the pairs 1+ 1- 2+ 2- 3+ 3- 4+ 4-: half a flat patch cable, its RJ45 plug in the array's jack |
+| **J6** camera, **J7** key board, **J9** spare | JST GH 4 (C189895) | 1 5V, 2 D-, 3 D+, 4 GND |
+| **J8** array | 2 x 10 box header (C2977593) | the table in `array-board.md` 6, pin for pin; `TCK`, `TMS` through 47 Ohm; pin 18 `3V3_MCU` through 100 Ohm |
+| **J10** button, light | JST GH 5 | 1 `BTN`, 2 GND, 3 red (1 k), 4 green (1 k), 5 GND |
+| **J11** SWD | 2 x 5, 1.27 mm (C2962219) | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 9 GND, 10 NRST |
+| **J12** console | 1 x 3, 2.54 mm | GND, TX, RX |
+
+- **Ethernet without magnetics here**: both ends sit in one case on one ground, and the array's jack has a transformer [S], whose winding only
+  ties the two wires of a pair together. Single-transformer links are common practice [E]. In each wire a 0402 place, 0 Ohm: 100 nF if it
+  does not link. **Proves itself on the first board**, or a module's IO board and the test board before it.
+- The unmarked 0402 capacitors on `TCK`, `TMS` at J8 stay unfitted. `nJTAG_EN` 10 k up to `3V3_HOST`.
+
+## 5. Unpowered, reset, module out
+
+| Net | State |
 |---|---|
-| `SHDN` (PC6) | open drain; eFuse is **on** if the MCU floats it: driven low at every boot; converters stay off (`EN` 100 k down) |
-| Converter `EN` (PB0, PB1) | 100 k down: off in reset |
-| `USB off` (PA15), host key (PB4), NTC (PB3) | gates 100 k down (`power.md`); fit one on `OV1`'s diode side too only if the bench shows drift |
-| `CP2` (PA8) | low or floating in reset: USB does not win until the MCU sets it |
-| LEDs | off in reset |
-| UART to host | section 3 (PA2, 100 ohm); host's TX and the translator's 10 k pull-ups (0.3 mA) into an unpowered or reset MCU: FT pins, 4.0 V allowed at VDD 0 [S] ST |
-| JTAG, `nJTAG_EN` | passive here (47 ohm in TCK, TMS); the array's '125 takes them unpowered; `nJTAG_EN` may be low while the host boots: '125 on, FPGA unharmed; J2 adapter only with J6 out |
-| I2C (PB6, PB7) | INA226 and TMP102 both on 3V3_MCU; J1's ribbon off: bus still works |
-| `HOST_ON` | J6's ribbon off: reads low |
-| Host on its own USB-C, carrier off | it also drives `J21` pin 1 [S][q6a]: TPS259470A blocks reverse current [S]; keep the Q6A's USB-C covered (`power.md` 3) |
-| Screen: HDMI and touch from host, 5 V from here | if the screen joins the two 5 V inputs, one feeds the other when one side is off: eFuse blocks into the carrier; **measure** into the Q6A |
-| Pack connected, everything off | about 60 uA (`power.md` 4) |
-
-## 5. Test points (names as `power.md` 6 uses them)
-Loops or 1 mm holes that take a clip: `PACK+`, `PACK-`, `RTN`, `EF_OUT`, `VBUS`, `MUX_OUT`,
-`SH_OUT`, `CONV12`, `CONV5` (step C3 feeds a supply in here), `RAIL12`, `RAIL5`, `2V2`, `3V3_MCU`,
-and three ground posts. Pads: `UVLO`, `OVP`, `OV1`, `PR1`, `CP2`, `EN12`, `EN5`, `SHDN`, `RAIL_FLT`,
-`SCL`, `SDA`, `UART` two, `HOST_ON` (J6 pin 1: the bench adapter's 3.3 V goes here or on the pin),
-`NRST`. All on the side that faces the back of the case.
+| Converter `EN` | 100 k down: off in reset |
+| Inputs' `EN` | MCU pins floating in reset: bus live, nothing else |
+| UART | PA2 high-impedance until `HOST_ON`; module's TX into an unpowered MCU: cannot be, the MCU is always on |
+| JTAG, `nJTAG_EN` | the array's '125 takes them unpowered (`array-board.md` 7) |
+| I2C1 of the MCU | TMP102 on 3V3_MCU; ribbon off: still works |
+| USB-C in, camera off | the module's D+, D- see the PC's 15 k pull-downs: harmless [E] |
+| Screen and module powered from different rails | HDMI: both from this board, up within 0.2 s of each other |
+| Module out of its socket | `VM` may run; nothing else is fed by it |
 
 ## 6. Board, place, cooling
-- **4 layers, 1.6 mm, about 100 x 65 mm, parts on one side** [E]. Stack: parts and power, ground,
-  ground, signals.
-- **In the case**: behind the array, beside the camera: Q6A high up under the top-face heatsink,
-  camera at the array's centre, carrier below it, over the grip, where the dock and panel wires enter.
-  The array's jack stands 13.3 mm behind its board: keep the carrier clear of the tab or notch it.
-  Depth fits the 65 mm case only on paper: model it.
-- **Heat** [C, E]: about 1 W typical, 2 W peak in converters and protection; planes suffice. The
-  1000 nit screen needs the 5 V converter reworked first (`power.md` 7).
+
+- **172 x 82 mm, 4 layers, 1.6 mm** (`hardware/case/`): behind the aluminium frame, the module between them with its chip on the frame (pad 0.9 mm).
+  The middle of the module 28 mm above the board's middle.
+- **Front side** (to the frame): module, all chips; **5 mm high at most**, no part under the module, and over the frame no bare points: it is metal.
+- **Back side** (to the screen): between x -55 and 55 no part above 1 mm (the screen's electronics [E]); outside it up to 9 mm: J1, J3, J8 and
+  the coin cell. GH connectors are 4.25 mm: either side.
+- Screws: four through the module's own holes into the frame, six more at the rim, M2.5. The frame is ground, joined at the screws.
+- **Stack**: parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet, 85 Ohm PCIe over unbroken ground.
 
 ## 7. Layout rules, most important first
-1. Each buck: input capacitor, IN and GND pins in one tight loop on the top layer, ground unbroken
-   below; boot capacitor and inductor close; feedback from the output capacitor, away from the switch
-   node.
-2. TPS26600's `RTN` is its own copper under the part and its divider; it touches `GND` nowhere.
-3. TVS and polymer capacitor at each rail eFuse's output, short and wide: they are the protection.
-4. Shunt with Kelvin sense lines to the INA226 as a pair.
-5. Converters and inductors at the board's end farthest from the camera and the array's mics; molded
-   inductors only.
-6. **Ceramics with ripple sing**: on the 12 V and 5 V rails use the listed polymers for bulk, add no
-   22 uF ceramics beyond those the loop needs (six on 12 V, three on 5 V), and place them symmetric
-   on both sides.
-7. Mux output, rails: 1 mm track per ampere or pours. 0.1 % resistors where `power.md` says.
-8. USB-C and dock connectors at the edge, their TVS first in the path.
 
-## 8. Parts (LCSC, 2026-12-24: price of one, stock). ICs, TVS, diodes, FETs: `power.md` 8
+1. Fast pairs: over the ground plane all along, equal within each pair to 0.1 mm (HDMI, PCIe) or 1 mm (Ethernet, USB); a ground via beside every
+   layer change; HDMI pairs equal to 5 mm among each other.
+2. Each buck: input capacitor, input and ground pins in one tight loop on the parts' side, ground unbroken below; feedback from the output
+   capacitor, away from the switch node.
+3. `ILM`: 100 k and resistor at the eFuse's pin, under 50 pF.
+4. Batteries, bus, `VM`: areas, not tracks: 5 A. Four or more vias a layer change.
+5. Converters at the end farthest from the camera and the microphones; molded coils only.
+6. **Ceramics with ripple sing**: no more 22 uF than the loops need; symmetric where they can be.
+7. The array's ribbon and Ethernet leave towards the slot in the frame, not across the converters.
 
-| Part | LCSC, $, stock | Alternative |
-|---|---|---|
-| L 12 V: FXL0630-8R2-M (Isat 6 A) | C167222, 0.17, 22860 | MWSA0603S-8R2MT C408450 (check Isat) |
-| L 5 V: FXL0630-6R8-M (6 A) | C167221, 0.17, 137595 | MWSA0603S-6R8MT C408449 (check) |
-| L 2.2 V: FXL0630-1R0-M (15 A) | C167216, 0.17, 12770 | MWSA0603S-1R0MT C112125 (check) |
-| Mux out: 47 uF 35 V polymer MA35V47M6X6 | C46550468, 0.20, 55000 | KNSCHA C2998022 (leaded), 3885 |
-| 12 V: 100 uF 25 V polymer CT025M101 | C45406488, 0.25, 11575 | JBLM2101M025 C19270705, 1120 |
-| 5 V: 330 uF 6.3 V **10 mOhm** APXF6R3ARA331 | C133476, 0.30, 965 | ULR337M0JE08RR C840172 (leaded), 5000 |
-| 22 uF 35 V 1210 (6) | C778721, 0.29, 37240 | C6120016, 0.19, 37600 |
-| 22 uF 25 V 0805 | C45783, 0.05, assembly 3.7 M | C86816, 0.12, 204000 |
-| 10 uF 50 V 1206 | C13585, 0.07, assembly 2.2 M | C77092, 0.20, 129000 |
-| J1 B4P-VH(LF)(SN) | C160317, 0.12, 54385 | XY VH clone C51940133 |
-| J2 TYPE-C-31-M-12 | C165948, 0.19, 168855 | C56112381, 0.06, 8880 (check land) |
-| J3; J4, J11; J7 (XH 3, 2, 5) | C144394; C158012; C157991 (0.04-0.09) | C68817; C2908600; C2908603 |
-| Cable housing XHP-5 and others | C144404, 0.03 | TJC3 C22374320 |
-| J5 DC3-2.54-20PAS | C2977593, 0.12, 9665 | BH254V-20P C492444 |
-| J6 BH254V-40P | C48687632, 0.31, 381 | DC3-2.54-40PAS C5156665, 367 |
-| 0402 47, 100 ohm | C25118, C25076 | any 1 % |
-| J8 X1270WVS-2x05B | C2962219, 0.62, 8017 | any 1.27 mm 2 x 5 |
-| Button PBS-33B with leads | C5274681, 0.79, **127**; momentary, sealing to confirm | any sealed 12 mm momentary |
-| LEDs 204-10SURD, 204-10SUGC | C99772, 0.04; C2927624, 0.06 | XL-304SURC C2895463; XL-304UGC C2895461 |
+## 8. Test points
 
-**No drop-in second source** for the TI and ST parts of `power.md`, only other packages or grades:
-TPS26600RHFR C2155767, STM32G031G6U6 C432210 (45), TPS7B8133QDRVRQ1 C2864449, INA226AIDGST
-C2653870. The **TPS62933F has none** (the other variants skip pulses).
+Clips: `BATA`, `BATB`, `VBUS`, `BUS`, `CONVM`, `CONV5`, `VM`, `5V`, `2V2`, `3V3_MCU`, three grounds. Pads: `ENA`, `ENB`, `ENU`, `ENM`, `EN5`, the three `ILM`
+at the MCU, `RAIL_FLT`, the three `FLT` and `AUXOFF`, `PWRGD`, `3V3_HOST`, `1V8_HOST`, `3V3_WIFI`, `SCL`, `SDA`, UART two, `HOST_ON`, `NRST`.
 
-## 9. Cost: 5 boards, 2 assembled [E, no quote]
-About **$260, or $130 a working board**: parts for two and spares 60 (ICs 18 a board [C, `power.md`]);
-5 PCBs 15-30; assembly, some 30 extended parts, 130; shipping 40. Cables and panel parts about $15
-a unit.
+## 9. Open, and what decides it
 
-## 10. Open, and what decides it
-- What sits in J21, whether the 40-pin header is shrouded, UART6 in the device tree: a Q6A.
-- GPIO57's state at boot; JTAG bit-bang speed and edges over two ribbons and the translator; the
-  UART through its translator: a Q6A and any ECP5 board.
-- Load steps, converter noise in the microphones, eFuse delay: the first board, **before the Q6A is
-  plugged in**. PD chargers: `power.md`, "Reviewed".
-- Screen back-feed into the Q6A: the screen.
-- Board outline and holes: the case model.
-
-## Reviewed
-A second reader, on paper (2026-12-24), found right: pins of USB-C, TMP102, SWD and the Q6A headers;
-J1 (array) and J5 match pin for pin, a turned ribbon there meets eFuse and converter limits and the
-header is keyed; translators are high-impedance with either supply off. A second pass found the
-fixes solved as meant: **the board may be drawn**.
-
-[q6a]: datasheets/Q6A-headers.md
+- **Module**: stack height, which connector is `XA`, current of its 3.3 V, whether it starts by itself: Radxa's files, then a module.
+- Contacts of the NP-F550; place of J1: a battery and a mounting plate.
+- Screen's plugs and their depth: the screen. Our own module: it copies `XA`, `XB`, `XJ` as listed here.
+- Not chosen: J5's part, coin cell holder, SD switch, crystals. Cost: not summed.

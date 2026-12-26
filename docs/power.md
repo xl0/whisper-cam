@@ -67,7 +67,7 @@ Thresholds of the part: `EN` on 1.183-1.223 V, off 1.076-1.116 V; `OVLO` 1.183-1
   A **33 k to an open-drain MCU pin on `EN`** switches the channel off (EN then under 0.3 V: 4 uA [S]).
 - **Current**: `ILM` carries 182 uA per A, +-10 % [S]: 0.61 V at 5 A on 665 Ohm. **100 k from the pin, then 10 nF at the MCU**: the
   pin itself takes under 50 pF [S], so place the 100 k at the eFuse.
-- **Bus**: 47 uF 35 V polymer, and the converters' ceramics. No common shunt.
+- **Bus**: 47 uF 20 V polymer tantalum, and the converters' ceramics. No common shunt.
 - No TVS on the batteries: 8.4 V ringing to twice that stays under the part's 28 V; it stands -15 V too [S].
 - USB: SMBJ16A at VBUS, 4.7 uF 35 V.
 
@@ -94,7 +94,7 @@ at 2 A leaves 5 V on VBUS: the channel stays off, the batteries go on.
 
 ### Rail eFuses: TPS259470A after VM and after 5 V, alike
 - `OVLO` 35.7 k / 10 k, **0.1 %**: cuts at 5.41-5.59 V, in both VM settings. `ILM` 750 Ohm: 4.45 A (4.0-4.8), 100 k to test pad.
-- `EN` 470 k to `IN`; `dVdT` 3300 pF; `ITIMER` open; 0.1 uF in. **Out: 330 uF 6.3 V polymer**, ESR 15 mOhm or less.
+- `EN` 470 k to `IN`; `dVdT` 3300 pF; `ITIMER` open; 0.1 uF in. **Out: 330 uF 6.3 V polymer**, ESR 15 mOhm (up to 50 is stable).
 - All four `FLT` and `AUXOFF` to one MCU pin, 100 k to 3.3 V. The MCU ignores it for 40 ms after `EN`.
 
 ### 2.2 V: TPS62A02A (`TPS62A02.md`)
@@ -218,8 +218,8 @@ screen or array until step 6.
 | HT7533-1 C14289 (basic) | 1 | 0.16 | 125058 |
 | BAT54C C916424; 2N7002; SMBJ16A C353386; USBLC6-2SC6 C7519 | 2 + 1 + 1 + 1 | 0.3 together | many |
 | FXL0630-2R2-M C167218; -6R8-M C167221; -1R0-M C167216 | 1 each | 0.10 | 22710 up |
-| 330 uF 6.3 V APXF6R3ARA331 C133476 | 2 | 0.30 | **880**; ULR337M0JE08RR C840172 |
-| 47 uF 35 V polymer C46550468 | 1 | 0.14 | 38355 |
+| 330 uF 6.3 V 15 mOhm T520D337M006ATE015 C116744, 3.1 mm high | 2 | 1.41 | 3178; 25 mOhm C116745 |
+| 47 uF 20 V 70 mOhm TCJY476M020R0070 C209943, 2 mm high | 1 | 1.27 | 5409 |
 | 22 uF 25 V 0805 C45783; 10 uF 50 V 1206 C13585 (basic) | 8 + 5 | 0.24, 0.29 | millions |
 | 35.7 k 0.1 % C2681604 and 10 k 0.1 % | 2 + 2 | 0.02 | 4032 |
 
