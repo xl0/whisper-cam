@@ -2,7 +2,7 @@
 	(version 20261217)
 	(generator "kicad_footprint_editor")
 	(generator_version "11.0")
-	(footprint "Knowles_LGA-5_port0.8mm"
+	(footprint "Knowles_LGA-5_port0.6_ring1.2mm"
 		(layer "F.Cu")
 		(descr "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf")
 		(tags "MEMS Microphone LGA")
@@ -17,7 +17,7 @@
 				)
 			)
 		)
-		(property "Value" "Knowles_LGA-5_port0.8mm"
+		(property "Value" "Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 0 2.1 0)
 			(layer "F.Fab")
 			(uuid "8fe24191-957f-4136-8042-d9d24e2be811")
@@ -64,7 +64,7 @@
 				(type default)
 			)
 			(layer "F.SilkS")
-			(uuid "f4ebf9b2-7532-49f5-9121-d2627f22cd69")
+			(uuid "9494d250-7bdd-4656-b1fc-d52916e44140")
 		)
 		(fp_line
 			(start -1.44 1.09)
@@ -74,7 +74,7 @@
 				(type default)
 			)
 			(layer "F.SilkS")
-			(uuid "11c3b5f7-0437-491d-8500-327c0109bdb6")
+			(uuid "fbbca312-b90b-4eb1-8c99-a8ffb4e6a488")
 		)
 		(fp_line
 			(start 1.44 -2.63)
@@ -84,7 +84,7 @@
 				(type default)
 			)
 			(layer "F.SilkS")
-			(uuid "ad80435c-0561-4aa9-9853-b1c9a407d421")
+			(uuid "6eb3517b-04b6-4dd1-bb14-bd20d34ee865")
 		)
 		(fp_line
 			(start 1.44 1.09)
@@ -94,7 +94,7 @@
 				(type default)
 			)
 			(layer "F.SilkS")
-			(uuid "e81bd4bd-894d-4c85-aa9b-087377eae360")
+			(uuid "5ffe623a-9676-460e-a62d-9be6b7da4f43")
 		)
 		(fp_arc
 			(start -0.677166 -0.200586)
@@ -105,7 +105,7 @@
 				(type default)
 			)
 			(layer "F.Paste")
-			(uuid "983d44dc-34da-4ec7-85ac-949734630d0f")
+			(uuid "d9f05b7c-5b75-445f-9514-ddcfe5351946")
 		)
 		(fp_arc
 			(start -0.200586 0.677166)
@@ -116,7 +116,7 @@
 				(type default)
 			)
 			(layer "F.Paste")
-			(uuid "a8663cf8-4a6f-48da-91ec-40c5819bf8a5")
+			(uuid "467e6a93-fc16-4fb7-b8ca-d4bf386a76d1")
 		)
 		(fp_arc
 			(start 0.200586 -0.677166)
@@ -127,7 +127,7 @@
 				(type default)
 			)
 			(layer "F.Paste")
-			(uuid "e991bce8-a262-4d73-9be9-f0a7ea3d8c4f")
+			(uuid "135886f6-0380-4fc3-a02e-c25ae2ca17a1")
 		)
 		(fp_arc
 			(start 0.677166 0.200586)
@@ -138,7 +138,7 @@
 				(type default)
 			)
 			(layer "F.Paste")
-			(uuid "6fbf6e73-8f11-4a61-aa11-b918b5f21539")
+			(uuid "d36def8b-400f-4bc5-b07d-73350bda58e9")
 		)
 		(fp_line
 			(start -1.475 -2.61)
@@ -148,7 +148,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "076013c5-206f-4f4c-8d3d-dc9db0636391")
+			(uuid "12ccb2ce-804e-4481-9edd-eb2294db834e")
 		)
 		(fp_line
 			(start -1.475 1.19)
@@ -158,7 +158,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "af11aa02-1de6-4986-9d90-9c288baafbb2")
+			(uuid "374208bb-ff5d-48b4-af42-56a8995a187f")
 		)
 		(fp_line
 			(start 1.475 -2.61)
@@ -168,7 +168,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "9625812a-f532-477a-abf6-81ebf18b1feb")
+			(uuid "2e283c5a-7c03-45f3-b25b-7601e2d5d8dc")
 		)
 		(fp_line
 			(start 1.475 1.19)
@@ -178,7 +178,7 @@
 				(type default)
 			)
 			(layer "F.CrtYd")
-			(uuid "ae2bcf8e-0954-43e6-af5a-7ab4e8b957da")
+			(uuid "770b299b-63e4-44b2-8ab3-e0433af86b94")
 		)
 		(fp_line
 			(start -1.325 -2.52)
@@ -188,7 +188,7 @@
 				(type default)
 			)
 			(layer "F.Fab")
-			(uuid "bce5260e-3e50-494c-934f-7227ed7f3d4a")
+			(uuid "3eb434bb-6496-4dc5-aaa1-633c496a35f9")
 		)
 		(fp_line
 			(start -1.325 0.98)
@@ -198,7 +198,7 @@
 				(type default)
 			)
 			(layer "F.Fab")
-			(uuid "505f58a8-f51f-44d9-8ea0-4003b09cf206")
+			(uuid "182a8378-290d-4054-be94-a1da86208f34")
 		)
 		(fp_line
 			(start 1.325 -2.52)
@@ -208,7 +208,7 @@
 				(type default)
 			)
 			(layer "F.Fab")
-			(uuid "040332bd-f410-47f7-bef2-4cabc31dbf57")
+			(uuid "6020d3d2-cf64-4012-b97d-e5fb4ef8f984")
 		)
 		(fp_line
 			(start 1.325 0.98)
@@ -218,12 +218,12 @@
 				(type default)
 			)
 			(layer "F.Fab")
-			(uuid "7b25c5c5-769c-4bc7-bdf8-b3acb4c8075f")
+			(uuid "8bd21ab6-036e-41f0-bee0-0a5ed8460761")
 		)
 		(pad "" np_thru_hole circle
 			(at 0 0)
-			(size 0.8 0.8)
-			(drill 0.8)
+			(size 0.6 0.6)
+			(drill 0.6)
 			(layers "*.Cu" "*.Mask")
 			(uuid "6158f568-8f72-4f5a-9d92-1b6ac5610f2b")
 		)
@@ -272,7 +272,7 @@
 		)
 		(zone
 			(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
-			(uuid "6e96c849-7c42-4ca5-98ab-8296c1ca0e86")
+			(uuid "9c3e6b10-1b69-4f86-b97b-d94e56f5bc38")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
 			(connect_pads

@@ -34,7 +34,7 @@ for kind, file in ((T.LT_SYMBOL, 'wcam.kicad_sym'), (T.LT_FOOTPRINT, 'wcam.prett
 r, w = (RING_ID + RING_OD) / 4, (RING_OD - RING_ID) / 2
 for hole in HOLES:
     fp = client.get_library_footprint(STOCK, pcb.api.document)
-    fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', f'Knowles_LGA-5_port{hole}mm'
+    fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', f'Knowles_LGA-5_port{hole}_ring{RING_ID}mm'
     kept = [i for i in fp.items if isinstance(i, (Pad, Footprint3DModel))]
     fp.items = []
     for i in kept:
@@ -98,6 +98,36 @@ for i in fp.items:
         i.filename = '${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm.step'
 client.save_library_footprint(fp)
 
+# --- box header with a key, LCSC C56131774: seen from above the notch is below, pin 1 below left
+fp = Footprint()
+fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'BoxHeader_2x15_P2.54mm_SMD'
+for i in range(30):
+    p = Pad()
+    p.number, p.pad_type = str(i + 1), PadType.PT_SMD
+    p.position = at((i // 2 - 7) * 2.54, 3.525 if i % 2 == 0 else -3.525)
+    p.padstack.layers = [L.BL_F_Cu, L.BL_F_Mask, L.BL_F_Paste]
+    for layer in p.padstack.copper_layers:
+        layer.shape, layer.size = PadStackShape.PSS_RECTANGLE, at(1.02, 4.45)
+    fp.add_item(p)
+def lines(layer, width, points):
+    for a, b in zip(points, points[1:]):
+        line = BoardSegment()
+        line.layer, line.start, line.end = layer, at(*a), at(*b)
+        line.attributes.stroke.width = round(width * 1e6)
+        fp.add_item(line)
+box = lambda x, y: [(-x, -y), (x, -y), (x, y), (-x, y), (-x, -y)]
+lines(L.BL_F_CrtYd, 0.05, box(23.1, 6.0))
+lines(L.BL_F_Fab, 0.1, box(22.85, 4.35))
+lines(L.BL_F_Fab, 0.1, [(-2.25, 4.35), (-2.25, 3.35), (2.25, 3.35), (2.25, 4.35)])
+for s in (-1, 1):                                   # the ends, and the corners as far as the pads allow
+    lines(L.BL_F_SilkS, 0.12, [(s * 18.8, -4.47), (s * 22.97, -4.47), (s * 22.97, 4.47), (s * 18.8, 4.47)])
+lines(L.BL_F_SilkS, 0.12, [(-18.8, 5.0), (-19.6, 5.4), (-19.6, 4.7), (-18.8, 5.0)])       # pin 1
+model = Footprint3DModel()
+model.filename = '${KIPRJMOD}/wcam.3dshapes/BoxHeader_2x15_P2.54mm_SMD.step'
+model.visible, model.opacity = True, 1.0           # a new one is hidden
+fp.add_item(model)
+client.save_library_footprint(fp)
+
 # --- a test point with its ground beside it, both flat: KiCad's own has holes
 fp = Footprint()
 fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'TestPoint_2Pads_SMD_P2.54mm'
@@ -122,7 +152,7 @@ for name in ('SPH0655LM4H-1', 'SPH0641LU4H-1'):
     s = client.get_library_symbol('Sensor_Audio:SPH0641LU4H-1')
     s.proto.id.library_nickname, s.proto.id.entry_name = 'wcam', name
     s.value_field.text.value = name
-    s.footprint_field.text.value = 'wcam:Knowles_LGA-5_port0.6mm'
+    s.footprint_field.text.value = f'wcam:Knowles_LGA-5_port{HOLES[0]}_ring{RING_ID}mm'
     next(p for p in s.pins if p.name == 'DATA').electrical_type = E.EPT_TRISTATE
     client.save_library_symbol(s)
 

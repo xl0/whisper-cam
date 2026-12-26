@@ -247,7 +247,7 @@
 				)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -456,7 +456,7 @@
 				)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -10197,7 +10197,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10565,6 +10565,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 347.98 302.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9d7d54ca-b378-4da4-82b8-f68da16a36d0")
 		)
@@ -10856,7 +10867,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "22u 10V X5R"
+		(property "Value" "22u 25V X5R"
 			(at 351.79 260.3499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10894,6 +10905,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 355.6 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -10938,7 +10960,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22u 10V X5R"
+		(property "Value" "22u 25V X5R"
 			(at 455.93 260.3499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10976,6 +10998,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 452.12 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11212,6 +11245,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 121.92 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -11502,7 +11546,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 116.84 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -11925,7 +11969,7 @@
 				)
 			)
 		)
-		(property "Value" "to i5 P3"
+		(property "Value" "2x15 keyed, to i5 P3"
 			(at 64.77 313.69 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11935,7 +11979,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x15_P2.54mm_Vertical_SMD"
+		(property "Footprint" "wcam:BoxHeader_2x15_P2.54mm_SMD"
 			(at 63.5 335.28 0)
 			(hide yes)
 			(show_name no)
@@ -11962,6 +12006,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C56131774"
+			(at 63.5 335.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12272,7 +12327,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 487.68 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -12623,7 +12678,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 335.28 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -12724,7 +12779,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 335.28 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -13245,6 +13300,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 299.72 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "947a854e-a8ff-46c2-8328-dc2603b9c566")
 		)
@@ -13319,6 +13385,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 299.72 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13531,7 +13608,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 66.04 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -13711,7 +13788,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 167.64 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -14898,6 +14975,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25105"
+			(at 58.42 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "64b744eb-88b8-4468-95e0-49f776ef8700")
 		)
@@ -15213,6 +15301,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 121.92 246.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c5fe7ce8-d648-47ed-a682-4ae30bcaf5f8")
 		)
@@ -15261,7 +15360,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -15440,7 +15539,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 66.04 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -15634,7 +15733,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -16284,6 +16383,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25105"
+			(at 198.12 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "407e209a-7c5b-441a-9486-c0033026aa38")
 		)
@@ -16514,6 +16624,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 261.62 246.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17147,6 +17268,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C106248"
+			(at 370.84 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -17876,6 +18008,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 299.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "b81d94b0-e312-41b3-8241-6f2c82336c17")
 		)
@@ -18114,6 +18257,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2683013"
+			(at 411.48 256.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -18866,7 +19020,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -19370,7 +19524,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 436.88 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -19813,6 +19967,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 299.72 302.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -20541,6 +20706,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 30.48 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "ac813a22-50d9-49dc-a85e-872623199e48")
 		)
@@ -20589,7 +20765,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 335.28 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -20690,7 +20866,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 167.64 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -20817,6 +20993,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 203.2 302.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21069,6 +21256,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 299.72 353.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -21530,7 +21728,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 386.08 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -21750,6 +21948,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 203.2 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -22559,6 +22768,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 299.72 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2ea69ac7-ce7d-4c6a-9211-dc9391b6b316")
 		)
@@ -22796,6 +23016,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 203.2 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "ea44f50a-f15d-4411-b0ee-b801e99a4906")
 		)
@@ -22948,6 +23179,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 251.46 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -23113,6 +23355,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 30.48 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e7566a7c-6c0a-4c24-971f-2683a1c50e84")
 		)
@@ -23240,7 +23493,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 167.64 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -23341,7 +23594,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -23849,7 +24102,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 436.88 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -25248,7 +25501,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -25427,7 +25680,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 386.08 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -25604,7 +25857,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 487.68 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -25798,7 +26051,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 218.44 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -25925,6 +26178,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 121.92 256.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26085,6 +26349,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 299.72 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -26483,6 +26758,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 347.98 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -28272,6 +28558,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 30.48 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5dc43a01-44d1-488a-a0b0-a1fed818c85b")
 		)
@@ -28320,7 +28617,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 436.88 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -28803,6 +29100,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 347.98 353.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c553d9a3-1c5d-4fe0-a8bb-db64535638fc")
 		)
@@ -29278,6 +29586,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 261.62 276.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "cf1cfd29-4a3f-4c64-a793-c3965ac3ac4b")
 		)
@@ -29499,7 +29818,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 116.84 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -29676,7 +29995,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 218.44 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -29803,6 +30122,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 261.62 266.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -30029,7 +30359,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 66.04 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -30156,6 +30486,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 347.98 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -30289,7 +30630,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 386.08 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -30730,7 +31071,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -30859,6 +31200,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C852600"
+			(at 411.48 269.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -31103,6 +31455,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 121.92 276.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f48f4b3f-870a-4405-b526-f652b237cc0a")
 		)
@@ -31151,7 +31514,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 436.88 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -31358,6 +31721,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 261.62 256.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32417,6 +32791,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 203.2 353.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1f961c63-a86b-4b3d-977c-596512d7c245")
 		)
@@ -32575,6 +32960,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 30.48 193.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "2b87155d-8a93-4443-87eb-b7ba2bfeae51")
 		)
@@ -32651,6 +33047,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15195"
+			(at 431.8 256.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32815,6 +33222,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 251.46 353.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "632797cb-7b91-4a4a-9f58-b660ab4850f5")
 		)
@@ -32965,6 +33383,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 251.46 302.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33207,6 +33636,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17477"
+			(at 469.9 251.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "62a268b4-ea8c-466a-8bd3-2ea0eef47de8")
 		)
@@ -33365,6 +33805,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 251.46 327.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "95e83339-c61f-4fc9-a653-be122172a236")
 		)
@@ -33439,6 +33890,17 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 299.72 378.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -33571,7 +34033,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 218.44 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -33907,7 +34369,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 487.68 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -34739,7 +35201,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 66.04 114.3 0)
 			(hide yes)
 			(show_name no)
