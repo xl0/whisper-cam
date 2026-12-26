@@ -1,6 +1,6 @@
 # Carrier board: what to draw
 
-2026-12-26, second version: the computer module sits on it. **Nothing built or measured, not yet reviewed.** **[S]** sourced,
+2026-12-26, second version: the computer module sits on it. **Nothing built or measured; reviewed on paper (10).** **[S]** sourced,
 **[C]** calculated, **[E]** estimated or our choice. Power circuits and values: **`power.md` 3 and 5, to be drawn as written there**;
 this file adds the rest. Array side: `array-board.md` 6; keys: `controls-board.md`; every pin of the module: `radxa-cm5-pins.csv`.
 
@@ -14,23 +14,29 @@ this file adds the rest. Array side: `array-board.md` 6; keys: `controls-board.m
 | USB: hub with four ports; clock chip with coin cell; microSD | 3 |
 | Connectors to everything else | 4 |
 
+**Two small boards beside it**: at the case wall the USB-C socket with HUSB238, TVS and ESD parts (**port board**, on J2); at the batteries their
+contacts and fuses (**contact board**, on J1).
+
 Not on it: Ethernet magnetics (4, J5), sound (a USB sound stick on J9), sensors (temperature is on the array), charging.
 
 ## 2. The module's socket
 
 Three **DF40C-100DS-0.4V(51)** (C597931), 1.5 mm stack [E: Radxa states none]: `XA` = module's U13-A, pins 1-100; `XB` = U13-B, 101-200;
-`XJ` = its J1. Outline 41 x 56 mm, four holes 2.6 mm on 33 x 48. **Placement from Radxa's DXF and STEP, not from this text**: seen from
-the chip's centre, `XA`/`XB` at x -13.08 / 20.98, y 8.13, `XJ` at 4.03, 29.68, holes at x -12.5 / 20.5, y -18.3 / 29.6 [S: STEP]; which
-of the two is `XA`: see the DXF. **Nothing under the module**: its memory comes to 0.3 mm of the carrier [C].
+`XJ` = its J1. **Pads, holes and outline: `radxa-cm5-footprint.csv`**, from Radxa's STEP, DXF and placement drawing; origin the chip's centre, seen from
+the carrier's module side. `XA` at x 20.98, `XB` at -13.08 (y 8.13), `XJ` at 4.03, 29.68; holes 2.6 mm; outline 41 x 56 mm.
+- **`XJ` counts mirror-wise**: odd and even rows are swapped against `XA`, `XB` and KiCad's footprint. It gets a footprint of its own. One drawing says
+  so: **before ordering, on a module**: the contact at -4.17, 31.22 beeps to `XA` 84.
+- **Nothing under the module**: its memory comes to 0.3 mm of the carrier [C]. The screws need 1.5 mm spacers below, about 2.6 mm above.
+- The module starts by itself when `VM` comes [S]; the power key is the fallback. Contacts carry 0.3 A each by Hirose, the six of `VM` 0.5: as every Pi module.
 
 | Function | Pins (Radxa CM5) | Here |
 |---|---|---|
 | Supply | XA 77, 79, 81, 83, 85, 87 | `VM` |
-| HDMI's 5 V | XB 106 | `5V` |
+| HDMI's 5 V | XB 106 | `5V` through a 0 Ohm link (on a Pi CM5 this pin is an output) |
 | Ground | all of them in the table | ground |
 | 3.3 V out | XA 84, 86; XJ 92 | `3V3_HOST`: pull-ups, clock chip, SD, `HOST_ON`. 0.3 A at most [E: limit unknown] |
 | 1.8 V out | XA 88, 90 | test pad |
-| IO reference, **an output** | XA 78 | open |
+| IO reference, **an output** | XA 78 | open; unfitted 0 Ohm to `3V3_HOST`, for a Pi CM5 only |
 | Power key | XA 99 (Radxa); XA 92 on a Pi CM5 | drain of the MCU's 2N7002, by a **three-way solder link**, 99 closed |
 | Reset; maskrom; recovery | XA 92; XA 93; XJ 26 | pads; a small button to ground; pads |
 | HDMI 0 | XB 170/172, 176/178, 182/184, 188/190; 151, 153, 199, 200 | J3; levels and pull-ups are on the module [S] |
@@ -38,54 +44,73 @@ of the two is `XA`: see the DXF. **Nothing under the module**: its memory comes 
 | USB 2, also flashing | XB 103 (-), 105 (+) | USB-C's data, through USBLC6-2SC6. ID (101) and `VBUSDET` (XJ 97) open [S: pulled up on the module] |
 | USB host 0 | XJ 63 (+), 65 (-) | J6, camera, alone on its port |
 | USB host 1 | XJ 45 (+), 47 (-) | hub |
-| PCIe | XB 110/112 clock, 116/118 receive, 122/124 transmit, 102 `CLKREQ`, 109 `PERST` | Wi-Fi; transmit through 220 nF |
+| PCIe | XB 110/112 clock, 116/118 receive, 122/124 transmit, 102 `CLKREQ`, 109 `PERST` | Wi-Fi; transmit through 100 nF |
 | JTAG to the array | XA 28 MOSI, 100 MISO, 30 CLK, 31 CS0 (SPI0), 21 | `TDI`, `TDO`, `TCK`, `TMS`, `nJTAG_EN` |
 | UART to the MCU | XJ 40 (UART3 TX), 89 (RX) | `PA3` through 1 k, `PA2` through 100 Ohm |
 | Console | XA 55 TX, 51 RX (1.5 Mbaud) | 3-pin header |
-| I2C6 | XJ 69 data, 71 clock | clock chip, 2.2 k up |
+| I2C6 | XJ 69 data, 71 clock | clock chip; pull-ups are on the module [S] |
 | microSD | XA 57, 61-63, 67, 69, 75 `SD_PWR_ON`; XJ 74 detect | socket |
 | Fan (none fitted) | XJ 18 PWM | pad |
 
 - **`GPIO1` is 1.8 V**: XA 25, 27, 29, 34-50, 54, 97, XJ 24 and others. None of our nets goes there but `HPD`, which the module divides [S].
+- HDMI, each wire: a 0402 place with 0 Ohm (Radxa's IO board has a second 220 nF there [S]).
 - **A Raspberry Pi CM5 or a CM-Q64** has no `XJ`: camera, hub and MCU's UART then have no host. For a bench test only: 0 Ohm
   links, unfitted, from XB 103/105 to the hub's input. Set `VM` to 5 V first (`power.md` 3).
 
 ## 3. Blocks
 
-**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, PCIe x1; its USB pair (3, 5) to the hub for Bluetooth. `W_DISABLE1`,
-`W_DISABLE2` 10 k to 3.3 V, `PERST`, `CLKREQ` to the module (10 k up), wake open. **3.3 V, 2 A: a second TPS62A02A** from `5V`: 453 k / 100 k
-(3.32 V), 1.0 uH, 10 uF in, 2 x 22 uF out; `EN` from XJ 24 (`WIFI_PWR_EN`, 1.8 V; TPS62A02A turns on at 1.2 V [check]), 100 k down.
-Pins of the socket by the M.2 standard, checked against Radxa's IO board schematic. Antennas: behind the plastic back shell.
+**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, its nut at 30 mm (SMTSO2520MTJ C2916379, height to check).
 
-**Hub**: CH334R (C4154405) by its datasheet, crystal-free or 12 MHz as that says; fed from `5V`. Ports: 1 screen's touch (J4), 2 key board (J7),
-3 Bluetooth, 4 spare (J9).
+| M.2 pin | Signal | M.2 pin | Signal |
+|---|---|---|---|
+| 2, 4, 72, 74 | `3V3W` | 41, 43 | receive: XB 116, 118 |
+| 1, 7, 18, 33, 39, 45, 51, 57, 63, 69, 75 | ground | 47, 49 | clock: XB 110, 112 |
+| 3, 5 | USB +, -: hub port 3 | 52 | `PERST`: XB 109 direct, 10 k **down** |
+| 35, 37 | transmit: XB 122, 124 through 100 nF | 53 | `CLKREQ`: XB 102, 10 k up to `3V3W` |
+| 54, 56 | `W_DISABLE`: 10 k up each | 50, 55 | clock 32 kHz from the clock chip, unfitted link; wake, open |
 
-**Clock chip**: PCF8563T/5 (C7440), 32.768 kHz crystal, address 0x51 [S: as HYM8563 on Radxa's board, same registers]; `3V3_HOST` and a CR1220 in
-a holder, each through a Schottky diode (BAT54C). The batteries get taken out: without this the camera forgets the time.
+**3V3W** is the third TPS54620 of `power.md` 3, from the bus; `EN` from XJ 24 (`WIFI_PWR_EN`, 1.8 V; it wants 1.26 V at most [S]) through 1 k, 100 k down.
+Antennas: behind the plastic back shell.
 
-**microSD**: TF-01A (C91145), 3.3 V through a P-MOSFET or load switch from `SD_PWR_ON`, 10 k pull-ups as Radxa's IO board.
+**Hub**: CH334R (C4154405), `V5` from `5V`, **12 MHz crystal** (C9002, no capacitors: they are inside), reset open. Ports: 1 screen's touch (J4),
+2 key board (J7), 3 Bluetooth, 4 spare (J9).
 
-**5 V for what hangs outside**: a PTC each (0.5 A, C269104) for J6, J7, J9 and HDMI; J4 without.
+**Clock chip**: PCF8563T/5 (C7440), 0x51, registers as Radxa's HYM8563. Crystal 32.768 kHz, 12.5 pF (C32346), 12 pF from OSCI to ground only. `3V3_HOST`, and a
+CR1220 (holder C70381) through 1 k, joined by a BAT54C. The batteries get taken out: without this the camera forgets the time.
+
+**microSD**: TF-01A (C91145) behind a load switch, TPS22919 (C2149796), `ON` = `SD_PWR_ON` with 100 k up (our device tree drives it). **No pull-ups**: the
+module changes the lines from 3.3 to 1.8 V. Detect is 1.8 V: straight to XJ 74, 100 k to XA 73. ESD arrays on the six lines.
+
+**5 V for what hangs outside**: a PTC each: 0.5 A (C269104) for J6, J7, J9 and HDMI, 1.1 A (C269119) for J4.
 
 ## 4. Connectors
 
 | | Part | Pins |
 |---|---|---|
-| **J1** batteries | B4P-VH, 3.96 mm (C160317) | 1 A+, 2 GND, 3 GND, 4 B+. Fuse 7 A at each battery contact |
-| **J2** USB-C, case wall | TYPE-C-31-M-12 (C165948) | VBUS, GND; CC to HUSB238; A6+B6 D+, A7+B7 D- to the module; SBU open |
+| **J1** contact board | S8B-XH-A (C157914), side entry, 6.1 mm high, 3 A a pin | 1, 2 A+; 3-6 GND; 7, 8 B+ |
+| **J2** port board | JST GH 10 (C2683602) | 1-3 `VBUS`, 4-6 GND, 7 D-, 8 D+, 9 SCL, 10 SDA (of the HUSB238). 1 A a pin |
 | **J3** HDMI to the screen | HDMI-A, SMD, right angle (C720616) | flat ribbon cable with low plugs, 20-30 cm |
-| **J4** screen | JST GH 5 (C189896) | 1, 2 `5V` (0.8 A, 1 A a pin), 3 D-, 4 D+, 5 GND: a cable to the screen's two USB-C sockets. **Ground carries it all in one pin: 0.8 A of 1.0** |
-| **J5** Ethernet to the array | JST GH 8 or 9, 1.25 mm | the pairs 1+ 1- 2+ 2- 3+ 3- 4+ 4-: half a flat patch cable, its RJ45 plug in the array's jack |
+| **J4** screen | JST GH 6 (C133065) | 1, 2 `5V`, 3 D-, 4 D+, 5, 6 GND: a cable to the screen's two USB-C sockets, 0.8 A |
+| **J5** Ethernet to the array | JST GH 9 (C265420) | below |
 | **J6** camera, **J7** key board, **J9** spare | JST GH 4 (C189895) | 1 5V, 2 D-, 3 D+, 4 GND |
-| **J8** array | 2 x 10 box header (C2977593) | the table in `array-board.md` 6, pin for pin; `TCK`, `TMS` through 47 Ohm; pin 18 `3V3_MCU` through 100 Ohm |
-| **J10** button, light | JST GH 5 | 1 `BTN`, 2 GND, 3 red (1 k), 4 green (1 k), 5 GND |
-| **J11** SWD | 2 x 5, 1.27 mm (C2962219) | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 9 GND, 10 NRST |
-| **J12** console | 1 x 3, 2.54 mm | GND, TX, RX |
+| **J8** array | 2 x 10 box header, **right angle**, 9 mm high (X9555WR-2x10 C2884508) | the table in `array-board.md` 6, pin for pin; `TCK`, `TMS` through 47 Ohm; pin 18 `3V3_MCU` through 100 Ohm |
+| **J10** button, light | JST GH 5 (C189896) | 1 `BTN`, 2 GND, 3 red (1 k), 4 green (1 k), 5 GND |
+| **J11** SWD | 2 x 5, 1.27 mm (C2962219), back side | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 9 GND, 10 NRST |
+| **J12** console | three holes, 2.54 mm, unfitted | GND, TX, RX |
+
+| J5 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Module | XA 12 | XA 10 | XA 4 | XA 6 | XA 11 | XA 9 | XA 3 | XA 5 |
+| Pin of the RJ45 plug | 1 | 2 | 3 | 6 | 4 | 5 | 7 | 8 |
+
+Pin 9 open. The cable: half a **round, stranded AWG 28 or 26** patch cable; GH takes AWG 30-26 with 0.76-1.0 mm insulation, flat cable mostly has less.
+The same limit holds for cut USB cables.
 
 - **Ethernet without magnetics here**: both ends sit in one case on one ground, and the array's jack has a transformer [S], whose winding only
   ties the two wires of a pair together. Single-transformer links are common practice [E]. In each wire a 0402 place, 0 Ohm: 100 nF if it
   does not link. **Proves itself on the first board**, or a module's IO board and the test board before it.
-- The unmarked 0402 capacitors on `TCK`, `TMS` at J8 stay unfitted. `nJTAG_EN` 10 k up to `3V3_HOST`.
+- 0402 places for capacitors on `TCK`, `TMS` at J8 stay unfitted. `nJTAG_EN` 10 k up to `3V3_HOST`.
+- **Flashing a blank module**: PC on the USB-C, **a battery in** (a PC gives 5 V, on which the camera does not run), a programmed MCU.
 
 ## 5. Unpowered, reset, module out
 
@@ -103,10 +128,10 @@ a holder, each through a Schottky diode (BAT54C). The batteries get taken out: w
 ## 6. Board, place, cooling
 
 - **172 x 82 mm, 4 layers, 1.6 mm** (`hardware/case/`): behind the aluminium frame, the module between them with its chip on the frame (pad 0.9 mm).
-  The middle of the module 28 mm above the board's middle.
+  The middle of the module 19 mm above the board's middle.
 - **Front side** (to the frame): module, all chips; **5 mm high at most**, no part under the module, and over the frame no bare points: it is metal.
-- **Back side** (to the screen): between x -55 and 55 no part above 1 mm (the screen's electronics [E]); outside it up to 9 mm: J1, J3, J8 and
-  the coin cell. GH connectors are 4.25 mm: either side.
+- **Back side** (to the screen): between x -55 and 55 no part above 1 mm (the screen's electronics [E]); outside it up to 9.5 mm: J1, J3, J8,
+  the bus capacitors (7.7 mm) and the coin cell. GH connectors are 4.25 mm: either side.
 - Screws: four through the module's own holes into the frame, six more at the rim, M2.5. The frame is ground, joined at the screws.
 - **Stack**: parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet, 85 Ohm PCIe over unbroken ground.
 
@@ -129,7 +154,12 @@ at the MCU, `RAIL_FLT`, the three `FLT` and `AUXOFF`, `PWRGD`, `3V3_HOST`, `1V8_
 
 ## 9. Open, and what decides it
 
-- **Module**: stack height, which connector is `XA`, current of its 3.3 V, whether it starts by itself: Radxa's files, then a module.
+- **Module**: `XJ`'s counting (2), stack height, current of its 3.3 V, whether card detect works (a transistor on the module may hold it): a module.
 - Contacts of the NP-F550; place of J1: a battery and a mounting plate.
 - Screen's plugs and their depth: the screen. Our own module: it copies `XA`, `XB`, `XJ` as listed here.
-- Not chosen: J5's part, coin cell holder, SD switch, crystals. Cost: not summed.
+- Land pattern of the DF40 against Hirose's drawing; heights of coin holder and M.2 nut. Cost: not summed.
+
+## 10. Reviewed
+
+2026-12-26, by a reader who had not seen the reasoning, against Radxa's schematics, drawings and STEP. All 19 findings are worked in; pin numbers and
+polarities of section 2 found right but for the counting of `XJ`. The two small boards and the changes since have had no second reading.

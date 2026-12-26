@@ -72,8 +72,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
-- [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated, not reviewed
-- [ ] `docs/carrier-board.md` for it and for the module's socket; review; then draw
+- [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated and reviewed
+- [x] `docs/carrier-board.md`: with the module's socket; reviewed on paper
+- [ ] Draw the carrier (`hardware/carrier/`): schematic, review, layout; then its two small boards (USB-C port, battery contacts)
 - [ ] `firmware/power/` to the new design (its `power.c`, test and the service's `--mcu` story follow the old one)
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
       with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
