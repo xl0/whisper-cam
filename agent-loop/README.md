@@ -81,7 +81,7 @@ Checks behind `docs/power.md`; numpy only, run from the repository root.
 - `python3 agent-loop/power/buck_short.py`: a converter's high side fails short while running; peaks
   at the eFuse's input and output over 128 corners per rail, with and without the TVS (5 s). Its
   assumptions are in its head; `--worst` is the sizing case, `-h` lists what can be varied. **Run
-  after changing those parts.**
+  after changing those parts.** Rails: `VM` (4.1 V, TPS54620) and `5V` (TPS62933F), both from 6-9.5 V.
 - `python3 agent-loop/power/beats.py`: which mixing products of the converters' frequencies can fall
   in 0-100 kHz over tolerance, also against the microphone clock.
 - `python3 agent-loop/power/loop.py`: phase margin of both converters with the capacitors behind the

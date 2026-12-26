@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 whisper-cam contributors
-"""Loop gain and phase margin of the two TPS62933F rails with their capacitors behind the eFuses.
+"""Loop gain and phase margin of the two rails with their capacitors behind the eFuses.
 
-    loop.py               corners per rail, as first drawn and as in power.md 3 (seconds)
-    loop.py --sweep       the lowest margin over all tolerances, also with the gain 30 % off (minutes)
-    loop.py --check       the model against TI's six published bench points
+    loop.py               corners per rail (seconds)
+    loop.py --sweep       the lowest margin over all tolerances, also with the gain 30 % off (about a minute)
+    loop.py --check       the 5 V model against TI's six published bench points
 
-Model: TI SLUAAG4 (https://www.ti.com/lit/pdf/sluaag4), eq. 1-5: the internal compensation is a pole
-at 1.2 Hz, a zero at 10.6 kHz, a pole at 275 kHz, DC gain 352000 / Iout; the current loop is a pole at
+5V, TPS62933F. Model: TI SLUAAG4 (https://www.ti.com/lit/pdf/sluaag4), eq. 1-5: the internal compensation is a
+pole at 1.2 Hz, a zero at 10.6 kHz, a pole at 275 kHz, DC gain 352000 / Iout; the current loop is a pole at
 Vin fsw / (pi (4356000 L + Vin - 2 Vout)), here with the sampling term (s / (pi fsw))^2 added. From
-those, a power stage of 49.9 S in all. The output network is solved as a circuit:
+those, a power stage of 49.9 S in all.
+VM, TPS54620 (SLVS949F): error amplifier 1300 uS, 2.4 Mohm; the network at COMP (R in series with C, Cp beside
+them); 16 A/V; the same sampling term, no slope compensation (TI: the true crossover is lower).
+The output network is solved as a circuit:
 
     converter output: ceramics, FB divider with Cff (and Rff in series with it)
       - eFuse resistance Re - output: polymer with ESR, more capacitance Cx downstream, the load
@@ -33,21 +36,20 @@ G_STAGE, F_ZERO, F_POLE1, F_POLE2 = 49.9, 10.6e3, 1.2, 275e3
 
 #          vout, fsw, L, R top; ceramics (min, max effective at bias); polymer; its ESR; load
 RAILS = {
-    "5V": dict(vo=5, fsw=620e3, l=6.8e-6, r1=52.3e3, cer=(30e-6, 55e-6), poly=(260e-6, 400e-6),
-               esr=(0.005, 0.015, 0.05), iout=(0.02, 0.3, 1.5, 3)),
-    "12V": dict(vo=12, fsw=920e3, l=8.2e-6, r1=140e3, cer=(10e-6, 30e-6), poly=(80e-6, 120e-6),
-                esr=(0.01, 0.035, 0.1), iout=(0.02, 0.3, 1.0, 1.5)),
+    "5V": dict(vo=4.98, fsw=620e3, l=6.8e-6, r1=52.3e3, cer=(30e-6, 55e-6), poly=(260e-6, 400e-6),
+               esr=(0.005, 0.015, 0.05), iout=(0.02, 0.3, 1.5, 3), vin=(5.9, 7.2, 9.45)),
+    "VM": dict(vo=4.10, fsw=920e3, l=2.2e-6, r1=41.2e3, cer=(35e-6, 66e-6), poly=(260e-6, 400e-6),
+               esr=(0.005, 0.015, 0.05), iout=(0.1, 0.5, 2, 4), vin=(5.9, 7.2, 9.45), comp=(5.1e3, 10e-9, 47e-12)),
 }
 #          Cff, Rff, ceramics
-DRAWN = {"5V": (0, 0, (30e-6, 55e-6)), "12V": (0, 0, (10e-6, 30e-6))}
-CHOSEN = {"5V": (100e-12, 0, (30e-6, 55e-6)), "12V": (150e-12, 68e3, (20e-6, 60e-6))}
-# name: ceramics typical, polymer capacitance and ESR
-AGES = {"5V": {"new": (330e-6, 0.010), "cold": (313e-6, 0.013), "aged": (264e-6, 0.030)},
-        "12V": {"new": (100e-6, 0.035), "cold": (95e-6, 0.044), "aged": (80e-6, 0.100)}}
+CHOSEN = {"5V": (100e-12, 0, (30e-6, 55e-6)), "VM": (0, 0, (35e-6, 66e-6))}
+# name: polymer capacitance and ESR
+AGES = {n: {"new": (330e-6, 0.010), "cold": (313e-6, 0.013), "aged": (264e-6, 0.030)} for n in RAILS}
+GM_EA, R_EA, GM_PS = 1300e-6, 2.4e6, 16.0
 
 
 def loop(vo, vin, fsw, l, r1, cer, poly, esr, re, cx, iout, cff=0, rff=0, gain=1.0, zero=1.0,
-         r2=None):
+         r2=None, net=None):
     """T(f). poly = cx = 0: the eFuse is off."""
     wz = 2 * np.pi * F_ZERO * zero
     comp = (1 + S / wz) / (S / wz + F_POLE1 / (F_ZERO * zero)) / (1 + S / (2 * np.pi * F_POLE2))
@@ -63,6 +65,10 @@ def loop(vo, vin, fsw, l, r1, cer, poly, esr, re, cx, iout, cff=0, rff=0, gain=1
         y = y + iout / vo
     r2 = r2 or r1 * 0.8 / (vo - 0.8)
     top = 1 / (1 / r1 + S * cff / (1 + S * cff * rff))
+    if net:                          # TPS54620
+        rc, cc, cp = net
+        z = 1 / (1 / R_EA + 1 / (rc * zero + 1 / (S * cc)) + S * cp)
+        return r2 / (top + r2) * gain * GM_EA * z * GM_PS / y / (1 + S / (np.pi * fsw) + (S / (np.pi * fsw)) ** 2)
     return r2 / (top + r2) * gain * G_STAGE / y * comp * current
 
 
@@ -78,12 +84,12 @@ def margins(t):
 
 def corners():
     for name, r in RAILS.items():
-        for title, (cff, rff, cer) in (("as first drawn", DRAWN[name]), ("power.md 3", CHOSEN[name])):
+        for title, (cff, rff, cer) in (("power.md 3", CHOSEN[name]),):
             print(f"\n{name}, {title}: Cff {cff * 1e12:.0f} pF, Rff {rff / 1e3:g} k, ceramics "
-                  f"{cer[0] * 1e6:g}-{cer[1] * 1e6:g} uF. Phase margin @ crossover, 19 V in, typical ceramics")
+                  f"{cer[0] * 1e6:g}-{cer[1] * 1e6:g} uF. Phase margin @ crossover, 7.2 V in, typical ceramics")
             print("  polymer        light (20 mA)     full load")
             typ = sum(cer) / 2
-            common = dict(vo=r["vo"], vin=19, fsw=r["fsw"], l=r["l"], r1=r["r1"], cer=typ, cff=cff,
+            common = dict(vo=r["vo"], vin=7.2, net=r.get("comp"), fsw=r["fsw"], l=r["l"], r1=r["r1"], cer=typ, cff=cff,
                           rff=rff, cx=0)
             rows = [(age, c, esr) for age, (c, esr) in AGES[name].items()] + [("eFuse off", 0, 0)]
             for age, poly, esr in rows:
@@ -97,22 +103,22 @@ def corners():
 def worst(name, cff, rff, cer, gain=1.0, zero=1.0):
     r = RAILS[name]
     low, gm_low = 999, np.inf
-    for c, iout, vin in itertools.product((cer[0], sum(cer) / 2, cer[1]), r["iout"], (14.25, 21)):
+    for c, iout, vin in itertools.product((cer[0], sum(cer) / 2, cer[1]), r["iout"], r["vin"]):
         nets = [(0, 0, 0, 0)] + list(itertools.product(
             (r["poly"][0], sum(r["poly"]) / 2, r["poly"][1]), r["esr"],
             (0.02, 0.08, max(0.028, 0.017 / iout)), (0, 47e-6, 100e-6)))
         for poly, esr, re, cx in nets:
             pm, _, gm = margins(loop(r["vo"], vin, r["fsw"], r["l"], r["r1"], c, poly, esr, re, cx,
-                                     iout, cff, rff, gain, zero))
+                                     iout, cff, rff, gain, zero, net=r.get("comp")))
             low, gm_low = min(low, pm), min(gm_low, gm)
     return low, gm_low
 
 
 def sweep():
     print("Lowest phase margin (and gain margin) over ceramics, polymer, ESR, Re, 0-100 uF downstream,")
-    print("load, 14.25-21 V, eFuse on or off")
+    print("load, 5.9-9.45 V in, eFuse on or off")
     for name in RAILS:
-        for title, c in (("as first drawn", DRAWN[name]), ("power.md 3", CHOSEN[name])):
+        for title, c in (("power.md 3", CHOSEN[name]),):
             out = []
             for label, gain, zero in (("model", 1, 1), ("gain x0.7", 0.7, 1), ("gain x1.3", 1.3, 1),
                                       ("zero x0.7", 1, 0.7), ("zero x1.3", 1, 1.3)):

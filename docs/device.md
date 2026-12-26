@@ -30,7 +30,7 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 The circuit, rails, protection, start-up and shutdown are in **`power.md`**. Here: the summary, the
 budget and the choice of pack. **[s:x]** below means a search summary; that page was not opened.
 
-**Superseded on 2026-12-26 by a smart battery inside the body (6).** What follows was written for the tool pack; the budget holds.
+**Superseded on 2026-12-26 by two camcorder batteries inside the body (6, `power.md`).** What follows was written for the tool pack; the budget holds.
 
 - A **5S lithium-ion power tool pack** (15-21 V) in a dock, or USB-C at 15 V, 30 W or more; bucks to
   12 V and 5 V, each behind its own eFuse; linear regulators on the array board. Many people own such
@@ -373,7 +373,7 @@ flowchart LR
 - **It does not stand, on purpose**: a tool pack at the grip's foot made it almost stand (tips at 11 degrees), so it would
   be put down that way and fall. The grip's end is round; it is laid on its back on four rubber corners 6 mm proud of the
   screen's side, which nothing else may exceed. 1/4-20 insert for a tripod.
-- **Batteries** (proposed): **two camcorder batteries NP-F550** (70.8 x 38.4 x 20.6 mm, 7.2 V, some 100 g each), one above the
+- **Batteries**: **two camcorder batteries NP-F550** (70.8 x 38.4 x 20.6 mm, 7.2 V, some 100 g each), one above the
   other in the front shell over the grip, behind a door on the user's left. Sold in ordinary shops nearly everywhere,
   with chargers, by many makers. 2 x 2600 mAh as printed is 37 Wh: 2.4 h at 13 W, less with copies [C, E]. One can be
   changed while the other runs the camera. A standard smart pack 2054 (49 Wh, 3.2 h) fits the same space, but costs about
