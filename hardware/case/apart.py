@@ -82,7 +82,9 @@ def go():
         picture()
     except Exception:
         open(OUT + '.error', 'w').write(traceback.format_exc())
-    os._exit(0)
+    for name in list(App.listDocuments()):
+        App.closeDocument(name)
+    Gui.getMainWindow().close()
 
 
 QtCore.QTimer.singleShot(1500, go)

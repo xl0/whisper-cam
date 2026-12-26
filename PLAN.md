@@ -21,9 +21,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Battery: a standard smart pack inside the body (size 2054, 14.4 V, 49 Wh), not a tool pack: at the grip's
   foot that one made the camera almost stand, and fall.
-- Heat goes into an aluminium frame, no fins. The front plate stays a separate part.
-- The computer sits on our carrier board, as a module in the Raspberry Pi CM5's format or as a bare chip;
-  what decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
+- Heat goes from the chip through a thin pad into an aluminium frame, no fins; the front shell may be aluminium
+  too. The front plate stays a separate part.
+- The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
+  our own round a bare RK3588. What decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
 - The project is also a trial of how far hardware design by AI agents gets, and builds the tools it lacks.
 - Worked by physical controls in the first place, as in an aircraft: soft keys round the screen with
   their labels beside them on the display, knobs, trigger and thumb control on the grip. Touch is an
@@ -73,9 +74,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       nothing
 - [ ] Battery 2054: datasheet, connector, charger, price; then rework `docs/power.md` (no dock, no cell guard, no
       12 V rail if the computer takes 5 V; charging in the camera?) and `docs/carrier-board.md`
-- [ ] Computer on the carrier (`docs/host-options.md` 6a). Proposed, not agreed: a module socket on the carrier, first with a
-      Radxa CM5 (RK3588S2), later with a module of our own round a bare RK3588. Before that: our processing timed on an
-      RK3588 with open drivers, and the module's pins compared with the Pi's CM5
+- [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
+      with open drivers (nobody has the board yet), and the module's pins compared with the Pi's CM5
 - [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`

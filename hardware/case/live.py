@@ -1,16 +1,42 @@
 # SPDX-License-Identifier: MIT
 """Shows case.FCStd and follows it: when case.py has written a new state, the shapes change and the view stays. In the bar at
 the top: "Exploded view" pulls the camera apart and puts it together, the slider beside it stops anywhere between.
-From outside: `echo 100 > out/apart` does the same, 0 to 100. `freecad live.py`"""
+
+    freecad live.py             once; it then stays open. A changed live.py is taken over in the open window, never restart for it
+    echo 100 > out/apart        presses the button from outside, 0 to 100
+    kill PID                    closes it properly, as its own X would
+
+The document is only a view and marked temporary: nothing to save, nothing to recover."""
 import os
+import signal
+import traceback
 
 import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui
 
-PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'case.FCStd')
-seen, far, doc = [0], {}, App.newDocument('whisper_cam_live')
-doc.Label = 'whisper-cam, live'
+HERE = os.path.dirname(os.path.abspath(__file__))
+SELF, PATH, TOLD = os.path.join(HERE, 'live.py'), os.path.join(HERE, 'case.FCStd'), os.path.join(HERE, 'out', 'apart')
+NAME = 'whisper_cam_live'
+stamp = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0
+
+before = getattr(App, 'whisper_cam', None)           # what an earlier version of this script left in the window
+if before:
+    for t in before['timers']:
+        t.stop()
+    before['bar'].setParent(None)
+    before['bar'].deleteLater()
+if NAME not in App.listDocuments():
+    App.newDocument(NAME, 'whisper-cam, live', False, True)
+doc = App.getDocument(NAME)
+far, seen = {}, {SELF: stamp(SELF), TOLD: stamp(TOLD), PATH: 0}
+
+
+def changed(path):
+    now = stamp(path)
+    new = now != 0 and now != seen[path]
+    seen[path] = now
+    return new
 
 
 def spread(percent):
@@ -19,9 +45,7 @@ def spread(percent):
 
 
 def follow():
-    if not os.path.exists(PATH) or os.path.getmtime(PATH) == seen[0]:
-        return
-    first, seen[0] = not seen[0], os.path.getmtime(PATH)
+    first = not doc.Objects
     new = App.openDocument(PATH, True)               # hidden
     far.clear()
     for o in new.Objects:
@@ -57,19 +81,39 @@ def go(percent):
     mover.start(25)
 
 
-def told():
-    """The number in out/apart, when somebody has written it anew."""
-    if os.path.exists(TOLD) and os.path.getmtime(TOLD) != heard[0]:
-        heard[0] = os.path.getmtime(TOLD)
+def tick():
+    if NAME not in App.listDocuments():              # the person closed it
+        timer.stop()
+        return
+    if changed(SELF):
+        try:
+            code = compile(open(SELF).read(), SELF, 'exec')
+        except SyntaxError:
+            App.Console.PrintError(traceback.format_exc())
+            return
+        exec(code, {'__file__': SELF, '__name__': '__main__'})
+        return
+    if changed(PATH):
+        follow()
+    if changed(TOLD):
         text = open(TOLD).read().strip()
         if text.isdigit():
             go(int(text))
 
 
-TOLD = os.path.join(os.path.dirname(PATH), 'out', 'apart')
-goal, heard = [0], [os.path.getmtime(TOLD) if os.path.exists(TOLD) else 0]
+def leave(*_):
+    """Asked to end: close the view, then the window. FreeCAD asks about other documents, if the person has any open."""
+    timer.stop()
+    mover.stop()
+    if NAME in App.listDocuments():
+        App.closeDocument(NAME)
+    Gui.getMainWindow().close()
+
+
+goal = [before['slider'].value() if before else 0]
 slider = QtGui.QSlider(QtCore.Qt.Horizontal)
 slider.setRange(0, 100)
+slider.setValue(goal[0])
 slider.setMinimumWidth(260)
 slider.valueChanged.connect(spread)
 button = QtGui.QPushButton('Exploded view')
@@ -83,6 +127,7 @@ Gui.getMainWindow().addToolBar(QtCore.Qt.TopToolBarArea, bar)
 bar.show()
 mover, timer = QtCore.QTimer(), QtCore.QTimer()
 mover.timeout.connect(glide)
-timer.timeout.connect(lambda: (follow(), told()))
+timer.timeout.connect(tick)
 timer.start(1000)
-App.whisper_cam = timer, mover, bar, slider, button  # keeps them alive
+signal.signal(signal.SIGTERM, leave)
+App.whisper_cam = {'timers': (timer, mover), 'bar': bar, 'slider': slider, 'button': button}     # keeps them alive

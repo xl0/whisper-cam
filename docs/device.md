@@ -382,7 +382,10 @@ flowchart LR
 - **Cooling** [C, E]: the frame is a closed wall behind the front shell, and the device's rim. The computer's chip presses on it
   through a pad. 250 cm2 in free air at 10 W/m2K (radiation included, so black anodised), 80 % efficient as a fin: 5 K/W;
   with what goes through the front shell (some 11 K/W) **about 3.5 K/W**: 5 W is +18 K, 12 W if held +42 K; its 190 g take
-  short bursts. No fan, no fins, no vents. Plastic front, back and grip let the radio out. To be measured.
+  short bursts. A 1 mm pad of 5 W/mK over a 16 x 16 mm chip adds 0.8 K/W, 0.5 mm half of that: screw the board to the
+  frame, with a milled raised spot under the chip, so that one face sets the gap; pads for memory and power chips too.
+  Front shell in aluminium as well: possible, about twice the surface, some 200 g more; the antenna then goes behind the
+  plastic back or into the grip. No fan, no fins, no vents. Plastic front, back and grip let the radio out. To be measured.
 - **Room is kept for a Dragon Q6A** (85 x 56 x 17 mm) above the camera, against the same frame, should no module be sold.
 - **Missing in the model**: screw bosses, mounts, seams, seals, cables, the joint from grip to frame (it carries all the weight).
 - **Stiffness** [C]: a 1.0 mm, 140 mm disc held only at the rim sags about 0.7 mm under a 5 N push
