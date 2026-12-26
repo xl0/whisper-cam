@@ -60,6 +60,7 @@ for b in range(13):
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
 NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
          'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
+SPARE = {f'DBG{i}' for i in range(5)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3'}      # test pads; flash
 used = set()
 for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     m = re.fullmatch(r'(\w+)\[(\d+)\]', port)
@@ -76,7 +77,7 @@ for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
 ok(len(used) == 104 + 13 + 18, f'{len(used)} balls in the gateware')
 for u in parts['U20']:
     for q in u.pins:
-        if re.match(r'P[LRT]\d', q.name) and q.number not in used:
+        if re.match(r'P[LRTB]\d', q.name) and q.number not in used and q.net.strip('/') not in SPARE:
             ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
 for line in range(104):
     ok(ends(f'R{201 + line}') == {f'PDM{line}', f'FD{line}'} and ends(f'R{401 + line}') == {f'FD{line}', 'GND'}, f'line {line}')

@@ -140,7 +140,7 @@ lines(L.BL_F_SilkS, 0.12, [(-8.12, 1.3), (-8.12, -10.7)])
 lines(L.BL_F_SilkS, 0.12, [(8.12, 1.3), (8.12, -10.7)])
 lines(L.BL_F_SilkS, 0.12, [(-8.12, 4.8), (-8.12, 10.52), (8.12, 10.52), (8.12, 4.8)])
 model = Footprint3DModel()
-model.filename = '${KIPRJMOD}/wcam.3dshapes/RJ45_Hanrun_HR911130C.step'       # by jack_model.py
+model.filename = '${KIPRJMOD}/wcam.3dshapes/RJ45_Hanrun_HR911130C.step'       # by array_models.py
 model.visible, model.opacity = True, 1.0
 fp.add_item(model)
 fp.reference_field.text.position, fp.value_field.text.position = at(0, 11.6), at(0, 0)
@@ -162,4 +162,20 @@ for number, x, w, h, layers in ('6', 0, 1.3, 2.9, [L.BL_F_Cu]), ('', 0.207, 0.93
     p.padstack.layers = layers
     p.padstack.copper_layers[0].shape, p.padstack.copper_layers[0].size = PadStackShape.PSS_RECTANGLE, at(w, h)
     fp.add_item(p)
+client.save_library_footprint(fp)
+
+# --- box header 2 x 5, 1.27 mm (XKB X1270WVS-2x05B): the pads of KiCad's bare header, its body 12.65 x 5.5 mm
+fp = client.get_library_footprint('Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD', pcb.api.document)
+fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'BoxHeader_2x05_P1.27mm_SMD'
+fp.items = [i for i in fp.items if isinstance(i, Pad)]
+lines(L.BL_F_Fab, 0.1, box(2.75, -6.325, 6.325))
+lines(L.BL_F_CrtYd, 0.05, box(3.7, -6.6, 6.6))
+for s in (-1, 1):
+    lines(L.BL_F_SilkS, 0.12, [(-2.87, s * 3.3), (-2.87, s * 6.45), (2.87, s * 6.45), (2.87, s * 3.3)])
+lines(L.BL_F_SilkS, 0.12, [(-3.9, -3.1), (-4.4, -3.4), (-4.4, -2.8), (-3.9, -3.1)])
+model = Footprint3DModel()
+model.filename = '${KIPRJMOD}/wcam.3dshapes/BoxHeader_2x05_P1.27mm_SMD.step'
+model.visible, model.opacity = True, 1.0
+fp.add_item(model)
+fp.reference_field.text.position, fp.value_field.text.position = at(0, -7.6), at(0, 0)
 client.save_library_footprint(fp)

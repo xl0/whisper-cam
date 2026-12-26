@@ -42,7 +42,7 @@ flowchart TD
   regulator carries up to 0.28 A of 0.3 (buffers 6-12, 112 mics at 2 mA).
 - **Noise at the microphones**: under 30 uVrms to 100 kHz [E]; TPS7A20: 7 uVrms, 60 dB at 100 kHz [S].
 - **Sequence** [S:ecp5][S:rtl]: ECP5 wants VCCIO8 before the core: core LDO's EN from 3.3 V through
-  10k and 220 nF (0.8 ms); LDO start-up (0.5 ms) meets the ECP5 ramp limits. PHY wants 3.3 V rising in
+  10k and 2.2 uF, so that it waits for 3.3 V even when that rises slowly; LDO start-up (0.5 ms) meets the ECP5 ramp limits. PHY wants 3.3 V rising in
   0.5-100 ms (0.1-0.5 conditionally: **measure**), 100 ms off before the next start (MCU waits 1 s),
   and `PHYRSTB` low until 2.5 V is up: 4.7k down, the gateware holds it 10 ms. Mic LDOs: EN to input.
 - **PHY straps**, each through 4.7k [S:rtl]: `CFG_EXT`, `CFG_LDO0` to 3.3 V, `CFG_LDO1` to ground

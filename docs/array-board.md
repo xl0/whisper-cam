@@ -212,7 +212,8 @@ stand 4 V unpowered [S][tmp].
 Host ground reaches the array twice (ribbons, cable shield): hence the 1 nF || 1 M at the jack.
 ## 8. Test points
 1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
-the 13 buffer inputs. Clock nets and data lines are probed on their series resistors.
+the 13 buffer inputs; TXC; `DBG0-3` (P7 R6 R7 T6, 3.3 V) and `DBG4` (A15, 1.8 V), spare balls for the
+gateware. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Clock nets and data lines are probed on their series resistors.
 ## 9. Layout rules, most important first
 1. Mic land, port and ring exactly; nothing on the front; no copper, mask opening or via into a port.
 2. Ground unbroken under mics, clocks, data, RGMII; a ground via by each signal via.
@@ -242,7 +243,7 @@ the 13 buffer inputs. Clock nets and data lines are probed on their series resis
 | 74LVC125APW,118 | C6059, 0.15, 100000 | 74LVC125ABQ C282343, other land |
 | TMP102AIDRLR | C99269, 0.59, 25902 | TMP112AIDRLR C28927, 0.69 |
 | BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
-| J1 DC3-2.54-20PAS; J2 X1270WVS-2x05B | C2977593, 0.12, 9665; C2962219, 0.62 | C492444; any 2 x 5 |
+| J1 DC3-2.54-20PAS; J2 X1270WVS-2x05B | C2977593, 0.12, 9665; C2962219, 0.62 | C492444; any 2 x 5; its body is 12.65 mm long |
 | M2 low-head screws and nuts (10) | any hardware shop, length with the case | pan head |
 | 0402: 0, 22, 33, 330 ohm | C17168, C25092, C25105, C25104 | any 1 % |
 | 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k, 100 k, 1 M | C11702, C25867, C25884, C25900, C25744, C25741, C26083 | any 1 % |
