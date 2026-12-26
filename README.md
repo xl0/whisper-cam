@@ -18,7 +18,7 @@ marking the leaks is the real software.*
 ![The test board in 3D: 32 microphones on a disc of 66 mm, with a tab for the connector](hardware/tile/tile.jpg)
 
 *The first board, not ordered yet: 32 microphones to test what they really hear through a hole in the
-board. The array of 208 is ten times this area.*
+board. The array of 208 will be twice as wide, 132 mm.*
 
 ## Documents
 
