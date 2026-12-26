@@ -31,11 +31,11 @@ V_SRC, R_PATH = 9.45, 0.1 + 0.02 + 0.003   # --vsrc, --rsrc
 T_OVLO, R_EF, SAT = 1.2e-6, 0.028, 0.3     # --delay, --sat
 # name: set, L, Isat, Cout range (effective), eFuse-out C range, trip range, loads, TVS (Vbr, Vc, Ipp)
 RAILS = {
-    "VM": dict(v0=(4.0, 5.1), l=2.2e-6, isat=8.0, cout=(35e-6, 66e-6), cdn=(220e-6, 500e-6),
-               trip=(5.40, 5.60), load=(0.0, 4.0),
-               tvs=dict(vbr=(6.67, 7.37), vc=10.3, ipp=58.3, name="SMBJ6.0A"), limit=(28.0, 6.0)),
-    "5V": dict(v0=(4.9, 5.1), l=6.8e-6, isat=5.0, cout=(30e-6, 66e-6), cdn=(220e-6, 500e-6),
-               trip=(5.40, 5.60), load=(0.0, 2.3),
+    "VM": dict(v0=(4.0, 4.2), l=2.2e-6, isat=8.0, cout=(35e-6, 66e-6), cdn=(440e-6, 900e-6),
+               trip=(4.65, 4.83), load=(0.0, 4.0),
+               tvs=dict(vbr=(6.67, 7.37), vc=10.3, ipp=58.3, name="SMBJ6.0A"), limit=(28.0, 5.2)),
+    "5V": dict(v0=(4.9, 5.1), l=2.2e-6, isat=8.0, cout=(30e-6, 66e-6), cdn=(220e-6, 500e-6),
+               trip=(5.40, 5.60), load=(0.0, 3.0),
                tvs=dict(vbr=(6.67, 7.37), vc=10.3, ipp=58.3, name="SMBJ6.0A"), limit=(28.0, 6.0)),
 }
 
