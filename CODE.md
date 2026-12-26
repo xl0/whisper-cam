@@ -65,7 +65,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
 - `hardware/case/`: the whole camera as a FreeCAD model, first shape: `freecadcmd case.py` builds it from numbers at its
   head, says what collides, the weight, the balance and whether it stands; `freecad live.py` is a window that follows
-  each new state. The parts inside are blocks of true size; screw bosses, seams and cables are missing.
+  each new state, with a slider that pulls it apart; `apart.py` draws the exploded picture with names. The parts inside are blocks of true size; screw bosses, seams and cables are missing.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
