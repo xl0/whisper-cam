@@ -1,6 +1,6 @@
 # Array board: what to draw
-Schematic and layout rules of the microphone board. **Nothing built, routed or measured**; not to be
-drawn until KiCad work resumes. **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
+Schematic and layout rules of the microphone board. **Nothing built, routed or measured.** Being
+drawn in `hardware/array/`. **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks and signals:
 `../gateware/README.md`; rails: `power.md` 2; other board: `carrier-board.md`.
 

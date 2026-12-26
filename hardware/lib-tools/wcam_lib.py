@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Makes the tile's library `wcam`: microphone symbols and footprints, the clock buffer's symbol, a test point, the regulator's land.
-Run in hardware/tile with KiCad open or `kc start`: `kc py ../lib-tools/tile_lib.py` (skill `kicad`).
+"""Makes the library `wcam` that both boards have: microphone symbols and footprints, the clock buffer's symbol, a test point, the regulator's land.
+Run in hardware/tile or hardware/array with KiCad open or `kc start`: `kc py ../lib-tools/wcam_lib.py` (skill `kicad`).
 Rewrites the library's items; parts already placed keep their old copy until updated."""
 import math
 import os

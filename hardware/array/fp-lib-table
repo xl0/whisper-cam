@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "wcam") (type "KiCad") (uri "${KIPRJMOD}/wcam.pretty") (options "") (descr ""))
+)

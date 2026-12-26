@@ -1,0 +1,323 @@
+(kicad_footprint_lib
+	(version 20261217)
+	(generator "kicad_footprint_editor")
+	(generator_version "11.0")
+	(footprint "Knowles_LGA-5_port0.8_ring1.2mm"
+		(layer "F.Cu")
+		(descr "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf")
+		(tags "MEMS Microphone LGA")
+		(property "Reference" "REF**"
+			(at 0 -3.5 0)
+			(layer "F.SilkS")
+			(uuid "5aeb5fdd-ac5e-425d-a05e-4ba426cfb4ed")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Value" "Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 0 2.1 0)
+			(layer "F.Fab")
+			(uuid "8fe24191-957f-4136-8042-d9d24e2be811")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2a52f333-6bec-40a1-b063-4c6cbbb5292a")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ef884a2a-61fd-4c1f-bfb9-12bd62068bba")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.44 -2.63)
+			(end 1.44 -2.63)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "ac18fe6a-dc36-43da-8f2b-34ee002fb5c0")
+		)
+		(fp_line
+			(start -1.44 1.09)
+			(end -1.44 -2.03)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "6b564c82-d65d-47a3-920d-be8b3f64216c")
+		)
+		(fp_line
+			(start 1.44 -2.63)
+			(end 1.44 1.09)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "82d23518-164a-496f-bbc0-0d8bff67c405")
+		)
+		(fp_line
+			(start 1.44 1.09)
+			(end -1.44 1.09)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "2df1865d-b5c5-4be2-9634-de7d7535e140")
+		)
+		(fp_arc
+			(start -0.677166 -0.200586)
+			(mid -0.499394 -0.499394)
+			(end -0.200586 -0.677166)
+			(stroke
+				(width 0.2125)
+				(type default)
+			)
+			(layer "F.Paste")
+			(uuid "1c046ceb-8c1a-4ef7-b2ca-b3186cb6ee0c")
+		)
+		(fp_arc
+			(start -0.200586 0.677166)
+			(mid -0.499394 0.499394)
+			(end -0.677166 0.200586)
+			(stroke
+				(width 0.2125)
+				(type default)
+			)
+			(layer "F.Paste")
+			(uuid "3a684616-1f29-4ca1-8931-60f6b61e1692")
+		)
+		(fp_arc
+			(start 0.200586 -0.677166)
+			(mid 0.499394 -0.499394)
+			(end 0.677166 -0.200586)
+			(stroke
+				(width 0.2125)
+				(type default)
+			)
+			(layer "F.Paste")
+			(uuid "ad6711c5-14a3-4ff2-a560-21e7d0444a8e")
+		)
+		(fp_arc
+			(start 0.677166 0.200586)
+			(mid 0.499394 0.499394)
+			(end 0.200586 0.677166)
+			(stroke
+				(width 0.2125)
+				(type default)
+			)
+			(layer "F.Paste")
+			(uuid "8a6c8a36-529b-4064-9fcb-6b5904a31312")
+		)
+		(fp_line
+			(start -1.475 -2.61)
+			(end 1.475 -2.61)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "6e12f609-0304-4535-ad3b-5e5202b610ad")
+		)
+		(fp_line
+			(start -1.475 1.19)
+			(end -1.475 -2.61)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "9c223ec9-f900-4f9d-9c51-ca54ff1a0505")
+		)
+		(fp_line
+			(start 1.475 -2.61)
+			(end 1.475 1.19)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "8198d4bf-aadd-4660-8c37-a6acd86e2621")
+		)
+		(fp_line
+			(start 1.475 1.19)
+			(end -1.475 1.19)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "eb760b23-c85c-40bc-aacb-ec1798a61aff")
+		)
+		(fp_line
+			(start -1.325 -2.46)
+			(end 1.325 -2.46)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "74009f19-0b03-4328-bae2-3c63c32c988c")
+		)
+		(fp_line
+			(start -1.325 1.04)
+			(end -1.325 -2.46)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "7280a447-606d-4f94-bf2d-f4912d6ec815")
+		)
+		(fp_line
+			(start 1.325 -2.46)
+			(end 1.325 1.04)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "9719b81d-5b1a-44d8-848f-fcfeed5ae1be")
+		)
+		(fp_line
+			(start 1.325 1.04)
+			(end -1.325 1.04)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "22aeb3af-3200-4964-999e-8d83542f760f")
+		)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 0.8 0.8)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(uuid "6158f568-8f72-4f5a-9d92-1b6ac5610f2b")
+		)
+		(pad "1" smd rect
+			(at -0.8375 -2.074)
+			(size 0.725 0.522)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "fa368c8e-cf33-4b27-b64b-578d3599b465")
+		)
+		(pad "2" smd rect
+			(at -0.8375 -1.252)
+			(size 0.725 0.522)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "97d99428-b1d5-46e0-8817-5f0bd1710f81")
+		)
+		(pad "3" smd custom
+			(at 0 0.70625)
+			(size 0.2125 0.2125)
+			(layers "F.Cu" "F.Mask")
+			(zone_connect 0)
+			(options
+				(clearance outline)
+				(anchor circle)
+			)
+			(primitives
+				(gr_circle
+					(center 0 -0.70625)
+					(end 0.70625 -0.70625)
+					(width 0.2125)
+					(fill no)
+				)
+			)
+			(uuid "8c2d513b-19ba-4270-bed6-a2599d0a2f44")
+		)
+		(pad "4" smd rect
+			(at 0.8375 -1.252)
+			(size 0.725 0.522)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "52940a40-48af-4424-87be-82eb66cd3630")
+		)
+		(pad "5" smd rect
+			(at 0.8375 -2.074)
+			(size 0.725 0.522)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(uuid "752abe99-a60a-4b76-a0b9-b21754997f3d")
+		)
+		(zone
+			(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(uuid "a5119e7a-115c-4e69-a142-1a94b990db49")
+			(name "no vias at the ring")
+			(hatch edge 0.5)
+			(connect_pads
+				(clearance 0)
+			)
+			(min_thickness 0.25)
+			(keepout
+				(tracks allowed)
+				(vias not_allowed)
+				(pads allowed)
+				(copperpour allowed)
+				(footprints allowed)
+			)
+			(placement
+				(enabled no)
+				(sheetname "")
+			)
+			(fill
+				(thermal_gap 0.5)
+				(thermal_bridge_width 0.5)
+				(island_removal_mode 0)
+			)
+			(polygon
+				(pts
+					(xy 0.98 0) (xy 0.96117 0.191189) (xy 0.905402 0.37503) (xy 0.81484 0.544459) (xy 0.692965 0.692965)
+					(xy 0.544459 0.81484) (xy 0.37503 0.905402) (xy 0.191189 0.96117) (xy 0 0.98) (xy -0.191189 0.96117)
+					(xy -0.37503 0.905402) (xy -0.544459 0.81484) (xy -0.692965 0.692965) (xy -0.81484 0.544459) (xy -0.905402 0.37503)
+					(xy -0.96117 0.191189) (xy -0.98 0) (xy -0.96117 -0.191189) (xy -0.905402 -0.37503) (xy -0.81484 -0.544459)
+					(xy -0.692965 -0.692965) (xy -0.544459 -0.81484) (xy -0.37503 -0.905402) (xy -0.191189 -0.96117)
+					(xy 0 -0.98) (xy 0.191189 -0.96117) (xy 0.37503 -0.905402) (xy 0.544459 -0.81484) (xy 0.692965 -0.692965)
+					(xy 0.81484 -0.544459) (xy 0.905402 -0.37503) (xy 0.96117 -0.191189)
+				)
+			)
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/wcam.3dshapes/Knowles_LGA-5_3.5x2.65mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

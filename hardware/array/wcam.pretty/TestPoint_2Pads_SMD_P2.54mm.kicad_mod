@@ -1,0 +1,104 @@
+(kicad_footprint_lib
+	(version 20261217)
+	(generator "kicad_footprint_editor")
+	(generator_version "11.0")
+	(footprint "TestPoint_2Pads_SMD_P2.54mm"
+		(layer "F.Cu")
+		(property "Reference" "REF**"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "7e1a987f-e094-4755-af4d-7342f1085e8c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TestPoint_2Pads_SMD_P2.54mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "141dfcc5-6784-4b27-86be-c1a20cac94b7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9f5d9647-98b6-4265-8a13-aa38f94540ed")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e850bd8d-0afb-4521-9ad7-d77059398171")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1 -1)
+			(end 3.54 -1)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "9a10b44d-c8ca-45ef-a57b-e1d257d39b50")
+		)
+		(fp_line
+			(start -1 1)
+			(end -1 -1)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "b9941273-80a9-4188-a3c2-91f1470f2e17")
+		)
+		(fp_line
+			(start 3.54 -1)
+			(end 3.54 1)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "4e8bdd07-d788-4cbb-8a79-74132c1e122d")
+		)
+		(fp_line
+			(start 3.54 1)
+			(end -1 1)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "fcbb1107-f4e5-4c64-b842-69580796c270")
+		)
+		(pad "1" smd circle
+			(at 0 0)
+			(size 1.5 1.5)
+			(layers "F.Cu" "F.Mask")
+			(uuid "ecccac47-39d8-4e68-be55-918858d1e9d0")
+		)
+		(pad "2" smd rect
+			(at 2.54 0)
+			(size 1.5 1.5)
+			(layers "F.Cu" "F.Mask")
+			(uuid "b3b2f384-f6ae-42e7-a124-93370a09249c")
+		)
+		(embedded_fonts no)
+	)
+)

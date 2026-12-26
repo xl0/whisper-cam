@@ -38,7 +38,7 @@ Not KiCad's own position file: it gives the microphones by their sound hole, 0.7
 
 ## By hand, afterwards
 
-- **J1** (C383599, order 7 and spares): its joints are on the sound side beside 32 open holes. Cover the
+- **J1** (C383599, order 7 and spares; by hand is agreed): its joints are on the sound side beside 32 open holes. Cover the
   holes with tape, solder with an iron, no-clean flux, no washing. Pin 1 at the left, notch towards the
   microphones.
 - On the FPGA board's P3 a plain 2 x 15 pin header on its top side: a keyed one hits the HDMI jack. Mark its
