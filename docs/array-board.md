@@ -70,7 +70,7 @@ banks 0, 1, 6, 7). `1V8_B`: buffers 6-12 (112; 62). At 208 mics `1V8_B` takes up
 
 ## 3. FPGA: LFE5U-25F-7BG256I
 At (0, -84), back face, turned 45 degrees: corner A1 towards the disc, the network's side towards the jack.
-(`wiring.py` still has (0, -82); it follows when the lines get their final balls.) Balls [S][lat]:
+Which line lands on which ball was chosen by the router together with the tracks: `array-208-balls.csv`. Balls [S][lat]:
 
 | Supply | Balls | Voltage | At the balls [S][lat] |
 |---|---|---|---|
@@ -105,7 +105,7 @@ bitstream is at most 5.4 Mbit [S][lat]).
 **24 MHz**: TAITIEN OXETGLJANF 3.3 V oscillator (1 OE, 2 GND, 3 OUT, 4 VDD [S]); OE up; VDD
 from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
 **LED**: **R16** - 1 k - red LED (2 V; a green one wants 3) - GND (on while streaming). `clk125` L16. RGMII: section 5.
-Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: A10 A6 B8 B1 D10 D4 E12 F1 J4 K3 M1 R2 R3).
+Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: B13 A8 B10 B14 B6 B4 D1 C4 F3 L3 J1 P2 D3).
 
 ## 4. Reprogramming in the closed case
 **The host writes the flash over JTAG, through the carrier** (ribbons J6, J1): GPIO bit-bang

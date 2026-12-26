@@ -5,7 +5,7 @@
     wiring.py           write docs/array-208.csv (columns clock, line, select) and
                         docs/array-208-wiring.csv, and report trace lengths and delays
 
-In: x, y, fit and pair of docs/array-208.csv, and the settings below. Rerun after changing either.
+In: x, y, fit and pair of docs/array-208.csv, docs/array-208-balls.csv, and the settings below. Rerun after changing either.
 
 line 0-103    data line = one pair of microphones; line = 8 * buffer + 2 * output + h
 buffer 0-12   1:4 clock buffer (LMK1C1104), 8 lines, 16 microphones near each other
@@ -22,15 +22,17 @@ from scipy.optimize import linear_sum_assignment
 ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / "docs/array-208.csv"
 WIRING = ROOT / "docs/array-208-wiring.csv"
+BALLS = ROOT / "docs/array-208-balls.csv"
 IODB = ROOT / ".local/tools/oss-cad-suite/share/trellis/database/ECP5/LFE5U-25F/iodb.json"
 BUILDS = (208, 128, 96, 64)
 
 # ---- settings: the assignments a layout may change ----
-FPGA_AT = (0.0, -82.0)          # centre of the caBGA256, mm, front view; the discs' radius is 66
-FPGA_TURN = None                # degrees anticlockwise: 0, 90, 180, 270; None: the shortest wiring
+FPGA_AT = (0.0, -84.0)          # centre of the caBGA256, mm, front view; the discs' radius is 66
+FPGA_TURN = 45                  # degrees anticlockwise; None: the shortest wiring of 0, 90, 180, 270
 PDM_BANKS = (0, 1, 6, 7)        # at 1.8 V (pins.py has every bank's supply); 2, 3 and 8 are not
-# balls fixed by the layout, as {"line 5": "A3", "clock 2": "B4"}; the rest are placed around them
-FIXED = {}
+# balls fixed by the layout, {"line 5": "A3", "clock 2": "B4"}; any not in the file are placed around them
+FIXED = {net.replace("PDM", "line ").replace("FCLK", "clock "): ball for net, ball in
+         (r.split(",") for r in BALLS.read_text().split() if r.startswith(("PDM", "FCLK")))}
 
 HOLE_KEEPOUT = 12.0             # mm from the centre: no buffer under the camera
 DETOUR = 1.2                    # routed length / straight line (assumed)
@@ -146,7 +148,7 @@ def assign_balls(ends, buffers):
         a = np.radians(turn)
         rot = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
         ball = np.array([rot @ at[b] + FPGA_AT for b in pool])
-        cost = np.array([np.hypot(*(ball[None] - goal[i][:, None]).T).min(1) for i in free])
+        cost = np.array([np.hypot(*(ball[None] - goal[i][:, None]).T).min(1) for i in free]).reshape(len(free), len(pool))
         i, j = linear_sum_assignment(cost)
         if best is None or cost[i, j].sum() < best[0]:
             best = cost[i, j].sum(), turn, {signals[free[k]]: pool[n] for k, n in zip(i, j)}
