@@ -5,7 +5,7 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
-- 85 x 85 mm, 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
+- A disc of 66 mm round the patch with a tab 47 mm wide for the header, 79 mm over all; 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
 - **Sound side bare and flat**: no parts, no through-hole tails. Everything SMT on the other side,
   which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: **5 at 1.0 mm and 2 at 1.6 mm, all assembled** (224 microphones).
@@ -73,8 +73,8 @@ verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is to
 | 32 microphones | 16 data in, 2 clocks out; 153.6 Mbit/s raw at 4.8 MHz, 122.9 as 16 bit 240 kS/s [C] |
 | Ethernet | **no magnetics or jack** on module or extension board [S][eth]: an adapter on header P1, e.g. [colorlight-eth][eth]. Not on the tile |
 
-Two 2 x 15 headers, 2.54 mm, SMT, each wired pin for pin like the extension board's P3 and P4, so
-straight ribbons of **10 cm or less** connect them. Take pin numbers from the
+One 2 x 15 box header with a key, 2.54 mm, SMT, wired pin for pin like the extension board's P3, so a
+straight ribbon of **10 cm or less** connects them (P3's own header soldered on top of that board). Take pin numbers from the
 [extension schematic][sch]. There pins 1-15 go along one row and 16-30 back along the other; the
 tile's are numbered odd and even: theirs 1-15 are 2n - 1, 16-30 are 2 (31 - n). **Not checked on a
 real board: find 5 V and ground with a meter before the ribbon goes in.**
@@ -83,8 +83,8 @@ real board: find 5 V and ground with a meter before the ribbon goes in.**
 |---|---|
 | Data lines 0-7 (header P3) | E2 D2 B1 A3 C3 C4 D1 C1 |
 | Data lines 8-15 (header P3) | C2 E3 B4 D3 A18 A19 B19 C17 |
-| Clock, buffer 0 / buffer 1 (header P4) | E1 / A2 |
-| 3V3 / 5 V / GND, both headers | pins 1 10 21 30 / 23 only / 2 8 11 20 29 [S][sch] |
+| Clock, buffer 0 / buffer 1 (header P3) | D20 / F20, pins 3 and 28, beside ground |
+| 3V3 / 5 V / GND | pins 1 10 21 30 / 23 only / 2 8 11 20 29 [S][sch] |
 
 ## Numbers for the checks of the layout
 
@@ -102,10 +102,11 @@ For `kicad-physics` (impedance, voltage drop). At VMIC = 3.3 V.
 
 ## Mechanics
 
-- 4 x M2.5 at (+-30, +-30) mm from the patch centre for plate and gasket; 2 x 2.0 mm dowel holes at
-  (+-30, 0). The jig holds the board by the same four screws. Keep screw heads and copper clear of the
+- 4 x M2.5 at 29.5 mm from the patch centre, at 30, 120, 210 and 300 degrees, for plate, gasket and jig; 2 x 2.0 mm dowel holes at
+  (+-30, 0). The jig has a frame flush with the sound side round the
+  disc, so that the board's edge is none for the sound. Keep screw heads and copper clear of the
   holes.
-- Connectors and LDO at least 15 mm outside the patch.
+- Header on the parts' side, 14 mm or more from the ports; LDO's class 2 capacitors 10 mm or more.
 - Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone;
   1 mm plate, 2 mm holes; 2 mm plate, countersunk.
 

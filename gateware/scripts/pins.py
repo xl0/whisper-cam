@@ -12,7 +12,7 @@ check this, and the left and right banks (2, 3, 6, 7) conduct when an input is a
 
 i5: the Colorlight i5 v7.0 with its extension board and the 32-microphone tile
 (docs/tile-requirements.md). Everything is 3.3 V: the ECP5 has no 1.8 V input in a 3.3 V bank.
-  microphones  headers P3 and P4, from the schematic i5-i9-extboard.pdf of
+  microphones  header P3, from the schematic i5-i9-extboard.pdf of
                github.com/wuxx/Colorlight-FPGA-Projects (a9c1cb9)
   PHY, clock   github.com/litex-hub/litex-boards (a32bc4d), platforms/colorlight_i5.py, BSD-2
 """
@@ -56,7 +56,7 @@ RGMII = (["rgmii_txc"] + [f"rgmii_txd[{i}]" for i in range(4)] + ["rgmii_tx_ctl"
 
 # ---- Colorlight i5 ----
 I5_DATA = "E2 D2 B1 A3 C3 C4 D1 C1 C2 E3 B4 D3 A18 A19 B19 C17".split()   # lines 0-15, on P3
-I5_CLOCK = "E1 A2".split()                                                # P4 pins 3 and 12
+I5_CLOCK = "D20 F20".split()                                              # P3 pins 3 and 28
 I5_PHY = {  # in the order of RGMII, then rgmii_rxc; the reset is shared
     0: "G1 G2 H1 J1 J3 K1 K2 L1 N1 P1 P2 P4 H2".split(),
     1: "U19 U20 T19 T20 R20 P19 P20 N19 N20 M19 M20 P4 L19".split(),
@@ -69,7 +69,7 @@ def i5(n_mics, phy):
     for i, ball in enumerate(I5_DATA):
         pins[f"pdm_d[{i}]"] = (ball, "LVCMOS33", " PULLMODE=NONE")
     for g, ball in enumerate(I5_CLOCK):
-        pins[f"pdm_clk[{g}]"] = (ball, "LVCMOS33", " DRIVE=8 SLEWRATE=FAST")
+        pins[f"pdm_clk[{g}]"] = (ball, "LVCMOS33", " DRIVE=4 SLEWRATE=FAST")    # the buffer takes 3.6 V at most
     for port, ball in zip(RGMII + ["rgmii_rxc"], I5_PHY[phy]):
         out = port.startswith(("rgmii_tx", "phy"))
         pins[port] = (ball, "LVCMOS33", " SLEWRATE=FAST" if out else "")

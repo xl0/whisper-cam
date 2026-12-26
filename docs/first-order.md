@@ -18,13 +18,13 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | 100 nF C0G 1206, C170182. **Final** | 250: 224 + spare | $28 | LCSC 75575 [L] | |
 | LMK1C1104PWR, C1855734. **Final** | 15: 14 + 1 | $18 | LCSC 9246 [L] | |
 | LDO TPS7A9001DSKR, C840111 (our pick) | 8: 7 + 1 | $13 | LCSC 16036 [L] | 3.3 / 1.8 V |
-| Resistors, 2 x 15 SMT headers, test points | for 7 | $15 [E] | LCSC, not picked | |
-| PCB 85 x 85, 4 layers, assembly, X-ray | 5 + 2, two orders | $250 [E] | [JLCPCB](https://jlcpcb.com) | yield |
+| Resistors, other capacitors, keyed SMT header C56131774 | for 7 | $15 [E] | LCSC numbers in the schematic; header: 226 [L] | |
+| PCB, disc 66 mm with a tab, 4 layers, assembly, X-ray | 5 + 2, two orders | $250 [E] | [JLCPCB](https://jlcpcb.com) | yield |
 | Colorlight i5 v7.0 **with** extension board | 1 | $30 [s] | [AliExpress][i5], not checked | gateware |
 | Ethernet adapter PCB [colorlight-eth][eth] | 5, fab minimum | $8 [E] | JLCPCB, Gerbers in repo | stream |
 | RJ45 with magnetics, TRP 2250013-4 | 2: one board | $20 [s] | [Newark][mj] 818; Mouser 1239 | |
 | 2 x 15 right-angle headers, male and female | 2 each | $3 [E] | with the jacks | |
-| Ribbons 2 x 15, 10 cm; USB-C cable | 2 + 1 | $8 [E] | any | |
+| Ribbon 2 x 15, 10 cm; USB-C cable | 1 + 1, a spare each | $8 [E] | any | |
 | Front samples (below) | 1 set | $40 [E] | made to order | risk 7 |
 
 - **No JTAG adapter**: the extension board has one (CMSIS-DAP: openFPGALoader `colorlight-i5`).

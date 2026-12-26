@@ -56,7 +56,7 @@ write register 0x02.
 ## Board interface, i5
 
 `scripts/pins.py --board i5 [--phy 0|1]`. All LVCMOS33: **the tile's microphones run at 3.3 V**.
-Data lines and clocks as in the table of `tile-requirements.md`, on headers P3 and P4. PHY 0 is used
+Data lines and clocks as in the table of `tile-requirements.md`, on header P3. PHY 0 is used
 by default. RXD and RX_CTL are delayed about 1 ns in the FPGA (`RX_DELAY`, see `top_i5.v`) and TXC
 by the PHY. The LED (U16) is low when "on" (see "The PHY and the LED"). MDC is N5 and MDIO P5 (the
 FPGA's pull-up on), one pair for both PHYs.
