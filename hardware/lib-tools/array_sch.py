@@ -155,33 +155,20 @@ def two(e, lib, at, a, b, stub=2.54, **kw):
     return p
 
 
-# ---- data lines and clocks: series resistors at the FPGA, pull-downs not fitted
+# ---- clocks: series resistors at the FPGA. The data lines have none: they would stand at the receiving end, and the
+# FPGA pulls down what has no microphones
 if 'Lines' not in have:
     n = one_sheet('Lines', 'lines.kicad_sch', (38.1, 182.88), 'PS_A2')
     for b in range(BUFFERS):
-        with sch.edit(f'Data lines and clock of buffer {b}', sheet=n) as e:
-            for i in range(8):
-                line, (x, y) = 8 * b + i, P(45.72 + i * 60.96, 33.02 + b * 27.94)
-                r = e.place('Device:R', at=(x, y), angle=90, ref=f'R{201 + line}', **ZERO)
-                d = e.place('Device:R', at=P(x + 11.43, y + 6.35), ref=f'R{401 + line}', **R100K)
-                e.label(f'PDM{line}', r.pin(1), kind='global', stub=2.54)
-                corner = P(x + 11.43, y)
-                e.wire(r.pin(2), corner)
-                e.wire(corner, d.pin(1))
-                e.wire(corner, P(x + 16.51, y))
-                e.label(f'FD{line}', P(x + 16.51, y), kind='global')
-                e.power('GND', d.pin(2))
+        with sch.edit(f'Clock of buffer {b}', sheet=n) as e:
             r = e.place('Device:R', at=P(541.02, 33.02 + b * 27.94), angle=90, ref=f'R{601 + b}', **R33)
             e.label(f'FCLK{b}', r.pin(1), kind='global', stub=2.54)
             e.label(f'CLKB{b}', r.pin(2), kind='global', stub=2.54)
-    with sch.edit('Pull-downs not fitted', sheet=n) as e:
-        for line in range(104):
-            e.set(f'R{401 + line}', dnp=True)
 
 # ---- FPGA
 if 'FPGA' not in have:
     n = one_sheet('FPGA', 'fpga.kicad_sch', (76.2, 182.88), 'PS_A2')
-    ball = {r[3]: f'FD{int(r[0])}' for r in wiring} | {r[7]: f'FCLK{int(r[1])}' for r in wiring}
+    ball = {r[3]: f'PDM{int(r[0])}' for r in wiring} | {r[7]: f'FCLK{int(r[1])}' for r in wiring}
     ball |= dict(zip('B15 B16 C14 C15 C16 D14 K16 D16 E14 E15 E16 F12 F13 F14 F15 L16 P11 R16'.split(),
                      'TXC TXD0 TXD1 TXD2 TXD3 TXCTL RXC RXD0 RXD1 RXD2 RXD3 RXCTL PHYRSTB MDC MDIO CLK125 CLK24 LED'.split()))
     ball |= {'R10': 'CFG2', 'P10': 'CFG1', 'N10': 'CFG0', 'R9': 'PROGRAMN', 'T9': 'INITN', 'P9': 'DONE', 'N9': 'MCLK', 'N8': 'CSSPIN', 'R8': 'SN',

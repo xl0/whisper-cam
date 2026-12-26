@@ -55,8 +55,10 @@ its capacitor [C; traces and vias not tried].
 
 **Clock from the FPGA**: `pdm_clk[b]` - 33 ohm at the **FPGA** end (source) - buffer CLKIN. LVCMOS18,
 `SLEWRATE=FAST`.
-**Data**, each of 104 lines: mics - trace - **0 ohm 0402 at the FPGA end** (22-47 if it rings) - ball
-`data_ball`. Unfitted pull-down footprint (0402) on the ball side; **no pull on fitted lines**.
+**Data**, each of 104 lines: mics - trace - ball `data_ball`, nothing between. A resistor at the FPGA would stand
+at the receiving end; if the test board shows ringing, it belongs at the microphones. The leaving microphone is
+high-Z 5-16 ns after the edge, the coming one drives at 18-35 [S]; load at most 84 of 110 pF [C]. Lines without
+microphones: the FPGA's own pull-down.
 
 **1.8 V**: two TPS7A2018 in the tab, from 2V2, EN to IN, 1 uF in and out, a ferrite footprint before
 each. `1V8_A`: buffers 0-5 (96 mics; 66 in the 128 build) and, through a ferrite, `1V8_LOG` (FPGA
@@ -64,8 +66,7 @@ banks 0, 1, 6, 7). `1V8_B`: buffers 6-12 (112; 62). At 208 mics `1V8_B` takes up
 0.3 A** (mics 224 mA at 2 mA, data lines 36, buffers 20 [C]): measure it.
 
 **128 build**: rows with `fit` <= 128. Leave out 80 mics and their caps; on clock nets **27, 33, 35,
-38, 41, 42** also the series resistor and the link. All 13 buffers fitted. Fit 100 k pull-downs on
-the 40 unfitted lines only.
+38, 41, 42** also the series resistor and the link. All 13 buffers fitted.
 
 ## 3. FPGA: LFE5U-25F-7BG256I
 At (0, -82), back face, turned 90 degrees (`wiring.py`). Balls [S][lat]:
@@ -213,7 +214,8 @@ Host ground reaches the array twice (ribbons, cable shield): hence the 1 nF || 1
 ## 8. Test points
 1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
 the 13 buffer inputs; TXC; `DBG0-3` (P7 R6 R7 T6, 3.3 V) and `DBG4` (A15, 1.8 V), spare balls for the
-gateware. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Clock nets and data lines are probed on their series resistors.
+gateware. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Clock nets are probed on their
+series resistors, data lines at a via or through the gateware on a `DBG` pad.
 ## 9. Layout rules, most important first
 1. Mic land, port and ring exactly; nothing on the front; no copper, mask opening or via into a port.
 2. Ground unbroken under mics, clocks, data, RGMII; a ground via by each signal via.
@@ -255,7 +257,7 @@ caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some
 X-ray, hand-soldered jack) 150-200; shipping and duty 50-100.
 
 ## 12. Open, and what decides it
-- Hole, ring, thickness, mic part, data series value: the tile; a scope at bring-up.
+- Hole, ring, thickness, mic part, ringing on the data lines: the tile; a scope at bring-up.
 - PDM timing (`design.md` risk 2), 4.8 MHz: a bit is surely valid only 100-109 ns after the edge at
   the mic, later at the FPGA by the round trip (116-125 at 16 ns; below 11 ns the default 120 misses).
   Scan the offset on the first board; the 3.3 V tile will not show it.

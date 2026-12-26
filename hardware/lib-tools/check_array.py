@@ -56,7 +56,7 @@ for b in range(13):
     ok([net(u, p) for p in ('1', '2', '4', '6')] == [f'CLKB{b}', rail, 'GND', rail], f'{u}')
     ok(ends(f'C{301 + b}') == {rail, 'GND'}, f'C{301 + b}')
 
-# FPGA: every ball the gateware uses, on the net of that name; a line's resistor and pull-down
+# FPGA: every ball the gateware uses, on the net of that name
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
 NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
          'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
@@ -67,7 +67,7 @@ for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     if port in NAMES:
         want = NAMES[port]
     elif m[1] == 'pdm_d':
-        want = f'FD{m[2]}'
+        want = f'PDM{m[2]}'
     elif m[1] == 'pdm_clk':
         want = f'FCLK{m[2]}'
     else:
@@ -79,9 +79,6 @@ for u in parts['U20']:
     for q in u.pins:
         if re.match(r'P[LRTB]\d', q.name) and q.number not in used and q.net.strip('/') not in SPARE:
             ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
-for line in range(104):
-    ok(ends(f'R{201 + line}') == {f'PDM{line}', f'FD{line}'} and ends(f'R{401 + line}') == {f'FD{line}', 'GND'}, f'line {line}')
-    ok(parts[f'R{401 + line}'][0].item.attributes.do_not_populate, f'R{401 + line} would be fitted')
 for b in range(13):
     ok(ends(f'R{601 + b}') == {f'FCLK{b}', f'CLKB{b}'}, f'clock {b}')
 
