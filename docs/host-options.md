@@ -164,7 +164,7 @@ Prices and stock seen that day. "Built" adds a guess for board and assembly ($60
 |---|---|---|
 | CM-Q64 (QCS6490) | none published | no: no shop, date, pinout or schematic |
 | Dragon Q6A 8 GB, by cable | $139 [arace], $180 [allnet] | sold out at both; 6 GB $199, 12 GB $250 [ameridroid] |
-| Radxa CM5 (RK3588S2), 4 / 8 GB | $159 / $219 [arace] | in stock; pins against the Pi's CM5 not compared yet |
+| Radxa CM5 (RK3588S2), 4 / 8 GB | $159 / $219 [arace] | in stock; not a drop-in for the Pi's CM5, see below |
 | Bare RK3588, 4 / 8 GB | parts $209-233 / 271-281; built $270-350 / 330-400 | LCSC: chip $64 (182), RK806 power chip, LPDDR4X $74-79 / 124 |
 | Bare RK3576, 4 GB | parts about $140; built $200-260 | LCSC: chip $22 (581); GPU too weak for more than the lightest load |
 | Bare QCS6490 | parts $230 and more | no: its power chips were not found in small numbers; 0.35 mm pitch; signed boot chain |
@@ -175,6 +175,17 @@ Prices and stock seen that day. "Built" adds a guess for board and assembly ($60
 - **The GPU is the open question for the RK3588**, module or chip: the one open-driver run is from September 2025, 151
   GFLOPS FP16 = 75 GMAC/s. Of that the matched grid needs 8-16 % at 20-30 kHz, 39-76 % at 30-50 kHz [C]; the fixed
   grid 55 %. No run with a 2026 Mesa was found.
+- **The Radxa CM5's socket** (its schematic V2.21; every pin beside the Pi CM5's in `radxa-cm5-pins.csv`): three 100-pin
+  Hirose DF40C-100DP, the Pi's two and `J1`. Of the 200 shared places 114 are the same, 36 partly, 50 not.
+  - Supply 3.6-5.2 V, best 4 V, 3 A: Radxa warns of audible hum at 5 V. For us that is a reason, not a remark.
+  - Both USB host ports and USB 3 are on `J1` only; the other two connectors have one USB 2, also used for flashing.
+  - `GPIO1` is 1.8 V. JTAG on pins 24, 28, 30, 31: 3.3 V here, GPIOs on the Pi and the CM-Q64.
+  - Power key pin 99 (Pi 92; 92 is reset here); maskrom 93; pin 78 is a 3.3 V **output**.
+  - Ethernet PHY on the module, magnetics on the carrier. No Wi-Fi, codec or clock chip on it. 41 x 56 mm.
+  - Upstream Linux has a device tree for it with Radxa's IO board: HDMI, Ethernet, GPU, USB; no DSI, no audio.
+  - One carrier can take it, the Pi CM5 and probably the CM-Q64: supply 4 or 5 V and the power key selectable.
+- **To time our software**: Radxa CM5 8 GB $219, its IO board $27, cooler $7.50, 12 V supply $9: **about $262** (4 GB:
+  $202). No cheaper RK3588 board was confirmed. No open-driver speed figure from 2026 was found.
 - CM-Q64: product brief is now 1.0; the product page says 0 to 60 C.
 
 [arace]: https://arace.tech/products/radxa-dragon-q6a

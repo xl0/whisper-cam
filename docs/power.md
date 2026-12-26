@@ -3,6 +3,30 @@
 **To be reworked: the tool pack and its dock are dropped for a smart battery inside the body, and the 12 V rail may go
 (`device.md` 6, `PLAN.md`). Below is the design for the tool pack.**
 
+**Proposed instead** (from datasheets, not drawn or checked in detail):
+
+```mermaid
+flowchart LR
+  U["USB-C, HUSB238<br/>20 V, 45 W"] --> C["BQ25798<br/>charger, power path"]
+  P["2054 smart pack<br/>10-16.8 V"] <--> C
+  C --> E["TPS26600<br/>eFuse"] --> M["4 V, 5 A or more:<br/>computer module"]
+  E --> F["5 V, 3 A:<br/>array, screen"] --> G["2.2 V: array"]
+```
+
+- Goes: dock, cell guard, input mux, 12 V rail, INA226 (the pack has its own gauge, 0x0B on SMBus). Stays: eFuse with its
+  TVS on every rail, the always-on STM32G031, 2.2 V.
+- Pack (Inspired ND2054QE34, RRC2054): 47-49 Wh, 235 g, 4.25-5 A, protects itself against over- and undervoltage,
+  overcurrent, short, heat, imbalance. **The MCU must ask it for its charging voltage and current** and set the charger so.
+- 45 W runs the camera and charges it; 30 W still runs it and charges slowly.
+- **Forced PWM in charger and converters while listening**: in light-load mode they fall to 25 kHz and below. Rerun
+  `agent-loop/power/beats.py` with the new frequencies.
+- Pack contacts: five blades, 5 mm apart; TE 5787446-1 (straight) or 5787422-1 (right angle), about $2.50. **SDA and SCL are
+  swapped between two datasheets**: links for both ways on the board. Whether the output is live without a signal: bench.
+- Take 3 cells too (RRC2040, 36 Wh, 85 x 59 x 22 mm): the only other standard size that fits.
+- Not read yet: BQ25798's watchdog, defaults, dead-pack behaviour. Not chosen: the module's converter.
+
+---
+
 2026-12-24. **Designed on paper; nothing built or measured.** Pack choice and budget: `device.md` 2.
 Tags: **[S]** sourced (extract in `datasheets/`, or the URL given), **[C]** calculated, **[E]**
 estimated. Simulations: `agent-loop/power/`.

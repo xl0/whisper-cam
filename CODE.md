@@ -70,7 +70,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   The parts inside are blocks of true size; screw bosses, seams and cables are missing.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
-- `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.
+- `docs/host-options.md`: processor modules by mainline kernel and open GPU driver; 6a: module or bare chip on our own
+  board, with `docs/radxa-cm5-pins.csv` (every pin of the Radxa CM5 beside the Raspberry Pi CM5's).
 - `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
 - `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
 - `docs/fcc/`: what the FCC photos show of the CRY8120 series and the 64-microphone CRY8024.

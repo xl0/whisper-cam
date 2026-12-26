@@ -1,0 +1,301 @@
+connector,pin,radxa_cm5_signal,rk3588_ball_or_gpio,voltage,pi_cm5_signal,same(yes/no/partly),note
+U13-A,1,GND,,0,GND,yes,
+U13-A,2,GND,,0,GND,yes,
+U13-A,3,PHY1_MDI3+,,differential/other,Ethernet_Pair3_P,yes,PHY on module; magnetics on carrier
+U13-A,4,PHY1_MDI1+,,differential/other,Ethernet_Pair1_P,yes,PHY on module; magnetics on carrier
+U13-A,5,PHY1_MDI3-,,differential/other,Ethernet_Pair3_N,yes,PHY on module; magnetics on carrier
+U13-A,6,PHY1_MDI1-,,differential/other,Ethernet_Pair1_N,yes,PHY on module; magnetics on carrier
+U13-A,7,GND,,0,GND,yes,
+U13-A,8,GND,,0,GND,yes,
+U13-A,9,PHY1_MDI2-,,differential/other,Ethernet_Pair2_N,yes,PHY on module; magnetics on carrier
+U13-A,10,PHY1_MDI0-,,differential/other,Ethernet_Pair0_N,yes,PHY on module; magnetics on carrier
+U13-A,11,PHY1_MDI2+,,differential/other,Ethernet_Pair2_P,yes,PHY on module; magnetics on carrier
+U13-A,12,PHY1_MDI0+,,differential/other,Ethernet_Pair0_P,yes,PHY on module; magnetics on carrier
+U13-A,13,GND,,0,GND,yes,
+U13-A,14,GND,,0,GND,yes,
+U13-A,15,PHY1_LED2_Y,,differential/other,Ethernet_nLED3,partly,PHY LED; colour/meaning differ
+U13-A,16,NC,,,Fan_Tacho,no,not connected on Radxa
+U13-A,17,PHY1_LED1_G,,differential/other,Ethernet_nLED2,partly,PHY LED; colour/meaning differ
+U13-A,18,NC,,,Ethernet_SYNC_OUT,no,not connected on Radxa
+U13-A,19,PHY1_LED0_Y1,,differential/other,Fan_PWM,partly,PHY LED; colour/meaning differ
+U13-A,20,HP_INT,W38 GPIO0_A0,1.8,EEPROM_nWP,no,
+U13-A,21,PWM15_M1,AV23 GPIO4_B3,3.3,LED_nACT,no,
+U13-A,22,GND,,0,GND,yes,
+U13-A,23,GND,,0,GND,yes,
+U13-A,24,PCIE20X1_2_WAKEN_M0,AW31 GPIO3_D0,3.3,GPIO26,yes,3.3 V GPIO; alternate functions differ; 3.3 V: JTAG candidate
+U13-A,25,I2C4_SDA_M3_WIFI,D38 GPIO1_A2,1.8,GPIO21,partly,1.8 V ONLY on Radxa
+U13-A,26,NC,,,GPIO19,no,
+U13-A,27,WIFI_REG_ON_E,L40 GPIO1_A1,1.8,GPIO20,partly,1.8 V ONLY on Radxa
+U13-A,28,SPIO_MOSI_M1,AW18 GPIO4_A1,3.3,GPIO13,yes,3.3 V GPIO; alternate functions differ; 3.3 V: JTAG candidate
+U13-A,29,GSENSOR_INT,G37 GPIO1_A4,1.8,GPIO16,partly,1.8 V ONLY on Radxa
+U13-A,30,SPIO_CLK_M1,AV26 GPIO4_A2,3.3,GPIO6,yes,3.3 V GPIO; alternate functions differ; 3.3 V: JTAG candidate
+U13-A,31,SPIO_CS0M1,AT15 GPIO4_B2,3.3,GPIO12,yes,3.3 V GPIO; alternate functions differ; 3.3 V: JTAG candidate
+U13-A,32,GND,,0,GND,yes,
+U13-A,33,GND,,0,GND,yes,
+U13-A,34,I2S0_SDO0,P41 GPIO1_C7,1.8,GPIO5,partly,1.8 V ONLY on Radxa
+U13-A,35,I2C8_SCL_M2_CAM,L37 GPIO1_D6,1.8,ID_SC,no,
+U13-A,36,I2C8_SDA_M2_CAM,G38 GPIO1_D7,1.8,ID_SD,no,
+U13-A,37,TP_INT_L,D40 GPIO1_B5,1.8,GPIO7,partly,1.8 V ONLY on Radxa
+U13-A,38,MIPI_CAM2_RST_L,M37 GPIO1_B3,1.8,GPIO11,partly,1.8 V ONLY on Radxa
+U13-A,39,TP_RST_L,M39 GPIO1_B4,1.8,GPIO8,partly,1.8 V ONLY on Radxa
+U13-A,40,GPIO1_B1,G39 GPIO1_B1,1.8,GPIO9,partly,1.8 V ONLY on Radxa
+U13-A,41,LCD_RESET_L,H39 GPIO1_B0,1.8,GPIO25,partly,1.8 V ONLY on Radxa
+U13-A,42,GND,,0,GND,yes,
+U13-A,43,GND,,0,GND,yes,
+U13-A,44,GPIO1_B2_CAM1,M38 GPIO1_B2,1.8,GPIO10,partly,1.8 V ONLY on Radxa
+U13-A,45,GPIO1_A6_CAM1,D39 GPIO1_A6,1.8,GPIO24,partly,1.8 V ONLY on Radxa
+U13-A,46,I2S0_SCLK_TX,M42 GPIO1_C3,1.8,GPIO22,partly,1.8 V ONLY on Radxa
+U13-A,47,MIPI_CAM2_PDN_L,H38 GPIO1_A7,1.8,GPIO23,partly,1.8 V ONLY on Radxa
+U13-A,48,I2S0_LRCK_TX,P39 GPIO1_C5,1.8,GPIO27,partly,1.8 V ONLY on Radxa
+U13-A,49,I2C4_SCL_M3_WIFI,L39 GPIO1_A3,1.8,GPIO18,partly,1.8 V ONLY on Radxa
+U13-A,50,I2S0_MCLK,U36 GPIO1_C2,1.8,GPIO17,partly,1.8 V ONLY on Radxa
+U13-A,51,UART2_RX_M0,AH40 GPIO0_B6,3.3,GPIO15,yes,"3.3 V GPIO; alternate functions differ; debug UART2 RX, 1500000 baud"
+U13-A,52,GND,,0,GND,yes,
+U13-A,53,GND,,0,GND,yes,
+U13-A,54,I2S0_SDI0,N42 GPIO1_D4,1.8,GPIO4,partly,1.8 V ONLY on Radxa
+U13-A,55,UART2_TX_M0,AH39 GPIO0_B5,3.3,GPIO14,yes,"3.3 V GPIO; alternate functions differ; debug UART2 TX, 1500000 baud"
+U13-A,56,GPIO0_C7,AL40 GPIO0_C7,3.3,GPIO3,yes,3.3 V GPIO; alternate functions differ
+U13-A,57,SDMMC_CLK,AR1 GPIO4_D5,1.8/3.3 (SD bank),SD_CLK,yes,UART5_TX_M0 if no SD card
+U13-A,58,GPIO0_D0,AG39 GPIO0_D0,3.3,GPIO2,yes,3.3 V GPIO; alternate functions differ
+U13-A,59,GND,,0,GND,yes,
+U13-A,60,GND,,0,GND,yes,
+U13-A,61,SDMMC_D3,AT1 GPIO4_D3,1.8/3.3 (SD bank),SD_DAT3,yes,
+U13-A,62,SDMMC_CMD,AU1 GPIO4_D4,1.8/3.3 (SD bank),SD_CMD,yes,
+U13-A,63,SDMMC_D0,AV2 GPIO4_D0,1.8/3.3 (SD bank),SD_DAT0,yes,
+U13-A,64,NC,,,SD_DAT5,no,
+U13-A,65,GND,,0,GND,yes,
+U13-A,66,GND,,0,GND,yes,
+U13-A,67,SDMMC_D1,AR2 GPIO4_D1,1.8/3.3 (SD bank),SD_DAT1,yes,
+U13-A,68,NC,,,SD_DAT4,no,
+U13-A,69,SDMMC_D2,AV1 GPIO4_D2,1.8/3.3 (SD bank),SD_DAT2,yes,
+U13-A,70,NC,,,SD_DAT7,no,
+U13-A,71,GND,,0,GND,yes,
+U13-A,72,NC,,,SD_DAT6,no,
+U13-A,73,VCCIO_FLASH,,1.8 out,SD_VDD_OVERRIDE,no,
+U13-A,74,GND,,0,GND,yes,
+U13-A,75,SD_PWR_ON,AV30 GPIO3_C6,3.3,SD_PWR_ON,yes,
+U13-A,76,NC,,,VBAT,no,not connected on Radxa
+U13-A,77,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,78,GPIO_VREF,,3.3 (tied to module 3V3),GPIO_VREF,no,Radxa module drives this from its 3V3; do not drive 1.8 V into it
+U13-A,79,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,80,I2C7_SCL_M2,AY30 GPIO3_D2,3.3,SCL0,yes,I2C
+U13-A,81,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,82,I2C7_SDA_M2,AY31 GPIO3_D3,3.3,SDA0,yes,I2C
+U13-A,83,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,84,VCC_3V3_S3,,3.3 out,CM5_3.3V (Output),yes,
+U13-A,85,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,86,VCC_3V3_S3,,3.3 out,CM5_3.3V (Output),yes,
+U13-A,87,VCC_SYSIN,,4 V nom (3.6-5.2) in,5V (Input),partly,"Pi 4.75-5.25 V; Radxa 3.6-5.2 V, 4 V advised"
+U13-A,88,VCC_1V8_S0,,1.8 out,CM5_1.8V (Output),yes,
+U13-A,89,PWM4_M0,AG38 GPIO0_C5,3.3,WL_nDisable,no,
+U13-A,90,VCC_1V8_S0,,1.8 out,CM5_1.8V (Output),yes,
+U13-A,91,HOST_WAKE_BT_H,AH42 GPIO0_C6,3.3,BT_nDisable,no,
+U13-A,92,RESET_L,V42,differential/other,PWR_Button,no,Radxa: system RESET. Pi: PWR_BUT
+U13-A,93,SARADC_VIN0_BOOT,AW15,1.8 analog,nRPIBOOT,yes,pull low at boot: maskrom (Pi nRPIBOOT)
+U13-A,94,NC,,,CC1,no,not connected on Radxa
+U13-A,95,WIFI_LED,AV34 GPIO3_C5,3.3,LED_nPWR,no,
+U13-A,96,SARADC_VIN4,AY15,1.8 analog,CC2,no,
+U13-A,97,USB_HOST_PWREN_H,G40 GPIO1_A0,1.8,CAM_GPIO0,no,
+U13-A,98,GND,,0,GND,yes,
+U13-A,99,PWRON_L,,differential/other,PMIC_Enable,no,Radxa: PWRON_L power key. Pi: PMIC_EN
+U13-A,100,SPIO_MISO_M1,AV19 GPIO4_A0,3.3,CAM_GPIO1,no,
+U13-B,101,TYPEC0_USB20_OTG_ID,AW10,differential/other,USB_OTG_ID,yes,
+U13-B,102,PCIE20X1_2_CLKREQN_M0,AU30 GPIO3_C7,3.3,PCIe_CLK_nREQ,yes,
+U13-B,103,TYPEC0_OTG_DM,AY10,differential/other,USB_N,yes,USB2 OTG; used for maskrom download
+U13-B,104,NC,,,PCIE_nWAKE,no,not connected on Radxa
+U13-B,105,TYPEC0_OTG_DP,AY11,differential/other,USB_P,yes,USB2 OTG; used for maskrom download
+U13-B,106,5V_HDMI,,5 in,PCIE_PWR_EN,no,feed 5 V here when VCC_SYSIN < 5 V
+U13-B,107,GND,,0,GND,yes,
+U13-B,108,GND,,0,GND,yes,
+U13-B,109,PCIE20X1_2_PERSTN_M0,AY27 GPIO3_D1,3.3,PCIe_nRST,yes,
+U13-B,110,PCIE20_0_REFCLKP,L42,differential/other,PCIe_CLK_P,yes,
+U13-B,111,NC,,,VBUS_EN,no,not connected on Radxa
+U13-B,112,PCIE20_0_REFCLKN,K41,differential/other,PCIe_CLK_N,yes,
+U13-B,113,GND,,0,GND,yes,
+U13-B,114,GND,,0,GND,yes,
+U13-B,115,MIPI_DPHY0_RX_D0N,BB38,differential/other,MIPI0_D0_N,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,116,PCIE20_0_RXP,J42,differential/other,PCIe_RX_P,yes,
+U13-B,117,MIPI_DPHY0_RX_D0P,BA38,differential/other,MIPI0_D0_P,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,118,PCIE20_0_RXN,J41,differential/other,PCIe_RX_N,yes,
+U13-B,119,GND,,0,GND,yes,
+U13-B,120,GND,,0,GND,yes,
+U13-B,121,MIPI_DPHY0_RX_D1N,AY40,differential/other,MIPI0_D1_N,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,122,PCIE20_0_TXP,H41,differential/other,PCIe_TX_P,yes,
+U13-B,123,MIPI_DPHY0_RX_D1P,BA40,differential/other,MIPI0_D1_P,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,124,PCIE20_0_TXN,H42,differential/other,PCIe_TX_N,yes,
+U13-B,125,GND,,0,GND,yes,
+U13-B,126,GND,,0,GND,yes,
+U13-B,127,MIPI_DPHY0_RX_CLKN,BA41,differential/other,MIPI0_C_N,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,128,MIPI_CSI0_RX_D0N,AL41,differential/other,USB3-0-RX_N,no,
+U13-B,129,MIPI_DPHY0_RX_CLKP,BB41,differential/other,MIPI0_C_P,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,130,MIPI_CSI0_RX_D0P,AL42,differential/other,USB3-0-RX_P,no,
+U13-B,131,GND,,0,GND,yes,
+U13-B,132,GND,,0,GND,yes,
+U13-B,133,MIPI_DPHY0_RX_D2N,BA42,differential/other,MIPI0_D2_N,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,134,MIPI_CSI0_RX_D1N,AK42,differential/other,USB3-0-DP,no,
+U13-B,135,MIPI_DPHY0_RX_D2P,AY42,differential/other,MIPI0_D2_P,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,136,MIPI_CSI0_RX_D1P,AK41,differential/other,USB3-0-DM,no,
+U13-B,137,GND,,0,GND,yes,
+U13-B,138,GND,,0,GND,yes,
+U13-B,139,MIPI_DPHY0_RX_D3N,AW42,differential/other,MIPI0_D3_N,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,140,MIPI_CSI0_RX_CLK0N,AN41,differential/other,USB3-0-TX_N,no,
+U13-B,141,MIPI_DPHY0_RX_D3P,AW41,differential/other,MIPI0_D3_P,partly,camera/DSI direction or lane set may differ; Radxa is CSI RX
+U13-B,142,MIPI_CSI0_RX_CLK0P,AN42,differential/other,USB3-0-TX_P,no,
+U13-B,143,NC,,,HDMI1_HOTPLUG,no,not connected on Radxa
+U13-B,144,GND,,0,GND,yes,
+U13-B,145,HDMI0_TX_SBDP,BA1,differential/other,HDMI1_SDA,no,
+U13-B,146,NC,,,HDMI1_TX2_P,no,not connected on Radxa
+U13-B,147,HDMI0_TX_SBDN,AY1,differential/other,HDMI1_SCL,no,
+U13-B,148,NC,,,HDMI1_TX2_N,no,not connected on Radxa
+U13-B,149,NC,AW22 GPIO4_B6,,HDMI1_CEC,no,not connected on Radxa
+U13-B,150,GND,,0,GND,yes,
+U13-B,151,HDMI_TX0_CEC_PORT,AY26 GPIO4_C1,3.3 (translated on module),HDMI0_CEC,yes,
+U13-B,152,NC,,,HDMI1_TX1_P,no,not connected on Radxa
+U13-B,153,HDMI_TX0_HPD,M40 GPIO1_A5,5 V tolerant (divider on module),HDMI0_HOTPLUG,yes,
+U13-B,154,NC,,,HDMI1_TX1_N,no,not connected on Radxa
+U13-B,155,GND,,0,GND,yes,
+U13-B,156,GND,,0,GND,yes,
+U13-B,157,MIPI_DPHY0_TX_D0N,BA31,differential/other,USB3-1-RX_N,no,
+U13-B,158,NC,,,HDMI1_TX0_P,no,not connected on Radxa
+U13-B,159,MIPI_DPHY0_TX_D0P,BB31,differential/other,USB3-1-RX_P,no,
+U13-B,160,NC,,,HDMI1_TX0_N,no,not connected on Radxa
+U13-B,161,GND,,0,GND,yes,
+U13-B,162,GND,,0,GND,yes,
+U13-B,163,MIPI_DPHY0_TX_D1N,BB32,differential/other,USB3-1-DP,no,
+U13-B,164,NC,,,HDMI1_CLK_P,no,not connected on Radxa
+U13-B,165,MIPI_DPHY0_TX_D1P,BA32,differential/other,USB3-1-DM,no,
+U13-B,166,NC,,,HDMI1_CLK_N,no,not connected on Radxa
+U13-B,167,GND,,0,GND,yes,
+U13-B,168,GND,,0,GND,yes,
+U13-B,169,MIPI_DPHY0_TX_CLKN,BA34,differential/other,USB3-1-TX_N,no,
+U13-B,170,HDMI0_TX2P,BB7,differential/other,HDMI0_TX2_P,yes,
+U13-B,171,MIPI_DPHY0_TX_CLKP,BB34,differential/other,USB3-1-TX_P,no,
+U13-B,172,HDMI0_TX2N,BA7,differential/other,HDMI0_TX2_N,yes,
+U13-B,173,GND,,0,GND,yes,
+U13-B,174,GND,,0,GND,yes,
+U13-B,175,MIPI_DPHY1_TX_D0N,BA16,differential/other,MIPI1_D0_N,yes,4-lane DSI TX on both
+U13-B,176,HDMI0_TX1P,BA5,differential/other,HDMI0_TX1_P,yes,
+U13-B,177,MIPI_DPHY1_TX_D0P,BB16,differential/other,MIPI1_D0_P,yes,4-lane DSI TX on both
+U13-B,178,HDMI0_TX1N,BB5,differential/other,HDMI0_TX1_N,yes,
+U13-B,179,GND,,0,GND,yes,
+U13-B,180,GND,,0,GND,yes,
+U13-B,181,MIPI_DPHY1_TX_D1N,BB17,differential/other,MIPI1_D1_N,yes,4-lane DSI TX on both
+U13-B,182,HDMI0_TX0P,BB4,differential/other,HDMI0_TX0_P,yes,
+U13-B,183,MIPI_DPHY1_TX_D1P,BA17,differential/other,MIPI1_D1_P,yes,4-lane DSI TX on both
+U13-B,184,HDMI0_TX0N,BA4,differential/other,HDMI0_TX0_N,yes,
+U13-B,185,GND,,0,GND,yes,
+U13-B,186,GND,,0,GND,yes,
+U13-B,187,MIPI_DPHY1_TX_CLKN,BA19,differential/other,MIPI1_C_N,yes,4-lane DSI TX on both
+U13-B,188,HDMI0_TX3P,BA2,differential/other,HDMI0_CLK_P,yes,
+U13-B,189,MIPI_DPHY1_TX_CLKP,BB19,differential/other,MIPI1_C_P,yes,4-lane DSI TX on both
+U13-B,190,HDMI0_TX3N,BB2,differential/other,HDMI0_CLK_N,yes,
+U13-B,191,GND,,0,GND,yes,
+U13-B,192,GND,,0,GND,yes,
+U13-B,193,MIPI_DPHY1_TX_D2N,BB20,differential/other,MIPI1_D2_N,yes,4-lane DSI TX on both
+U13-B,194,MIPI_DPHY1_TX_D3N,BA22,differential/other,MIPI1_D3_N,yes,4-lane DSI TX on both
+U13-B,195,MIPI_DPHY1_TX_D2P,BA20,differential/other,MIPI1_D2_P,yes,4-lane DSI TX on both
+U13-B,196,MIPI_DPHY1_TX_D3P,BB22,differential/other,MIPI1_D3_P,yes,4-lane DSI TX on both
+U13-B,197,GND,,0,GND,yes,
+U13-B,198,GND,,0,GND,yes,
+U13-B,199,HDMI_TX0_SDA_5V,AW23 GPIO4_C0,5 (translated on module),HDMI0_SDA,yes,
+U13-B,200,HDMI_TX0_SCL_5V,AV22 GPIO4_B7,5 (translated on module),HDMI0_SCL,yes,
+J1,1,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,2,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,3,TYPEC0_SBU1,BA8,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,4,GPIO3_C0,AR36 GPIO3_C0,3.3,-,no,"third connector, Pi CM5 has none"
+J1,5,TYPEC0_SBU2,BB8,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,6,GPIO3_B7,AY34 GPIO3_B7,3.3,-,no,"third connector, Pi CM5 has none"
+J1,7,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,8,TYPEC0_SBU1_DC,AU34 GPIO3_C4,3.3,-,no,"third connector, Pi CM5 has none"
+J1,9,TYPEC0_SSRX1P,BB10,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,10,GPIO1_B6_CAM2_CLK,L38 GPIO1_B6,1.8,-,no,"third connector, Pi CM5 has none"
+J1,11,TYPEC0_SSRX1N,BA10,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,12,GPIO1_B7,F37 GPIO1_B7,1.8,-,no,"third connector, Pi CM5 has none"
+J1,13,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,14,TYPEC0_SBU2_DC,AV31 GPIO3_D4,3.3,-,no,"third connector, Pi CM5 has none"
+J1,15,TYPEC0_SSTX1P,BB11,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,16,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,17,TYPEC0_SSTX1N,BA11,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,18,PWM11_M3,AW30 GPIO3_D5,3.3,-,no,"third connector, Pi CM5 has none; fan PWM on Radxa IO board"
+J1,19,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,20,GPIO1_C1,N41 GPIO1_C1,1.8,-,no,"third connector, Pi CM5 has none"
+J1,21,TYPEC0_SSRX2P,BB13,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,22,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,23,TYPEC0_SSRX2N,BA13,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,24,WIFI_PWR_EN,R39 GPIO1_D3,1.8,-,no,"third connector, Pi CM5 has none"
+J1,25,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,26,SARADC_VIN1_KEY/RECOVERY,AY13,1.8 analog,-,no,"third connector, Pi CM5 has none; recovery key"
+J1,27,TYPEC0_SSTX2P,BB14,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,28,SARADC_VIN2_DC,AV11,1.8 analog,-,no,"third connector, Pi CM5 has none"
+J1,29,TYPEC0_SSTX2N,BA14,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,30,SARADC_VIN3_HP_HOOK,AV13,1.8 analog,-,no,"third connector, Pi CM5 has none"
+J1,31,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,32,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,33,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,34,LCD_PWREN_H,AY19 GPIO4_A3,3.3,-,no,"third connector, Pi CM5 has none"
+J1,35,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,36,HP_DET_L,R38 GPIO1_C0,1.8,-,no,"third connector, Pi CM5 has none"
+J1,37,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,38,GPIO4_A4,AW19 GPIO4_A4,3.3,-,no,"third connector, Pi CM5 has none"
+J1,39,PCIE20_2_REFCLKP,F41,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,40,GPIO4_A5,AU15 GPIO4_A5,3.3,-,no,"third connector, Pi CM5 has none; free for UART3_TX_M2"
+J1,41,PCIE20_2_REFCLKN,F42,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,42,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,43,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,44,GPIO1_D0,U37 GPIO1_D0,1.8,-,no,"third connector, Pi CM5 has none"
+J1,45,USB20_HOST1_DP,AV7,differential/other,-,no,"third connector, Pi CM5 has none; USB2 host 1"
+J1,46,GPIO1_D1,U38 GPIO1_D1,1.8,-,no,"third connector, Pi CM5 has none"
+J1,47,USB20_HOST1_DM,AW7,differential/other,-,no,"third connector, Pi CM5 has none; USB2 host 1"
+J1,48,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,49,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,50,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,51,USB30_2_SSTXP,E41,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,52,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,53,USB30_2_SSTXN,D41,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,54,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,55,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,56,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,57,USB30_2_SSRXP,D42,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,58,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,59,USB30_2_SSRXN,C42,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,60,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,61,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,62,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,63,USB20_HOST0_DP,AW6,differential/other,-,no,"third connector, Pi CM5 has none; USB2 host 0"
+J1,64,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,65,USB20_HOST0_DM,AV6,differential/other,-,no,"third connector, Pi CM5 has none; USB2 host 0"
+J1,66,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,67,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,68,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,69,I2C6_SDA_M3,AW27 GPIO4_B0,3.3,-,no,"third connector, Pi CM5 has none"
+J1,70,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,71,I2C6_SCL_M3,AU22 GPIO4_B1,3.3,-,no,"third connector, Pi CM5 has none"
+J1,72,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,73,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,74,SDMMC_DET_L,AC38 GPIO0_A4,1.8,-,no,"third connector, Pi CM5 has none"
+J1,75,GPIO1_C6_S,M41 GPIO1_C6,1.8,-,no,"third connector, Pi CM5 has none"
+J1,76,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,77,GPIO1_D5_S,P38 GPIO1_D5,1.8,-,no,"third connector, Pi CM5 has none"
+J1,78,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,79,GPIO1_C4_S,U35 GPIO1_C4,1.8,-,no,"third connector, Pi CM5 has none"
+J1,80,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,81,RTC_INT_L,AC37 GPIO0_B0,1.8,-,no,"third connector, Pi CM5 has none"
+J1,82,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,83,GPIO1_D2,P40 GPIO1_D2,1.8,-,no,"third connector, Pi CM5 has none"
+J1,84,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,85,BT_HOST_WAKE,AU23 GPIO4_B5,3.3,-,no,"third connector, Pi CM5 has none"
+J1,86,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,87,GPIO4_A7,AW26 GPIO4_A7,3.3,-,no,"third connector, Pi CM5 has none"
+J1,88,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,89,GPIO4_A6,AV18 GPIO4_A6,3.3,-,no,"third connector, Pi CM5 has none; free for UART3_RX_M2"
+J1,90,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,91,NC,,,-,no,"third connector, Pi CM5 has none"
+J1,92,VCC_3V3_S3,,3.3 out,-,no,"third connector, Pi CM5 has none"
+J1,93,GPIO0_C2,AG36 GPIO0_C2,3.3,-,no,"third connector, Pi CM5 has none"
+J1,94,GPIO0_D3,AG37 GPIO0_D3,3.3,-,no,"third connector, Pi CM5 has none"
+J1,95,TYPEC5V_PWREN_H,AM39 GPIO0_D5,3.3,-,no,"third connector, Pi CM5 has none"
+J1,96,CC_INT0_L,AL38 GPIO0_C4,3.3,-,no,"third connector, Pi CM5 has none"
+J1,97,TYPEC0_OTG_VBUSDET,AV10,differential/other,-,no,"third connector, Pi CM5 has none"
+J1,98,BT_REG_ON_H,AL39 GPIO0_D4,3.3,-,no,"third connector, Pi CM5 has none"
+J1,99,GND,,0,-,no,"third connector, Pi CM5 has none"
+J1,100,GND,,0,-,no,"third connector, Pi CM5 has none"

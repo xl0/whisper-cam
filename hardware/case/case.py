@@ -34,7 +34,7 @@ ZC = 107                                             # array centre, camera
 SCREEN_Z = H - 7 - 59.5                              # middle of the screen
 GRIP_L, TILT = 112, 5                                # grip: length below the body, degrees leaning towards the user
 REST = 6                                             # the corners stand proud of the screen's side: it is laid down on them
-PACK = (85.1, 22.4, 77.4)                            # standard smart battery 2054: 14.4 V, 49 Wh
+PACK = (85.6, 23.1, 77.7)                            # standard smart battery 2054, 14.4 V, 49 Wh: its largest size
 
 # ---- helpers
 def rrect(w, h, r, x=0, z=0, y=0, r2=None):
@@ -115,7 +115,7 @@ hollow = hollow.fuse([slab(NOSE_W - 20, H - BACK_Z - 24, NOSE_R - 10, NOSE_D - 4
 well = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in ((30, 40, 0, 6), (27, 36, 2, -24), (28, 38, 1, -52), (27, 37, 0, -80), (22, 32, 0, -GRIP_L + 8))], True)
 wire_way = box(28, 26, 8, 0, 8, -3)                  # from the body into the grip
 front = nose.fuse(chin).removeSplitter().cut([hollow, wire_way, cyl(75.6, -1, 4, 0, ZC)])
-BX, BY, BZ = -33.5, 17.4, 10                         # battery: its middle, front, bottom. It goes in from the user's left
+BX, BY, BZ = -33.2, 17.2, 9.7                         # battery: its middle, front, bottom. It goes in from the user's left
 hatch = box(20, PACK[1] + 1, PACK[2] + 1.2, -NOSE_W / 2, BY - .5, BZ - .6)
 door, front = front.common(hatch), front.cut(hatch)
 FS = NOSE_D + FRAME_D
@@ -164,7 +164,7 @@ P = [
     ('array chips', Part.makeCompound([on_board(14, 14, 1.6, 150, 184, 45), on_board(5, 5, 1, 172, 176)]), DARK, 3),
     ('camera', box(38, 1.6, 38, 0, 24, ZC - 19).fuse([cyl(7, .2, 24.5, 0, ZC), box(20, 14, 20, 0, 10, ZC - 10), box(12, 8, 6, 0, 25.6, ZC - 12)]), DARK, 35),
     ('lens', cyl(5.5, -.4, .3, 0, ZC), (.12, .12, .28), 1),
-    ('computer module', box(55, 1.24, 40, 0, IN + 2.5, 132).fuse([box(16, 1.6, 16, -4, IN + .9, 144), box(14, 1.2, 12, 14, IN + 1.3, 146)]), (.10, .22, .45), 20),
+    ('computer module', box(56, 1.24, 41, 0, IN + 2.5, 131.5).fuse([box(16, 1.6, 16, -4, IN + .9, 144), box(14, 1.2, 12, 14, IN + 1.3, 146)]), (.10, .22, .45), 20),
     ('heat pad', box(24, .9, 24, -4, IN, 140), (.85, .55, .65), 3),
     ('carrier board', box(172, 1.6, 82, 0, IN + 5.5, 92).fuse([box(30, 1.76, 4, 0, IN + 3.74, z) for z in (133, 167)] + [box(20, 4, 40, x, IN + 1.5, 100) for x in (-66, 66)] +
                                                               [box(16, 6.5, 14, x, IN + 7.1, z) for x in (-72, 72) for z in (98, 120, 142)]), (.15, .35, .25), 60),

@@ -72,10 +72,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
-- [ ] Battery 2054: datasheet, connector, charger, price; then rework `docs/power.md` (no dock, no cell guard, no
-      12 V rail if the computer takes 5 V; charging in the camera?) and `docs/carrier-board.md`
+- [ ] Battery 2054, about $120 (search results, no shop page read): new power design is sketched at the head of
+      `docs/power.md`; work it out, then rework `docs/carrier-board.md`
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
-      with open drivers (nobody has the board yet), and the module's pins compared with the Pi's CM5
+      with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
 - [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
