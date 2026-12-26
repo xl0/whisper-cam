@@ -221,8 +221,8 @@ if 'FPGA' not in have:
     with sch.edit('Bead of the auxiliary supply', sheet=n) as e:
         b = e.place('Device:FerriteBead', at=P(x + 12.7, y), ref='FB1', angle=90, **BEAD)
         net(e, '2V5', b.pin(1))
-        net(e, '2V5_AUX', b.pin(2))
-        e.power('PWR_FLAG', b.pin(2))
+        net(e, '2V5_AUX', b.pin(2), 12.7)
+        e.power('PWR_FLAG', P(b.pin(2).at[0] + 5.08, b.pin(2).at[1]))
 
 
 def chip(e, lib, at, nets, stub=5.08, open_pins=(), **kw):
@@ -258,8 +258,8 @@ if 'Power' not in have:
         with sch.edit(f'Microphone supply {rail}', sheet=n) as e:
             b = e.place('Device:FerriteBead', at=P(x - 63.5, y - 2.54), angle=90, ref=f'FB{2 + i}', **BEAD)
             net(e, '2V2', b.pin(1), 2.54)
-            net(e, f'{rail}_IN', b.pin(2), 2.54)
-            e.power('PWR_FLAG', b.pin(2))
+            net(e, f'{rail}_IN', b.pin(2), 12.7)
+            e.power('PWR_FLAG', P(b.pin(2).at[0] + 5.08, b.pin(2).at[1]))
             two(e, 'Device:C', (x - 30.48, y + 5.08), f'{rail}_IN', 'GND', ref=f'C{k}', **C1U)
             chip(e, 'Regulator_Linear:TPS7A20xxxDBV', (x, y), {'1': f'{rail}_IN', '2': 'GND', '3': f'{rail}_IN', '5': rail},
                  ref=ref, value='TPS7A2018PDBVR', LCSC='C963430')
@@ -268,8 +268,8 @@ if 'Power' not in have:
     with sch.edit('1.8 V of the FPGA', sheet=n) as e:
         b = e.place('Device:FerriteBead', at=P(50.8, 160.02), angle=90, ref='FB4', **BEAD)
         net(e, '1V8_A', b.pin(1), 2.54)
-        net(e, '1V8_LOG', b.pin(2), 2.54)
-        e.power('PWR_FLAG', b.pin(2))
+        net(e, '1V8_LOG', b.pin(2), 12.7)
+        e.power('PWR_FLAG', P(b.pin(2).at[0] + 5.08, b.pin(2).at[1]))
     with sch.edit('3.3 V', sheet=n) as e:
         x, y = 300.99, 50.8
         two(e, 'Device:C', (x - 38.1, y + 5.08), '5V', 'GND', ref='C505', **C1U)
@@ -286,10 +286,10 @@ if 'Power' not in have:
         chip(e, 'Regulator_Linear:TLV75801PDRV', (x, y), {'6': '2V2', '4': 'CORE_EN', '1': '1V1', '2': 'CORE_FB', '3': 'GND', '7': 'GND'},
              ref='U28', value='TLV75801PDRVR', LCSC='C2876308')
         two(e, 'Device:R', (x + 38.1, y - 2.54), '1V1', 'CORE_FB', ref='R701', **R('10k', 'C25744'))
-        two(e, 'Device:R', (x + 38.1, y + 25.4), 'CORE_FB', 'GND', ref='R702', **R('10k', 'C25744'))
+        two(e, 'Device:R', (x + 38.1, y + 38.1), 'CORE_FB', 'GND', ref='R702', **R('10k', 'C25744'))
         two(e, 'Device:C', (x + 63.5, y + 5.08), '1V1', 'GND', ref='C510', **C10U)
         two(e, 'Device:R', (x - 63.5, y - 2.54), '3V3', 'CORE_EN', ref='R703', **R('10k', 'C25744'))
-        two(e, 'Device:C', (x - 63.5, y + 25.4), 'CORE_EN', 'GND', ref='C511', value='220n 16V X7R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C16772')
+        two(e, 'Device:C', (x - 63.5, y + 38.1), 'CORE_EN', 'GND', ref='C511', value='220n 16V X7R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C16772')
     with sch.edit('Test points of the rails', sheet=n) as e:
         for i, rail in enumerate(('5V', '2V2', '1V8_A', '1V8_B', '1V8_LOG', '3V3', '2V5', '1V1', '1V0')):
             point(e, (50.8 + (i % 3) * 45.72, 203.2 + (i // 3) * 15.24), rail, f'TP{i + 1}')
@@ -338,8 +338,8 @@ if 'Ethernet' not in have:
             two(e, 'Device:C', (33.02 + i * 27.94, 254), rail, 'GND', ref=f'C{531 + i}', **kind)
         b = e.place('Device:FerriteBead', at=P(363.22, 251.46), angle=90, ref='FB5', **BEAD)
         net(e, '3V3', b.pin(1), 2.54)
-        net(e, '3V3_PHYA', b.pin(2), 2.54)
-        e.power('PWR_FLAG', b.pin(2))
+        net(e, '3V3_PHYA', b.pin(2), 12.7)
+        e.power('PWR_FLAG', P(b.pin(2).at[0] + 5.08, b.pin(2).at[1]))
     with sch.edit('Test points of the PHY', sheet=n) as e:
         for i, name in enumerate(('CLK125', 'MDC', 'MDIO', 'PHYRSTB')):
             point(e, (38.1, 38.1 + i * 15.24), name, f'TP{11 + i}')
@@ -363,8 +363,8 @@ if 'Config' not in have:
         chip(e, 'Oscillator:ASE-xxxMHz', (96.52, 208.28), {'1': '3V3_OSC', '2': 'GND', '3': 'OSC_OUT', '4': '3V3_OSC'}, ref='Y1', value='OXETGLJANF-24MHZ', LCSC='C295524')
         b = e.place('Device:FerriteBead', at=P(45.72, 198.12), angle=90, ref='FB6', **BEAD)
         net(e, '3V3', b.pin(1), 2.54)
-        net(e, '3V3_OSC', b.pin(2), 2.54)
-        e.power('PWR_FLAG', b.pin(2))
+        net(e, '3V3_OSC', b.pin(2), 12.7)
+        e.power('PWR_FLAG', P(b.pin(2).at[0] + 5.08, b.pin(2).at[1]))
         two(e, 'Device:C', (147.32, 208.28), '3V3_OSC', 'GND', ref='C553', **C100N)
         two(e, 'Device:C', (172.72, 208.28), '3V3_OSC', 'GND', ref='C554', **C1U)
         two(e, 'Device:R', (198.12, 208.28), 'OSC_OUT', 'CLK24', ref='R768', **R33)
@@ -414,3 +414,11 @@ if 'Config' not in have:
     with sch.edit('Test points of the configuration, clock inputs', sheet=n) as e:
         for i, name in enumerate(['DONE', 'INITN', 'PROGRAMN', 'CLK24'] + [f'CLKB{b}' for b in range(BUFFERS)]):
             point(e, (50.8 + (i % 6) * 45.72, 299.72 + (i // 6) * 15.24), name, f'TP{15 + i}')
+
+# the words beside power flags only collide with labels
+for n, name, *_ in sch.sheets():
+    flags = [q for q in sch.parts(n, power=True) if q.ref.startswith("#FLG")]
+    if flags and name in ("FPGA", "Power", "Ethernet", "Config") and name not in have:
+        with sch.edit("Flags without their words", sheet=int(n)) as e:
+            for q in flags:
+                e.text(q, "value", visible=False)

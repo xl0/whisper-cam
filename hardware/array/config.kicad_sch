@@ -3281,10 +3281,10 @@
 		)
 	)
 	(junction
-		(at 49.53 198.12)
+		(at 54.61 198.12)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "99e87766-094d-4c79-b63c-71a1aaa147dc")
+		(uuid "46e8b668-8a08-4b45-be40-dec89dc3de0d")
 	)
 	(no_connect
 		(at 441.96 266.7)
@@ -3496,16 +3496,6 @@
 	)
 	(wire
 		(pts
-			(xy 49.53 198.12) (xy 52.07 198.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "260f4851-43b2-471a-a110-8f2da5a03cb5")
-	)
-	(wire
-		(pts
 			(xy 381 199.39) (xy 381 196.85)
 		)
 		(stroke
@@ -3573,6 +3563,16 @@
 			(type default)
 		)
 		(uuid "32f81bab-42e4-406b-a90f-f5bb3a6fb10d")
+	)
+	(wire
+		(pts
+			(xy 54.61 198.12) (xy 62.23 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35a04962-c84a-4a3a-a245-dd3982a4c174")
 	)
 	(wire
 		(pts
@@ -4506,6 +4506,16 @@
 	)
 	(wire
 		(pts
+			(xy 49.53 198.12) (xy 54.61 198.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e05f30f7-4178-437b-b683-55869dd6970c")
+	)
+	(wire
+		(pts
 			(xy 238.76 299.72) (xy 241.3 299.72)
 		)
 		(stroke
@@ -4627,6 +4637,7 @@
 	(global_label "MOSI"
 		(shape passive)
 		(at 81.28 58.42 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4635,19 +4646,22 @@
 		)
 		(uuid "01ccbe5b-ce89-43f5-a72c-b8fd711f20ee")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 74.8099 58.42 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TCK"
 		(shape passive)
 		(at 157.48 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4656,19 +4670,22 @@
 		)
 		(uuid "03de8063-f572-4660-bd2a-1ef337b130a5")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 157.48 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 337.82 251.46 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4677,19 +4694,22 @@
 		)
 		(uuid "07bd14b5-b557-4c52-9a66-519664d94d0c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 337.82 246.0785 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_OSC"
 		(shape passive)
 		(at 172.72 201.93 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4698,19 +4718,22 @@
 		)
 		(uuid "07f41c17-f0ef-4a33-af59-f4acbdc35b02")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 172.72 191.7709 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_OSC"
 		(shape passive)
 		(at 83.82 208.28 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4719,19 +4742,22 @@
 		)
 		(uuid "087a038a-795b-4b89-875e-b0315de4a10e")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 73.6609 208.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "5V"
 		(shape passive)
 		(at 327.66 60.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4740,19 +4766,22 @@
 		)
 		(uuid "0c3d3840-cdda-499b-b8fd-6430aa15d0b7")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 323.488 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TCK"
 		(shape passive)
 		(at 335.28 149.86 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4761,19 +4790,22 @@
 		)
 		(uuid "0ffc3cd0-c415-48f3-b7a6-ce7ae1c4bc55")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 340.6615 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 129.54 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4782,19 +4814,22 @@
 		)
 		(uuid "106fb294-07c1-4326-91a9-e1983315c797")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 129.54 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB6"
 		(shape passive)
 		(at 226.06 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4803,19 +4838,22 @@
 		)
 		(uuid "1165fc39-990e-4e5f-8c68-91b07e87fef0")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 218.1385 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 464.82 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4824,19 +4862,22 @@
 		)
 		(uuid "181e7ee3-9a29-47f2-b783-98199e23b295")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 464.82 191.4685 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "DONE"
 		(shape passive)
 		(at 43.18 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4845,19 +4886,22 @@
 		)
 		(uuid "1a82332c-d087-4e84-ab85-a7ef958de710")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 36.2261 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLKB4"
 		(shape passive)
 		(at 134.62 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4866,19 +4910,22 @@
 		)
 		(uuid "1d149187-b61e-4811-baff-51afdb759a9d")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 126.6985 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TMS"
 		(shape passive)
 		(at 355.6 271.78 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4887,19 +4934,22 @@
 		)
 		(uuid "1f3691eb-9f37-494c-85fd-8a151b6a15a9")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 361.1024 271.78 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "OSC_OUT"
 		(shape passive)
 		(at 109.22 208.28 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4908,19 +4958,22 @@
 		)
 		(uuid "1f5fb454-73d3-4322-98e0-566cca56ba3f")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 119.5001 208.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "PROGRAMN"
 		(shape passive)
 		(at 134.62 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4929,19 +4982,22 @@
 		)
 		(uuid "22b8f213-96b0-4225-9a03-98709ccce7a9")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 122.4651 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 96.52 43.18 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4950,19 +5006,22 @@
 		)
 		(uuid "25f56111-5e91-4707-b5b7-feeda63e4dbe")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 96.52 37.7985 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 45.72 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4971,19 +5030,22 @@
 		)
 		(uuid "2af13fd3-5135-4500-86c6-049bdcac1913")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 45.72 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "TDI"
 		(shape passive)
 		(at 355.6 276.86 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4992,19 +5054,22 @@
 		)
 		(uuid "2e2e446f-b846-499e-8767-1b27e6088010")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 360.3163 276.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "TDO"
 		(shape passive)
 		(at 467.36 149.86 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5013,19 +5078,22 @@
 		)
 		(uuid "30a9d292-9b75-4246-9207-d510557a2642")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 461.918 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLKB12"
 		(shape passive)
 		(at 226.06 330.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5034,19 +5102,22 @@
 		)
 		(uuid "31b3897c-2788-464e-bd03-d2b72a1c6eec")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 216.929 330.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TMS"
 		(shape passive)
 		(at 327.66 73.66 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5055,19 +5126,22 @@
 		)
 		(uuid "31bcacf3-a4b1-4d56-b56b-ff2e65265e70")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 319.8595 73.66 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "INITN"
 		(shape passive)
 		(at 157.48 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5076,19 +5150,22 @@
 		)
 		(uuid "37d7875d-2b2e-4fbd-badc-96cd2e98d537")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 157.48 129.9021 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "SCL"
 		(shape passive)
 		(at 416.56 269.24 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5097,19 +5174,22 @@
 		)
 		(uuid "389d47a2-8a14-44c1-a3c8-a2a0a468e915")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 411.1785 269.24 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "LED_A"
 		(shape passive)
 		(at 223.52 237.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5118,19 +5198,22 @@
 		)
 		(uuid "3a3013c6-ece0-4759-92d2-d9deb1f2e4ce")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 223.52 230.1128 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_OSC"
 		(shape passive)
 		(at 147.32 201.93 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5139,7 +5222,31 @@
 		)
 		(uuid "3a77d6d2-a828-4f0c-84a4-7f51acca22b3")
 		(property "Intersheetrefs" ""
+			(at 147.32 191.7709 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "3V3_OSC"
+		(shape passive)
+		(at 62.23 198.12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3bbffdc4-565f-461d-b159-9128d6b57524")
+		(property "Intersheetrefs" ""
 			(at 0 0 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5152,6 +5259,7 @@
 	(global_label "3V3"
 		(shape passive)
 		(at 157.48 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5160,19 +5268,22 @@
 		)
 		(uuid "3cb1645e-6586-4933-8909-2dd0795839b9")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 157.48 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_OSC"
 		(shape passive)
 		(at 96.52 195.58 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5181,19 +5292,22 @@
 		)
 		(uuid "3d25feb1-26d4-4a35-aeea-b0b4f6192d3e")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 96.52 185.4209 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CFG1"
 		(shape passive)
 		(at 73.66 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5202,19 +5316,22 @@
 		)
 		(uuid "3effb1de-6e38-419f-8fcf-2b983f0ee107")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 73.66 129.902 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "MOSI"
 		(shape passive)
 		(at 73.66 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5223,19 +5340,22 @@
 		)
 		(uuid "4072ac79-a4e8-4f14-afab-3e30cdde6714")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 73.66 167.7601 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TDO"
 		(shape passive)
 		(at 355.6 274.32 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5244,19 +5364,22 @@
 		)
 		(uuid "42681b93-165b-425d-a522-8f3a33360fa2")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 361.042 274.32 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB3"
 		(shape passive)
 		(at 88.9 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5265,19 +5388,22 @@
 		)
 		(uuid "44dcd0c9-8160-48e7-8d35-3f3eff115291")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 80.9785 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "2V2"
 		(shape passive)
 		(at 327.66 66.04 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5286,19 +5412,22 @@
 		)
 		(uuid "47241ddc-afd0-4c04-a433-bc6361b5d060")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 322.2785 66.04 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "2V2"
 		(shape passive)
 		(at 487.68 60.96 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5307,19 +5436,22 @@
 		)
 		(uuid "4ae3e080-f7eb-4ded-b412-0b1f29cf19a9")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 493.0615 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "H_TMS"
 		(shape passive)
 		(at 381 209.55 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5328,19 +5460,22 @@
 		)
 		(uuid "4ae67a5a-9b0a-4bba-89cd-e8715c6342df")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 381 217.3505 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 325.12 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5349,19 +5484,22 @@
 		)
 		(uuid "5153c2f6-5932-4fca-af9b-b5c513c1311b")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 325.12 172.0538 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 381 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5370,19 +5508,22 @@
 		)
 		(uuid "52d84d54-5174-4215-8382-9e5090ea0504")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 381 191.4685 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "H_TDI"
 		(shape passive)
 		(at 408.94 209.55 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5391,19 +5532,22 @@
 		)
 		(uuid "53dcc8b2-ffe2-40fe-870a-8b777f022431")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 408.94 216.5644 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 241.3 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5412,19 +5556,22 @@
 		)
 		(uuid "570a2f16-b6ad-463c-83a8-89843a71bad2")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 241.3 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB2"
 		(shape passive)
 		(at 43.18 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5433,19 +5580,22 @@
 		)
 		(uuid "582a06da-ccdd-4312-aafd-a839345be97c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 35.2585 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CFG0"
 		(shape passive)
 		(at 101.6 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5454,19 +5604,22 @@
 		)
 		(uuid "5c69d839-fbd8-414a-ae64-0a2b212eb5c6")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 101.6 103.778 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB0"
 		(shape passive)
 		(at 226.06 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5475,19 +5628,22 @@
 		)
 		(uuid "5c8e6abd-3194-4756-8df4-f6ad19e2624e")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 218.1385 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 39.37 198.12 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5496,19 +5652,22 @@
 		)
 		(uuid "5d6c1bc3-96c4-4bdb-905e-ecfd799ff805")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 33.9885 198.12 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "LED_A"
 		(shape passive)
 		(at 223.52 214.63 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5517,19 +5676,22 @@
 		)
 		(uuid "6053a107-963c-441c-8e37-91763f697b47")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 223.52 222.0072 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "LED"
 		(shape passive)
 		(at 223.52 201.93 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5538,19 +5700,22 @@
 		)
 		(uuid "643b989e-f088-4544-a081-6090343cc11f")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 223.52 196.609 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "TMS"
 		(shape passive)
 		(at 213.36 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5559,19 +5724,22 @@
 		)
 		(uuid "69343c01-4ee3-4359-8767-c46dbd2d3645")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 213.36 166.7924 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TDI"
 		(shape passive)
 		(at 365.76 73.66 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5580,19 +5748,22 @@
 		)
 		(uuid "6b5c35a0-5462-47d2-bd25-8ea57d8c7b27")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 372.7744 73.66 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CFG2"
 		(shape passive)
 		(at 45.72 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5601,19 +5772,22 @@
 		)
 		(uuid "6ccb5326-a881-4a47-9bf2-06ab6fa0c763")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 45.72 103.778 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 426.72 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5622,19 +5796,22 @@
 		)
 		(uuid "6e020889-1ff6-4d24-bb95-48e0dd4e7bbd")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 426.72 172.0538 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "2V2"
 		(shape passive)
 		(at 436.88 54.61 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5643,19 +5820,22 @@
 		)
 		(uuid "6fa50d07-0930-477b-9b17-fc4ea2fda120")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 436.88 49.2285 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "FIO3"
 		(shape passive)
 		(at 129.54 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5664,19 +5844,22 @@
 		)
 		(uuid "70338e75-af3a-4c6f-8250-da2c5827899d")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 129.54 167.3973 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TCK"
 		(shape passive)
 		(at 327.66 71.12 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5685,19 +5868,22 @@
 		)
 		(uuid "742b4736-6de7-460d-ac13-007170a5d8e7")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 319.9804 71.12 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TCK"
 		(shape passive)
 		(at 314.96 149.86 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5706,19 +5892,22 @@
 		)
 		(uuid "7449589a-dd0d-4a56-b478-f6909a5fdb86")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 307.2804 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLK24"
 		(shape passive)
 		(at 180.34 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5727,19 +5916,22 @@
 		)
 		(uuid "754f7d46-36b6-47b7-8b3f-30097930cd2f")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 172.479 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 213.36 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5748,19 +5940,22 @@
 		)
 		(uuid "77056839-487a-46d3-ba25-8892815ba5f6")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 213.36 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 73.66 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5769,19 +5964,22 @@
 		)
 		(uuid "77305105-c547-42a3-8e73-beddbd41e38d")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 73.66 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 129.54 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5790,19 +5988,22 @@
 		)
 		(uuid "7a74878d-cd0e-4d2c-9780-c4a1820cc145")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 129.54 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB10"
 		(shape passive)
 		(at 134.62 330.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5811,19 +6012,22 @@
 		)
 		(uuid "7d32fc8a-4e86-47ec-8ce5-d1562953aef0")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 125.489 330.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 185.42 110.49 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5832,19 +6036,22 @@
 		)
 		(uuid "807dba0e-5d1a-440c-bc7a-59ce67b54219")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 185.42 105.1085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 408.94 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5853,19 +6060,22 @@
 		)
 		(uuid "80b658b5-93c8-4d17-9695-86ce75ada3b7")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 408.94 191.4685 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "PROGRAMN"
 		(shape passive)
 		(at 129.54 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5874,19 +6084,22 @@
 		)
 		(uuid "84818314-41b4-4654-ac6c-7184bcc323bb")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 129.54 135.3449 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "MCLK"
 		(shape passive)
 		(at 213.36 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5895,19 +6108,22 @@
 		)
 		(uuid "87f21352-da9b-4b53-bbeb-f7a515a902d7")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 213.36 130.0834 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 172.72 54.61 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5916,19 +6132,22 @@
 		)
 		(uuid "88c7c4eb-b4cf-42d2-a687-633dd729eb09")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 172.72 49.2285 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "SDA"
 		(shape passive)
 		(at 416.56 266.7 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5937,19 +6156,22 @@
 		)
 		(uuid "88d93668-6cd2-4113-98f0-12ade71b9295")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 411.118 266.7 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TDI"
 		(shape passive)
 		(at 416.56 149.86 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5958,19 +6180,22 @@
 		)
 		(uuid "8e19cd69-5a50-4bb7-b243-4d0307704dea")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 409.5456 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "INITN"
 		(shape passive)
 		(at 88.9 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5979,19 +6204,22 @@
 		)
 		(uuid "8ec42ffe-ab77-43ed-b9b1-ca66dd26efdd")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 82.1879 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLKB9"
 		(shape passive)
 		(at 88.9 330.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6000,19 +6228,22 @@
 		)
 		(uuid "8ee2cf72-d00b-4f4c-8b1a-b840775b513a")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 80.9785 330.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "FLASH_CLK"
 		(shape passive)
 		(at 81.28 55.88 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6021,19 +6252,22 @@
 		)
 		(uuid "8f79edf0-a591-40a1-a9b0-6bc3c9c1b5a3")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 69.1251 55.88 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "DONE"
 		(shape passive)
 		(at 185.42 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6042,19 +6276,22 @@
 		)
 		(uuid "9507808d-9e82-4707-a187-0a0851cbfe60")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 185.42 130.1439 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TCK"
 		(shape passive)
 		(at 355.6 269.24 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6063,19 +6300,22 @@
 		)
 		(uuid "98369e50-7d46-48ea-a26f-5a3b36e41c73")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 360.9815 269.24 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_MCU"
 		(shape passive)
 		(at 431.8 256.54 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6084,19 +6324,22 @@
 		)
 		(uuid "99e84bea-39ff-457c-9485-da4832af916c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 431.8 246.139 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 477.52 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6105,19 +6348,22 @@
 		)
 		(uuid "9acc463d-ca15-451f-ab3c-a86b13c9ef55")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 477.52 172.0538 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "2V2"
 		(shape passive)
 		(at 365.76 66.04 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6126,19 +6372,22 @@
 		)
 		(uuid "9c0dae18-8f3c-49a0-90c4-1adc7db659a6")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 371.1415 66.04 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "5V"
 		(shape passive)
 		(at 462.28 60.96 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6147,19 +6396,22 @@
 		)
 		(uuid "9dd63e00-aae9-4557-9d54-c1a58a24ff78")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 466.452 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 101.6 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6168,19 +6420,22 @@
 		)
 		(uuid "a1f8fdc7-d5be-405a-aa2b-1ed26d7f2111")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 101.6 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 436.88 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6189,19 +6444,22 @@
 		)
 		(uuid "a2cbf023-644e-4ce9-9a96-37cc8d61b5aa")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 436.88 191.4685 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 436.88 209.55 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6210,19 +6468,22 @@
 		)
 		(uuid "a2ef5a8f-7493-4a82-815e-a440c1af17f1")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 436.88 220.3138 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLKB5"
 		(shape passive)
 		(at 180.34 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6231,19 +6492,22 @@
 		)
 		(uuid "aa642d84-f459-44b6-94a2-9f06ab98e872")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 172.4185 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TDO"
 		(shape passive)
 		(at 325.12 209.55 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6252,19 +6516,22 @@
 		)
 		(uuid "ac1bd919-f751-4189-8abf-e05fc70bae81")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 325.12 217.2901 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "5V"
 		(shape passive)
 		(at 365.76 60.96 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6273,19 +6540,22 @@
 		)
 		(uuid "afd11bf0-a69b-4f00-a7f0-c82dae37e900")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 369.932 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB7"
 		(shape passive)
 		(at 271.78 314.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6294,19 +6564,22 @@
 		)
 		(uuid "afd219d2-5e7d-4b26-823b-ffd3889c538d")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 263.8585 314.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 528.32 132.08 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6315,19 +6588,22 @@
 		)
 		(uuid "b08113bb-25db-43dd-b88b-eae8c816213b")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 528.32 126.6985 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3_MCU"
 		(shape passive)
 		(at 482.6 265.43 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6336,19 +6612,22 @@
 		)
 		(uuid "b270667c-ffea-434d-824b-29f0c1380703")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 482.6 255.029 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "OSC_OUT"
 		(shape passive)
 		(at 198.12 201.93 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6357,19 +6636,22 @@
 		)
 		(uuid "b75d35bf-b75c-4611-a022-baa1e6460753")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 198.12 191.6499 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "SDA"
 		(shape passive)
 		(at 327.66 81.28 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6378,19 +6660,22 @@
 		)
 		(uuid "b9550858-3c5c-4006-8c66-6635cbf0e812")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 322.218 81.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CLK24"
 		(shape passive)
 		(at 198.12 214.63 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6399,19 +6684,22 @@
 		)
 		(uuid "bcca08e3-5d67-465e-919d-dfa54f0d0f29")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 198.12 222.491 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "SN"
 		(shape passive)
 		(at 45.72 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6420,19 +6708,22 @@
 		)
 		(uuid "bf27ff79-27a9-4b80-a3e8-18c992babcfb")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 45.72 165.7039 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 185.42 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6441,19 +6732,22 @@
 		)
 		(uuid "bf8ecdb8-d394-47aa-8830-95e18a145296")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 185.42 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "FIO2"
 		(shape passive)
 		(at 101.6 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6462,19 +6756,22 @@
 		)
 		(uuid "bf9dc733-fec0-45e2-9a3c-650d6acdc537")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 101.6 167.3973 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TMS"
 		(shape passive)
 		(at 365.76 149.86 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6483,19 +6780,22 @@
 		)
 		(uuid "bfb81f1d-837a-4824-be79-50005d17c4a0")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 357.9595 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3_MCU"
 		(shape passive)
 		(at 513.08 60.96 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6504,19 +6804,22 @@
 		)
 		(uuid "c186b569-425b-457a-abbf-04ec20bfabff")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 523.481 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 73.66 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6525,19 +6828,22 @@
 		)
 		(uuid "c2ab04ab-83f2-4972-96e2-d6cbd0fd95e5")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 73.66 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 365.76 76.2 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6546,19 +6852,22 @@
 		)
 		(uuid "c3c6ddca-a0e4-4ef7-a666-01a2f9d19b7b")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 376.5238 76.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB8"
 		(shape passive)
 		(at 43.18 330.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6567,19 +6876,22 @@
 		)
 		(uuid "c3cc95e7-29cc-4916-bf9b-87c31e09468c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 35.2585 330.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "FIO3"
 		(shape passive)
 		(at 81.28 66.04 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6588,19 +6900,22 @@
 		)
 		(uuid "c5a7e0df-0e1e-4bd1-a446-536f39ba5166")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 75.1727 66.04 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TDO"
 		(shape passive)
 		(at 241.3 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6609,19 +6924,22 @@
 		)
 		(uuid "c72082bb-851a-4c8a-8c38-e498e350cd06")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 241.3 166.732 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TMS"
 		(shape passive)
 		(at 386.08 149.86 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6630,19 +6948,22 @@
 		)
 		(uuid "c8e0dc25-7527-40b2-a858-28294f558d7c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 391.5824 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "TDO_R"
 		(shape passive)
 		(at 325.12 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6651,19 +6972,22 @@
 		)
 		(uuid "ca0958d2-0d27-4649-a8bd-d7ef583f3592")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 325.12 189.1704 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "FIO2"
 		(shape passive)
 		(at 81.28 63.5 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6672,19 +6996,22 @@
 		)
 		(uuid "cb3e94ac-7ed6-4657-a869-501100c6eebd")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 75.1727 63.5 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 198.12 54.61 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6693,19 +7020,22 @@
 		)
 		(uuid "cd7b0645-036b-44c3-b665-49b6942af708")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 198.12 49.2285 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "MCLK"
 		(shape passive)
 		(at 147.32 54.61 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6714,19 +7044,22 @@
 		)
 		(uuid "cf03cb3f-14c3-4f54-89a4-9c8d6ac83f9f")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 147.32 47.7166 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "SCL"
 		(shape passive)
 		(at 365.76 78.74 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6735,19 +7068,22 @@
 		)
 		(uuid "d042ae0e-0fbd-4689-9bd4-1b34bbab8112")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 371.1415 78.74 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB11"
 		(shape passive)
 		(at 180.34 330.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6756,19 +7092,22 @@
 		)
 		(uuid "d0583a45-1137-4dcc-a9e0-6f59702d5a8f")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 171.209 330.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "MISO"
 		(shape passive)
 		(at 81.28 60.96 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6777,19 +7116,22 @@
 		)
 		(uuid "d3f4648e-ceb5-47bd-a71a-62c00a9b10da")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 74.8099 60.96 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "CSSPIN"
 		(shape passive)
 		(at 241.3 123.19 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6798,19 +7140,22 @@
 		)
 		(uuid "d62851ed-45bc-439b-938b-c0c5e42d1a45")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 241.3 131.9582 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TDO"
 		(shape passive)
 		(at 327.66 76.2 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6819,19 +7164,22 @@
 		)
 		(uuid "d7604495-c34b-423d-bdc9-ec37f8a9183d")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 319.9199 76.2 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TDO_R"
 		(shape passive)
 		(at 487.68 149.86 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6840,19 +7188,22 @@
 		)
 		(uuid "e18fb097-2f82-406d-b326-ea9519884b85")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 495.3596 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 213.36 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6861,19 +7212,22 @@
 		)
 		(uuid "e67400f4-a543-47c8-988c-656f721789c5")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 213.36 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "5V"
 		(shape passive)
 		(at 411.48 54.61 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6882,19 +7236,22 @@
 		)
 		(uuid "e7af8e15-f580-4669-a939-af962b34ae65")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 411.48 50.438 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "FLASH_CLK"
 		(shape passive)
 		(at 147.32 67.31 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6903,19 +7260,22 @@
 		)
 		(uuid "e81f61b9-2e85-4b94-bc1f-ffc06b9865c2")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 147.32 79.4649 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "H_TCK"
 		(shape passive)
 		(at 353.06 196.85 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6924,19 +7284,22 @@
 		)
 		(uuid "eb29c11d-eab1-42f9-8a81-18fb8b6de939")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 353.06 189.1704 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CSSPIN"
 		(shape passive)
 		(at 81.28 53.34 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6945,19 +7308,22 @@
 		)
 		(uuid "ec44060c-02b7-4442-8b20-850ae8c326d3")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 72.5118 53.34 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3"
 		(shape passive)
 		(at 241.3 148.59 90)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6966,19 +7332,22 @@
 		)
 		(uuid "f02fe9c0-86e5-4161-89a4-3a075c0ec736")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 241.3 143.2085 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "CLKB1"
 		(shape passive)
 		(at 271.78 299.72 180)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6987,19 +7356,22 @@
 		)
 		(uuid "f09cde9a-a39c-4e1f-a3e6-3239c96905ad")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 263.8585 299.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "TDI"
 		(shape passive)
 		(at 436.88 149.86 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7008,19 +7380,22 @@
 		)
 		(uuid "f5ebeeb5-7bd3-4711-a563-e57823738112")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 441.5963 149.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "nJTAG_EN"
 		(shape passive)
 		(at 375.92 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7029,19 +7404,22 @@
 		)
 		(uuid "f7cdaecf-5cc3-46a1-aa8d-4b5a92ff2a0c")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 375.92 172.0538 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
 	(global_label "3V3_MCU"
 		(shape passive)
 		(at 365.76 81.28 0)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7050,40 +7428,22 @@
 		)
 		(uuid "f82c8eff-d76c-4fbc-836d-b56fffd58eb5")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 376.161 81.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-	)
-	(global_label "3V3_OSC"
-		(shape passive)
-		(at 52.07 198.12 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f9491515-31ef-4cbb-a68d-f92b89551c89")
-		(property "Intersheetrefs" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(justify left)
 			)
 		)
 	)
 	(global_label "TDI"
 		(shape passive)
 		(at 185.42 161.29 270)
+		(fields_autoplaced yes)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -7092,13 +7452,15 @@
 		)
 		(uuid "fb6fd284-6ccb-4e69-9be8-49cb294c4aaa")
 		(property "Intersheetrefs" ""
-			(at 0 0 0)
+			(at 185.42 166.0063 90)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 	)
@@ -7127,6 +7489,7 @@
 		)
 		(property "Value" "PWR_FLAG"
 			(at 462.28 55.88 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7457,6 +7820,7 @@
 		)
 		(property "Value" "PWR_FLAG"
 			(at 541.02 59.6899 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11215,6 +11579,86 @@
 		)
 	)
 	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 54.61 198.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7203cecc-da32-43e5-973e-9c2186d12bb7")
+		(property "Reference" "#FLG0010"
+			(at 54.61 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 57.15 196.8499 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 54.61 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7c9da337-7707-44be-93c4-0e04df1b8f9a")
+		)
+		(instances
+			(project "array"
+				(path "/03f7c8f3-5322-4b9e-9c00-d3f646cf2362/64b50d26-600c-48c4-97f4-29ca9f435176"
+					(reference "#FLG0010")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint_2Pole")
 		(at 233.68 330.2 0)
 		(unit 1)
@@ -12162,6 +12606,7 @@
 		)
 		(property "Value" "PWR_FLAG"
 			(at 487.68 55.88 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13937,85 +14382,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 49.53 198.12 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "bf69d145-a384-4394-888e-a66d563d1bc5")
-		(property "Reference" "#FLG0010"
-			(at 49.53 198.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 53.34 198.1199 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 49.53 198.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 49.53 198.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 49.53 198.12 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "644e6032-e8a4-48eb-9ab6-5d6d4bb23153")
-		)
-		(instances
-			(project "array"
-				(path "/03f7c8f3-5322-4b9e-9c00-d3f646cf2362/64b50d26-600c-48c4-97f4-29ca9f435176"
-					(reference "#FLG0010")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 353.06 68.58 90)
 		(unit 1)
@@ -14589,6 +14955,7 @@
 		)
 		(property "Value" "PWR_FLAG"
 			(at 513.08 55.88 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
