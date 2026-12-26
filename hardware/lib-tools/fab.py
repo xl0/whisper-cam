@@ -6,6 +6,8 @@
 
 - positions: the origin of the microphones' footprint is the sound port and that of the header is pin 1,
   the fab wants the middle of the body; parts that are not bought are left out;
+- parts soldered by hand are left out too (BY_HAND): the header's joints are on the sound side, beside
+  32 open sound holes, which no solder wave or flux spray may reach;
 - writes PROJECT-cpl.csv and PROJECT-jlc-bom.csv there, and fails if a part to be fitted has no order number.
 Rotations are KiCad's: compare every part's pin 1 in the fab's preview."""
 import csv
@@ -13,6 +15,8 @@ import math
 import re
 import sys
 from pathlib import Path
+
+BY_HAND = {"J1"}
 
 # the body's middle from the footprint's origin, mm, y down, unturned
 MIDDLE = {"Knowles_LGA-5": (0, -0.71),               # datasheet: 3.50 / 2 - 1.04
@@ -24,7 +28,8 @@ bom = list(csv.DictReader(open(out / f"{name}-bom.csv")))
 wanted = {}
 for row in bom:
     for ref in re.split(r"[ ,]+", row["Reference"].strip()):
-        wanted[ref] = row
+        if ref not in BY_HAND:
+            wanted[ref] = row
 missing = sorted(r for r, row in wanted.items() if not row["LCSC"])
 assert not missing, f"no order number: {missing}"
 pos = list(csv.DictReader(open(out / f"{name}-pos.csv")))
@@ -48,5 +53,7 @@ with open(out / f"{name}-jlc-bom.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #"])
     for row in bom:
-        w.writerow([row["Value"], row["Reference"], row["Footprint"].split(":")[-1], row["LCSC"]])
-print(f"{len(lines)} parts, {moved} given by their middle, {len(bom)} order lines")
+        refs = [r for r in re.split(r"[ ,]+", row["Reference"].strip()) if r in wanted]
+        if refs:
+            w.writerow([row["Value"], ",".join(refs), row["Footprint"].split(":")[-1], row["LCSC"]])
+print(f"{len(lines)} parts, {moved} given by their middle, by hand: {', '.join(sorted(BY_HAND))}")

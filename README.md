@@ -43,7 +43,7 @@ board. The array of 208 will be twice as wide, 132 mm.*
 | [`docs/controls-board.md`](docs/controls-board.md) | Keys round the screen, knobs, trigger and stick: a proposal |
 | [`docs/app.md`](docs/app.md) | The camera's app: controls in the style of a cockpit, toolkit, start-up |
 | [`app/`](app/README.md) | The app itself: runs today on a PC with a simulated camera, the device's keys drawn round the screen, and a page for phones |
-| [`hardware/tile/`](hardware/tile) | The 32-microphone test board, a KiCad 11 project: drawn and routed, not ordered yet |
+| [`hardware/tile/`](hardware/tile) | The 32-microphone test board, a KiCad 11 project: drawn, routed and reviewed, not ordered yet ([how to](hardware/tile/ORDER.md)) |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/first-order.md`](docs/first-order.md) | What to buy to settle the open questions before the main boards, and what to try first |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |

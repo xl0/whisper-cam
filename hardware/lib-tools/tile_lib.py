@@ -97,6 +97,10 @@ fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'Texas_DSK_WSON-1
 for i in fp.items:
     if isinstance(i, Footprint3DModel):
         i.filename = '${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm.step'
+paste = [i for i in fp.items if isinstance(i, Pad) and i.number == '']      # of the middle pad: 63 % -> TI's 84 %
+fp.items = [i for i in fp.items if i not in paste[2:]]
+for i, y in zip(paste, (-0.5, 0.5)):
+    i.position, i.padstack.copper_layers[0].size = at(0, y), at(1.13, 0.89)
 client.save_library_footprint(fp)
 
 # --- a test point with its ground beside it, both flat: KiCad's own has holes

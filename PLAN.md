@@ -81,8 +81,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - [x] Schematic, `hardware/tile/`; to be looked over
       - [x] Board routed: clocks 50 ohm (median 50.4) on an assumed stack, supply drop under 1 mV
       - [x] First review, its findings mended
-      - [ ] Second review with the design review skill; the fab's real 1.0 mm stack; stock of the parts;
-            the printed jig with a frame flush round the disc
+      - [x] Four reviews, their findings mended
+      - [ ] To order: `hardware/tile/ORDER.md`. The printed jig with a frame flush round the disc
 - [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on the host's GPU
