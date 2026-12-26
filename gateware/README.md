@@ -48,7 +48,8 @@ Clocks: 96 MHz (PDM clock, all processing), transmit 125 MHz, RGMII RXC (control
 
 ## Microphone start-up
 
-After reset the PDM clock runs at 2.4 MHz for 60 ms (`MIC_START` periods, 144000), then at the
+After reset the PDM clock runs at 2.4 MHz for 100 ms (`MIC_START` periods, 240000: the
+microphones need 50 ms from their supply, which rises within 12), then at the
 configured rate: the SPH0641LU4H datasheet forbids powering up into its ultrasonic clock. Nothing
 is streamed until then. A microphone board powered or plugged in **later** needs the start again:
 write register 0x02.

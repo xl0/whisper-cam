@@ -6,7 +6,7 @@ module io_ecp5 #(
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
     parameter CLOCKS = GROUPS,      // copies of the PDM clock
-    parameter MIC_START = 144000,
+    parameter MIC_START = 240000,
     // DELAYG steps of 25 ps on RXD and RX_CTL. The clock reaches the I/O registers late: without a
     // delay they need 3.0 ns of hold (ECP5 datasheet, table 3.22), and a PHY gives 1.2. 39 is
     // Lattice's SCLK_CENTERED, for a PHY that delays RXC: 0.52 ns of setup and of hold are enough.

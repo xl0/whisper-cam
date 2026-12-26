@@ -3,10 +3,9 @@ Checked 2026-12-24. **Nothing is ordered.** USD unless marked, without shipping 
 price or stock read on the shop's page, **[s]** search summary only (page not opened), **[L]** LCSC
 product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes into the camera.
 **Before clicking:**
-- **The tile is not drawn** ([`tile-requirements.md`](tile-requirements.md)): it cannot go in the same
-  round until it is. Its board and part prices are estimates.
-- **SPH0641LU4H-1 is gone from LCSC** ("part not found" for C2879853). DigiKey has it [P]; JLCPCB
-  must take it by consignment or global sourcing: **not checked, ask first**.
+- **The tile is drawn** (`hardware/tile/`), reviewed twice, not ordered. Its prices are estimates.
+- **SPH0641LU4H-1 is gone from LCSC** ("part not found" for C2879853). DigiKey has it [P]; JLCPCB's
+  parts data shows 2242 (2026-12-25): **look at the order page first**, else consignment.
 - **The DeWalt terminal block is unproven** (only a buyer's review says 8 pins, [s]). **Q6A 8 GB:
   in stock nowhere we looked.**
 

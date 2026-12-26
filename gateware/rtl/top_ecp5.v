@@ -8,7 +8,7 @@ module top #(
     // The board has 13 clock buffers, and a partial build's microphones are spread over all of them:
     // its line i is the i-th fitted line of the board, by the constraints (scripts/pins.py).
     parameter CLOCKS = 13,
-    parameter MIC_START = 144000,
+    parameter MIC_START = 240000,
     parameter [4:0] PHY_ADDR = 5'd1,  // the board's straps
     parameter POLL_BITS = 24,
     parameter COEF_DIR = "coef"

@@ -13,8 +13,9 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Microphones and positions
 
-- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853, no longer sold by LCSC on
-  2026-12-24: DigiKey), one footprint.
+- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853: not at LCSC, 2242 at
+  JLCPCB, seen in its parts data on 2026-12-25), one footprint. Its origin is the port, so KiCad's own
+  position file is 0.71 mm off for the fab: use `hardware/lib-tools/fab.py`.
 - Port holes: 16 x 0.6 mm, 16 x 0.8 mm, non-plated [E]. **Ground ring inner diameter opened to 1.2
   mm on all 32** (Knowles: 1.025 [S]), so only the hole differs. Check the fab's hole-to-copper rule.
 - Positions: 16 whole pairs of `array-208.csv`, the patch 46 mm across around (5, 4) mm of the array,
@@ -104,7 +105,9 @@ For `kicad-physics` (impedance, voltage drop). At VMIC = 3.3 V.
 
 ## Mechanics
 
-- 4 x M2.5 at 29.5 mm from the patch centre, at 30, 120, 210 and 300 degrees, for plate, gasket and jig; 2 x 2.0 mm dowel holes at
+- 4 x M2.5 at 29.5 mm from the patch centre, at 60, 150, 240 and 330 degrees **seen from the
+  sound side** (30, 120, 210, 300 from the parts), for plate, gasket and jig; 6.5 mm free of copper on
+  both outer layers under each head; 2 x 2.0 mm dowel holes at
   (+-30, 0). The jig has a frame flush with the sound side round the
   disc, so that the board's edge is none for the sound. Keep screw heads and copper clear of the
   holes.

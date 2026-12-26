@@ -6,7 +6,7 @@ module top_i5 #(
     parameter N_MICS = 32,
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
-    parameter MIC_START = 144000,
+    parameter MIC_START = 240000,
     // Where the module's B50612Ds answer is in none of our sources: the search starts at 0 and takes
     // the first. Both PHYs share MDC and MDIO, so that may be the other port's (register 0x32).
     parameter [4:0] PHY_ADDR = 5'd0,

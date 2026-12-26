@@ -3,9 +3,9 @@
 // Three unrelated clocks: clk (96 MHz), tx_clk and rx_clk (125 MHz, RGMII).
 module core #(
     parameter N_MICS = 208,          // even, 32..208: two per data line
-    // PDM periods at 2.4 MHz after reset (60 ms) before the clock goes up: SPH0641LU4H must not
+    // PDM periods at 2.4 MHz after reset (100 ms) before the clock goes up: SPH0641LU4H must not
     // power up into its ultrasonic clock. 0: none.
-    parameter MIC_START = 144000,
+    parameter MIC_START = 240000,
     parameter [4:0] PHY_ADDR = 5'd1,  // where to look for the PHY first
     parameter POLL_BITS = 24,         // the PHY is polled every 2^POLL_BITS clocks
     parameter LINES = N_MICS / 2,

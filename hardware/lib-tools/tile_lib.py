@@ -56,7 +56,7 @@ for hole in HOLES:
             i.filename = '${KIPRJMOD}/wcam.3dshapes/Knowles_LGA-5_3.5x2.65mm.step'     # by mic_model.py; KiCad ships none
         fp.add_item(i)
     for layer, x, top, bottom, width in ((L.BL_F_SilkS, 1.44, -2.63, 1.09, 0.12), (L.BL_F_CrtYd, 1.475, -2.61, 1.19, 0.05),
-                                         (L.BL_F_Fab, 1.325, -2.52, 0.98, 0.1)):
+                                         (L.BL_F_Fab, 1.325, -2.46, 1.04, 0.1)):
         corners = [(-x, top), (x, top), (x, bottom), (-x, bottom)]
         if layer == L.BL_F_SilkS:
             corners.append((-x, top + 0.6))                  # a gap at pin 1
