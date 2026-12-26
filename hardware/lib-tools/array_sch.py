@@ -422,3 +422,20 @@ for n, name, *_ in sch.sheets():
         with sch.edit("Flags without their words", sheet=int(n)) as e:
             for q in flags:
                 e.text(q, "value", visible=False)
+
+# ---- holes and marks
+if 'Mechanics' not in have:
+    n = one_sheet('Mechanics', 'mechanics.kicad_sch', (228.6, 182.88), 'PS_A4')
+    with sch.edit('Mounting holes and fiducials', sheet=n) as e:
+        for i in range(10):
+            e.place('Mechanical:MountingHole', at=P(50.8 + (i % 5) * 25.4, 50.8 + (i // 5) * 25.4), ref=f'H{i + 1}', value='M2, 3.2 mm',
+                    footprint='MountingHole:MountingHole_3.2mm_M3')
+        for i in range(3):
+            e.place('Mechanical:Fiducial', at=P(50.8 + i * 25.4, 114.3), ref=f'FID{i + 1}', value='1 mm', footprint='Fiducial:Fiducial_1mm_Mask2mm')
+if {'Mechanics', 'Config', 'Power', 'Ethernet'} - have:
+    for n, *_ in sch.sheets():
+        odd = [p.ref for p in sch.parts(n) if p.ref.startswith(('H', 'FID', 'TP'))]
+        if odd:
+            with sch.edit('Not to buy: test points, holes, marks', sheet=int(n)) as e:
+                for ref in odd:
+                    e.set(ref, in_bom=False)

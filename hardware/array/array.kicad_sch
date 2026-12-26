@@ -3914,6 +3914,54 @@
 		)
 	)
 	(sheet
+		(at 228.6 182.88)
+		(size 25.4 12.7)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "524ae8fe-05a2-451c-a988-ce3fb5a01071")
+		(property "Sheetname" "Mechanics"
+			(at 228.6 182.1684 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mechanics.kicad_sch"
+			(at 228.6 196.1646 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "array"
+				(path "/03f7c8f3-5322-4b9e-9c00-d3f646cf2362"
+					(page "20")
+				)
+			)
+		)
+	)
+	(sheet
 		(at 190.5 30.48)
 		(size 25.4 30.48)
 		(exclude_from_sim no)
