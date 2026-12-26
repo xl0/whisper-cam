@@ -79,10 +79,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
       without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
       - [x] Schematic, `hardware/tile/`; to be looked over
-      - [ ] Pick the resistors, the three X5R/X7R capacitors, headers
       - [x] Board routed: clocks 50 ohm (median 50.4) on an assumed stack, supply drop under 1 mV
-      - [ ] Board: review by a second pair of eyes; the fab's real 1.0 mm stack; then
-            fabrication files
+      - [x] First review, its findings mended
+      - [ ] Second review with the design review skill; the fab's real 1.0 mm stack; stock of the parts;
+            the printed jig with a frame flush round the disc
 - [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
 - [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on the host's GPU

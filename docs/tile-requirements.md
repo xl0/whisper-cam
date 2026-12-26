@@ -5,8 +5,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
-- A disc of 66 mm round the patch with a tab 47 mm wide for the header, 79 mm over all; 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
-- **Sound side bare and flat**: no parts, no through-hole tails. Everything SMT on the other side,
+- A disc of 66 mm round the patch with a tab 47 mm wide for the header, 77 mm over all; 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
+- **Sound side bare and flat**: no parts; the header's pins stand out 2 mm, on the tab only. Everything SMT on the other side,
   which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: **5 at 1.0 mm and 2 at 1.6 mm, all assembled** (224 microphones).
 - No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
@@ -73,7 +73,7 @@ verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is to
 | 32 microphones | 16 data in, 2 clocks out; 153.6 Mbit/s raw at 4.8 MHz, 122.9 as 16 bit 240 kS/s [C] |
 | Ethernet | **no magnetics or jack** on module or extension board [S][eth]: an adapter on header P1, e.g. [colorlight-eth][eth]. Not on the tile |
 
-One 2 x 15 box header with a key, 2.54 mm, SMT, wired pin for pin like the extension board's P3, so a
+One 2 x 15 box header with a key, 2.54 mm, through-hole (C5157638), wired pin for pin like the extension board's P3, so a
 straight ribbon of **10 cm or less** connects them (P3's own header soldered on top of that board). Take pin numbers from the
 [extension schematic][sch]. There pins 1-15 go along one row and 16-30 back along the other; the
 tile's are numbered odd and even: theirs 1-15 are 2n - 1, 16-30 are 2 (31 - n). **Not checked on a

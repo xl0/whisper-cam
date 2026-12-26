@@ -18,7 +18,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | 100 nF C0G 1206, C170182. **Final** | 250: 224 + spare | $28 | LCSC 75575 [L] | |
 | LMK1C1104PWR, C1855734. **Final** | 15: 14 + 1 | $18 | LCSC 9246 [L] | |
 | LDO TPS7A9001DSKR, C840111 (our pick) | 8: 7 + 1 | $13 | LCSC 16036 [L] | 3.3 / 1.8 V |
-| Resistors, other capacitors, keyed SMT header C56131774 | for 7 | $15 [E] | LCSC numbers in the schematic; header: 226 [L] | |
+| Resistors, other capacitors, keyed header C5157638 | for 7 | $15 [E] | LCSC numbers in the schematic; header's stock not seen | |
 | PCB, disc 66 mm with a tab, 4 layers, assembly, X-ray | 5 + 2, two orders | $250 [E] | [JLCPCB](https://jlcpcb.com) | yield |
 | Colorlight i5 v7.0 **with** extension board | 1 | $30 [s] | [AliExpress][i5], not checked | gateware |
 | Ethernet adapter PCB [colorlight-eth][eth] | 5, fab minimum | $8 [E] | JLCPCB, Gerbers in repo | stream |

@@ -4,7 +4,7 @@ An open-hardware, handheld acoustic camera: a microphone array and a video camer
 direction of each sound drawn over the picture. Meant for finding gas and air leaks,
 electrical discharge and noisy machinery, from about 2 to 100 kHz.
 
-**State: research. There is no hardware yet. The FPGA design and the host software run in simulation;
+**State: research. No hardware has been built yet; the first board is drawn. The FPGA design and the host software run in simulation;
 nothing has been tested on a real microphone.**
 
 The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
@@ -14,6 +14,11 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 
 *The camera's app on a PC. The microphones, the two leaks and the pipes are simulated; finding and
 marking the leaks is the real software.*
+
+![The test board in 3D: 32 microphones on a disc of 66 mm, with a tab for the connector](hardware/tile/tile.jpg)
+
+*The first board, not ordered yet: 32 microphones to test what they really hear through a hole in the
+board. The array of 208 is ten times this area.*
 
 ## Documents
 
@@ -38,6 +43,7 @@ marking the leaks is the real software.*
 | [`docs/controls-board.md`](docs/controls-board.md) | Keys round the screen, knobs, trigger and stick: a proposal |
 | [`docs/app.md`](docs/app.md) | The camera's app: controls in the style of a cockpit, toolkit, start-up |
 | [`app/`](app/README.md) | The app itself: runs today on a PC with a simulated camera, the device's keys drawn round the screen, and a page for phones |
+| [`hardware/tile/`](hardware/tile) | The 32-microphone test board, a KiCad 11 project: drawn and routed, not ordered yet |
 | [`docs/test-plan.md`](docs/test-plan.md) | How to test and calibrate, and [what the first test board needs](docs/tile-requirements.md) |
 | [`docs/first-order.md`](docs/first-order.md) | What to buy to settle the open questions before the main boards, and what to try first |
 | [`docs/host-options.md`](docs/host-options.md) | Which processor board, judged by mainline Linux support |
