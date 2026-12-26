@@ -42,6 +42,8 @@ for name, priority, width in (('CLOCK', 1, 160000), ('RGMII', 2, 127000), ('MDI'
     k = NetClass(proto=type(default.proto)())
     k.proto.CopyFrom(default.proto)
     k.proto.name, k.priority, k.track_width = name, priority, width
+    if name == 'MDI':                                                   # 100 ohm over In1.Cu (kp, field solver)
+        k.track_width, k.diff_pair_track_width, k.diff_pair_gap = 120000, 120000, 150000
     classes.append(k)
 project.set_net_classes(classes)
 assign = []
