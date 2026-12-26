@@ -19,8 +19,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   The camera may be USB.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
-- Battery: an 18 V power tool pack (5 cells in series, 15-21 V) in a dock, with a converter to 12 V.
-  Many people own one. USB-C runs the camera; it does not charge the pack for now.
+- Battery: a standard smart pack inside the body (size 2054, 14.4 V, 49 Wh), not a tool pack: at the grip's
+  foot that one made the camera almost stand, and fall.
+- Heat goes into an aluminium frame, no fins. The front plate stays a separate part.
+- The computer sits on our carrier board, as a module in the Raspberry Pi CM5's format or as a bare chip;
+  what decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
+- The project is also a trial of how far hardware design by AI agents gets, and builds the tools it lacks.
 - Worked by physical controls in the first place, as in an aircraft: soft keys round the screen with
   their labels beside them on the display, knobs, trigger and thumb control on the grip. Touch is an
   extra.
@@ -67,9 +71,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
-- [ ] First dock: DeWalt 20V MAX / 18V XR, scored on merit (`docs/device.md` 2): its contacts show every
-      cell and the temperature. Before designing it, buy one pack and one 8-contact terminal block
-      and check both; if the contacts are not there, Makita LXT
+- [ ] Battery 2054: datasheet, connector, charger, price; then rework `docs/power.md` (no dock, no cell guard, no
+      12 V rail if the computer takes 5 V; charging in the camera?) and `docs/carrier-board.md`
+- [ ] Computer on the carrier: module or bare chip, by price and stock
+- [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`

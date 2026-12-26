@@ -45,9 +45,9 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Latency, sound to screen | open; map window 40 ms, camera 80-130 ms glass to glass | not published | [dev §4] | open: host board |
 | Video | 1080p30 USB camera, 120 deg diagonal (IMX291) | 13 MP, 120 deg diagonal | UVC needs no ISP driver [dev §4] | estimated, proposed |
 | Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
-| Run time | 2.4 h on 2 Ah, 5.9 h on 5 Ah (13.0 W) | up to 5 h | common tool pack [dev §2] | estimated; optimistic, see risk 4 |
-| Weight | 1.6 kg with 2 Ah, 1.85 with 5 Ah | 1.5 kg | [dev §6] | estimated |
-| Size | about 230 x 182 x 65 mm plus grip and pack | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
+| Run time | about 3.2 h on 49 Wh (13.0 W) | up to 5 h | standard smart battery inside [dev §6] | estimated; optimistic, see risk 4 |
+| Weight | 1.5 kg and cables | 1.5 kg | [dev §6] | estimated |
+| Size | 232 x 190 x 67 mm plus grip | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
 | Temperature | limited by the screen: 0-60 C (outdoor screen -20..70) | -20..+50 C | [dev §3]; host and pack not checked | open |
 | Cost, one unit, no pack | $1,050 (128), $1,100 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |

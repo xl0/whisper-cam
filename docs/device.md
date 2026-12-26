@@ -30,6 +30,8 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 The circuit, rails, protection, start-up and shutdown are in **`power.md`**. Here: the summary, the
 budget and the choice of pack. **[s:x]** below means a search summary; that page was not opened.
 
+**Superseded on 2026-12-26 by a smart battery inside the body (6).** What follows was written for the tool pack; the budget holds.
+
 - A **5S lithium-ion power tool pack** (15-21 V) in a dock, or USB-C at 15 V, 30 W or more; bucks to
   12 V and 5 V, each behind its own eFuse; linear regulators on the array board. Many people own such
   a pack (`PLAN.md`).
@@ -359,33 +361,30 @@ Rules for the later layout:
 
 ## 6. Case
 
-**First shape, 2026-12-26** (`hardware/case/`, pictures `img/case-first.jpg`,
-`img/case-apart.png`): body 232 x 190 x 65 mm, on its 2 Ah pack 358 mm
-high, **1.87 kg** [C, E]; it stands on the pack (tips at 11 degrees sideways, 15 to the front); balance lies over the
-grip, 75 mm above the hand. A narrow front body holds the array, a chin 4.5 mm proud covers the pins in the array's
-tab, the wider back body with screen and keys ends 28 mm higher, which leaves the thumb its place behind the grip's top.
+**Shape, 2026-12-26** (`hardware/case/`; pictures `img/case.jpg`, `img/case-apart.png`): body **232 x 190 x 67 mm**, 307 mm
+high with the grip, **1.5 kg** with the battery, without cables and screws [C, E]. Sizes of camera, screen electronics and
+battery weight are estimates. Keys and knobs are placeholders.
 
 ```mermaid
 flowchart LR
-  A["front plate,<br/>gasket, mesh"] --- B["array board 1.0 mm"] --- C["camera, carrier,<br/>Q6A side by side"] --- D["8 in screen"]
-  C --- G["grip below,<br/>dock and pack at its foot"]
+  A["front plate,<br/>gasket, mesh"] --- B["array board 1.0 mm"] --- C["front shell:<br/>camera, battery"] --- F["aluminium<br/>frame"] --- M["computer module<br/>on the carrier"] --- D["back shell:<br/>keys, 8 in screen"]
 ```
 
-- **Make**: two-part shell, MJF PA12 ordered as a service, or FDM PETG/ASA at home; heat-set
-  inserts; front plate laser-cut; dock and grip printed. No machining needed for one unit.
-- **Size** [E]: width set by the screen (199 for the wider one + walls), height by the array board
-  (172.5 mm with the FPGA's tab, plus walls), depth by camera behind the array plus the screen:
-  about **230 x 182 x 65 mm** without the grip. The pack no longer sits inside.
-- **Weight** [E]: screen 400 g, the rest of the body 720 g, dock and grip 100 g: **1.2 kg bare**,
-  plus about 0.43 kg (2 Ah) [s:dww] or 0.62 kg (5 Ah) [S:ts]: **1.6 / 1.85 kg**. Leave room for a
-  right-angle HDMI and USB plug behind the screen.
-- **Grip**: a pistol grip under the body with the pack at its foot (2.4), a strap anchor on each
-  side as the reference, and a 1/4-20 insert for a tripod.
-- **Cooling** [C]: array in front and screen behind, so the free faces are the edges. Put a finned
-  aluminium extrusion (about 180 x 50 mm) **on the top face**, with an aluminium bar or heat pipe
-  to the Q6A's SoC. With fins at 3 times the face area and 8 W/m2K: about 4 K/W, so 5 W average is
-  +20 K and a 12 W burst, if held, +48 K [E]. Plume goes up, not in front of the microphones. The
-  other 6 W leave through about 0.12 m2 of shell: under 10 K. No fan, no vents near the array.
+- **It does not stand, on purpose**: a tool pack at the grip's foot made it almost stand (tips at 11 degrees), so it would
+  be put down that way and fall. The grip's end is round; it is laid on its back on four rubber corners 6 mm proud of the
+  screen's side, which nothing else may exceed. 1/4-20 insert for a tripod.
+- **Battery**: standard smart pack of size **2054** (85 x 77 x 22.4 mm, 14.4 V, 49 Wh; several makers), in the front shell above
+  the grip, behind a door on the user's left. About 3.2 h at 13 W [C]. Price of balance: 13 cm above the hand.
+- **Make**: front shell, back shell, door and grip printed (MJF PA12, or PETG/ASA at home), heat-set inserts; front plate
+  laser-cut; frame of 1.5 mm aluminium, milled or folded.
+- **Front plate stays its own part**: holes must be shallow (a 2 mm front moves the microphones' resonance from 31 to about
+  20 kHz, `microphones.md`); 0.5 mm is stiff enough only in steel; and it clamps the array flat.
+- **Cooling** [C, E]: the frame is a closed wall behind the front shell, and the device's rim. The computer's chip presses on it
+  through a pad. 250 cm2 in free air at 10 W/m2K (radiation included, so black anodised), 80 % efficient as a fin: 5 K/W;
+  with what goes through the front shell (some 11 K/W) **about 3.5 K/W**: 5 W is +18 K, 12 W if held +42 K; its 190 g take
+  short bursts. No fan, no fins, no vents. Plastic front, back and grip let the radio out. To be measured.
+- **Room is kept for a Dragon Q6A** (85 x 56 x 17 mm) above the camera, against the same frame, should no module be sold.
+- **Missing in the model**: screw bosses, mounts, seams, seals, cables, the joint from grip to frame (it carries all the weight).
 - **Stiffness** [C]: a 1.0 mm, 140 mm disc held only at the rim sags about 0.7 mm under a 5 N push
   and rings near 150 Hz. `array.md` allows about 0.5 mm of bow. Hold it at the rim **and** four
   inner points, as the reference does. Its own weight bends it by microns.

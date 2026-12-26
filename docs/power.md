@@ -1,5 +1,8 @@
 # Power: rails, protection, start-up and shutdown
 
+**To be reworked: the tool pack and its dock are dropped for a smart battery inside the body, and the 12 V rail may go
+(`device.md` 6, `PLAN.md`). Below is the design for the tool pack.**
+
 2026-12-24. **Designed on paper; nothing built or measured.** Pack choice and budget: `device.md` 2.
 Tags: **[S]** sourced (extract in `datasheets/`, or the URL given), **[C]** calculated, **[E]**
 estimated. Simulations: `agent-loop/power/`.

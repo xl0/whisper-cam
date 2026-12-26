@@ -14,11 +14,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '../../docs/img/case-apart.png')
 W, H, TOP, LOW, SS = 2700, 1350, 130, 130, 2         # picture, room for names above and below, drawn at twice the size
 WIDER = 1.45                                         # along the camera's axis, against live.py's slider
-ABOVE = {'front_plate': 'front plate', 'front_shell': 'front shell', 'array_board': 'microphone array', 'camera': 'camera', 'computer_Q6A': 'computer',
-         'heat_bar': 'heat bar', 'heat_sink': 'cooling fins', 'back_shell': 'back shell', 'bumpers_right': 'rubber corners',
-         'key_board': 'key board', 'keys': 'keys', 'screen_electronics': 'screen electronics', 'screen': '8 in screen'}
+ABOVE = {'front_plate': 'front plate', 'front_shell': 'front shell', 'array_board': 'microphone array', 'camera': 'camera', 'frame': 'aluminium frame',
+         'bumpers_right': 'rubber corners', 'computer_module': 'computer module', 'carrier_board': 'carrier board', 'key_board': 'key board', 'keys': 'keys',
+         'back_shell': 'back shell', 'screen_electronics': 'screen electronics', 'screen': '8 in screen'}
 BELOW = {'screws': 'screws', 'USB_C': 'USB-C', 'tripod_thread': 'tripod thread', 'array_connectors': 'array connectors', 'trigger': 'trigger',
-         'carrier_board': 'carrier board', 'handle': 'grip with battery dock', 'battery_pack': 'tool battery', 'stick': 'stick and select key',
+         'battery_contacts': 'battery contacts', 'battery': 'battery', 'battery_door': 'battery door', 'handle': 'grip', 'stick': 'stick and select key',
          'strap_ring_left': 'strap ring', 'power_button': 'power button', 'knobs': 'knobs'}
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""The whole camera as a FreeCAD model: shell, grip, dock, and blocks of the true size for what goes in. First shape, to judge
+"""The whole camera as a FreeCAD model: shell, frame, grip, and blocks of the true size for what goes in. First shape, to judge
 size, places and balance; not for printing. In hardware/case:
 
     freecadcmd case.py          (FreeCAD 0.21; writes case.FCStd, case.step and, for pictures, OUT/*.obj)
@@ -7,7 +7,7 @@ size, places and balance; not for printing. In hardware/case:
     apart.py                    the exploded picture with names, docs/img/case-apart.png
 
 mm. X to the user's right, Y from the front (0: the front plate's face) towards the user, Z up from the front body's bottom.
-Prints: parts that touch where they must not, weight, the centre of gravity and whether it stands on its pack."""
+Prints: parts that touch where they must not, weight, the centre of gravity and what it rests on when laid on its back."""
 import math
 import os
 import sys
@@ -27,12 +27,14 @@ step = lambda what: print(f'  {time.time() - T0:5.1f} s  {what}', flush=True)
 
 # ---- the shape
 H, WALL = 190, 2.5                                   # height of the front body
-NOSE_W, NOSE_D, NOSE_R = 162, 36, 50                 # front body: width, depth, radius of its upper corners
-BACK_W, BACK_D, BACK_Z, BACK_R = 232, 31, 28, 20     # back body with the screen: from Z = BACK_Z up; total depth NOSE_D + BACK_D - 2
-D = NOSE_D + BACK_D - 2
+NOSE_W, NOSE_D, NOSE_R, NOSE_R2 = 162, 43, 50, 14    # front body: width, depth, radius of its upper and lower corners
+BACK_W, D, BACK_Z, BACK_R = 232, 67, 28, 20          # back body with the screen: width, where it ends, from Z = BACK_Z up
+FRAME, FRAME_D = 1.5, 16                             # aluminium frame between them: thickness, how deep its rim is
 ZC = 107                                             # array centre, camera
-GRIP_L, TILT = 96, 8                                 # grip: length below the body, degrees leaning towards the user
-PACK = (76, 113, 44)                                 # DeWalt 2 Ah, about; 5 Ah: 66 high
+SCREEN_Z = H - 7 - 59.5                              # middle of the screen
+GRIP_L, TILT = 112, 5                                # grip: length below the body, degrees leaning towards the user
+REST = 6                                             # the corners stand proud of the screen's side: it is laid down on them
+PACK = (85.1, 22.4, 77.4)                            # standard smart battery 2054: 14.4 V, 49 Wh
 
 # ---- helpers
 def rrect(w, h, r, x=0, z=0, y=0, r2=None):
@@ -87,38 +89,44 @@ def oval(w, d, y, z, n=2.6):
 
 
 # ---- the shell
-nose = slab(NOSE_W, H, NOSE_R, 0, NOSE_D, r2=26)
+nose = slab(NOSE_W, H, NOSE_R, 0, NOSE_D, r2=NOSE_R2)
 nose = nose.makeFillet(3, rim(nose, 0))
-back = slab(BACK_W, H - BACK_Z, BACK_R, NOSE_D - 2, D, z=BACK_Z)
-back = back.makeChamfer(9, rim(back, NOSE_D - 2))
+def back_body(less, y0, y1):
+    """The back body's outside, or a hollow `less` inside it, between two depths."""
+    s = slab(BACK_W - 2 * less, H - BACK_Z - 2 * less, BACK_R - less, NOSE_D + less, D + 20, z=BACK_Z + less)
+    s = s.makeChamfer(6, rim(s, NOSE_D + less))
+    return s.common(Part.makeBox(600, y1 - y0, 600, V(-300, y0, -300)))
+back = back_body(0, NOSE_D, D)
 back = back.makeFillet(3.5, rim(back, D))
-chin = slab(134, 66, 16, -4.5, 4, z=2, r2=22).cut(cyl(78.5, -6, 5, 0, ZC))
+chin = slab(134, 66, 16, -4.5, 4, z=2, r2=12).cut(cyl(78.5, -6, 5, 0, ZC))
 chin = chin.makeChamfer(2.2, rim(chin, -4.5))
 GY = 37                                              # the grip's middle at the body
 lean = math.tan(math.radians(TILT))
 at = lambda z: GY - z * lean                         # z below 0: towards the user
 grip = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in
-                      ((58, 60, -2, 3), (46, 53, 0, -9), (35, 45, 2, -25), (36, 47, 1, -52), (34, 45, 0, -78), (42, 58, 0, -GRIP_L))], True)
+                      ((58, 60, -2, 3), (46, 53, 0, -9), (35, 45, 2, -25), (36, 47, 1, -52), (35, 45, 0, -80), (38, 49, 0, -GRIP_L + 10), (33, 43, 0, -GRIP_L + 2), (22, 30, 0, -GRIP_L))], True)
 pod = Part.makeLoft([oval(w, d, y, z) for w, d, y, z in ((36, 30, 45, -16), (45, 36, 45, 2), (47, 36, 46, BACK_Z + 4))], True)     # thumb's place, behind the grip's top
-FY = at(-GRIP_L)
-dock = Part.makeLoft([Part.Wire(rrect_xy(w, d, 11, FY, z).Edges) for w, d, z in ((62, 92, -GRIP_L + 6), (84, 121, -GRIP_L - 4), (84, 121, -GRIP_L - 15))], True, True)
-body = nose.fuse([back, chin]).removeSplitter()
-handle = grip.fuse([pod, dock]).cut([nose, back]).removeSplitter()
+handle = grip.fuse(pod).cut([nose, back]).removeSplitter()
 
 step('outside')
-hollow = slab(NOSE_W - 2 * WALL, H - 2 * WALL, NOSE_R - WALL, WALL, NOSE_D - WALL, z=WALL, r2=26 - WALL)
-hollow = hollow.fuse([slab(NOSE_W - 2 * WALL, H - BACK_Z - 12 - WALL, NOSE_R - WALL, 10, NOSE_D + 1, z=BACK_Z + 12, r2=8), slab(BACK_W - 2 * WALL, H - BACK_Z - 2 * WALL, BACK_R - WALL, NOSE_D + 7.5, D - WALL, z=BACK_Z + WALL),
-                      slab(BACK_W - 20, H - BACK_Z - 20, BACK_R, NOSE_D - .5, NOSE_D + 8, z=BACK_Z + 10),
+hollow = slab(NOSE_W - 2 * WALL, H - 2 * WALL, NOSE_R - WALL, WALL, NOSE_D - WALL, z=WALL, r2=NOSE_R2 - WALL)
+hollow = hollow.fuse([slab(NOSE_W - 20, H - BACK_Z - 24, NOSE_R - 10, NOSE_D - 4, NOSE_D + 1, z=BACK_Z + 12, r2=8),      # closed by the frame
                       slab(122, 60, 6, -4.5 + 1.8, 5, z=5, r2=6).cut(cyl(81, -6, .9, 0, ZC))])
-well = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in ((30, 40, 0, 6), (27, 36, 2, -24), (28, 38, 1, -52), (26, 36, 0, -78), (28, 40, 0, -GRIP_L - 6))], True)
+well = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in ((30, 40, 0, 6), (27, 36, 2, -24), (28, 38, 1, -52), (27, 37, 0, -80), (22, 32, 0, -GRIP_L + 8))], True)
 wire_way = box(28, 26, 8, 0, 8, -3)                  # from the body into the grip
-shell_cut = [wire_way]
-SCREEN_Z = H - 7 - 59.5                              # middle of the screen
-shell = body.cut(hollow)
+front = nose.fuse(chin).removeSplitter().cut([hollow, wire_way, cyl(75.6, -1, 4, 0, ZC)])
+BX, BY, BZ = -33.5, 17.4, 10                         # battery: its middle, front, bottom. It goes in from the user's left
+hatch = box(20, PACK[1] + 1, PACK[2] + 1.2, -NOSE_W / 2, BY - .5, BZ - .6)
+door, front = front.common(hatch), front.cut(hatch)
+FS = NOSE_D + FRAME_D
+slots = [box(46, 9, 12, -30, NOSE_D - 2, BACK_Z + 14), box(24, 9, 12, 42, NOSE_D - 2, BACK_Z + 14)]      # cables: array, battery; Ethernet, camera
+frame = back_body(0, NOSE_D, FS).cut([back_body(FRAME, NOSE_D, FS), *slots])
+bezel = back.common(Part.makeBox(600, 100, 600, V(-300, FS, -300))).cut([back_body(WALL, FS - 1, D - WALL),
+    slab(194.6, 119.6, 2, D - 1.4, D + 1, z=SCREEN_Z - 59.8), slab(186, 116, 1, D - 6, D, z=SCREEN_Z - 58)])
 handle = handle.cut([well, slab(26, 20, 4, 30, 48, z=2)])
-shell = shell.cut([cyl(75.6, -1, 4, 0, ZC), slab(194.6, 119.6, 2, D - 1.4, D + 1, z=SCREEN_Z - 59.8), slab(186, 116, 1, D - 6, D, z=SCREEN_Z - 58), *shell_cut])
-bumpers = [cyl(30, NOSE_D + 5, D - 5, sx * (BACK_W / 2), z) for sx in (-1, 1) for z in (BACK_Z, H)]
-bumpers = [slab(BACK_W + 5, H - BACK_Z + 5, BACK_R + 2.5, NOSE_D + 8, D - 3, z=BACK_Z - 2.5).cut(slab(BACK_W, H - BACK_Z, BACK_R, NOSE_D - 3, D + 1, z=BACK_Z)).common(b) for b in bumpers]
+bumpers = [cyl(32, NOSE_D + 5, D + REST, sx * (BACK_W / 2), z) for sx in (-1, 1) for z in (BACK_Z, H)]
+ring = slab(BACK_W + 5, H - BACK_Z + 5, BACK_R + 2.5, NOSE_D + 8, D + REST, z=BACK_Z - 2.5).cut([back, slab(BACK_W - 7, H - BACK_Z - 7, BACK_R - 3.5, D - 5, D + 9, z=BACK_Z + 3.5)])
+bumpers = [ring.common(b) for b in bumpers]
 
 step('shell')
 
@@ -142,15 +150,13 @@ keys = [box(12, 5, 12, x, D - 2, SCREEN_Z + z - 6) for x in (-106, 106) for z in
 keys = [rounded(s, 1.5, lambda b: b.YLength > 4) for s in keys]
 pins = [box(.6, 3, .6, *k(104.7 + 2.54 * i, y)[:1], B - 3, k(0, y)[1] - .3) for i in range(10) for y in (187.46, 190)] + \
        [box(14, 2.8, 14, k(192, 0)[0], B - 2.8, k(0, 187)[1] - 7)]
-fins = [box(1.6, 27, 14, x, NOSE_D + 1.5, H - 1) for x in range(-84, 85, 8)]
 HY = -26
 trig = at(HY) + 2 - 22.5
 step('parts')
 GREY, DARK, BLACK, GREEN, STEEL, ALU, KEY, GOLD = (.72, .73, .72), (.19, .20, .22), (.08, .08, .09), (.07, .30, .18), (.74, .75, .77), (.70, .71, .73), (.34, .36, .39), (.8, .65, .25)
-SEAM = NOSE_D - 2                                    # where the two halves of the shell meet
+IN = NOSE_D + FRAME                                  # the frame's inside: the computer module is pressed against it
 P = [
-    ('front shell', shell.common(Part.makeBox(600, 200, 600, V(-300, SEAM - 200, -300))), GREY, None),
-    ('back shell', shell.common(Part.makeBox(600, 200, 600, V(-300, SEAM, -300))), GREY, None), ('handle', handle, DARK, None),
+    ('front shell', front, GREY, None), ('battery door', door, DARK, None), ('frame', frame, ALU, None), ('back shell', bezel, GREY, None), ('handle', handle, DARK, None),
     ('bumpers left', Part.makeCompound(bumpers[:2]), (.13, .13, .14), None), ('bumpers right', Part.makeCompound(bumpers[2:]), (.13, .13, .14), None),
     ('front plate', plate, (.42, .44, .47), 58), ('screws', screws, STEEL, 2), ('array board', board, GREEN, 55),
     ('microphones', Part.makeCompound([box(2.65, 1, 3.5, x, B + 1, z - 1) for x, z in mics]), (.9, .9, .88), 8),
@@ -158,42 +164,46 @@ P = [
     ('array chips', Part.makeCompound([on_board(14, 14, 1.6, 150, 184, 45), on_board(5, 5, 1, 172, 176)]), DARK, 3),
     ('camera', box(38, 1.6, 38, 0, 24, ZC - 19).fuse([cyl(7, .2, 24.5, 0, ZC), box(20, 14, 20, 0, 10, ZC - 10), box(12, 8, 6, 0, 25.6, ZC - 12)]), DARK, 35),
     ('lens', cyl(5.5, -.4, .3, 0, ZC), (.12, .12, .28), 1),
-    ('computer Q6A', box(85, 17, 56, 0, 14, H - WALL - 58.5), (.10, .22, .45), 70),
-    ('heat bar', box(40, 6, 24, 0, 31.5, H - 27), ALU, 15), ('heat sink', box(172, 27, 3, 0, NOSE_D + 1.5, H - 3).fuse([*fins, box(40, 9, 3, 0, 31.5, H - 3)]), ALU, None),
-    ('carrier board', box(110, 1.6, 54, 0, 31, BACK_Z + 4).fuse([box(100, 11, 46, 0, 20, BACK_Z + 8)]), (.15, .35, .25), 70),
+    ('computer module', box(55, 1.24, 40, 0, IN + 2.5, 132).fuse([box(16, 1.6, 16, -4, IN + .9, 144), box(14, 1.2, 12, 14, IN + 1.3, 146)]), (.10, .22, .45), 20),
+    ('heat pad', box(24, .9, 24, -4, IN, 140), (.85, .55, .65), 3),
+    ('carrier board', box(172, 1.6, 82, 0, IN + 5.5, 92).fuse([box(30, 1.76, 4, 0, IN + 3.74, z) for z in (133, 167)] + [box(20, 4, 40, x, IN + 1.5, 100) for x in (-66, 66)] +
+                                                              [box(16, 6.5, 14, x, IN + 7.1, z) for x in (-72, 72) for z in (98, 120, 142)]), (.15, .35, .25), 60),
     ('screen', slab(194, 119, 1.5, D - 1.3, D - .2, z=SCREEN_Z - 59.5), BLACK, 250),
     ('screen picture', box(172.2, .1, 107.6, 0, D - .2, SCREEN_Z - 53.8), (.10, .16, .30), 1),
     ('screen electronics', box(184, 4, 114.6, 0, D - 5.4, SCREEN_Z - 57.3).fuse(box(110, 8.6, 74, 0, D - 14, SCREEN_Z - 37)), DARK, 155),
     ('keys', Part.makeCompound(keys), KEY, 12), ('key board', Part.makeCompound([box(15, 1.6, 106, s * 104.5, D - 5, SCREEN_Z - 53) for s in (-1, 1)] + [box(150, 1.6, 14, 0, D - 5, SCREEN_Z - 76)]), GREEN, 30),
-    ('knobs', Part.makeCompound([cyl(8, D - .2, D + 12, s * 100, SCREEN_Z - 69) for s in (-1, 1)] + [cyl(6, D - 9, D - 2.6, s * 100, SCREEN_Z - 69) for s in (-1, 1)]), DARK, 20),
+    ('knobs', Part.makeCompound([cyl(8, D - .2, D + REST - 1.5, s * 100, SCREEN_Z - 69) for s in (-1, 1)] + [cyl(6, D - 7, D - 2.6, s * 100, SCREEN_Z - 69) for s in (-1, 1)]), DARK, 20),
     ('trigger', rounded(box(13, 13, 27, 0, trig - 8, HY - 13), 3, lambda b: b.XLength > 11), (.95, .45, .10), 5),
     ('stick', cyl(8, 61, 64.5, -8, 12).fuse(cyl(6, 64.5, 68, -8, 12)), BLACK, 8), ('select key', cyl(4.5, 61, 65.5, 10, 12), (.95, .45, .10), 2),
     ('power button', cyl(6, D - 6, D + 2, 78, BACK_Z + 11), (.75, .75, .78), 8), ('lights', Part.makeCompound([cyl(1.6, D - 5, D + .6, x, BACK_Z + 11) for x in (56, 64)]), (.85, .25, .1), 1),
-    ('battery pack', rounded(box(*PACK, 0, FY - PACK[1] / 2, -GRIP_L - 15 - PACK[2]), 5, lambda b: b.ZLength > 40 or b.ZMax < -GRIP_L - 50), (.16, .16, .17), 430),
+    ('battery', rounded(box(*PACK, BX, BY, BZ), 2, lambda b: b.XLength > 80), (.16, .16, .17), 230),
+    ('battery contacts', box(6, 16, 40, BX + PACK[0] / 2 + 3.4, BY + 3, BZ + 18), (.8, .65, .25), 8),
 ]
-P.append(('tripod thread', Part.makeCylinder(4.5, 7, V(-48, 18, -.2)).cut(Part.makeCylinder(3.1, 8, V(-48, 18, -.5))), GOLD, 3))
-P.append(('USB-C', box(3, 9.5, 3.6, -NOSE_W / 2 + 1, 18, 46), BLACK, 1))
-strap = [Part.makeTorus(7, 2, V(s * (BACK_W / 2 + 4), NOSE_D + 16, H - 34), V(0, 1, 0)) for s in (-1, 1)]
+P.append(('tripod thread', Part.makeCylinder(4.5, 7, V(48, 26, -.2)).cut(Part.makeCylinder(3.1, 8, V(48, 26, -.5))), GOLD, 3))
+P.append(('USB-C', box(3, 9.5, 3.6, NOSE_W / 2 - 1, 22, 46), BLACK, 1))
+strap = [Part.makeTorus(7, 2, V(s * (BACK_W / 2 + 4), NOSE_D + 9, H - 40), V(0, 1, 0)) for s in (-1, 1)]
 P += [('strap ring left', strap[0], STEEL, 10), ('strap ring right', strap[1], STEEL, 10)]
-solid = ('front shell', 'back shell')
+solid = ('front shell', 'battery door', 'frame', 'back shell')
 
 step('list')
 
 # ---- pulled apart: how far each part goes, x y z. Front and back along the camera's axis, the rest up, down or aside
 FAR = {'screws': (0, -330, 0), 'front plate': (0, -285, 0), 'front shell': (0, -205, 0), 'array board': (0, -130, 0), 'microphones': (0, -130, 0),
-       'array connectors': (0, -130, 0), 'array chips': (0, -130, 0), 'camera': (0, -75, 0), 'lens': (0, -75, 0), 'computer Q6A': (0, -10, 0), 'heat bar': (0, 5, 35),
-       'heat sink': (0, 0, 95), 'carrier board': (0, -10, 0), 'back shell': (0, 95, 0), 'key board': (0, 165, 0), 'keys': (0, 185, 0), 'knobs': (0, 205, 0),
-       'power button': (0, 205, 0), 'lights': (0, 205, 0), 'screen electronics': (0, 235, 0), 'screen': (0, 265, 0), 'screen picture': (0, 265, 0),
-       'handle': (0, 0, -75), 'trigger': (0, -45, -75), 'stick': (0, 40, -75), 'select key': (0, 40, -75), 'battery pack': (0, 0, -135),
-       'tripod thread': (0, -205, -45), 'USB-C': (-45, -205, 0), 'bumpers left': (-40, 95, 0), 'bumpers right': (40, 95, 0),
-       'strap ring left': (-75, 95, 0), 'strap ring right': (75, 95, 0)}
+       'array connectors': (0, -130, 0), 'array chips': (0, -130, 0), 'camera': (0, -75, 0), 'lens': (0, -75, 0), 'battery': (-150, -95, 0),
+       'battery contacts': (-60, -95, 0), 'battery door': (-215, -95, 0), 'frame': (0, 50, 0), 'heat pad': (0, 85, 0), 'computer module': (0, 105, 0),
+       'carrier board': (0, 130, 0), 'key board': (0, 175, 0), 'keys': (0, 190, 0), 'back shell': (0, 215, 0), 'knobs': (0, 250, 0),
+       'power button': (0, 250, 0), 'lights': (0, 250, 0), 'screen electronics': (0, 265, 0), 'screen': (0, 300, 0), 'screen picture': (0, 300, 0),
+       'handle': (0, 0, -75), 'trigger': (0, -45, -75), 'stick': (0, 40, -75), 'select key': (0, 40, -75),
+       'tripod thread': (0, -205, -45), 'USB-C': (45, -205, 0), 'bumpers left': (-40, 85, 0), 'bumpers right': (40, 85, 0),
+       'strap ring left': (-75, 50, 0), 'strap ring right': (75, 50, 0)}
 assert set(FAR) == {p[0] for p in P}, set(FAR) ^ {p[0] for p in P}
 
 # ---- checks
-TOUCH = {(s, n) for s in solid for n in ('back shell', 'handle', 'bumpers left', 'bumpers right', 'tripod thread', 'USB-C', 'screws', 'keys', 'knobs', 'trigger', 'stick', 'select key', 'power button', 'lights', 'strap ring left', 'strap ring right', 'heat sink', 'heat bar')} | \
-        {('handle', 'trigger'), ('handle', 'stick'), ('handle', 'select key'), ('handle', 'battery pack'), ('front plate', 'screws'), ('heat bar', 'heat sink'), ('bumpers left', 'strap ring left'), ('bumpers right', 'strap ring right'), ('keys', 'key board'), ('key board', 'knobs'), ('camera', 'lens'), ('screen', 'screen picture'), ('array board', 'array connectors'), ('array board', 'camera')}
-for i, (a, sa, *_) in enumerate(P):
-    for b, sb, *_ in P[i + 1:]:
+TOUCH = {(s, n) for s in solid for n in ('handle', 'bumpers left', 'bumpers right', 'tripod thread', 'USB-C', 'screws', 'keys', 'knobs', 'trigger', 'stick', 'select key', 'power button', 'lights', 'strap ring left', 'strap ring right')} | \
+        {('handle', 'trigger'), ('handle', 'stick'), ('handle', 'select key'), ('front plate', 'screws'), ('bumpers left', 'strap ring left'), ('bumpers right', 'strap ring right'), ('keys', 'key board'), ('key board', 'knobs'), ('camera', 'lens'), ('screen', 'screen picture'), ('array board', 'array connectors'), ('array board', 'camera'), ('computer module', 'heat pad')}
+SPARE = [('room for a Dragon Q6A', box(85, 17, 56, 0, NOSE_D - 19.5, 128), None, 0)]      # should no module be sold: against the frame, from the front
+for i, (a, sa, *_) in enumerate(P + SPARE):
+    for b, sb, *_ in (P + SPARE)[i + 1:]:
         if (a, b) in TOUCH or not sa.BoundBox.intersect(sb.BoundBox):
             continue
         c = sa.common(sb)
@@ -206,17 +216,19 @@ for n, s, *_ in P:
         print(f'! {n}: {len(s.Solids)} loose pieces, of ' + ', '.join(f'{x.Volume:.0f}' for x in s.Solids) + f' mm3; valid: {s.isValid()}')
 mass, moment = 0, V(0, 0, 0)
 for n, s, c, g in P:
-    g = g if g is not None else s.Volume / 1000 * (2.7 if n == 'heat sink' else 1.05)
+    g = g if g is not None else s.Volume / 1000 * (2.7 if n == 'frame' else 1.05)
     bb = s.BoundBox
     m = getattr(s, 'CenterOfMass', None) or bb.Center
     mass, moment = mass + g, moment + V(m.x, m.y, m.z) * g
-    if n in (*solid, 'handle', 'heat sink'):
+    if n in (*solid, 'handle'):
         print(f'{n}: {g:.0f} g')
 cg = moment * (1 / mass)
-zf = -GRIP_L - 15 - PACK[2]
-front, rear = cg.y - (FY - PACK[1] / 2), FY + PACK[1] / 2 - cg.y
-print(f'weight {mass:.0f} g without cables and screws; balance at y {cg.y:.0f}, z {cg.z:.0f}; the grip there is at y {at(-40):.0f}')
-print(f'on its pack: tips at {math.degrees(math.atan(front / (cg.z - zf))):.0f} deg to the front, {math.degrees(math.atan(rear / (cg.z - zf))):.0f} back, {math.degrees(math.atan(PACK[0] / 2 / (cg.z - zf))):.0f} sideways')
+print(f'weight {mass:.0f} g without cables and screws')
+print(f'balance {cg.x:.0f} mm beside the middle, {cg.z + 40:.0f} mm above the hand')
+low, name = max((s.BoundBox.YMax, n) for n, s, *_ in P if 'bumpers' not in n)
+print(f'laid on its back: corners at y {D + REST}; next is {name} at {low:.1f}')
+air = sum(f.Area for f in frame.Faces if f.BoundBox.YMax > NOSE_D + .1 and f.normalAt(0, 0).dot(f.CenterOfMass - V(0, 60, H / 2 + 14)) > 0) + (BACK_W - NOSE_W) * (H - BACK_Z)
+print(f"the frame's outside in free air: about {air / 100:.0f} cm2")
 bb = Part.makeCompound([s for _, s, *_ in P]).BoundBox
 print(f'overall {bb.XLength:.0f} x {bb.YLength:.0f} x {bb.ZLength:.0f} mm; body {BACK_W} x {D} x {H}')
 
@@ -253,7 +265,7 @@ def obj(name, parts, cut=None):
 step('files')
 obj('whole', P)
 obj('cut', P, Part.makeBox(200, 200, 600, V(0.01, -60, -300)))
-obj('open', [p for p in P if p[0] not in (*solid, 'handle', 'bumpers left', 'bumpers right', 'front plate', 'screws')])
+obj('open', [p for p in P if p[0] not in ('front shell', 'battery door', 'back shell', 'handle', 'bumpers left', 'bumpers right', 'front plate', 'screws')])
 print('written')
 sys.stdout.flush()
 os._exit(0)

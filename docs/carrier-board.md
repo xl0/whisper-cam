@@ -1,4 +1,7 @@
 # Carrier board: what to draw
+**To be reworked before drawing**: new battery, and the computer itself comes onto this board (`PLAN.md`). In the case model it
+is 172 x 82 mm.
+
 Power, control and the connectors to everything but the Ethernet cable. **Nothing built or
 measured**; not to be drawn until KiCad work resumes. **[S]** sourced, **[C]** calculated, **[E]**
 estimated or our choice. Circuits and values: **`power.md` 3 and 5, to be drawn as written there**;
