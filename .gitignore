@@ -14,3 +14,8 @@ _autosave-*
 # Other people's pictures: video frames and FCC filings. Kept locally, not ours to publish
 /docs/teardown/img/
 /docs/fcc/img/
+
+# FreeCAD: backups; the STEP file case.py writes
+*.FCBak
+/hardware/case/case.step
+/hardware/case/out/
