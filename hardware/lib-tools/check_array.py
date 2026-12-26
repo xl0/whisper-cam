@@ -60,7 +60,7 @@ for b in range(13):
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
 NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
          'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
-SPARE = {f'DBG{i}' for i in range(5)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3'}      # test pads; flash
+SPARE = {f'DBG{i}' for i in range(4)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3'}      # test pads; flash
 used = set()
 for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     m = re.fullmatch(r'(\w+)\[(\d+)\]', port)

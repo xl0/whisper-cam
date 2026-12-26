@@ -214,7 +214,7 @@ stand 4 V unpowered [S][tmp].
 Host ground reaches the array twice (ribbons, cable shield): hence the 1 nF || 1 M at the jack.
 ## 8. Test points
 1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
-the 13 buffer inputs; TXC; `DBG0-3` (P7 R6 R7 T6, 3.3 V) and `DBG4` (A15, 1.8 V), spare balls for the
+the 13 buffer inputs; TXC; `DBG0-3` (P7 R6 R7 T6, 3.3 V), spare balls for the
 gateware. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Clock nets are probed on their
 series resistors, data lines at a via or through the gateware on a `DBG` pad.
 ## 9. Layout rules, most important first

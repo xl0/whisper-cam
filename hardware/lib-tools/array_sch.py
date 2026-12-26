@@ -173,7 +173,7 @@ if 'FPGA' not in have:
                      'TXC TXD0 TXD1 TXD2 TXD3 TXCTL RXC RXD0 RXD1 RXD2 RXD3 RXCTL PHYRSTB MDC MDIO CLK125 CLK24 LED'.split()))
     ball |= {'R10': 'CFG2', 'P10': 'CFG1', 'N10': 'CFG0', 'R9': 'PROGRAMN', 'T9': 'INITN', 'P9': 'DONE', 'N9': 'MCLK', 'N8': 'CSSPIN', 'R8': 'SN',
              'T8': 'MOSI', 'T7': 'MISO', 'M7': 'FIO2', 'N7': 'FIO3', 'T10': 'TCK', 'R11': 'TDI', 'T11': 'TMS', 'M10': 'TDO'}
-    ball |= {'P7': 'DBG0', 'R6': 'DBG1', 'R7': 'DBG2', 'T6': 'DBG3', 'A15': 'DBG4'}       # spare balls to a pad each; DBG4 is 1.8 V
+    ball |= {'P7': 'DBG0', 'R6': 'DBG1', 'R7': 'DBG2', 'T6': 'DBG3'}                       # spare balls to a pad each
     RAIL = {'VCC': '1V1', 'VCCAUX': '2V5_AUX', 'VCCIO0': '1V8_LOG', 'VCCIO1': '1V8_LOG', 'VCCIO6': '1V8_LOG', 'VCCIO7': '1V8_LOG',
             'VCCIO2': '2V5', 'VCCIO3': '3V3', 'VCCIO8': '3V3'}
     for unit in range(1, 9):
