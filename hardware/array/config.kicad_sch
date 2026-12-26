@@ -8311,25 +8311,25 @@
 		(fields_autoplaced yes)
 		(uuid "120a98e6-d9c8-424e-9e12-2565f2e4f128")
 		(property "Reference" "D1"
-			(at 220.98 244.1574 90)
+			(at 227.33 244.1574 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "green"
-			(at 220.98 246.6974 90)
+		(property "Value" "red"
+			(at 227.33 246.6974 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
@@ -8365,7 +8365,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C72043"
+		(property "LCSC" "C2286"
 			(at 223.52 243.84 0)
 			(hide yes)
 			(show_name no)
@@ -15917,7 +15917,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1691"
+		(property "LCSC" "C19702"
 			(at 436.88 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -16895,7 +16895,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1691"
+		(property "LCSC" "C19702"
 			(at 411.48 60.96 0)
 			(hide yes)
 			(show_name no)

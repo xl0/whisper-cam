@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Compares the array board's schematic with the tables it must follow, not with the script that drew it:
-docs/array-208.csv, docs/array-208-wiring.csv. In hardware/array: `kc py ../lib-tools/check_array.py`."""
+docs/array-208.csv, docs/array-208-wiring.csv, and the FPGA with what gateware/scripts/pins.py gives the
+gateware. In hardware/array: `kc py ../lib-tools/check_array.py`."""
 import os
+import re
+import subprocess
 
 repo = os.path.dirname(os.path.dirname(os.path.dirname(session.project)))
 rows = [l.strip().split(',') for l in open(f'{repo}/docs/array-208.csv') if l[0] not in '#x']
@@ -52,5 +55,33 @@ for b in range(13):
     u, rail = f'U{b + 1}', '1V8_A' if b < 6 else '1V8_B'
     ok([net(u, p) for p in ('1', '2', '4', '6')] == [f'CLKB{b}', rail, 'GND', rail], f'{u}')
     ok(ends(f'C{301 + b}') == {rail, 'GND'}, f'C{301 + b}')
+
+# FPGA: every ball the gateware uses, on the net of that name; a line's resistor and pull-down
+lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
+NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
+         'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
+used = set()
+for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
+    m = re.fullmatch(r'(\w+)\[(\d+)\]', port)
+    if port in NAMES:
+        want = NAMES[port]
+    elif m[1] == 'pdm_d':
+        want = f'FD{m[2]}'
+    elif m[1] == 'pdm_clk':
+        want = f'FCLK{m[2]}'
+    else:
+        want = {'rgmii_txd': 'TXD', 'rgmii_rxd': 'RXD'}[m[1]] + m[2]
+    used.add(ball)
+    ok(net('U20', ball) == want, f'ball {ball}: {net("U20", ball)}, the gateware has {port}')
+ok(len(used) == 104 + 13 + 18, f'{len(used)} balls in the gateware')
+for u in parts['U20']:
+    for q in u.pins:
+        if re.match(r'P[LRT]\d', q.name) and q.number not in used:
+            ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
+for line in range(104):
+    ok(ends(f'R{201 + line}') == {f'PDM{line}', f'FD{line}'} and ends(f'R{401 + line}') == {f'FD{line}', 'GND'}, f'line {line}')
+    ok(parts[f'R{401 + line}'][0].item.attributes.do_not_populate, f'R{401 + line} would be fitted')
+for b in range(13):
+    ok(ends(f'R{601 + b}') == {f'FCLK{b}', f'CLKB{b}'}, f'clock {b}')
 
 print(len(parts), 'parts;', 'wrong:' if bad else 'nothing wrong', *bad[:20])

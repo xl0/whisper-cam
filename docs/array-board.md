@@ -102,7 +102,7 @@ Sequence and LDOs: `power.md` 2. Unused I/O: open.
 bitstream is at most 5.4 Mbit [S][lat]).
 **24 MHz**: TAITIEN OXETGLJANF 3.3 V oscillator (1 OE, 2 GND, 3 OUT, 4 VDD [S]); OE up; VDD
 from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
-**LED**: **R16** - 1 k - green LED - GND (on while streaming). `clk125` L16. RGMII: section 5.
+**LED**: **R16** - 1 k - red LED (2 V; a green one wants 3) - GND (on while streaming). `clk125` L16. RGMII: section 5.
 Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: A10 A6 B8 B1 D10 D4 E12 F1 J4 K3 M1 R2 R3).
 
 ## 4. Reprogramming in the closed case
@@ -246,7 +246,7 @@ the 13 buffer inputs. Clock nets and data lines are probed on their series resis
 | M2 low-head screws and nuts (10) | any hardware shop, length with the case | pan head |
 | 0402: 0, 22, 33, 330 ohm | C17168, C25092, C25105, C25104 | any 1 % |
 | 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k, 100 k, 1 M | C11702, C25867, C25884, C25900, C25744, C25741, C26083 | any 1 % |
-| 100 nF, 1 uF 0402; 10 uF 0603; 15 pF C0G | C1525, C52923, C1691, C1548 | same ratings |
+| 100 nF, 1 uF 0402; 10 uF 0603; 15 pF C0G | C1525, C52923, C19702 (10 V), C1548 | same ratings |
 
 ## 11. Cost: 5 boards, 2 assembled, 128 build [E, no quote]
 About **$600, or $300 a working board**: parts and spares for two 280 (each 128: mics 61, FPGA 24,

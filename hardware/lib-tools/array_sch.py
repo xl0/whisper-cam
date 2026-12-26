@@ -129,7 +129,7 @@ R = lambda value, lcsc, **kw: dict(value=value, footprint=R0402, LCSC=lcsc, **kw
 R33, R22, R4K7, R100K = R('33', 'C25105'), R('22', 'C25092'), R('4.7k', 'C25900'), R('100k', 'C25741')
 C100N = dict(value='100n 16V X7R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C1525')
 C1U = dict(value='1u 25V X5R', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C52923')
-C10U = dict(value='10u 10V X5R', footprint='Capacitor_SMD:C_0603_1608Metric', LCSC='C1691')
+C10U = dict(value='10u 10V X5R', footprint='Capacitor_SMD:C_0603_1608Metric', LCSC='C19702')
 BEAD = dict(value='120R@100MHz', footprint='Inductor_SMD:L_0603_1608Metric', LCSC='C14709')
 import os
 repo = os.path.dirname(os.path.dirname(os.path.dirname(session.project)))
@@ -369,7 +369,7 @@ if 'Config' not in have:
         two(e, 'Device:C', (172.72, 208.28), '3V3_OSC', 'GND', ref='C554', **C1U)
         two(e, 'Device:R', (198.12, 208.28), 'OSC_OUT', 'CLK24', ref='R768', **R33)
         two(e, 'Device:R', (223.52, 208.28), 'LED', 'LED_A', ref='R769', **R('1k', 'C11702'))
-        d = e.place('Device:LED', at=P(223.52, 243.84), angle=90, ref='D1', value='green', footprint='LED_SMD:LED_0603_1608Metric', LCSC='C72043')
+        d = e.place('Device:LED', at=P(223.52, 243.84), angle=90, ref='D1', value='red', footprint='LED_SMD:LED_0603_1608Metric', LCSC='C2286')
         net(e, 'LED_A', d.pin('A'), 2.54)
         e.power('GND', d.pin('K'))
     with sch.edit('Connector to the carrier', sheet=n) as e:
