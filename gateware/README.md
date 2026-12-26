@@ -90,7 +90,7 @@ then the tests.
 |---|---|---|
 | 0 | 1.8 V | `pdm_clk` 2 (LVCMOS18); `pdm_d` 22 (LVCMOS18) |
 | 1 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 25 (LVCMOS18) |
-| 2 | 2.5 V | `phy_mdc` F14 (LVCMOS25); `phy_mdio` F15 (LVCMOS25); `phy_rst_n` F13 (LVCMOS25); `rgmii_rx_ctl` F12 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` D14 (LVCMOS25); `rgmii_txc` B15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
+| 2 | 2.5 V | `phy_mdc` C14 (LVCMOS25); `phy_mdio` B15 (LVCMOS25); `phy_rst_n` D14 (LVCMOS25); `rgmii_rx_ctl` H15 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` E16 (LVCMOS25); `rgmii_txc` E15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
 | 3 | 3.3 V | `clk125` L16 (LVCMOS33); `clk_osc` P11 (LVCMOS33); `led` R16 (LVCMOS33) |
 | 6 | 1.8 V | `pdm_clk` 3 (LVCMOS18); `pdm_d` 29 (LVCMOS18) |
 | 7 | 1.8 V | `pdm_clk` 4 (LVCMOS18); `pdm_d` 28 (LVCMOS18) |

@@ -139,10 +139,10 @@ outside the front plate (pins show in front); hand or JLC's THT solder; 13.3 mm 
 | jack P1 (centre taps) | 100 nF to GND [E] |
 | jack P10, shield tabs | 1 nF 2 kV in parallel with 1 M to GND; 0 ohm footprint [E] |
 | jack LEDs 11-14 | open |
-| 20 TXC; 18,17,16,15 TXD0-3; 19 TXCTL | B15; B16 C14 C15 C16; D14 |
-| 27 RXC; 25,24,23,22 RXD0-3; 26 RXCTL | K16; D16 E14 E15 E16; F12 (22 ohm footprint in RXC, at PHY) |
-| 12 PHYRSTB | F13, **4.7 k down** |
-| 13 MDC; 14 MDIO | **F14; F15** (bank 2). MDC 4.7 k down; MDIO **1.5 k up to 2V5** [S]; test points |
+| 20 TXC; 18,17,16,15 TXD0-3; 19 TXCTL | E15; D16 C15 C16 B16; E16 |
+| 27 RXC; 25,24,23,22 RXD0-3; 26 RXCTL | K16; G15 G16 F15 F16; H15 (22 ohm footprint in RXC, at PHY) |
+| 12 PHYRSTB | D14, **4.7 k down** |
+| 13 MDC; 14 MDIO | **C14; B15** (bank 2). MDC 4.7 k down; MDIO **1.5 k up to 2V5** [S]; test points |
 | 31 INTB; 32-34 LEDs | open; straps below |
 | 35 CLKOUT 125 MHz | 22 ohm - L16 |
 | 36,37 XTAL | 25 MHz crystal (ESR <= 50 ohm, +-50 ppm), 15 pF C0G each to GND [C] |

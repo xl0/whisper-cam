@@ -109,8 +109,10 @@ def array(n_mics):
     for g, ball in clock.items():
         pins[f"pdm_clk[{g}]"] = (ball, "LVCMOS18", " SLEWRATE=FAST")
 
-    mdio = ("F14", "F15")        # MDC and MDIO
-    free = [ball for ball, _ in by_bank[2] if ball not in (fixed["rgmii_rxc"][0], *mdio)]
+    mdio = ("C14", "B15")        # MDC and MDIO
+    # In the order of RGMII. Along the part's edge they lie as at the PHY, column 16 and one of 15 between two of it:
+    # all leave on one layer, without a via.
+    free = "E15 D16 C15 C16 B16 E16 G15 G16 F15 F16 H15 D14".split()
     # The PHY samples its straps on the RGMII inputs: the default pull-down would load them.
     for port, ball in zip(RGMII, free):
         out = port.startswith(("rgmii_tx", "phy"))

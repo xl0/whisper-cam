@@ -169,7 +169,7 @@ if 'Lines' not in have:
 if 'FPGA' not in have:
     n = one_sheet('FPGA', 'fpga.kicad_sch', (76.2, 182.88), 'PS_A2')
     ball = {r[3]: f'PDM{int(r[0])}' for r in wiring} | {r[7]: f'FCLK{int(r[1])}' for r in wiring}
-    ball |= dict(zip('B15 B16 C14 C15 C16 D14 K16 D16 E14 E15 E16 F12 F13 F14 F15 L16 P11 R16'.split(),
+    ball |= dict(zip('E15 D16 C15 C16 B16 E16 K16 G15 G16 F15 F16 H15 D14 C14 B15 L16 P11 R16'.split(),
                      'TXC TXD0 TXD1 TXD2 TXD3 TXCTL RXC RXD0 RXD1 RXD2 RXD3 RXCTL PHYRSTB MDC MDIO CLK125 CLK24 LED'.split()))
     ball |= {'R10': 'CFG2', 'P10': 'CFG1', 'N10': 'CFG0', 'R9': 'PROGRAMN', 'T9': 'INITN', 'P9': 'DONE', 'N9': 'MCLK', 'N8': 'CSSPIN', 'R8': 'SN',
              'T8': 'MOSI', 'T7': 'MISO', 'M7': 'FIO2', 'N7': 'FIO3', 'T10': 'TCK', 'R11': 'TDI', 'T11': 'TMS', 'M10': 'TDO'}

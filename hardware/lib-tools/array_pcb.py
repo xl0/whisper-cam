@@ -38,7 +38,7 @@ project = b.get_project()
 default = next(k for k in project.get_net_classes() if k.name == 'Default')
 default.track_width, default.clearance, default.via_diameter, default.via_drill = 127000, 110000, 450000, 250000
 classes = [default]
-for name, priority, width in (('CLOCK', 1, 160000), ('RGMII', 2, 160000), ('MDI', 3, 127000), ('FEED', 4, 250000), ('SUPPLY', 5, 400000)):
+for name, priority, width in (('CLOCK', 1, 160000), ('RGMII', 2, 127000), ('MDI', 3, 127000), ('FEED', 4, 150000), ('SUPPLY', 5, 400000)):
     k = NetClass(proto=type(default.proto)())
     k.proto.CopyFrom(default.proto)
     k.proto.name, k.priority, k.track_width = name, priority, width
