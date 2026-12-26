@@ -6,8 +6,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 ## Board
 
 - 85 x 85 mm, 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
-- **Front face (sound side) bare and flat**: no parts, no through-hole tails. Everything SMT on the
-  back.
+- **Sound side bare and flat**: no parts, no through-hole tails. Everything SMT on the other side,
+  which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: **5 at 1.0 mm and 2 at 1.6 mm, all assembled** (224 microphones).
 - No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
 
