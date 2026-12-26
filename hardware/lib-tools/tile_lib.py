@@ -18,6 +18,7 @@ STOCK = 'Sensor_Audio:Knowles_LGA-5_3.5x2.65mm'
 PORT_Y = 0.77                       # of the port in the stock footprint; here it is the origin
 RING_ID, RING_OD = 1.2, 1.625       # mm; Knowles: 1.025 inside, opened so that both holes clear it
 HOLES = (0.6, 0.8)
+SPH0655_SHEET = 'https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf'
 
 client = session.client
 at = lambda x, y: Vector2.from_xy(round(x * 1e6), round(y * 1e6))
@@ -122,6 +123,8 @@ for name in ('SPH0655LM4H-1', 'SPH0641LU4H-1'):
     s = client.get_library_symbol('Sensor_Audio:SPH0641LU4H-1')
     s.proto.id.library_nickname, s.proto.id.entry_name = 'wcam', name
     s.value_field.text.value = name
+    if name.startswith('SPH0655'):
+        s.datasheet_field.text.value = SPH0655_SHEET
     s.footprint_field.text.value = f'wcam:Knowles_LGA-5_port{HOLES[0]}_ring{RING_ID}mm'
     next(p for p in s.pins if p.name == 'DATA').electrical_type = E.EPT_TRISTATE
     client.save_library_symbol(s)
