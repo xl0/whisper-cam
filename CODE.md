@@ -56,7 +56,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `fab.py` turns KiCad's export into the fab's files (part middles, order numbers); the footprints' origin is the sound port, so a microphone is
   placed at its coordinate in the array.
 - `hardware/array/`: the 208-microphone board. Schematic complete and reviewed (`buffer.kicad_sch` is used 13 times).
-  Microphones, buffers, FPGA, network chip, connectors and flash are placed; nothing is routed. 4 layers.
+  Placed but for the clock resistors R601-R613 and clock test points; nothing is routed. 4 layers.
   `hardware/lib-tools/array_sch.py`, `array_pcb.py`, `array_lib.py` drew it; `check_array.py` compares the
   schematic with `docs/array-208*.csv` and the FPGA pins with `gateware/scripts/pins.py`: run it after every
   change. The FPGA lies at (0, -84), turned 45 degrees; `wiring.py` still reckons with (0, -82).
