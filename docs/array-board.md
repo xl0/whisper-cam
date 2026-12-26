@@ -11,17 +11,16 @@ Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks
   **All parts on the back**; the front (sound side) has copper under mask only. No panel of ours, no
   wash, no ultrasonic cleaning, at most 3 reflows [S] mic.
   **3 fiducials** on the back; let JLC add its edge rails (both required for standard assembly).
-- Back: parts, signals, all of RGMII. In1: **unbroken ground**. In2: supply pours (1V8_A, 1V8_B,
-  1V8_LOG, 3V3, 2V5, 1V1, 2V2, 5V). Front: signals (mostly mic clocks and data) with ground fill. The
-  front's neighbour is the cut-up In2: cross few gaps, a capacitor or ground via at each crossing.
-- **Four layers suffice** [E, nothing routed]: caBGA256 balls used by the mics are 29, 27, 25, 20, 16
-  per ring from the outside [C]; rings 0-1 leave on the back, the rest on the front; about 15 m of
-  mic trace uses a sixth of the area. If a side jams: move balls (`wiring.py`, 64 unused), then 6.
+- Back: parts, signals, RGMII as one bundle without vias. In1: **unbroken ground**. In2: ground over the disc,
+  3V3 over the tab, islands under the chips for 1V8_LOG, 1V1, 2V5 (FPGA bank 2) and 1V0; a few signals hop
+  through it for some mm. Front: signals. Ground is poured on both outer layers. 1V8_A, 1V8_B, 5V and 2V2
+  are tracks: the farthest microphones lose 59 mV at 0.29 A [C], of 1.8 V; they need 1.65 V [S] mic.
+- **Four layers suffice**: all is routed. The order at the balls decided it, so the router chose the balls.
 - **Holes**: 0.8 mm non-plated under each mic (208, fitted or not); 16 mm camera hole at (0, 0).
 - **Mounting holes**, 3.2 mm non-plated: inner (37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75),
   (17, -44.75); rim, at r = 67: (29.3, 60.3), (-53.4, 40.5), (-50.6, -44), (60.4, -28.9); tab
   (+-55, -95). Nearest port 6.9 mm (inner), 7.7 (rim); nearest part's courtyard 3.7 mm [C]. M2,
-  **no grommets** (`device.md` 6); 6.6 mm round each hole stays free (head, nut, washer).
+  **no grommets** (`device.md` 6); no part within 3.3 mm, no track or via within 2.75 mm (washers of 5 mm).
 - **JLCPCB** [S][jlc]: via 0.45 pad / 0.25 drill (surcharge below 0.45), track 0.09, non-plated hole
   to copper 0.2, BGA pad 0.25 or more. So: 0.4 mm ball pads, dog-bone vias, 0.127 track, 0.11 space
   in the BGA (one track between pads or vias [C]). No via in pad.
@@ -74,7 +73,7 @@ Which line lands on which ball was chosen by the router together with the tracks
 
 | Supply | Balls | Voltage | At the balls [S][lat] |
 |---|---|---|---|
-| VCC | G6 G7 G9 L8 L9 L10 | 1V1 | 3 x 10 uF + 100 nF each |
+| VCC | G6 G7 G9 L8 L9 L10 | 1V1 | 3 x 10 uF + 5 x 100 nF; regulator senses behind R777 |
 | VCCAUX (PLLs too: no separate pin) | G11 L7 | 2V5 via 120 ohm bead | 10 uF + 100 nF each |
 | VCCIO0, 1 | F6 F7, F10 F11 | 1V8_LOG | per bank 10 uF + 100 nF per ball |
 | VCCIO6, 7 | J6 J7, H6 H7 | 1V8_LOG | the same |
@@ -146,7 +145,7 @@ outside the front plate (pins show in front); hand or JLC's THT solder; 13.3 mm 
 | 13 MDC; 14 MDIO | **C14; B15** (bank 2). MDC 4.7 k down; MDIO **1.5 k up to 2V5** [S]; test points |
 | 31 INTB; 32-34 LEDs | open; straps below |
 | 35 CLKOUT 125 MHz | 22 ohm - L16 |
-| 36,37 XTAL | 25 MHz crystal (ESR <= 50 ohm, +-50 ppm), 15 pF C0G each to GND [C] |
+| 36,37 XTAL | 25 MHz crystal (ESR <= 50 ohm, +-50 ppm), 18 pF C0G each to GND [C] |
 | 39 RSET | 2.49 k 1 % to GND (**[E] reference designs; not in our datasheet**) |
 | 29; 11, 40 | DVDD33: 3V3; AVDD33: 3V3 via ferrite; 100 nF each, 4.7 uF |
 | 28 DVDD_RG | 2V5, 100 nF + 1 uF |
@@ -258,6 +257,8 @@ caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some
 X-ray, hand-soldered jack) 150-200; shipping and duty 50-100.
 
 ## 12. Open, and what decides it
+- For a second version: 100 nF from 3V3 to GND near (137, 177) and from 1V8_LOG to GND near (152, 172), KiCad mm, where
+  CLKB11 and FCLK7 change the plane they run over; a ground via at the five clock vias without one.
 - Hole, ring, thickness, mic part, ringing on the data lines: the tile; a scope at bring-up.
 - PDM timing (`design.md` risk 2), 4.8 MHz: a bit is surely valid only 100-109 ns after the edge at
   the mic, later at the FPGA by the round trip (116-125 at 16 ns; below 11 ns the default 120 misses).

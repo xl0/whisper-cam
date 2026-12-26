@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""3D models of parts KiCad has none of, from their drawings: the jack HanRun HR911130C and the 1.27 mm box header XKB
-X1270WVS-2x05B. The jack: origin between the two posts, on the board's surface; z up, the
+"""3D models of parts KiCad has none of, from their drawings: the jack HanRun HR911130C, the 1.27 mm box header XKB
+X1270WVS-2x05B and a 3.2 x 2.5 mm oscillator (height guessed: 1 mm). The jack: origin between the two posts, on the board's surface; z up, the
 opening at +y (KiCad's -y).
 
     QT_QPA_PLATFORM=offscreen freecad lib-tools/array_models.py    (in hardware/; FreeCAD 0.21)
@@ -45,4 +45,9 @@ body = box(5.5, 12.65, 5.6, 0, -12.65 / 2, 0).cut(box(4.2, 11.4, 5.0, 0, -11.4 /
 pins = [box(0.4, 0.4, 4.4, x, 1.27 * i - 0.2, 0.2).fuse(box(2.6, 0.4, 0.2, x + (1.3 if x > 0 else -1.3), 1.27 * i - 0.2, 0))
         for x in (-0.635, 0.635) for i in range(-2, 3)]
 save("jtag", "array/wcam.3dshapes/BoxHeader_2x05_P1.27mm_SMD.step", [("body", body, BLACK), ("pins", Part.makeCompound(pins), GOLD)])
+
+# oscillator, 4 pads: origin in the middle
+body, lid = box(3.2, 2.5, 0.75, 0, -1.25, 0.02), box(2.9, 2.2, 0.23, 0, -1.1, 0.77)
+pads = [box(0.9, 0.8, 0.05, x, y - 0.4, 0) for x in (-1.05, 1.05) for y in (-0.8, 0.8)]
+save("osc", "array/wcam.3dshapes/Oscillator_SMD_3.2x2.5mm.step", [("body", body, BLACK), ("lid", lid, (0.75, 0.75, 0.76)), ("pads", Part.makeCompound(pads), GOLD)])
 os._exit(0)

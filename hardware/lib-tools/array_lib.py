@@ -7,7 +7,7 @@ import os
 
 from kicad_agent.symbol import SIDES, U
 from kipy.board_types import BoardLayer as L, BoardSegment, Footprint, Footprint3DModel, Pad
-from kipy.geometry import Vector2
+from kipy.geometry import Vector2, Vector3D
 from kipy.proto.board.board_types_pb2 import PadStackShape, PadType
 from kipy.proto.common.types import base_types_pb2 as base, enums_pb2 as enums
 from kipy.proto.schematic import schematic_types_pb2 as spb
@@ -86,6 +86,7 @@ fp = client.get_library_footprint('Package_BGA:BGA-256_14.0x14.0mm_Layout16x16_P
 fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'Lattice_caBGA-256_14x14mm_Layout16x16_P0.8mm'
 for p in fp.pads:
     p.padstack.copper_layers[0].size = at(0.4, 0.4)
+fp.overrides.proto.solder_mask.solder_mask_margin.value_nm = 50000     # KiCad's 0.075 comes within 0.04 mm of tracks between the pads
 assert {p.number for p in fp.pads} == set(balls)
 client.save_library_footprint(fp)
 
@@ -141,7 +142,7 @@ lines(L.BL_F_SilkS, 0.12, [(8.12, 1.3), (8.12, -10.7)])
 lines(L.BL_F_SilkS, 0.12, [(-8.12, 4.8), (-8.12, 10.52), (8.12, 10.52), (8.12, 4.8)])
 model = Footprint3DModel()
 model.filename = '${KIPRJMOD}/wcam.3dshapes/RJ45_Hanrun_HR911130C.step'       # by array_models.py
-model.visible, model.opacity = True, 1.0
+model.visible, model.opacity, model.scale = True, 1.0, Vector3D.from_xyz(1, 1, 1)
 fp.add_item(model)
 fp.reference_field.text.position, fp.value_field.text.position = at(0, 11.6), at(0, 0)
 client.save_library_footprint(fp)
@@ -175,7 +176,7 @@ for s in (-1, 1):
 lines(L.BL_F_SilkS, 0.12, [(-3.9, -3.1), (-4.4, -3.4), (-4.4, -2.8), (-3.9, -3.1)])
 model = Footprint3DModel()
 model.filename = '${KIPRJMOD}/wcam.3dshapes/BoxHeader_2x05_P1.27mm_SMD.step'
-model.visible, model.opacity = True, 1.0
+model.visible, model.opacity, model.scale = True, 1.0, Vector3D.from_xyz(1, 1, 1)
 fp.add_item(model)
 fp.reference_field.text.position, fp.value_field.text.position = at(0, -7.6), at(0, 0)
 client.save_library_footprint(fp)

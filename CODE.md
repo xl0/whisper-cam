@@ -55,12 +55,13 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   by `hardware/lib-tools/wcam_lib.py`, the microphone's 3D model by `mic_model.py` (KiCad ships none);
   `fab.py` turns KiCad's export into the fab's files (part middles, order numbers); the footprints' origin is the sound port, so a microphone is
   placed at its coordinate in the array.
-- `hardware/array/`: the 208-microphone board. Schematic complete and reviewed (`buffer.kicad_sch` is used 13 times).
-  Placed but for the clock resistors R601-R613 and clock test points; nothing is routed. 4 layers.
-  `hardware/lib-tools/array_sch.py`, `array_pcb.py`, `array_lib.py` drew it; `check_array.py` compares the
-  schematic with `docs/array-208*.csv` and the FPGA pins with `gateware/scripts/pins.py`: run it after every
-  change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing: `docs/array-208-balls.csv`
-  goes through `wiring.py` into the tables and `pins.py`; changing a ball means schematic, sync and tracks too.
+- `hardware/array/`: the 208-microphone board, routed, not ordered; `ORDER.md` is its checklist, `lib-tools/fab.py`
+  makes the lists for each build. `buffer.kicad_sch` is used 13 times. `array_sch.py`, `array_pcb.py` and
+  `array_lib.py` drew its beginning; the KiCad files have gone on since and are the truth. `check_array.py`
+  compares the schematic with `docs/array-208*.csv` and the FPGA pins with `gateware/scripts/pins.py`: run it
+  after every change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing:
+  `docs/array-208-balls.csv` goes through `wiring.py` into the tables and `pins.py`; changing a ball means
+  schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
 - `docs/host-options.md`: processor modules by mainline kernel and open GPU driver.

@@ -122,11 +122,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Both read twice by a separate reader against the datasheets, findings worked in: may be drawn.
       A placement of the parts among the microphones fits (`docs/array-208-placement.csv`); traces
       not tried
-- [x] Array board: schematic, reviewed; all parts placed but the clock resistors and
-      clock test points, which wait for the final FPGA balls
-- [ ] Array board: routing on 4 layers. In trials all but 18 of 158 data and
-      supply nets fit; which FPGA ball takes which line is free, and choosing that while routing is being
-      tried. Then planes, checks, review, order files, the 128-microphone build
+- [x] Array board: schematic, placement, routing on 4 layers, two reviews by a fresh reader, order files for
+      208, 128, 96 and 64 microphones: `hardware/array/`, `ORDER.md`
+- [ ] Array board: before ordering, the fab's stack, stock, preview, and what the test board teaches. On the
+      first one: is the PHY's receive delay on (straps without resistors), noise of the 1.1 V supply
 - [ ] Carrier and controls boards: draw
 - [x] Gateware: reads the PHY's link and errors, holds the stream below gigabit. Against a model only
 - [ ] With a Colorlight i5 in hand: at which addresses its PHYs answer, blink rates, a 100 Mbit/s link

@@ -2475,6 +2475,7 @@
 		(uuid "1c2f2953-2733-43ac-95d5-1daab32bf196")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2640,6 +2641,7 @@
 		(uuid "4f03d49b-9764-4920-aa99-0f5e84cf616f")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2829,6 +2831,7 @@
 		(uuid "69debbf9-1835-469a-a545-9e6c6698b163")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3102,7 +3105,7 @@
 			)
 		)
 	)
-	(global_label "1V1_REG"
+	(global_label "1V1"
 		(shape passive)
 		(at 339.09 156.21 90)
 		(fields_autoplaced yes)
@@ -3450,6 +3453,7 @@
 		(uuid "ee2de179-73f7-4730-a64f-df92d716c93e")
 		(property "Intersheetrefs" ""
 			(at 0 0 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

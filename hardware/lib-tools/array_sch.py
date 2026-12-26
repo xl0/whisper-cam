@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Draws the array board's schematic, sheet by sheet, from `docs/array-board.md` and the csv files beside it.
 In hardware/array: `kc py ../lib-tools/array_sch.py` (skill `kicad`). Each sheet is drawn once, when it is not there yet:
-to draw one anew, remove its sheet symbol first. What a person changes afterwards stays.
+to draw one anew, remove its sheet symbol first. **The design in hardware/array has gone on since**: parts left out, straps,
+balls; it is the truth, this is how it began.
 
 buffer.kicad_sch is one drawing used 13 times, a buffer with its 16 microphones. In use b, with line = 8b + 2n + k:
 microphone and capacitor 2 line + 1 (SELECT high) and 2 line + 2 (low); series resistor R 4b+n+1; link R 101+4b+n; buffer U b+1."""
@@ -282,7 +283,7 @@ if 'Power' not in have:
         two(e, 'Device:C', (x - 38.1, y + 5.08), '2V2', 'GND', ref='C509', **C1U)
         chip(e, 'Regulator_Linear:TLV75801PDRV', (x, y), {'6': '2V2', '4': 'CORE_EN', '1': '1V1_REG', '2': 'CORE_FB', '3': 'GND', '7': 'GND'},
              ref='U28', value='TLV75801PDRVR', LCSC='C2876308')
-        two(e, 'Device:R', (x + 38.1, y - 2.54), '1V1_REG', 'CORE_FB', ref='R701', **R('10k', 'C25744'))
+        two(e, 'Device:R', (x + 38.1, y - 2.54), '1V1', 'CORE_FB', ref='R701', **R('10k', 'C25744'))
         two(e, 'Device:R', (x + 38.1, y + 38.1), 'CORE_FB', 'GND', ref='R702', **R('10k', 'C25744'))
         two(e, 'Device:C', (x + 63.5, y + 5.08), '1V1_REG', 'GND', ref='C510', **C10U)
         link(e, (x + 72.39, y + 38.1), '1V1_REG', '1V1', 'R777')
@@ -316,7 +317,7 @@ if 'Ethernet' not in have:
         net(e, 'XTAL_OUT', c.pin(3))
         e.power('GND', c.pin(2))
         for i, (a, ref) in enumerate((('XTAL_IN', 'C523'), ('XTAL_OUT', 'C524'))):
-            two(e, 'Device:C', (254 + i * 60.96, 205.74), a, 'GND', ref=ref, value='15p C0G', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C1548')
+            two(e, 'Device:C', (254 + i * 60.96, 205.74), a, 'GND', ref=ref, value='18p C0G', footprint='Capacitor_SMD:C_0402_1005Metric', LCSC='C1549')
         two(e, 'Device:R', (345.44, 170.18), 'RSET', 'GND', ref='R723', **R('2.49k 1%', 'C25884'))
         two(e, 'Device:R', (375.92, 170.18), 'PHY_RXC', 'RXC', ref='R724', **R22)
         two(e, 'Device:R', (375.92, 205.74), 'PHY_CLKOUT', 'CLK125', ref='R725', **R22)
