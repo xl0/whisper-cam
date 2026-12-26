@@ -5,7 +5,7 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
-- 100 x 100 mm, 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
+- 85 x 85 mm, 4 layers, solid ground plane. **Same Gerbers at 1.0 and 1.6 mm.**
 - **Front face (sound side) bare and flat**: no parts, no through-hole tails. Everything SMT on the
   back.
 - Quantity: **5 at 1.0 mm and 2 at 1.6 mm, all assembled** (224 microphones).
@@ -103,7 +103,8 @@ For `kicad-physics` (impedance, voltage drop). At VMIC = 3.3 V.
 ## Mechanics
 
 - 4 x M2.5 at (+-30, +-30) mm from the patch centre for plate and gasket; 2 x 2.0 mm dowel holes at
-  (+-30, 0). 4 x M3 near the corners for the jig. Keep screw heads and copper clear of the holes.
+  (+-30, 0). The jig holds the board by the same four screws. Keep screw heads and copper clear of the
+  holes.
 - Connectors and LDO at least 15 mm outside the patch.
 - Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone;
   1 mm plate, 2 mm holes; 2 mm plate, countersunk.
