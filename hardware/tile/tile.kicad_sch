@@ -8150,7 +8150,7 @@
 		)
 		(uuid "26a987f0-cfa9-4945-a5b7-7ae257a75105")
 	)
-	(label "MCLK3"
+	(label "MCLK2"
 		(at 130.81 266.7 0)
 		(effects
 			(font
@@ -8480,7 +8480,7 @@
 		)
 		(uuid "5cba9d87-9e87-462c-8c96-32c450169b6a")
 	)
-	(label "MCLK2"
+	(label "MCLK3"
 		(at 130.81 256.54 0)
 		(effects
 			(font

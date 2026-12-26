@@ -48,9 +48,10 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `docs/array-208-placement.csv`: parts among the microphones, found and checked by
   `agent-loop/array/place.py`; a proposal that the layout may change.
 - `docs/first-order.md`: shopping list, each item with the question it settles; what to do first.
-- `hardware/tile/`: KiCad 11 project of the 32-microphone test board, schematic complete,
-  nothing on the board yet. Its library `wcam` is made
-  by `hardware/lib-tools/tile_lib.py`; the footprints' origin is the sound port, so a microphone is
+- `hardware/tile/`: KiCad 11 project of the 32-microphone test board, routed, not
+  reviewed. Microphones and capacitors stand as in `docs/array-208-placement.csv`; the microphones' 3.3 V is
+  a copper area on the front under the patch, ground on both inner layers. Its library `wcam` is made
+  by `hardware/lib-tools/tile_lib.py`, the microphone's 3D model by `mic_model.py` (KiCad ships none); the footprints' origin is the sound port, so a microphone is
   placed at its coordinate in the array.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.

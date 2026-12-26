@@ -1,6 +1,6 @@
 # Tile: requirements for the 32-microphone test board
 
-Why each is here: [`test-plan.md`](test-plan.md). Schematic drawn: `hardware/tile/`; board not yet. **[S]**
+Why each is here: [`test-plan.md`](test-plan.md). Drawn and routed: `hardware/tile/`; not reviewed, not ordered. **[S]**
 sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board

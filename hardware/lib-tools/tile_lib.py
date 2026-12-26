@@ -51,7 +51,7 @@ for hole in HOLES:
                 shape.circle.center.y_nm = -round(r * 1e6)
                 shape.circle.radius_point.x_nm, shape.circle.radius_point.y_nm = round(r * 1e6), -round(r * 1e6)
         else:
-            i.offset.y = PORT_Y
+            i.filename = '${KIPRJMOD}/wcam.3dshapes/Knowles_LGA-5_3.5x2.65mm.step'     # by mic_model.py; KiCad ships none
         fp.add_item(i)
     for layer, x, top, bottom, width in ((L.BL_F_SilkS, 1.44, -2.63, 1.09, 0.12), (L.BL_F_CrtYd, 1.475, -2.61, 1.19, 0.05),
                                          (L.BL_F_Fab, 1.325, -2.52, 0.98, 0.1)):
