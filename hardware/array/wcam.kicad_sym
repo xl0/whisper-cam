@@ -4485,8 +4485,8 @@
 		(symbol "LFE5U-25F-xBG256_7_1")
 		(symbol "LFE5U-25F-xBG256_8_0"
 			(rectangle
-				(start -35.56 2.54)
-				(end 35.56 -2.54)
+				(start -35.56 10.16)
+				(end 35.56 -10.16)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -4496,7 +4496,7 @@
 				)
 			)
 			(pin power_in line
-				(at 27.94 -5.08 90)
+				(at 27.94 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4514,7 +4514,7 @@
 				)
 			)
 			(pin power_in line
-				(at -33.02 -5.08 90)
+				(at -33.02 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4532,7 +4532,7 @@
 				)
 			)
 			(pin power_in line
-				(at 22.86 -5.08 90)
+				(at 22.86 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4550,7 +4550,7 @@
 				)
 			)
 			(pin power_in line
-				(at -25.4 -5.08 90)
+				(at -25.4 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4568,7 +4568,7 @@
 				)
 			)
 			(pin power_in line
-				(at 2.54 -5.08 90)
+				(at 2.54 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4586,7 +4586,7 @@
 				)
 			)
 			(pin power_in line
-				(at -7.62 -5.08 90)
+				(at -7.62 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4604,7 +4604,7 @@
 				)
 			)
 			(pin power_in line
-				(at 2.54 5.08 270)
+				(at 2.54 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -4622,7 +4622,7 @@
 				)
 			)
 			(pin power_in line
-				(at 0 5.08 270)
+				(at 0 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -4640,7 +4640,7 @@
 				)
 			)
 			(pin power_in line
-				(at 5.08 -5.08 90)
+				(at 5.08 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4658,7 +4658,7 @@
 				)
 			)
 			(pin power_in line
-				(at -7.62 5.08 270)
+				(at -7.62 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -4676,7 +4676,7 @@
 				)
 			)
 			(pin power_in line
-				(at -17.78 -5.08 90)
+				(at -17.78 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4694,7 +4694,7 @@
 				)
 			)
 			(pin power_in line
-				(at 5.08 5.08 270)
+				(at 5.08 12.7 270)
 				(length 2.54)
 				(name "VCCAUX"
 					(effects
@@ -4712,7 +4712,7 @@
 				)
 			)
 			(pin power_in line
-				(at 30.48 -5.08 90)
+				(at 30.48 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4730,7 +4730,7 @@
 				)
 			)
 			(pin power_in line
-				(at 7.62 -5.08 90)
+				(at 7.62 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4748,7 +4748,7 @@
 				)
 			)
 			(pin power_in line
-				(at -5.08 -5.08 90)
+				(at -5.08 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4766,7 +4766,7 @@
 				)
 			)
 			(pin power_in line
-				(at -15.24 -5.08 90)
+				(at -15.24 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4784,7 +4784,7 @@
 				)
 			)
 			(pin power_in line
-				(at -30.48 -5.08 90)
+				(at -30.48 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4802,7 +4802,7 @@
 				)
 			)
 			(pin power_in line
-				(at 10.16 -5.08 90)
+				(at 10.16 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4820,7 +4820,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 -5.08 90)
+				(at -2.54 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4838,7 +4838,7 @@
 				)
 			)
 			(pin power_in line
-				(at -12.7 -5.08 90)
+				(at -12.7 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4856,7 +4856,7 @@
 				)
 			)
 			(pin power_in line
-				(at 17.78 -5.08 90)
+				(at 17.78 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4874,7 +4874,7 @@
 				)
 			)
 			(pin power_in line
-				(at 15.24 -5.08 90)
+				(at 15.24 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4892,7 +4892,7 @@
 				)
 			)
 			(pin power_in line
-				(at 12.7 -5.08 90)
+				(at 12.7 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4910,7 +4910,7 @@
 				)
 			)
 			(pin power_in line
-				(at 0 -5.08 90)
+				(at 0 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4928,7 +4928,7 @@
 				)
 			)
 			(pin power_in line
-				(at -10.16 -5.08 90)
+				(at -10.16 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -4946,7 +4946,7 @@
 				)
 			)
 			(pin power_in line
-				(at 7.62 5.08 270)
+				(at 7.62 12.7 270)
 				(length 2.54)
 				(name "VCCAUX"
 					(effects
@@ -4964,7 +4964,7 @@
 				)
 			)
 			(pin power_in line
-				(at -2.54 5.08 270)
+				(at -2.54 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -4982,7 +4982,7 @@
 				)
 			)
 			(pin power_in line
-				(at -5.08 5.08 270)
+				(at -5.08 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -5000,7 +5000,7 @@
 				)
 			)
 			(pin power_in line
-				(at -10.16 5.08 270)
+				(at -10.16 12.7 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
@@ -5018,7 +5018,7 @@
 				)
 			)
 			(pin power_in line
-				(at 25.4 -5.08 90)
+				(at 25.4 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -5036,7 +5036,7 @@
 				)
 			)
 			(pin power_in line
-				(at -22.86 -5.08 90)
+				(at -22.86 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -5054,7 +5054,7 @@
 				)
 			)
 			(pin power_in line
-				(at 33.02 -5.08 90)
+				(at 33.02 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -5072,7 +5072,7 @@
 				)
 			)
 			(pin power_in line
-				(at 20.32 -5.08 90)
+				(at 20.32 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -5090,7 +5090,7 @@
 				)
 			)
 			(pin power_in line
-				(at -20.32 -5.08 90)
+				(at -20.32 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -5108,7 +5108,7 @@
 				)
 			)
 			(pin power_in line
-				(at -27.94 -5.08 90)
+				(at -27.94 -12.7 90)
 				(length 2.54)
 				(name "GND"
 					(effects
@@ -6570,6 +6570,190 @@
 					)
 				)
 				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "TLV75733PDYD"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -5.08 6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "TLV75733PDYDR"
+			(at -5.08 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "wcam:Texas_DYD_SOT-23-5-1EP"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv757p.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "LDO, 3.3 V, 1 A, SOT-23-5 with thermal pad"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TLV75733PDYD_1_1"
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at -7.62 1.27 0)
+				(length 2.54)
+				(name "IN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -1.27 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -1.27 0)
+				(length 2.54)
+				(name "EN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -1.27 180)
+				(length 2.54)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 7.62 1.27 180)
+				(length 2.54)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 1.27 -7.62 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)

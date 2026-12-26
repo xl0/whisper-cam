@@ -145,3 +145,21 @@ model.visible, model.opacity = True, 1.0
 fp.add_item(model)
 fp.reference_field.text.position, fp.value_field.text.position = at(0, 11.6), at(0, 0)
 client.save_library_footprint(fp)
+
+# --- 3.3 V regulator TLV75733PDYDR: SOT-23-5 with a pad underneath (TI DYD0005A). The copper under it is 1.3 mm
+# wide, not 1.5, to stay 0.2 mm from the pins
+session.symbol('wcam:TLV75733PDYD', reference='U', value='TLV75733PDYDR', footprint='wcam:Texas_DYD_SOT-23-5-1EP',
+               datasheet='https://www.ti.com/lit/ds/symlink/tlv757p.pdf', description='LDO, 3.3 V, 1 A, SOT-23-5 with thermal pad',
+               left=['IN=1:power_in', 'EN=3:input'], right=['OUT=5:power_out', 'NC=4:no_connect'], bottom=['GND=2:power_in', 'EP=6:passive'])
+fp = client.get_library_footprint('Package_TO_SOT_SMD:SOT-23-5', pcb.api.document)
+fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'Texas_DYD_SOT-23-5-1EP'
+for p in fp.pads:
+    p.position = at(1.2825 if p.position.x > 0 else -1.2825, p.position.y / 1e6)
+    p.padstack.copper_layers[0].size = at(0.865, 0.6)
+for number, x, w, h, layers in ('6', 0, 1.3, 2.9, [L.BL_F_Cu]), ('', 0.207, 0.934, 1.7, [L.BL_F_Mask]), ('', 0.207, 0.86, 1.55, [L.BL_F_Paste]):
+    p = Pad()
+    p.number, p.pad_type, p.position = number, PadType.PT_SMD, at(x, 0)
+    p.padstack.layers = layers
+    p.padstack.copper_layers[0].shape, p.padstack.copper_layers[0].size = PadStackShape.PSS_RECTANGLE, at(w, h)
+    fp.add_item(p)
+client.save_library_footprint(fp)
