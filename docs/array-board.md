@@ -96,7 +96,7 @@ Sequence and LDOs: `power.md` 2. Unused I/O: open.
 | CCLK/MCLK N9 | 1 k up; 33 ohm at the ball to flash CLK (6) |
 | CSSPIN N8; SN R8 | 4.7 k up, to flash /CS (1); 4.7 k up |
 | D0/MOSI T8; D1/MISO T7 | 10 k up; flash DI (5), DO (2) |
-| IO2 M7; IO3 N7 | flash /WP (3), /HOLD (7), 4.7 k up each (quad possible later) |
+| IO2, IO3 | flash /WP (3), /HOLD (7), 4.7 k up each; not to the FPGA |
 | TCK T10 | 4.7 k **down** |
 | TDI R11; TMS T11; TDO M10 | 4.7 k up each |
 
@@ -152,11 +152,11 @@ outside the front plate (pins show in front); hand or JLC's THT solder; 13.3 mm 
 | 28 DVDD_RG | 2V5, 100 nF + 1 uF |
 | 30 LDO_OUT; 3, 8, 38; 21 | 1V0 net: LDO_OUT to AVDD10 and DVDD10 only; 100 nF each, 1 uF at 30 |
 
-**Straps**, 4.7 k each [S]: CFG_EXT (32) and CFG_LDO0 (33) to 3V3; CFG_LDO1 (34) down (external 2.5 V
-I/O); TXDLY (24), RXDLY (25) to 2V5 (PHY adds both delays); PLLOFF (23) down; PHYAD: 22 to 2V5, 27 and
-26 down (address 1). **TXDLY and RXDLY get an unfitted 4.7 k footprint to ground too**, for either
-level. `pins.py` sets `PULLMODE=NONE` on the RGMII inputs: the default pull-down would load the strap
-pull-ups when the PHY samples them.
+**Straps**: CFG_EXT (32) and CFG_LDO0 (33) 4.7 k to 3V3, CFG_LDO1 (34) 4.7 k down (external 2.5 V I/O);
+TXDLY (24) 4.7 k to 2V5. The other five have no resistor: RXDLY (25) and PHYAD0 (22) up, PLLOFF (23), PHYAD1 (27)
+and PHYAD2 (26) down are what the chip pulls to at reset [S][rtl table 6], and the FPGA, which holds the PHY in
+reset until it runs, pulls the same way (`PULLMODE` in `pins.py`). Realtek asks for resistors on all [S][rtl 7.8]:
+**check on the first board** that RXDLY is on. If not, the gateware can drive these pins while it ends the reset.
 **Timing**: receive uses the FPGA's delay cells (`RX_DELAY`, `io_ecp5.v`), transmit the PHY's. MDC and
 MDIO are driven by the gateware (`rtl/mdio.v`: 1.5 MHz, PHY address 1). No series resistors on TX;
 each direction's group length-matched +-2 mm [E].
@@ -184,7 +184,7 @@ in the tab, outside the plate.
 Cable drop about 40 mV [E]; the mic LDOs need 2.0 V in (200 mV dropout maximum [S]): 0.16 V spare.
 The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at 93 C/W [C]: give its pad copper and vias.
 
-**Temperature**: TMP102AIDRLR at the rim near (-69, 0), away from FPGA and PHY. 1 SCL, 2 GND,
+**Temperature**: TMP102AIDRLR at the edge near (56, -47), away from FPGA and PHY. 1 SCL, 2 GND,
 3 ALERT (open), 4 ADD0 (GND: 0x48), 5 V+ = **3V3_MCU**, 6 SDA; 100 nF **C0G 1206**. Read by the
 carrier's MCU on its I2C1 (pull-ups there), so it never loads the bus when the array is off. Inputs
 stand 4 V unpowered [S][tmp].
@@ -213,10 +213,10 @@ stand 4 V unpowered [S][tmp].
 
 Host ground reaches the array twice (ribbons, cable shield): hence the 1 nF || 1 M at the jack.
 ## 8. Test points
-1 mm pads, ground near: all nine rails; DONE, INITN, PROGRAMN; 24 MHz, CLKOUT, MDC, MDIO, PHYRSTB;
-the 13 buffer inputs; TXC; `DBG0-3` (P7 R6 R7 T6, 3.3 V), spare balls for the
-gateware. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Clock nets are probed on their
-series resistors, data lines at a via or through the gateware on a `DBG` pad.
+1 mm pads, ground near: all nine rails; `DBG0`, `DBG1` (P7, R6, 3.3 V), spare balls for the gateware. All else is
+probed at a resistor's pad: DONE R757, INITN R756, PROGRAMN R755, CLK24 R768, CLK125 R725, MDC R741, MDIO R744,
+PHYRSTB R740, the clocks R601-R613. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Data
+lines: at a via or through the gateware on a `DBG` pad.
 ## 9. Layout rules, most important first
 1. Mic land, port and ring exactly; nothing on the front; no copper, mask opening or via into a port.
 2. Ground unbroken under mics, clocks, data, RGMII; a ground via by each signal via.
