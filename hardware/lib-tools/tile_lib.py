@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Makes the tile's library `wcam`: microphone symbols and footprints, and the clock buffer's symbol.
+"""Makes the tile's library `wcam`: microphone symbols and footprints, the clock buffer's symbol, a test point.
 Run in hardware/tile with KiCad open or `kc start`: `kc py ../lib-tools/tile_lib.py` (skill `kicad`).
 Rewrites the library's items; parts already placed keep their old copy until updated."""
 import math
 import os
 
-from kipy.board_types import BoardArc, BoardLayer as L, BoardSegment, Footprint3DModel, Pad
+from kipy.board_types import BoardArc, BoardLayer as L, BoardSegment, Footprint, Footprint3DModel, Pad
 from kipy.common_types import LibraryTableEntry
 from kipy.geometry import Vector2
+from kipy.proto.board.board_types_pb2 import PadStackShape, PadType
 from kipy.proto.common.types.base_types_pb2 import ElectricalPinType as E, GraphicFillType
 from kipy.proto.common.types.library_types_pb2 import LibraryTableScope as S, LibraryType as T
 from kipy.schematic_types import SchematicGraphicShape, SchematicPin, SchematicSymbol
@@ -73,6 +74,25 @@ for hole in HOLES:
     fp.reference_field.text.position, fp.value_field.text.position = at(0, -3.5), at(0, 2.1)
     fp.value_field.text.value = fp.proto.id.entry_name
     client.save_library_footprint(fp)
+
+# --- a test point with its ground beside it, both flat: KiCad's own has holes
+fp = Footprint()
+fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'TestPoint_2Pads_SMD_P2.54mm'
+for number, x in ('1', 0), ('2', 2.54):
+    p = Pad()
+    p.number, p.pad_type, p.position = number, PadType.PT_SMD, at(x, 0)
+    p.padstack.layers = [L.BL_F_Cu, L.BL_F_Mask]
+    for layer in p.padstack.copper_layers:
+        layer.shape = PadStackShape.PSS_CIRCLE if number == '1' else PadStackShape.PSS_RECTANGLE
+        layer.size = at(1.5, 1.5)
+    fp.add_item(p)
+corners = [(-1, -1), (3.54, -1), (3.54, 1), (-1, 1), (-1, -1)]
+for a, b in zip(corners, corners[1:]):
+    line = BoardSegment()
+    line.layer, line.start, line.end = L.BL_F_CrtYd, at(*a), at(*b)
+    line.attributes.stroke.width = 50000
+    fp.add_item(line)
+client.save_library_footprint(fp)
 
 # --- microphones: DATA is tristate, two of them share a line
 for name in ('SPH0655LM4H-1', 'SPH0641LU4H-1'):

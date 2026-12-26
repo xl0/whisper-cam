@@ -1,6 +1,6 @@
 # Tile: requirements for the 32-microphone test board
 
-Why each is here: [`test-plan.md`](test-plan.md). Not to be drawn until KiCad work resumes. **[S]**
+Why each is here: [`test-plan.md`](test-plan.md). Schematic drawn: `hardware/tile/`; board not yet. **[S]**
 sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
@@ -52,7 +52,7 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
 - **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
   unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
 - **Supply**: VMIC from a low-noise LDO (candidate: TPS7A9001, C840111) fed by the header's 5 V, **3.3 V with the i5** (see below),
-  set to 1.8 V by one resistor. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
+  R20 3.57k with R21 1.15k [S]; for 1.8 V R20 becomes 1.43k [C]. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
   32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
   for measuring current or feeding an outside supply. No switcher on the tile.
 - **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
@@ -75,14 +75,16 @@ verified**. The i9 v7.2 (45F) has the same headers but one pin, if the 25F is to
 
 Two 2 x 15 headers, 2.54 mm, SMT, each wired pin for pin like the extension board's P3 and P4, so
 straight ribbons of **10 cm or less** connect them. Take pin numbers from the
-[extension schematic][sch].
+[extension schematic][sch]. There pins 1-15 go along one row and 16-30 back along the other; the
+tile's are numbered odd and even: theirs 1-15 are 2n - 1, 16-30 are 2 (31 - n). **Not checked on a
+real board: find 5 V and ground with a meter before the ribbon goes in.**
 
 | Signal | FPGA ball |
 |---|---|
 | Data lines 0-7 (header P3) | E2 D2 B1 A3 C3 C4 D1 C1 |
 | Data lines 8-15 (header P3) | C2 E3 B4 D3 A18 A19 B19 C17 |
 | Clock, buffer 0 / buffer 1 (header P4) | E1 / A2 |
-| 5 V, 3V3, GND | as on the headers; connect every ground pin |
+| 3V3 / 5 V / GND, both headers | pins 1 10 21 30 / 23 only / 2 8 11 20 29 [S][sch] |
 
 ## Numbers for the checks of the layout
 
