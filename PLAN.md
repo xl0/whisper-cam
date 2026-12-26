@@ -33,7 +33,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - The key layout of the bezel is good enough to go on with, not final: no work that would fix it.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 - Nothing is ordered until the design is complete.
-- No KiCad work until the new agent framework for it is usable. Everything else goes on.
+- Boards are drawn with the agent framework in KiCad 11 (development version), in the owner's open
+  KiCad where possible.
+- Every part on a board has a 3D model that is really there: KiCad's, or made by us from the datasheet
+  when it has none or its licence is unclear.
 
 ## TODO
 
