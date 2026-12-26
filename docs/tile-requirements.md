@@ -55,6 +55,8 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
   R20 3.57k with R21 1.15k [S]; for 1.8 V R20 becomes 1.43k [C]. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
   32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
   for measuring current or feeding an outside supply. No switcher on the tile.
+  It must rise by **0.1 V/ms or more**, or the clock buffers may not start [S][lmk] "VDD ramp rate": 1 uF at
+  NR/SS with SS_CTRL at the input gives 0.27-0.62 V/ms [C]; with SS_CTRL at ground it would be 0.026.
 - **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
 - **Test points**, each with a ground pad beside it: VMIC, 5 V, 3V3; the 8 clock nets; both buffer
   inputs; DATA of lines 0, 7, 8, 15 at the microphone.

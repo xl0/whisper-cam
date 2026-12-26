@@ -3218,6 +3218,12 @@
 		(uuid "46c287b7-1a9f-4961-9e06-7e96628965ba")
 	)
 	(junction
+		(at 373.38 254)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "49870a01-a300-487a-a2df-9b94d1813cc3")
+	)
+	(junction
 		(at 214.63 353.06)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -5259,6 +5265,16 @@
 	)
 	(wire
 		(pts
+			(xy 373.38 259.08) (xy 373.38 254)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "683f4f57-0cc2-4d7b-bfdd-b005233d9a76")
+	)
+	(wire
+		(pts
 			(xy 127 114.3) (xy 132.08 114.3)
 		)
 		(stroke
@@ -5296,16 +5312,6 @@
 			(type default)
 		)
 		(uuid "6d571469-7cdc-4847-bfdb-a4959f5d6510")
-	)
-	(wire
-		(pts
-			(xy 378.46 259.08) (xy 365.76 259.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6d92f2f6-f2b6-40ea-ba51-ed559123556b")
 	)
 	(wire
 		(pts
@@ -6926,6 +6932,16 @@
 			(type default)
 		)
 		(uuid "d16e334f-21fa-4761-9aa5-4ef49a8e998d")
+	)
+	(wire
+		(pts
+			(xy 378.46 259.08) (xy 373.38 259.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d1804e26-e96d-423a-bc88-9b8510a9fc47")
 	)
 	(wire
 		(pts
@@ -29358,85 +29374,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8"
 					(reference "#PWR0113")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 365.76 259.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "c3246ab1-cd15-43f1-8ab0-c211344e7bc5")
-		(property "Reference" "#PWR0089"
-			(at 365.76 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 363.22 260.3499 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 365.76 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 365.76 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 365.76 259.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "05e1c62d-32b8-44d7-9fc2-4a0df4850de5")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8"
-					(reference "#PWR0089")
 					(unit 1)
 				)
 			)
