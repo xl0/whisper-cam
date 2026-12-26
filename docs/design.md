@@ -45,7 +45,7 @@ CRY8124 column is its maker's claims; none is checked by us [ref].
 | Latency, sound to screen | open; map window 40 ms, camera 80-130 ms glass to glass | not published | [dev §4] | open: host board |
 | Video | 1080p30 USB camera, 120 deg diagonal (IMX291) | 13 MP, 120 deg diagonal | UVC needs no ISP driver [dev §4] | estimated, proposed |
 | Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
-| Run time | about 3.2 h on 49 Wh (13.0 W) | up to 5 h | standard smart battery inside [dev §6] | estimated; optimistic, see risk 4 |
+| Run time | about 2.4 h on two NP-F550, 37 Wh (13.0 W) | up to 5 h | camcorder batteries, sold everywhere [dev §6] | estimated; optimistic, see risk 4 |
 | Weight | 1.5 kg and cables | 1.5 kg | [dev §6] | estimated |
 | Size | 232 x 190 x 67 mm plus grip | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
 | Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |

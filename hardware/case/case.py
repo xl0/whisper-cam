@@ -34,7 +34,8 @@ ZC = 107                                             # array centre, camera
 SCREEN_Z = H - 7 - 59.5                              # middle of the screen
 GRIP_L, TILT = 112, 5                                # grip: length below the body, degrees leaning towards the user
 REST = 6                                             # the corners stand proud of the screen's side: it is laid down on them
-PACK = (85.6, 23.1, 77.7)                            # standard smart battery 2054, 14.4 V, 49 Wh: its largest size
+CELL = (70.8, 20.6, 38.4)                            # camcorder battery NP-F550, 7.2 V; two, one above the other
+PACK = (72, 22, 78.4)                                # room for both
 
 # ---- helpers
 def rrect(w, h, r, x=0, z=0, y=0, r2=None):
@@ -115,7 +116,7 @@ hollow = hollow.fuse([slab(NOSE_W - 20, H - BACK_Z - 24, NOSE_R - 10, NOSE_D - 4
 well = Part.makeLoft([oval(w, d, at(z) + dy, z) for w, d, dy, z in ((30, 40, 0, 6), (27, 36, 2, -24), (28, 38, 1, -52), (27, 37, 0, -80), (22, 32, 0, -GRIP_L + 8))], True)
 wire_way = box(28, 26, 8, 0, 8, -3)                  # from the body into the grip
 front = nose.fuse(chin).removeSplitter().cut([hollow, wire_way, cyl(75.6, -1, 4, 0, ZC)])
-BX, BY, BZ = -33.2, 17.2, 9.7                         # battery: its middle, front, bottom. It goes in from the user's left
+BX, BY, BZ = -40, 17.6, 9.2                         # battery: its middle, front, bottom. It goes in from the user's left
 hatch = box(20, PACK[1] + 1, PACK[2] + 1.2, -NOSE_W / 2, BY - .5, BZ - .6)
 door, front = front.common(hatch), front.cut(hatch)
 FS = NOSE_D + FRAME_D
@@ -176,8 +177,8 @@ P = [
     ('trigger', rounded(box(13, 13, 27, 0, trig - 8, HY - 13), 3, lambda b: b.XLength > 11), (.95, .45, .10), 5),
     ('stick', cyl(8, 61, 64.5, -8, 12).fuse(cyl(6, 64.5, 68, -8, 12)), BLACK, 8), ('select key', cyl(4.5, 61, 65.5, 10, 12), (.95, .45, .10), 2),
     ('power button', cyl(6, D - 6, D + 2, 78, BACK_Z + 11), (.75, .75, .78), 8), ('lights', Part.makeCompound([cyl(1.6, D - 5, D + .6, x, BACK_Z + 11) for x in (56, 64)]), (.85, .25, .1), 1),
-    ('battery', rounded(box(*PACK, BX, BY, BZ), 2, lambda b: b.XLength > 80), (.16, .16, .17), 230),
-    ('battery contacts', box(6, 16, 40, BX + PACK[0] / 2 + 3.4, BY + 3, BZ + 18), (.8, .65, .25), 8),
+    ('batteries', Part.makeCompound([rounded(box(*CELL, BX, BY + .7, BZ + .3 + i * 39.4), 1.5, lambda b: b.XLength > 60) for i in (0, 1)]), (.16, .16, .17), 200),
+    ('battery contacts', box(5, 18, 74, BX + PACK[0] / 2 + 2.6, BY + 2, BZ + 2), (.8, .65, .25), 8),
 ]
 P.append(('tripod thread', Part.makeCylinder(4.5, 7, V(48, 26, -.2)).cut(Part.makeCylinder(3.1, 8, V(48, 26, -.5))), GOLD, 3))
 P.append(('USB-C', box(3, 9.5, 3.6, NOSE_W / 2 - 1, 22, 46), BLACK, 1))
@@ -189,7 +190,7 @@ step('list')
 
 # ---- pulled apart: how far each part goes, x y z. Front and back along the camera's axis, the rest up, down or aside
 FAR = {'screws': (0, -330, 0), 'front plate': (0, -285, 0), 'front shell': (0, -205, 0), 'array board': (0, -130, 0), 'microphones': (0, -130, 0),
-       'array connectors': (0, -130, 0), 'array chips': (0, -130, 0), 'camera': (0, -75, 0), 'lens': (0, -75, 0), 'battery': (-150, -95, 0),
+       'array connectors': (0, -130, 0), 'array chips': (0, -130, 0), 'camera': (0, -75, 0), 'lens': (0, -75, 0), 'batteries': (-150, -95, 0),
        'battery contacts': (-60, -95, 0), 'battery door': (-215, -95, 0), 'frame': (0, 50, 0), 'heat pad': (0, 85, 0), 'computer module': (0, 105, 0),
        'carrier board': (0, 130, 0), 'key board': (0, 175, 0), 'keys': (0, 190, 0), 'back shell': (0, 215, 0), 'knobs': (0, 250, 0),
        'power button': (0, 250, 0), 'lights': (0, 250, 0), 'screen electronics': (0, 265, 0), 'screen': (0, 300, 0), 'screen picture': (0, 300, 0),

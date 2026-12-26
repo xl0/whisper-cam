@@ -19,8 +19,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   The camera may be USB.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
-- Battery: a standard smart pack inside the body (size 2054, 14.4 V, 49 Wh), not a tool pack: at the grip's
-  foot that one made the camera almost stand, and fall.
+- Battery inside the body, not a tool pack: at the grip's foot that one made the camera almost stand, and fall.
+  Proposed: two camcorder batteries NP-F550, which ordinary shops sell nearly everywhere.
 - Heat goes from the chip through a thin pad into an aluminium frame, no fins; the front shell may be aluminium
   too. The front plate stays a separate part.
 - The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
@@ -72,8 +72,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Screen, camera, battery, enclosure, front: `docs/device.md`
 - [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
       nothing
-- [ ] Battery 2054, about $120 (search results, no shop page read): new power design is sketched at the head of
-      `docs/power.md`; work it out, then rework `docs/carrier-board.md`
+- [ ] New power design, sketched at the head of `docs/power.md`: work it out, then rework `docs/carrier-board.md`
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
       with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
 - [ ] Case: mounts, joint from grip to frame, seams, cables

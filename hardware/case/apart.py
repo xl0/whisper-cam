@@ -18,7 +18,7 @@ ABOVE = {'front_plate': 'front plate', 'front_shell': 'front shell', 'array_boar
          'bumpers_right': 'rubber corners', 'computer_module': 'computer module', 'carrier_board': 'carrier board', 'key_board': 'key board', 'keys': 'keys',
          'back_shell': 'back shell', 'screen_electronics': 'screen electronics', 'screen': '8 in screen'}
 BELOW = {'screws': 'screws', 'USB_C': 'USB-C', 'tripod_thread': 'tripod thread', 'array_connectors': 'array connectors', 'trigger': 'trigger',
-         'battery_contacts': 'battery contacts', 'battery': 'battery', 'battery_door': 'battery door', 'handle': 'grip', 'stick': 'stick and select key',
+         'battery_contacts': 'battery contacts', 'batteries': 'two batteries', 'battery_door': 'battery door', 'handle': 'grip', 'stick': 'stick and select key',
          'strap_ring_left': 'strap ring', 'power_button': 'power button', 'knobs': 'knobs'}
 
 

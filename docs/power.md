@@ -3,27 +3,27 @@
 **To be reworked: the tool pack and its dock are dropped for a smart battery inside the body, and the 12 V rail may go
 (`device.md` 6, `PLAN.md`). Below is the design for the tool pack.**
 
-**Proposed instead** (from datasheets, not drawn or checked in detail):
+**Proposed instead: two NP-F550** (2 cells in series each, 6.0-8.4 V; not drawn or checked in detail):
 
 ```mermaid
 flowchart LR
-  U["USB-C, HUSB238<br/>20 V, 45 W"] --> C["BQ25798<br/>charger, power path"]
-  P["2054 smart pack<br/>10-16.8 V"] <--> C
-  C --> E["TPS26600<br/>eFuse"] --> M["4 V, 5 A or more:<br/>computer module"]
-  E --> F["5 V, 3 A:<br/>array, screen"] --> G["2.2 V: array"]
+  A["NP-F550"] --> EA["eFuse, no backflow"] --> S["6-8.4 V"]
+  B["NP-F550"] --> EB["eFuse, no backflow"] --> S
+  U["USB-C"] --> EU["buck and eFuse"] --> S
+  S --> M["4 V, 5 A or more:<br/>computer module"]
+  S --> F["5 V, 3 A:<br/>array, screen"] --> G["2.2 V: array"]
 ```
 
-- Goes: dock, cell guard, input mux, 12 V rail, INA226 (the pack has its own gauge, 0x0B on SMBus). Stays: eFuse with its
-  TVS on every rail, the always-on STM32G031, 2.2 V.
-- Pack (Inspired ND2054QE34, RRC2054): 47-49 Wh, 235 g, 4.25-5 A, protects itself against over- and undervoltage,
-  overcurrent, short, heat, imbalance. **The MCU must ask it for its charging voltage and current** and set the charger so.
-- 45 W runs the camera and charges it; 30 W still runs it and charges slowly.
-- **Forced PWM in charger and converters while listening**: in light-load mode they fall to 25 kHz and below. Rerun
-  `agent-loop/power/beats.py` with the new frequencies.
-- Pack contacts: five blades, 5 mm apart; TE 5787446-1 (straight) or 5787422-1 (right angle), about $2.50. **SDA and SCL are
-  swapped between two datasheets**: links for both ways on the board. Whether the output is live without a signal: bench.
-- Take 3 cells too (RRC2040, 36 Wh, 85 x 59 x 22 mm): the only other standard size that fits.
-- Not read yet: BQ25798's watchdog, defaults, dead-pack behaviour. Not chosen: the module's converter.
+- Goes: dock, cell guard, 12 V rail. Stays: an eFuse with its TVS on every rail, the always-on STM32G031, 2.2 V.
+- **Assume the battery protects nothing**: copies vary, and the middle between the cells is not brought out. So each input
+  cuts at about 6.2 V, limits its current, and is measured. One battery alone must carry the 25 W peak: 4 A at 6.2 V; whether
+  copies allow that is to be measured, or the camera draws less on one.
+- 5 V from 6.2 V: the buck needs a high duty cycle; check TPS62933F, or a buck-boost.
+- Charging: in the shop's charger, not in the camera, at first.
+- Converters in forced PWM while listening; rerun `agent-loop/power/beats.py` with the new frequencies.
+- To check on a battery: contacts from the end or from below, what holds it, how deep the contacts lie.
+- Second choice, same space: smart pack 2054 with a BQ25798 charger in the camera (the MCU must ask the pack for voltage and
+  current; SDA and SCL are swapped between two makers' datasheets; mates TE 5787446-1, 5787422-1).
 
 ---
 

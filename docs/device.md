@@ -373,8 +373,11 @@ flowchart LR
 - **It does not stand, on purpose**: a tool pack at the grip's foot made it almost stand (tips at 11 degrees), so it would
   be put down that way and fall. The grip's end is round; it is laid on its back on four rubber corners 6 mm proud of the
   screen's side, which nothing else may exceed. 1/4-20 insert for a tripod.
-- **Battery**: standard smart pack of size **2054** (85 x 77 x 22.4 mm, 14.4 V, 49 Wh; several makers), in the front shell above
-  the grip, behind a door on the user's left. About 3.2 h at 13 W [C]. Price of balance: 13 cm above the hand.
+- **Batteries** (proposed): **two camcorder batteries NP-F550** (70.8 x 38.4 x 20.6 mm, 7.2 V, some 100 g each), one above the
+  other in the front shell over the grip, behind a door on the user's left. Sold in ordinary shops nearly everywhere,
+  with chargers, by many makers. 2 x 2600 mAh as printed is 37 Wh: 2.4 h at 13 W, less with copies [C, E]. One can be
+  changed while the other runs the camera. A standard smart pack 2054 (49 Wh, 3.2 h) fits the same space, but costs about
+  $120 and hardly any shop sells it to a person. Price of balance: 13 cm above the hand.
 - **Make**: front shell, back shell, door and grip printed (MJF PA12, or PETG/ASA at home), heat-set inserts; front plate
   laser-cut; frame of 1.5 mm aluminium, milled or folded.
 - **Front plate stays its own part**: holes must be shallow (a 2 mm front moves the microphones' resonance from 31 to about
