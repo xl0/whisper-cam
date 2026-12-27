@@ -703,13 +703,15 @@ static void power() {
     CHECK(bar(say({"batt=60", "batt_min=107"})) == "BATT 60 % 107 min");
     CHECK(bar(say({"batt=60", "usb=1", "batt_min=107"})) == "BATT 60 % USB");
     CHECK(bar(say({"usb=1"})) == "USB");
-    Screen s = say({"batt=40", "power_warn=low,hot,weak", "pack_temp=57"});
-    CHECK(alerted(s, "BATTERY LOW", Level::caution) && alerted(s, "BATTERY HOT 57 C", Level::caution));
-    CHECK(alerted(s, "BATTERY WEAK", Level::caution) && s.alerts.size() == 3);
-    CHECK(say({"batt=3", "usb=1"}).alerts.empty());                 // the pack is not what runs us
+    Screen s = say({"batt=40", "power_warn=low,a-empty"});
+    CHECK(alerted(s, "BATTERY LOW", Level::caution) && alerted(s, "BATTERY A EMPTY - CHANGE IT", Level::caution));
+    CHECK(s.alerts.size() == 2);
+    s = say({"batt=40", "usb=1", "power_warn=b-empty,usb-weak"});
+    CHECK(alerted(s, "BATTERY B EMPTY - CHANGE IT", Level::caution));
+    CHECK(alerted(s, "CHARGER TOO WEAK - ON BATTERY", Level::caution) && s.alerts.size() == 2);
+    CHECK(say({"batt=3", "usb=1"}).alerts.empty());                 // the batteries are not what runs us
     CHECK(alerted(say({"batt=2", "halt=low", "halt_left=28"}), "BATTERY EMPTY - SHUTTING DOWN, 28 s", Level::warning));
     CHECK(alerted(say({"batt=50", "halt=button", "halt_left=30"}), "SHUTTING DOWN, 30 s", Level::warning));
-    CHECK(alerted(say({"halt=hot", "halt_left=9"}), "BATTERY TOO HOT - SHUTTING DOWN, 9 s", Level::warning));
     CHECK(r.u.screen(r.t + 3).alerts.at(0).text == "NO SERVICE");   // no countdown from a hung service
 }
 

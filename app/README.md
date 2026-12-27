@@ -212,7 +212,7 @@ Service to client:
 |---|---|
 | `hello 1`, then every `set`, `state`, `sources`, `phrases`, `phone` | on connecting |
 | `phone SSID PASSWORD URL` or `phone` | when phone access is switched: what SETUP shows, or off |
-| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link`; from the power microcontroller also `batt_min usb pack_temp(C) power_warn(low,hot,weak) halt(why) halt_left(s)` |
+| `state k=v ...` | 10 a second: `frozen rec(s, -1) audio disk(MB) camera nomap lost bad error batt(%, if known) phrases(why the file is not used) export(ID:PERCENT of a clip on its way) link`; from the power microcontroller also `batt_min usb power_warn(low,a-empty,b-empty,usb-weak) halt(why) halt_left(s)` |
 | `phrases PHRASE...` | when the file changes; none: the built-in list |
 | `sources ID,UX,UY,DB,FOCUS,DOUBT,OUTSIDE,ECHO_OF ...` | with each map; direction cosines, +x right, +y up; distance: "Distance" below |
 | `map NUMBER HOST_TIME FROZEN NX NY SPAN_X SPAN_Y THRESHOLD +N` | level map, then sharpened, NX*NY floats each |
@@ -260,7 +260,8 @@ only reads of `carrier` and `speed`: any folder of plain files will do for a tes
 
 **Battery and halt** (`wcamd --mcu /dev/ttyS6`): status lines of the power microcontroller
 (`../firmware/power/README.md`) at 115200 8N1; nothing is sent to it. Lines with a wrong sum are
-dropped; 3 s without one and the screen says `BATT --` again. On `state=halt` the clip being
+dropped; 3 s without one and the screen says `BATT --` again. `batt` is the mean of the batteries
+in use; `pmax` (mW the host may draw) is not passed on: nothing here limits the load yet. On `state=halt` the clip being
 recorded is closed, a running export stopped, settings and raw audio written (waited for 20 s at
 most), `sync`, then `--on-halt CMD` is run by `sh`, once; no new clip or export is started. Without
 `--on-halt` it is only logged: nothing is ever powered off by default. On the device:

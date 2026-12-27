@@ -203,7 +203,7 @@ def power(rig):
     c = Client(rig.sock)
 
     def state(want, sending):
-        """Repeat the line until the state has these words (None: has no such key)."""
+        """Repeat the line until the state has these words (None: has no such key; ...: any value)."""
         def now(got):
             states = of(got, "state")
             return dict(w.split("=", 1) for w in states[-1][0][1:]) if states else None
@@ -213,32 +213,33 @@ def power(rig):
             sending()
             got = c.read(0.15)
             s = now(got)
-            if s is not None and all(s.get(k) == v for k, v in want.items()):
+            if s is not None and all(k in s if v is ... else s.get(k) == v for k, v in want.items()):
                 return got
         check(False, f"state {want}, got {now(got)}")
         return got
 
     state({"batt": None, "halt": None}, lambda: None)
-    on = "S state=on src=pack mv=19300 batt=62 ma=1500 min=99 mohm=90 temp=31 array=312 later=1"
-    state({"batt": "62", "batt_min": "99", "pack_temp": "31", "usb": None, "halt": None}, lambda: mcu.line(on))
+    on = ("S state=on src=a,b pmax=25000 batt=62 min=99 a_mv=7600 a_ma=700 a_pct=62 a_mah=120 "
+          "b_mv=7600 b_ma=700 b_pct=62 b_mah=120 array=312 later=1")
+    state({"batt": "62", "batt_min": "99", "usb": None, "halt": None}, lambda: mcu.line(on))
 
     # noise, a wrong sum, a line cut off, a flood without an end: none of it is believed or harmful
     def noise():
         mcu.raw(os.urandom(300).replace(b"$", b"?") + b"x" * 2000 + b"\n$S state=on bat")
         mcu.line("S state=on batt=1", sum=0x55)
         mcu.raw(b"$S state=halt why=low left=3*00\r\n\x00\xff")
-        mcu.line("R cal ok 65536")
+        mcu.line("R cap ok 4000")
 
     for _ in range(5):
         noise()
     got = c.read(0.5)
     check(all("batt=62" in m[0] and not any(w.startswith("halt") for w in m[0]) for m in of(got, "state")[-2:]),
           f"noise is dropped: {of(got, 'state')[-1:]}")
-    state({"batt": "61"}, lambda: (mcu.raw(b"\x00garbage"), mcu.line("S state=on src=pack batt=61")))
+    state({"batt": "61"}, lambda: (mcu.raw(b"\x00garbage"), mcu.line("S state=on src=a batt=61")))
     screen = rig.keys_while(lambda: mcu.line("S state=on batt=61 min=98"), "until:BATT 61", "show")
     check("status BATT 61 % 98 min" in screen, "the screen:\n" + screen)
-    state({"batt": "61", "usb": "1", "power_warn": "low,hot"},
-          lambda: mcu.line("S state=on src=usb batt=61 temp=57 warn=low,hot"))
+    state({"batt": "61", "usb": "1", "power_warn": "a-empty,usb-weak"},
+          lambda: mcu.line("S state=on src=usb pmax=14400 usb=2000 batt=61 warn=a-empty,usb-weak"))
     time.sleep(3.5)
     state({"batt": None, "usb": None}, lambda: None)          # silent: not vouched for any more
     check(not halted.exists(), "nothing shut down yet")
@@ -250,11 +251,11 @@ def power(rig):
     c.read(1.5)
     clip = data / "0002"
     check("seconds" not in pairs(clip / "meta"), "a clip being recorded")
-    got = state({"halt": "low", "halt_left": "28"}, lambda: mcu.line("S state=halt why=low left=28 src=pack batt=2"))
+    got = state({"halt": "low", "halt_left": "28"}, lambda: mcu.line("S state=halt why=low left=28 src=a batt=2"))
     got += c.read(0.5)
     check("seconds" in pairs(clip / "meta"), "halt finishes the clip")
     for _ in range(10):
-        mcu.line("S state=halt why=low left=27 src=pack batt=2")
+        mcu.line("S state=halt why=low left=27 src=a batt=2")
         c.send("rec", 1)
         got += c.read(0.1)
     check("SHUTTING DOWN" in [m[0][2] for m in of(got, "msg")] and len(list(data.iterdir())) == 2,
@@ -284,7 +285,7 @@ def power(rig):
     live = subprocess.Popen([work / "live", down], stdout=subprocess.PIPE, text=True)
     rig.start("--mcu", live.stdout.readline().strip(), "--on-halt", f"touch {down}", "--no-audio")
     c = Client(rig.sock)
-    got = state({"pack_temp": "20", "halt": None}, lambda: None)
+    got = state({"batt_min": ..., "halt": None}, lambda: None)
     said = dict(w.split("=", 1) for w in of(got, "state")[-1][0][1:])
     check(60 <= int(said.get("batt", 0)) <= 80 and said.get("batt_min", "").isdigit(), f"the firmware's battery: {said}")
     live.send_signal(signal.SIGUSR1)

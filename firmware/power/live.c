@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
     static world w0;
     world *w = &w0;
     int master, slave;
-    char name[100], line[160];
+    char name[100], line[PW_LINE];
     struct termios raw;
     if (argc != 2 || openpty(&master, &slave, name, 0, 0)) return 2;
     tcgetattr(slave, &raw);
@@ -48,8 +48,8 @@ int main(int argc, char **argv) {
         if (w->host == 2 && t % 50 == 0 && access(argv[1], F_OK) == 0) w->host = 3, w->host_timer = 1500;
         if (was_on) up = w->host != 0;
         step(w);
-        if (was_on && !w->out.en12) return up;
-        was_on = w->out.en12;
+        if (was_on && !w->out.en_vm) return up;
+        was_on = w->out.en_vm;
         if (i == n) i = 0, n = pw_tx(&w->mcu, line, sizeof line);
         if (!w->out.tx_on) i = n = 0;
         else if (i < n && write(master, line + i, 1) == 1) i++;

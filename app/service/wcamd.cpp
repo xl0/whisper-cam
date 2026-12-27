@@ -820,9 +820,8 @@ private:
             };
             if (sim_batt < 0) pass("batt", "batt");
             pass("min", "batt_min");
-            pass("temp", "pack_temp");
             pass("warn", "power_warn");
-            if (power["src"] == "usb") m.words.push_back(kv("usb", "1"));
+            if (power["src"].find("usb") != std::string::npos) m.words.push_back(kv("usb", "1"));
             if (power["state"] == "halt") {
                 pass("left", "halt_left");
                 m.words.push_back(kv("halt", power["why"]));

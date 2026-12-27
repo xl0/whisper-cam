@@ -2,8 +2,8 @@
 
 2026-12-26. **Designed on paper; nothing built or measured.** Budget: `device.md` 2.1. Batteries and case: `device.md` 6.
 Tags: **[S]** sourced (extract in `datasheets/`, or the URL given), **[C]** calculated, **[E]**
-estimated. Simulations: `agent-loop/power/`. The former design for a tool pack, with its cell guard, is in git before this date;
-**the firmware (`firmware/power/`) and its test still follow it.**
+estimated. Simulations: `agent-loop/power/`. The former design for a tool pack, with its cell guard, is in git before this date.
+The firmware (`firmware/power/`) and its test follow this document; its register layer has never run.
 
 ## 1. Conclusions
 
@@ -170,6 +170,8 @@ The module's converters are not known. Ferrite footprints before the array's mic
 | PA11, PA12; PA13, PA14 | LED red, green (they may glow on a blank chip); programming header |
 | PB3 (TIM2), PC15 | converter clock; its gates' enable, low = on, 100 k up |
 
+What the firmware does where this section says nothing: `../firmware/power/README.md`.
+
 - When stopping: `EN` low first, then the clock.
 - Around it: 4.7 uF + 0.1 uF at `VDD`, 0.1 uF at `NRST`; the button's wire through 1 k, 0.1 uF and an ESD diode at the plug.
 - **Reset or no program** (blank or erased: the loader runs): the inputs are on, the converters off: nothing runs but the bus. A watchdog reset cuts the host's power.
@@ -177,11 +179,12 @@ The module's converters are not known. Ferrite footprints before the array's mic
   in 3 s, one pulse of 200 ms on its power key (**measure**). Else red blinks.
 - **Short press when on**: "halt" over UART; when the module's 3.3 V falls, or after 30 s, VM and 5 V off, inputs off. **Hold 6 s**: off
   at once. 5 V stays off 1 s before a restart. Module's 3.3 V gone 5 s with nothing asked: off.
-- **Battery low**: with another source there, a battery below 6.5 V under load is switched off until it is changed (its voltage falls away and comes
-  back, or rises above 7.8 V). **The last source is never switched off but by the halt**: warn below 7.0 V, halt after 5 s below 6.7 V, half a
+- **Battery low**: a battery below 6.5 V is switched off if the **other battery** has 6.7 V or more, until it is changed (its voltage falls away and
+  comes back, or rises above 7.8 V) or the camera sleeps; never because USB is there. **The last source is never switched off but by the halt**: warn below 7.0 V, halt after 5 s below 6.7 V, half a
   volt above the hardware's cut.
 - **Changing**: a battery taken out shows as a fall at `IN` (to 0, or some volts by the eFuse's leakage of up to 10 uA: **measure**); the other carries on. The last one taken out without USB: power stops at
   once; the file system must survive that.
+- `pmax` with two batteries: 25 W. If USB is off for overload and the only battery is pulled, the camera stops: nothing can catch that.
 - **Rail signal** low for 2 ms, or not good 200 ms after both rails are on: converters and inputs off, latched, red for a minute.
 - **Gauge**: each battery's voltage and current, summed charge since it was put in.
 - **Drain when off** [C]: each battery feeds a divider at `EN` (8 uA), one at `IN` (6), its eFuse (4, 29 at most), and one of them the

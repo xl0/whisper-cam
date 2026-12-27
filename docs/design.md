@@ -13,12 +13,12 @@ Sources as [file §section]: **ref** = `CRY8124.md`, **arr** = `array.md`, **mic
 
 - A handheld acoustic camera: 2-100 kHz array, video camera, sources drawn over the picture.
 - One array board, 208 PDM microphone positions in a 132 mm disc, 128 fitted first. An ECP5-25F on
-  it sends 16-bit 240 kS/s audio over gigabit Ethernet to a QCS6490 running Linux, which beamforms
-  on its GPU. Power: an 18 V tool pack in an exchangeable dock, or USB-C; no charging in it.
+  it sends 16-bit 240 kS/s audio over gigabit Ethernet to a computer module running Linux (RK3588 first), which
+  beamforms on its GPU. Power: two camcorder batteries NP-F550, or USB-C; no charging in it.
 - **Unknown until a microphone is measured: how weak a sound or leak it finds**, and whether
   anything above 80 kHz is usable.
-- Short of the CRY8124 (on paper): 128 microphones not 208, smaller dimmer screen, run time on a
-  2 Ah pack, no IP rating, several functions not designed.
+- Short of the CRY8124 (on paper): 128 microphones not 208, smaller dimmer screen, shorter run
+  time, no IP rating, several functions not designed.
 
 ## 1. Target specification
 
@@ -64,11 +64,11 @@ flowchart TD
   BUF["13 x LMK1C1104 1:4 buffers, 1.8 V"]
   FPGA["ECP5 LFE5U-25F<br/>24 MHz osc, 96 MHz inside"]
   PHY["GbE PHY RTL8211FD (proposed)"]
-  HOST["QCS6490: Radxa Dragon Q6A"]
+  HOST["computer module in the carrier&#39;s socket:<br/>Radxa CM5, RK3588S2"]
   CAM["B0201 UVC camera"]
   LCD["8DP-CAPLCD screen"]
   PWR["carrier: protection, bucks, MCU"]
-  SRC["18 V pack in dock, or USB-C PD 15 V, 30 W"]
+  SRC["two NP-F550, or USB-C PD 9 V"]
   FPGA -->|"13 clocks, 4.8 MHz, 1.8 V"| BUF
   BUF -->|"52 nets of 4 mics"| MIC
   MIC -->|"PDM, 2 per line, 9.6 Mbit/s, 1.8 V"| FPGA
@@ -79,8 +79,8 @@ flowchart TD
   KEYS <-->|"USB keyboard"| HOST
   HOST -->|"HDMI 1280x800 60 Hz"| LCD
   LCD -->|"USB touch"| HOST
-  SRC -->|"15-21 V"| PWR
-  PWR -->|"12 V, 0.5 A typ, 1.15 A peak"| HOST
+  SRC -->|"6-9.5 V"| PWR
+  PWR -->|"4.1 V, 1.3 A typ, 3 A peak"| HOST
   PWR <-->|"UART, host on, JTAG"| HOST
   PWR -->|"5 V"| LCD
   PWR -->|"5 V, 2.2 V; LDOs on the array board"| FPGA
@@ -94,10 +94,10 @@ at 128 (527 on the wire, 48,000 packets/s), 799 at 208 (858, 80,000) [gw; 128 he
 | Board | On it | Notes |
 |---|---|---|
 | **Array** | 208 mic footprints, port holes; ECP5-25F (caBGA256), flash, 24 MHz; 13 clock buffers; 1.8 V LDO; PHY and jack | front face bare and flat, all parts behind; FPGA outside the disc; camera hole 15-16 mm |
-| **Carrier** | fuse-to-rail protection, HUSB238 (USB-C PD), all bucks, INA226, STM32G031 | brand-neutral; behind the array; sound comes from the host's headphone jack |
+| **Carrier** | computer module's socket, input and rail protection, all bucks, STM32G031, Wi-Fi card, USB hub, HDMI | behind the aluminium frame; sound by a USB stick |
 | **Keys** | 15 soft keys round the screen, 2 knobs, STM32F072 as a USB keyboard; trigger and stick on a small grip board | quiet switches: clicks are ultrasound |
-| **Host** | Dragon Q6A 8 GB (SBC, about 85 x 56 mm); later CM-Q64, when sold | mainline Linux; closed boot firmware accepted [host §3] |
-| **Dock** | bought terminals, pack latch, fuse in the + lead; cell guard if the pack has taps | DeWalt first, if its contacts check out [dev §2]; printed part |
+| **Host** | Radxa CM5 (RK3588S2) in the carrier's socket; later our own RK3588 module; Dragon Q6A as fallback, by cable | mainline Linux [host §6a] |
+| **Port, contacts** | two small boards: USB-C socket with HUSB238; battery contacts with fuses | not drawn |
 
 What to draw: [`array-board.md`](array-board.md), [`carrier-board.md`](carrier-board.md),
 [`controls-board.md`](controls-board.md), [`power.md`](power.md).
@@ -111,14 +111,14 @@ What to draw: [`array-board.md`](array-board.md), [`carrier-board.md`](carrier-b
   clock resistor and a removable supply link [`architecture-options.md` §7.3].
 - **Connectors**: array to carrier: power, JTAG and the temperature sensor on one ribbon. The PHY
   sits next to the FPGA on the array board, so its 125 MHz bus crosses no connector; Ethernet goes to
-  the host by cable. Carrier to host: 12 V into `J21`; UART, host on and JTAG to the 40-pin header.
-  Host: USB camera, touch and keys, HDMI, RJ45. Dock to carrier: pack +, pack -, thermistor.
+  the carrier by a short cable. Camera, touch, keys and the screen's HDMI plug into the carrier too.
 
 | Supply | From | Load, typical / peak | Basis |
 |---|---|---|---|
-| Pack 15-21 V | 5 A fuse, TPS26600 (2.23 A, off below 15.4 V) | 0.7 A / 1.5 A | 13.0 / 25 W [dev §2] |
-| 12 V | TPS62933F, 3 A | 0.5 / 1.15 A | host 5 / 12 W, and over its USB the camera, 1 / 1.5 W |
-| 5 V | TPS62933F, 3 A | screen 0.6 / 0.8 A (1000 nit: 1.5) | also feeds the small rails |
+| Batteries 6-8.4 V, USB 9 V | 7 A fuse, TPS259470A each (5 A; USB 3 A) | 1.8 A / 4 A | 13.0 / 25 W [dev §2] |
+| 4.1 V, module | TPS54620, 6 A | 1.3 / 3 A | host 5 / 12 W |
+| 5 V | TPS54620, 6 A | 1.6 / 2.5 A | screen, array, camera, USB |
+| 3.3 V, Wi-Fi | TPS54620, 6 A | 0.1 / 1 A | |
 | 1.8 V mics, clocks | LDO from 2.2 V, on the array | 128: 0.24 / 0.26 A; 208: 0.39 / 0.42 A, plus buffers | 1.85 typ, 2 max mA each |
 | 2.5 V, FPGA aux, RGMII | LDO on the array | 0.07 / 0.15 A | `power.md` 2 |
 | 1.1 V core, 3.3 V | LDOs on the array, from 2.2 V and 5 V (`power.md` 2) | FPGA + PHY 1.0 / 1.3 W in all | [dev §2.1]; split open |
@@ -166,10 +166,10 @@ power into the array, no USB on the array board [dev §5].
 - Echoes in the simulator; CPU time of the source list; video recording, app toolkit, web page.
 - Buy a Colorlight i5 and Ethernet adapter: run the gateware on silicon without microphones.
 - Buy camera and screen: measure lens, brightness, backlight PWM, touch.
-- Power (`power.md`): the dock shape, its terminals and packs on the bench [dev §2.7].
+- Power (`power.md`): NP-F550 on the bench: contacts, capacity, 4 A from one.
 
-**Host board (Dragon Q6A), no KiCad needed:** risks 4 and 10; 799 Mbit/s for an hour from a second
-machine; latency; DDC brightness; 12 V input. Freeze host module, case and battery size after.
+**Host board (any RK3588, or a Dragon Q6A), no KiCad needed:** risks 4 and 10; 799 Mbit/s for an hour from a second
+machine; latency; DDC brightness. First of all: our beamforming timed on an RK3588 [host §6a].
 
 **32-microphone tile** (schematic complete in [tile]; drawing waits for KiCad work to resume): risks
 1, 2, 3, 6, 7; microphone part, hole, board thickness, front, clock rate, band and sensitivity rows

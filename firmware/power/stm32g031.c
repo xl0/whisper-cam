@@ -1,14 +1,19 @@
 /* SPDX-License-Identifier: MIT */
 /* The layer under power.c for the STM32G031G8U6: pins, ADC, UART, I2C, watchdog, flash, Stop.
- * NEVER RUN. Register addresses and bits are from RM0444 rev 6 ("p" below is its page) and pins from
- * DS12992 rev 4. Clock: HSI16 as it comes out of reset. */
+ * NEVER RUN. Register addresses and bits are from RM0444 rev 6 ("p" below is its page, "s" its
+ * section) and pins from DS12992 rev 4 and the carrier's schematic (hardware/carrier). Clock: the PLL
+ * at 64 MHz from HSI16, so that TIM2 / 70 is the converters' 914 kHz. */
 #include "power.h"
 
 #define REG(a) (*(volatile uint32_t *)(a))
 
-/* RCC, p62, p192-199 */
+/* RCC, s5.4, p62, p192-199 */
+#define RCC_CR REG(0x40021000u)         /* 24 PLLON, 25 PLLRDY */
+#define RCC_CFGR REG(0x40021008u)       /* 2:0 SW, 5:3 SWS; 010 = PLL R */
+#define RCC_PLLCFGR REG(0x4002100Cu)    /* 1:0 PLLSRC, 6:4 PLLM, 14:8 PLLN, 28 PLLREN, 31:29 PLLR */
+#define RCC_CCIPR REG(0x40021054u)      /* 13:12 I2C1SEL, 10 = HSI16 */
 #define RCC_IOPENR REG(0x40021034u)
-#define RCC_APBENR1 REG(0x4002103Cu)    /* 17 USART2, 21 I2C1, 28 PWR */
+#define RCC_APBENR1 REG(0x4002103Cu)    /* 0 TIM2, 17 USART2, 21 I2C1, 28 PWR */
 #define RCC_APBENR2 REG(0x40021040u)    /* 20 ADC */
 /* GPIO, p63, p228-245 */
 #define GPIOA 0x50000000u
@@ -20,14 +25,24 @@
 #define IDR(g) REG((g) + 0x10)
 #define BSRR(g) REG((g) + 0x18)
 #define AFRL(g) REG((g) + 0x20)
+/* TIM2, s18.4 */
+#define TIM_CR1 REG(0x40000000u)        /* 0 CEN */
+#define TIM_EGR REG(0x40000014u)        /* 0 UG */
+#define TIM_CCMR1 REG(0x40000018u)      /* 11 OC2PE, 14:12 OC2M, 110 = PWM 1 */
+#define TIM_CCER REG(0x40000020u)       /* 4 CC2E */
+#define TIM_ARR REG(0x4000002Cu)
+#define TIM_CCR2 REG(0x40000038u)
 /* ADC, p345-348 (calibration, on and off), p379-396 */
 #define ADC_ISR REG(0x40012400u)        /* 0 ADRDY, 2 EOC, 13 CCRDY */
 #define ADC_CR REG(0x40012408u)         /* 0 ADEN, 1 ADDIS, 2 ADSTART, 28 ADVREGEN, 31 ADCAL */
 #define ADC_CALFACT REG(0x400124B4u)    /* 6:0 */
-#define ADC_CFGR2 REG(0x40012410u)      /* 31:30 CKMODE, 01 = PCLK/2 */
+#define ADC_CFGR2 REG(0x40012410u)      /* 31:30 CKMODE, 10 = PCLK/4 */
 #define ADC_SMPR REG(0x40012414u)       /* 7 = 160.5 cycles */
 #define ADC_CHSELR REG(0x40012428u)
 #define ADC_DR REG(0x40012440u)
+#define ADC_CCR REG(0x40012708u)        /* 22 VREFEN */
+/* VREFINT (channel 13) as read at the factory with VDDA 3.0 V, DS12992 table 6 */
+#define VREFINT_CAL (*(const volatile uint16_t *)0x1FFF75AAu)
 /* USART2, p1036-1067 */
 #define USART_CR1 REG(0x40004400u)      /* 0 UE, 2 RE, 3 TE, 5 RXNEIE */
 #define USART_BRR REG(0x4000440Cu)
@@ -48,6 +63,7 @@
 #define IWDG_PR REG(0x40003004u)
 #define IWDG_RLR REG(0x40003008u)
 /* FLASH, p77-103; 2 KB pages */
+#define FLASH_ACR REG(0x40022000u)      /* 2:0 LATENCY: 2 wait states at 64 MHz */
 #define FLASH_KEYR REG(0x40022008u)
 #define FLASH_SR REG(0x40022010u)       /* 16 BSY1, 18 CFGBSY */
 #define FLASH_CR REG(0x40022014u)       /* 0 PG, 1 PER, 9:3 PNB, 16 STRT, 31 LOCK */
@@ -70,19 +86,20 @@
 #define SCB_AIRCR REG(0xE000ED0Cu)
 #define SCB_SCR REG(0xE000ED10u)        /* 2 SLEEPDEEP */
 
-/* pins */
-#define SHDN 6          /* PC6, open drain */
-#define RAIL 14         /* PC14 */
+/* pins (docs/power.md 5) */
 #define BUTTON 0        /* PA0 */
 #define HOST_ON 7       /* PA7 */
-#define CP2 8           /* PA8 */
-#define USB_OFF 15      /* PA15 */
-#define EN12 0          /* PB0 */
-#define EN5 1           /* PB1 */
-#define NTC_TEST 3      /* PB3 */
+#define OFF_B 8         /* PA8, open drain: low = input eFuse off */
+#define LED_RED 11      /* PA11 */
+#define LED_GREEN 12    /* PA12 */
+#define OFF_USB 15      /* PA15, open drain */
+#define CLK 3           /* PB3, TIM2_CH2, AF2 */
 #define HOST_KEY 4      /* PB4 */
-#define LED_RED 5       /* PB5 */
-#define LED_GREEN 8     /* PB8 */
+#define EN_VM 5         /* PB5 */
+#define EN5 8           /* PB8 */
+#define OFF_A 6         /* PC6, open drain */
+#define RAIL 14         /* PC14 */
+#define CLK_OEN 15      /* PC15: low = the clock's gates are on; 100k up */
 
 extern uint32_t _estack, _sidata, _sdata, _edata, _sbss, _ebss;
 void Reset_Handler(void);
@@ -105,13 +122,11 @@ static void mode(uint32_t g, int pin, uint32_t m) {     /* 0 in, 1 out, 2 altern
 static void set(uint32_t g, int pin, int on) { BSRR(g) = 1u << (on ? pin : pin + 16); }
 static int get(uint32_t g, int pin) { return IDR(g) >> pin & 1; }
 
-/* Before anything else: a floating SHDN pin means the pack's eFuse is on. */
+/* Nothing to make safe first: with every pin high-impedance, as reset leaves them, the converters and
+ * the clock's gates are off (their resistors) and the inputs are on. */
 void Reset_Handler(void) {
     RCC_IOPENR = 7;                             /* GPIO A, B, C */
     (void)RCC_IOPENR;
-    BSRR(GPIOC) = 1u << (SHDN + 16);            /* level first, */
-    OTYPER(GPIOC) |= 1u << SHDN;                /* then open drain, */
-    mode(GPIOC, SHDN, 1);                       /* then drive: low */
     for (uint32_t *s = &_sidata, *d = &_sdata; d < &_edata;) *d++ = *s++;
     for (uint32_t *d = &_sbss; d < &_ebss;) *d++ = 0;
     main();
@@ -119,7 +134,7 @@ void Reset_Handler(void) {
 }
 
 static void Fault_Handler(void) {
-    BSRR(GPIOC) = 1u << (SHDN + 16);
+    BSRR(GPIOB) = 1u << (EN_VM + 16) | 1u << (EN5 + 16);       /* EN low first; the reset stops the clock */
     __asm volatile("dsb");
     SCB_AIRCR = 0x05FA0004;                     /* system reset */
     for (;;) {}
@@ -150,14 +165,15 @@ static void USART2_Handler(void) {
 
 /* ---- ADC: a hang here ends in a watchdog reset ---- */
 static void adc_on(void) {
-    ADC_CFGR2 = 1u << 30;
+    ADC_CFGR2 = 2u << 30;                       /* 16 MHz */
+    ADC_CCR = 1u << 22;                         /* VREFINT */
     ADC_CR = 1u << 28;
-    for (volatile int i = 0; i < 200; i++) {}   /* regulator: 20 us */
+    for (volatile int i = 0; i < 800; i++) {}   /* regulator: 20 us */
     ADC_CR |= 1u << 31;
     while (ADC_CR & (1u << 31)) {}
     const uint32_t factor = ADC_DR & 0x7F;      /* p346: it is to be written back one higher */
-    for (volatile int i = 0; i < 20; i++) {}
-    ADC_SMPR = 7;
+    for (volatile int i = 0; i < 80; i++) {}
+    ADC_SMPR = 7;                               /* 10 us a sample; VREFINT wants 4 */
     ADC_ISR = 1;
     ADC_CR |= 1;
     while (!(ADC_ISR & 1)) {}
@@ -167,16 +183,27 @@ static void adc_off(void) {                     /* left on, it draws current in 
     ADC_CR |= 1u << 1;
     while (ADC_CR & 1) {}
     ADC_CR = 0;                                 /* and its regulator */
+    ADC_CCR = 0;                                /* and the reference's buffer */
 }
 
-/* mV at the node ahead of a divider whose full scale (3.3 V at the pin) is fs mV */
-static int32_t adc_mv(int channel, uint32_t fs) {
+static uint32_t adc_raw(int channel) {
     ADC_ISR = 1u << 13;
     ADC_CHSELR = 1u << channel;
     while (!(ADC_ISR & (1u << 13))) {}
     ADC_CR |= 1u << 2;
     while (!(ADC_ISR & (1u << 2))) {}
-    return (int32_t)(ADC_DR * fs / 4095u);
+    return ADC_DR;
+}
+
+/* IN of each eFuse through 1M / 330k, and its current: ILM gives 182 uA/A into 665 or 1100 ohm. */
+static void measure(pw_in *in) {
+    static const uint8_t volts[PW_SOURCES] = {4, 5, 6}, amps[PW_SOURCES] = {1, 8, 9};   /* PA4-6; PA1, PB0, PB1 */
+    static const uint16_t ilm_ohm[PW_SOURCES] = {665, 665, 1100};
+    const uint32_t vdda = 3000u * VREFINT_CAL / adc_raw(13);    /* mV */
+    for (int k = 0; k < PW_SOURCES; k++) {
+        in->mv[k] = (int32_t)(adc_raw(volts[k]) * (vdda * 133u / 33u) / 4095u);
+        in->ma[k] = (int32_t)(adc_raw(amps[k]) * (vdda * 1000000u / (182u * ilm_ohm[k])) / 4095u);
+    }
 }
 
 /* ---- I2C: never waits for ever, a stuck bus must not take the host's power with it ---- */
@@ -194,19 +221,22 @@ static int i2c_abort(void) {
     I2C_CR1 = 1;
     return 0;
 }
-static int i2c_read(uint32_t addr, uint8_t reg, uint16_t *value) {
+/* n of 1 or 2 bytes, the first one highest */
+static int i2c_read(uint32_t addr, uint8_t reg, int n, uint16_t *value) {
     if (I2C_ISR & (1u << 15)) return i2c_abort();
     I2C_CR2 = addr << 1 | 1u << 16 | 1u << 13;
     if (!i2c_wait(1u << 1)) return i2c_abort();
     I2C_TXDR = reg;
     if (!i2c_wait(1u << 6)) return i2c_abort();
-    I2C_CR2 = addr << 1 | 1u << 10 | 2u << 16 | 1u << 25 | 1u << 13;
-    if (!i2c_wait(1u << 2)) return i2c_abort();
-    const uint32_t high = I2C_RXDR;
-    if (!i2c_wait(1u << 2)) return i2c_abort();
-    *value = (uint16_t)(high << 8 | I2C_RXDR);
+    I2C_CR2 = addr << 1 | 1u << 10 | (uint32_t)n << 16 | 1u << 25 | 1u << 13;
+    uint32_t got = 0;
+    for (int i = 0; i < n; i++) {
+        if (!i2c_wait(1u << 2)) return i2c_abort();
+        got = got << 8 | I2C_RXDR;
+    }
     if (!i2c_wait(1u << 5)) return i2c_abort();
     I2C_ICR = 1u << 5;
+    *value = (uint16_t)got;
     return 1;
 }
 
@@ -223,29 +253,34 @@ static int i2c_write(uint32_t addr, uint8_t reg, uint16_t value) {
     return 1;
 }
 
-/* INA226 (mode bits 000: power-down) and TMP102 (SD) are on the always-on rail. A reset does not
- * reach them, so they are also woken at boot; one that does not answer is left as it is. */
-static void sensors(int on) {
-    i2c_write(0x40, 0x00, on ? 0x4127 : 0x4120);
-    i2c_write(0x48, 0x01, on ? 0x60A0 : 0x61A0);
+/* The contract at 9 V in mA, else 0. HUSB238 (0x08) register 0, PD_STATUS0: voltage in 7:4 (2 = 9 V),
+ * current in 3:0. The map is not in the datasheet we have (Rev 2.5): taken from Adafruit's driver. */
+static int32_t usb_contract(void) {
+    static const uint16_t ma[16] = {500,  700,  1000, 1250, 1500, 1750, 2000, 2250,
+                                    2500, 2750, 3000, 3250, 3500, 4000, 4500, 5000};
+    uint16_t v;
+    return i2c_read(0x08, 0x00, 1, &v) && v >> 4 == 2 ? ma[v & 15] : 0;
 }
+
+/* The TMP102 (SD) is on the always-on rail. A reset does not reach it, so it is also woken at boot;
+ * one that does not answer is left as it is. */
+static void sensor(int on) { i2c_write(0x48, 0x01, on ? 0x60A0 : 0x61A0); }
 
 /* ---- the settings, appended to the last flash page; the newest good record counts ---- */
 #define PAGE 31u
 #define PAGE_AT (0x08000000u + PAGE * 2048u)    /* kept free by the linker script */
-#define SLOTS 128
-typedef struct { uint32_t cal, cap, ntc_off, sum; } record;
-static uint32_t sum_of(const record *r) { return 0x5AFEC0DEu + r->cal + 3 * r->cap + 7 * r->ntc_off; }
+#define SLOTS 256
+typedef struct { uint32_t cap, sum; } record;
+static uint32_t sum_of(uint32_t cap) { return 0x5AFEC0DEu + 3 * cap; }
 
 static void load(pw_cfg *cfg) {
     const record *r = (const record *)PAGE_AT;
-    cfg->cal_q16 = 65536;
-    cfg->cap_mah = cfg->ntc_off = 0;
+    cfg->cap_mah = 0;
     for (int i = 0; i < SLOTS; i++) {
         bad_read = 0;
-        const record got = {r[i].cal, r[i].cap, r[i].ntc_off, r[i].sum};
+        const record got = {r[i].cap, r[i].sum};
         __asm volatile("dsb");                  /* the NMI, if any, has been taken */
-        if (!bad_read && got.sum == sum_of(&got)) cfg->cal_q16 = got.cal, cfg->cap_mah = got.cap, cfg->ntc_off = got.ntc_off;
+        if (!bad_read && got.sum == sum_of(got.cap)) cfg->cap_mah = got.cap;
     }
 }
 
@@ -256,7 +291,7 @@ static void save(const pw_cfg *cfg) {
     int slot = 0;
     for (; slot < SLOTS; slot++) {
         bad_read = 0;
-        const uint32_t all = word[4 * slot] & word[4 * slot + 1] & word[4 * slot + 2] & word[4 * slot + 3];
+        const uint32_t all = word[2 * slot] & word[2 * slot + 1];
         __asm volatile("dsb");
         if (!bad_read && all == ~0u) break;     /* unreadable counts as used */
     }
@@ -270,16 +305,11 @@ static void save(const pw_cfg *cfg) {
         flash_wait();
         slot = 0;
     }
-    record r = {cfg->cal_q16, cfg->cap_mah, cfg->ntc_off, 0};
-    r.sum = sum_of(&r);
-    volatile uint32_t *to = (volatile uint32_t *)(PAGE_AT + 16u * (uint32_t)slot);
-    const uint32_t from[4] = {r.cal, r.cap, r.ntc_off, r.sum};
+    volatile uint32_t *to = (volatile uint32_t *)(PAGE_AT + 8u * (uint32_t)slot);
     FLASH_CR = 1;
-    for (int i = 0; i < 4; i += 2) {            /* double words */
-        to[i] = from[i];
-        to[i + 1] = from[i + 1];
-        flash_wait();
-    }
+    to[0] = cfg->cap_mah;                       /* a double word */
+    to[1] = sum_of(cfg->cap_mah);
+    flash_wait();
     FLASH_CR = 1u << 31;
 }
 
@@ -287,13 +317,29 @@ static void save(const pw_cfg *cfg) {
 __attribute__((section(".noinit"))) static volatile uint32_t latch_word;
 #define LATCHED 0x4C415400u             /* | the fault's pw_why */
 
+static void pull(uint32_t g, int pin, uint32_t p) {    /* 0 none, 1 up, 2 down */
+    PUPDR(g) = (PUPDR(g) & ~(3u << 2 * pin)) | p << 2 * pin;
+}
+static void output(uint32_t g, int pin, int on) { set(g, pin, on), mode(g, pin, 1); }
+
+/* ADC pins (PA1, PA4-6, PB0, PB1) are analog, as reset leaves them. */
 static void pins_init(void) {
-    static const uint8_t out_b[] = {EN12, EN5, NTC_TEST, HOST_KEY, LED_RED, LED_GREEN};
-    for (unsigned i = 0; i < sizeof out_b; i++) set(GPIOB, out_b[i], 0), mode(GPIOB, out_b[i], 1);
-    set(GPIOA, CP2, 0), mode(GPIOA, CP2, 1);
-    set(GPIOA, USB_OFF, 0), mode(GPIOA, USB_OFF, 1);
-    PUPDR(GPIOA) = (PUPDR(GPIOA) & ~(3u | 3u << 6)) | 1u | 2u << 6;     /* PA0 up, PA3 down */
+    output(GPIOB, EN_VM, 0);
+    output(GPIOB, EN5, 0);
+    output(GPIOB, HOST_KEY, 0);
+    output(GPIOC, CLK_OEN, 1);
+    output(GPIOB, CLK, 0);
+    AFRL(GPIOB) |= 2u << 4 * CLK;               /* for when the clock runs */
+    output(GPIOA, LED_RED, 0);
+    output(GPIOA, LED_GREEN, 0);
+    OTYPER(GPIOC) |= 1u << OFF_A;               /* open drain, released: the first step decides */
+    output(GPIOC, OFF_A, 1);
+    OTYPER(GPIOA) |= 1u << OFF_B | 1u << OFF_USB;
+    output(GPIOA, OFF_B, 1);
+    output(GPIOA, OFF_USB, 1);
+    pull(GPIOA, BUTTON, 1);
     mode(GPIOA, BUTTON, 0);
+    pull(GPIOA, 3, 2);
     mode(GPIOA, HOST_ON, 0);
     mode(GPIOC, RAIL, 0);
     AFRL(GPIOA) |= 1u << 8 | 1u << 12;          /* PA2, PA3: AF1, USART2. PA2 stays analog until HOST_ON */
@@ -304,16 +350,45 @@ static void pins_init(void) {
     mode(GPIOB, 7, 2);
 }
 
+static void clocks_on(void) {                   /* at boot and after Stop, which leaves HSI16 */
+    FLASH_ACR = (FLASH_ACR & ~7u) | 2u;
+    while ((FLASH_ACR & 7u) != 2u) {}
+    RCC_PLLCFGR = 2u | 8u << 8 | 1u << 28 | 1u << 29;   /* 16 MHz x 8 / 2 */
+    RCC_CR |= 1u << 24;
+    while (!(RCC_CR & (1u << 25))) {}
+    RCC_CFGR = (RCC_CFGR & ~7u) | 2u;
+    while ((RCC_CFGR >> 3 & 7u) != 2u) {}
+}
+
+/* 64 MHz / 70 = 914 kHz, 50 %. The timer first, then the gates; off in the other order. */
+static void converter_clock(int on) {
+    if (on) {
+        if (TIM_CR1 & 1) return;
+        TIM_ARR = 70 - 1;
+        TIM_CCR2 = 35;
+        TIM_CCMR1 = 6u << 12 | 1u << 11;
+        TIM_CCER = 1u << 4;
+        TIM_EGR = 1;
+        TIM_CR1 = 1;
+        mode(GPIOB, CLK, 2);
+        set(GPIOC, CLK_OEN, 0);
+    } else {
+        set(GPIOC, CLK_OEN, 1);
+        mode(GPIOB, CLK, 1);                    /* low */
+        TIM_CR1 = 0;
+    }
+}
+
 static void peripherals_on(void) {
     adc_on();
     I2C_CR1 = 1;
     USART_CR1 = 1u << 0 | 1u << 2 | 1u << 3 | 1u << 5;
-    sensors(1);
+    sensor(1);
 }
 
 /* Stop 1 with everything that draws current off; outputs hold their levels. */
 static void sleep_until_button(void) {
-    sensors(0);
+    sensor(0);
     adc_off();
     I2C_CR1 = 0;
     while (!(USART_ISR & (1u << 6))) {}         /* the last byte is out */
@@ -331,6 +406,7 @@ static void sleep_until_button(void) {
         __asm volatile("dsb\n wfi");
         SCB_SCR = 0;
     }
+    clocks_on();
     SYST_CSR = 7;
     __asm volatile("cpsie i");
     peripherals_on();
@@ -338,10 +414,10 @@ static void sleep_until_button(void) {
 
 int main(void) {
     static pw p;
-    static char line[160];
+    static char line[PW_LINE];
     static pw_cfg cfg;
 
-    RCC_APBENR1 = 1u << 17 | 1u << 21 | 1u << 28;
+    RCC_APBENR1 = 1u << 0 | 1u << 17 | 1u << 21 | 1u << 28;
     RCC_APBENR2 = 1u << 20;
     (void)RCC_APBENR2;
     pins_init();
@@ -349,20 +425,22 @@ int main(void) {
     IWDG_KR = 0x5555;
     IWDG_PR = 3;                                /* /32 */
     IWDG_RLR = 1000;
-    USART_BRR = 139;                            /* 16 MHz / 115200 */
+    clocks_on();
+    RCC_CCIPR = 2u << 12;                       /* I2C1 stays on HSI16 */
+    USART_BRR = 556;                            /* 64 MHz / 115200 */
     I2C_TIMINGR = 0x30420F13;                   /* 100 kHz from 16 MHz */
     peripherals_on();
     EXTI_FTSR1 |= 1;
     EXTI_IMR1 |= 1;
     NVIC_ISER = 1u << 5 | 1u << 28;
-    SYST_RVR = 16000 - 1;
+    SYST_RVR = 64000 - 1;
     SYST_CVR = 0;
     SYST_CSR = 7;
 
     load(&cfg);
     pw_init(&p, &cfg, (latch_word & ~0xFFu) == LATCHED ? (int)(latch_word & 0xFF) : 0);
 
-    uint32_t done = 0, ina_at = 0, tmp_at = 500;
+    uint32_t done = 0, usb_at = 0, tmp_at = 500;
     int tx_n = 0, tx_i = 0;
     pw_in in = {0};
     for (;;) {
@@ -376,35 +454,32 @@ int main(void) {
         in.button = !get(GPIOA, BUTTON);
         in.host_on = (uint8_t)get(GPIOA, HOST_ON);
         in.rail_ok = (uint8_t)get(GPIOC, RAIL);
-        /* full scales: 3300 mV over the dividers of power.md 5 */
-        in.th_mv = adc_mv(4, 22215);            /* PA4: 820/5520 */
-        in.out_mv = adc_mv(5, 26109);           /* PA5: 68/538 */
-        in.vbus_mv = adc_mv(6, 22137);          /* PA6: 82/552 */
-        uint16_t v;
-        if ((int32_t)(now - ina_at) >= 0) {
-            ina_at = now + 10;
-            in.ina_ok = (uint8_t)i2c_read(0x40, 0x01, &v);      /* shunt, 2.5 uV/bit on 10 mOhm */
-            if (in.ina_ok) in.ma = (int16_t)v / 4;
-        }
+        measure(&in);
+        /* the HUSB238 is powered by VBUS alone */
+        if (in.mv[PW_USB] < PW_USB_ON) in.usb_ma = 0, usb_at = now;
+        else if ((int32_t)(now - usb_at) >= 0) usb_at = now + 100, in.usb_ma = usb_contract();
         if ((int32_t)(now - tmp_at) >= 0) {
             tmp_at = now + 1000;
-            in.array_ok = (uint8_t)i2c_read(0x48, 0x00, &v);    /* TMP102, 0.0625 C/bit */
+            uint16_t v;
+            in.array_ok = (uint8_t)i2c_read(0x48, 0x00, 2, &v);     /* TMP102, 0.0625 C/bit */
             if (in.array_ok) in.array_dc = ((int16_t)v >> 4) * 10 / 16;
         }
 
         pw_out out;
         pw_step(&p, &in, &out, now);
 
-        if (out.shdn_low) set(GPIOC, SHDN, 0);  /* first, when switching off */
-        set(GPIOB, EN12, out.en12);
+        if (!out.en_vm) set(GPIOB, EN_VM, 0);   /* EN low first, then the clock */
+        if (!out.en5) set(GPIOB, EN5, 0);
+        converter_clock(out.clk);
         set(GPIOB, EN5, out.en5);
-        set(GPIOA, CP2, out.cp2);
-        set(GPIOA, USB_OFF, out.usb_off);
-        set(GPIOB, NTC_TEST, out.ntc_test);
+        set(GPIOB, EN_VM, out.en_vm);
+        set(GPIOC, OFF_A, !out.off[PW_A]);
+        set(GPIOA, OFF_B, !out.off[PW_B]);
+        set(GPIOA, OFF_USB, !out.off[PW_USB]);
+        pull(GPIOC, RAIL, out.rail_pull);
         set(GPIOB, HOST_KEY, out.host_key);
-        set(GPIOB, LED_RED, out.led_red);
-        set(GPIOB, LED_GREEN, out.led_green);
-        if (!out.shdn_low) set(GPIOC, SHDN, 1);
+        set(GPIOA, LED_RED, out.led_red);
+        set(GPIOA, LED_GREEN, out.led_green);
         latch_word = out.latched ? LATCHED | out.latched : 0;
         if (out.save) save(&p.cfg);
 

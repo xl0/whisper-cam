@@ -968,15 +968,15 @@ Screen Ui::screen(double t) const {
         const std::string halt = state("halt"), warn = "," + state("power_warn") + ",";
         auto warned = [&](const char* w) { return warn.find("," + std::string(w) + ",") != std::string::npos; };
         if (!halt.empty()) {             // the power goes whatever is done here: say when, and why
-            const std::string why = halt == "low" ? "BATTERY EMPTY" : halt == "hot" ? "BATTERY TOO HOT"
-                                    : halt == "weak" ? "BATTERY TOO WEAK" : halt == "ntc" ? "NO BATTERY THERMISTOR" : "";
-            alert(Level::warning, (why.empty() ? "" : why + " - ") + "SHUTTING DOWN, " + state("halt_left") + " s");
+            const std::string why = halt == "low" ? "BATTERY EMPTY - " : "";
+            alert(Level::warning, why + "SHUTTING DOWN, " + state("halt_left") + " s");
         }
-        const bool usb = state("usb") == "1";        // then the pack is not what runs us
+        const bool usb = state("usb") == "1";        // then the batteries are not what runs us
         if (!usb && percent >= 0 && percent <= 5) alert(Level::warning, "BATTERY " + batt + " % - CHANGE NOW");
         else if (!usb && ((percent >= 0 && percent <= 15) || warned("low"))) alert(Level::caution, "BATTERY LOW");
-        if (warned("hot")) alert(Level::caution, "BATTERY HOT " + state("pack_temp") + " C");
-        if (warned("weak")) alert(Level::caution, "BATTERY WEAK");
+        if (warned("a-empty")) alert(Level::caution, "BATTERY A EMPTY - CHANGE IT");
+        if (warned("b-empty")) alert(Level::caution, "BATTERY B EMPTY - CHANGE IT");
+        if (warned("usb-weak")) alert(Level::caution, "CHARGER TOO WEAK - ON BATTERY");
         if (disk < 100) alert(Level::warning, "STORAGE FULL");
         else if (disk < 1000) alert(Level::caution, "STORAGE LOW");
         if (state("camera") == "0") alert(Level::caution, "NO CAMERA");

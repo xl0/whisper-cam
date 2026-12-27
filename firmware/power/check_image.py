@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Static checks of the linked image (build.sh runs this): vector table, sizes, stack, and that the
-first stores after reset are the ones that put the pack's eFuse SHDN pin low."""
+"""Static checks of the linked image (build.sh runs this): vector table, sizes, stack, and the NMI
+handler of an unreadable flash word."""
 import pathlib, re, struct, subprocess, sys
 
 out = pathlib.Path(sys.argv[1])
@@ -69,43 +69,5 @@ start = symbols["NMI_Handler"] - FLASH
 check(struct.pack("<I", 0x40022018) in image[start:symbols["Fault_Handler"] - FLASH], "NMI_Handler looks at FLASH_ECCR")
 check(stack <= 1024, f"stack at most {stack} of the 1024 reserved; static RAM {ram} of 8192")
 
-# the first stores after reset: RCC_IOPENR, GPIOC BSRR = PC6 low, OTYPER, MODER
-reset = run("llvm-objdump", "-d", "--disassemble-symbols=Reset_Handler", str(out / "power.elf"))
-regs, stores = {}, []
-for line in reset.splitlines():
-    m = re.match(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]{2,4} ){1,2}\s*(\S+)\s*(.*)", line)
-    if not m:
-        continue
-    op, args = m[2], m[3]
-    a = [x.strip(" []{}#") for x in args.split("<")[0].split("@")[0].split(",")]
-    value = lambda x: regs.get(x) if x.startswith("r") or x == "lr" else int(x, 0)
-    if op == "ldr" and a[1] == "pc":
-        at = ((int(m[1], 16) + 4) & ~3) + (int(a[2], 0) if len(a) > 2 else 0)
-        regs[a[0]] = struct.unpack("<I", image[at - FLASH:at - FLASH + 4])[0]
-    elif op in ("ldr", "str"):
-        base = value(a[1])
-        addr = None if base is None else base + (value(a[2]) if len(a) > 2 else 0)
-        if op == "str":
-            stores.append((addr, value(a[0])))
-            if len(stores) == 4:
-                break
-        else:
-            regs[a[0]] = None
-    elif op == "movs":
-        regs[a[0]] = value(a[1])
-    elif op in ("adds", "subs", "lsls", "orrs", "bics"):
-        x, y = (value(a[0]), value(a[1])) if len(a) == 2 else (value(a[1]), value(a[2]))
-        f = {"adds": lambda: x + y, "subs": lambda: x - y, "lsls": lambda: x << y,
-             "orrs": lambda: x | y, "bics": lambda: x & ~y}[op]
-        regs[a[0]] = None if x is None or y is None else f() & 0xFFFFFFFF
-    elif op in ("bl", "b", "bne", "beq", "bhs", "blo"):
-        break
-    elif op != "push":
-        regs[a[0]] = None
-addresses = [s[0] for s in stores]
-check(addresses == [0x40021034, 0x50000818, 0x50000804, 0x50000800]
-      and stores[1][1] == 1 << 22,
-      "first stores after reset: IOPENR, PC6 reset, PC6 open drain, PC6 output: "
-      + " ".join(f"{a:#x}" if a is not None else "?" for a in addresses))
 check(not failed, "no indirect calls or recursion")
 sys.exit(1 if failed else 0)
