@@ -5,6 +5,7 @@
   look.py BOARD.kicad_pcb OUT --tile 25             the same in tiles of 25 mm (1 mm overlap)
   look.py BOARD.kicad_pcb OUT --area 90,160,128,186 --sets F B F+B F+In2 all
   --zone 0.18 --track 0.7: how solid areas and tracks are   --net 'MDI*' ...: the others go grey   --names: net names on tracks
+  a ground pad joined by its area only?  --zone 0.5 --net GND --sets F
 
 Reads the saved file only. Needs python3-cairo.
 """
@@ -47,11 +48,11 @@ def net(x):
 
 class Board:
     """tracks (points, width, layer, net), vias (x, y, size, drill, net), zones (points, layer, net),
-    pads (x, y, w, h, angle, shape, layers, drill, net, name), edge [points], refs (x, y, text, side)"""
+    pads (x, y, w, h, angle, shape, layers, drill, net, name), solid: polygons of custom pads as zones, edge [points], refs (x, y, text, side)"""
 
     def __init__(self, path):
         b = parse(open(path).read())
-        self.tracks, self.vias, self.zones, self.pads, self.edge, self.refs = [], [], [], [], [], []
+        self.tracks, self.vias, self.zones, self.pads, self.edge, self.refs, self.solid = [], [], [], [], [], [], []
         for kind in ('segment', 'arc'):
             for s in every(b, kind):
                 p = [nums(get(s, k)) for k in ('start', 'mid', 'end') if get(s, k)]
@@ -81,9 +82,31 @@ class Board:
             x, y, *r = nums(get(p, 'at'))
             w, h = nums(get(p, 'size'))[:2]
             d = get(p, 'drill')
-            self.pads.append((*put(x, y), w, h, r[0] if r else 0, p[3], get(p, 'layers')[1:] if get(p, 'layers') else [],
-                              nums(d) if d else [], net(p), f'{ref}.{p[1]}'))
+            layers, turn = get(p, 'layers')[1:] if get(p, 'layers') else [], r[0] if r else 0
+            self.pads.append((*put(x, y), w, h, turn, p[3], layers, nums(d) if d else [], net(p), f'{ref}.{p[1]}'))
+            c1, s1, (X, Y) = math.cos(math.radians(turn)), math.sin(math.radians(turn)), put(x, y)
+            own = lambda u, v: (X + u * c1 + v * s1, Y - u * s1 + v * c1)
+            for g in get(p, 'primitives') or []:
+                if isinstance(g, list):
+                    self.primitive(g, own, [l for l in layers if l.endswith('.Cu')], net(p))
         self.drawings(f, put, 'fp_')
+
+    def primitive(self, g, put, layers, n):
+        """A custom pad's shapes: outlines as tracks, polygons as areas drawn solid."""
+        w, k = (nums(get(g, 'width')) or [0])[0] if get(g, 'width') else 0, g[0]
+        if k == 'gr_poly':
+            q = [nums(p) for p in every(get(g, 'pts'), 'xy')]
+            if q:
+                self.solid += [([put(*p) for p in q], l, n) for l in layers]
+            return
+        if k == 'gr_circle':
+            (cx, cy), e = nums(get(g, 'center')), nums(get(g, 'end')); r = math.hypot(e[0] - cx, e[1] - cy)
+            q = [(cx + r * math.cos(i / 24 * math.pi), cy + r * math.sin(i / 24 * math.pi)) for i in range(49)]
+        else:
+            q = [nums(get(g, i)) for i in ('start', 'mid', 'end') if get(g, i)]
+            q = arc(*q) if len(q) == 3 else q
+        if w and len(q) > 1:
+            self.tracks += [([put(*p) for p in q], w, l, n) for l in layers]
 
     def drawings(self, x, put, prefix='gr_'):
         for g in x:
@@ -149,6 +172,9 @@ def draw(b, area, layers, out, o):
         for p, w, tl, n in b.tracks:
             if tl == l and seen(p, w):
                 colour(l, n); c.set_line_width(w); line(p); c.stroke()
+        for p, sl, n in b.solid:
+            if sl == l and seen(p):
+                colour(l, n); line(p); c.close_path(); c.fill()
         for x, y, w, h, a, shape, pl, drill, n, name in b.pads:
             if (l in pl or '*.Cu' in pl or ('F&B.Cu' in pl and l in ('F.Cu', 'B.Cu'))) and seen([(x, y)], max(w, h)):
                 c.save(); c.translate(x, y); c.rotate(-math.radians(a)); colour(l, n)
@@ -214,7 +240,8 @@ def main():
             t = (x0 + i * w - (i > 0), y0 + j * h - (j > 0), x0 + (i + 1) * w, y0 + (j + 1) * h)
             for s in o.sets:
                 layers = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'] if s == 'all' else [l + '.Cu' for l in s.split('+')]
-                draw(b, t, layers, os.path.join(o.out, (f'{"abcdefghijkl"[j]}{i + 1}-' if o.tile else '') + s + '.png'), o)
+                draw(b, t, layers, os.path.join(o.out, (f'{"abcdefghijkl"[j]}{i + 1}-' if o.tile else '') + s + (o.area and '-' + o.area.replace(',', '_') or '') + '.png'), o)
 
 
-main()
+if __name__ == '__main__':
+    main()
