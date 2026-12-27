@@ -1,5 +1,7 @@
 # FPGA board: requirements
 
+**A proposal, not decided.** The alternative: FPGA on each microphone board, as the array and `hardware/tile/` are drawn now.
+
 One board for every microphone board: it takes up to 208 PDM microphones over four flat cables and streams to a PC, or, in the camera, to
 the carrier. The microphone boards carry microphones, clock buffers and their own 1.8 V regulator, no more. Marks: **[C]** calculated, **[E]** estimated.
 

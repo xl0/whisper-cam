@@ -110,7 +110,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
 - [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
 - [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
-- [ ] **Next: one FPGA board for all microphone boards** (`docs/fpga-board.md`): four 40-way flat cables for up to 208 microphones, network jack and
+- [ ] **On hold, the owner is thinking it over** (2026-12-27): one FPGA board for all microphone boards (`docs/fpga-board.md`): four 40-way flat cables for up to 208 microphones, network jack and
       USB-C for a PC, the carrier's cable for the camera. First order, before the rest is complete: this and the 32-microphone board
       - [ ] FPGA board: schematic from `hardware/tile/`, layout, look and review
       - [ ] 32-microphone board: back to microphones only, with one flat-cable plug
