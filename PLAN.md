@@ -101,7 +101,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       beep test of `XJ1` on a real module; case model anew with `boards.py`
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
-- [ ] Bench board for the array (supply, network, JTAG, currents): `docs/array-link.md` 5; then a thinner case
+- [ ] Case: thinner; room for the FPGA board under the microphone disc
 - [ ] Case: aluminium frame as a laser-cut and bent sheet (5052, 1.5 mm, square corners open, no chamfer) instead of a milled tray: a small
       part of the price for single pieces; the shells' seam follows; chip spot as a separate shim
 - [ ] Case: mounts, joint from grip to frame, seams, cables
@@ -110,10 +110,14 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
 - [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
 - [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
-- [ ] **Next after the carrier**: the 32-microphone board gets its own FPGA, network jack and USB-C (`docs/tile-requirements.md`), a small camera
-      for a PC and the array's rehearsal. The owner wants it ordered first, before the rest is complete. Schematic drawn; open: one board or a base with the small
-      microphone board plugged in; then
-      gateware `--board tile`, order list
+- [ ] **Next: one FPGA board for all microphone boards** (`docs/fpga-board.md`): four 40-way flat cables for up to 208 microphones, network jack and
+      USB-C for a PC, the carrier's cable for the camera. First order, before the rest is complete: this and the 32-microphone board
+      - [ ] FPGA board: schematic from `hardware/tile/`, layout, look and review
+      - [ ] 32-microphone board: back to microphones only, with one flat-cable plug
+      - [ ] Gateware: a top for it, any number of cables
+      - [ ] Array: tab redrawn, four plugs in place of FPGA and network chip
+- Idea, not planned: the microphone disc and FPGA board behind a smartphone, its camera through the hole, its screen and GPU for the rest (network adapter
+  on its USB; holder and calibration per phone; hole 18-20 mm)
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
       80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
       without a front plate. The model says board and plate can move the resonance from 36 to 20 kHz
