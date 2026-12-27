@@ -40,6 +40,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - Nothing is ordered until the design is complete.
 - Boards are drawn with the agent framework in KiCad 11 (development version), in the owner's open
   KiCad where possible.
+- Schematics: **no global labels**. Supplies are power symbols and the only global nets; every other net is local to its
+  sheet and leaves it by a hierarchical label and a sheet pin, wired on the sheet above. What a signal passes through is
+  wired in the order it passes it, the wire carrying the net's name; labels alone only where a wire would cross a block.
+  Connectors sit with the function they serve.
 - Every part on a board has a 3D model that is really there: KiCad's, or made by us from the datasheet
   when it has none or its licence is unclear.
 
