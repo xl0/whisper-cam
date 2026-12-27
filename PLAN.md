@@ -17,6 +17,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - One array board for all versions, 208 positions; 128 microphones fitted on the first full build.
 - A mainline kernel matters. If the host needs a vendor's patches, we carry them to a new kernel.
   The camera may be USB.
+- The RK3588 is settled for the carrier without waiting for a borrowed board: with Arm's closed driver on Rockchip's kernel the
+  load should fit; an open driver that is fast enough is preferred, and may become a work of its own.
 - Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Battery inside the body, not a tool pack: at the grip's foot that one made the camera almost stand, and fall.
@@ -25,7 +27,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   too. The front plate stays a separate part.
 - The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
   our own round a bare RK3588. What decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
-- The project is also a trial of how far hardware design by AI agents gets, and builds the tools it lacks.
+- The project is also a trial of how far hardware design by AI agents gets. The tools it lacks are built by another agent;
+  **ours is the camera**. A tool with a fault: report it with a way to test it there, go on with what there is, try the mended
+  one when it is ready; wait for a mend only in rare cases. One collected list a session, not a talk. Its figures are checked before
+  they count. The owner hears results and decisions, not what agents tell each other.
 - Worked by physical controls in the first place, as in an aircraft: soft keys round the screen with
   their labels beside them on the display, knobs, trigger and thumb control on the grip. Touch is an
   extra.
