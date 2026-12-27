@@ -6,7 +6,9 @@ size, places and balance; not for printing. In hardware/case:
     freecad live.py             a window that shows case.FCStd and follows each new state; a slider pulls it apart
     apart.py                    the exploded picture with names, docs/img/case-apart.png
 
-mm. X to the user's right, Y from the front (0: the front plate's face) towards the user, Z up from the front body's bottom.
+mm. Y from the front (0: the front plate's face) towards the user, Z up from the front body's bottom. **The code below counts x to the
+user's right; with Y towards them that is a left-handed frame, so everything is mirrored once, at the end of the list: in the model
+and its files X points to the user's LEFT.** The carrier board is the real one (carrier.brep, by boards.py).
 Prints: parts that touch where they must not, weight, the centre of gravity and what it rests on when laid on its back."""
 import math
 import os
@@ -165,10 +167,7 @@ P = [
     ('array chips', Part.makeCompound([on_board(14, 14, 1.6, 150, 184, 45), on_board(5, 5, 1, 172, 176)]), DARK, 3),
     ('camera', box(38, 1.6, 38, 0, 24, ZC - 19).fuse([cyl(7, .2, 24.5, 0, ZC), box(20, 14, 20, 0, 10, ZC - 10), box(12, 8, 6, 0, 25.6, ZC - 12)]), DARK, 35),
     ('lens', cyl(5.5, -.4, .3, 0, ZC), (.12, .12, .28), 1),
-    ('computer module', box(56, 1.24, 41, 0, IN + 2.5, 131.5).fuse([box(16, 1.6, 16, -4, IN + .9, 144), box(14, 1.2, 12, 14, IN + 1.3, 146)]), (.10, .22, .45), 20),
-    ('heat pad', box(24, .9, 24, -4, IN, 140), (.85, .55, .65), 3),
-    ('carrier board', box(172, 1.6, 82, 0, IN + 5.5, 92).fuse([box(30, 1.76, 4, 0, IN + 3.74, z) for z in (133, 167)] + [box(20, 4, 40, x, IN + 1.5, 100) for x in (-66, 66)] +
-                                                              [box(16, 6.5, 14, x, IN + 7.1, z) for x in (-72, 72) for z in (98, 120, 142)]), (.15, .35, .25), 60),
+    ('heat pad', box(24, .9, 24, -5.7, IN, 144), (.85, .55, .65), 3),
     ('screen', slab(194, 119, 1.5, D - 1.3, D - .2, z=SCREEN_Z - 59.5), BLACK, 250),
     ('screen picture', box(172.2, .1, 107.6, 0, D - .2, SCREEN_Z - 53.8), (.10, .16, .30), 1),
     ('screen electronics', box(184, 4, 114.6, 0, D - 5.4, SCREEN_Z - 57.3).fuse(box(110, 8.6, 74, 0, D - 14, SCREEN_Z - 37)), DARK, 155),
@@ -184,6 +183,16 @@ P.append(('tripod thread', Part.makeCylinder(4.5, 7, V(48, 26, -.2)).cut(Part.ma
 P.append(('USB-C', box(3, 9.5, 3.6, NOSE_W / 2 - 1, 22, 46), BLACK, 1))
 strap = [Part.makeTorus(7, 2, V(s * (BACK_W / 2 + 4), NOSE_D + 9, H - 40), V(0, 1, 0)) for s in (-1, 1)]
 P += [('strap ring left', strap[0], STEEL, 10), ('strap ring right', strap[1], STEEL, 10)]
+
+# ---- from here on X points to the user's left
+flip = lambda s: s.mirror(V(0, 0, 0), V(1, 0, 0))
+P = [(n, flip(s), c, g) for n, s, c, g in P]
+carrier = Part.read(os.path.join(HERE, 'carrier.brep'))
+carrier.Placement = App.Placement(V(0, IN + 5.5 + 1.51, 133), App.Rotation(V(1, 0, 0), 90))     # its parts side to the frame
+module = [s for s in carrier.Solids if s.BoundBox.ZLength > 16 and s.BoundBox.YMax < IN + 4.2 and s.BoundBox.XMin > -29 and s.BoundBox.XMax < 29]
+plain = max(carrier.Solids, key=lambda s: s.BoundBox.XLength)
+P += [('carrier board', Part.makeCompound([plain]), GREEN, 45), ('computer module', Part.makeCompound(module), (.10, .22, .45), 20),
+      ('carrier parts', Part.makeCompound([s for s in carrier.Solids if not s.isSame(plain) and not any(s.isSame(m) for m in module)]), DARK, 45)]
 solid = ('front shell', 'battery door', 'frame', 'back shell')
 
 step('list')
@@ -192,17 +201,18 @@ step('list')
 FAR = {'screws': (0, -330, 0), 'front plate': (0, -285, 0), 'front shell': (0, -205, 0), 'array board': (0, -130, 0), 'microphones': (0, -130, 0),
        'array connectors': (0, -130, 0), 'array chips': (0, -130, 0), 'camera': (0, -75, 0), 'lens': (0, -75, 0), 'batteries': (-150, -95, 0),
        'battery contacts': (-60, -95, 0), 'battery door': (-215, -95, 0), 'frame': (0, 50, 0), 'heat pad': (0, 85, 0), 'computer module': (0, 105, 0),
-       'carrier board': (0, 130, 0), 'key board': (0, 175, 0), 'keys': (0, 190, 0), 'back shell': (0, 215, 0), 'knobs': (0, 250, 0),
+       'carrier board': (0, 130, 0), 'carrier parts': (0, 130, 0), 'key board': (0, 175, 0), 'keys': (0, 190, 0), 'back shell': (0, 215, 0), 'knobs': (0, 250, 0),
        'power button': (0, 250, 0), 'lights': (0, 250, 0), 'screen electronics': (0, 265, 0), 'screen': (0, 300, 0), 'screen picture': (0, 300, 0),
        'handle': (0, 0, -75), 'trigger': (0, -45, -75), 'stick': (0, 40, -75), 'select key': (0, 40, -75),
        'tripod thread': (0, -205, -45), 'USB-C': (45, -205, 0), 'bumpers left': (-40, 85, 0), 'bumpers right': (40, 85, 0),
        'strap ring left': (-75, 50, 0), 'strap ring right': (75, 50, 0)}
+FAR = {n: (-x, y, z) for n, (x, y, z) in FAR.items()}
 assert set(FAR) == {p[0] for p in P}, set(FAR) ^ {p[0] for p in P}
 
 # ---- checks
 TOUCH = {(s, n) for s in solid for n in ('handle', 'bumpers left', 'bumpers right', 'tripod thread', 'USB-C', 'screws', 'keys', 'knobs', 'trigger', 'stick', 'select key', 'power button', 'lights', 'strap ring left', 'strap ring right')} | \
-        {('handle', 'trigger'), ('handle', 'stick'), ('handle', 'select key'), ('front plate', 'screws'), ('bumpers left', 'strap ring left'), ('bumpers right', 'strap ring right'), ('keys', 'key board'), ('key board', 'knobs'), ('camera', 'lens'), ('screen', 'screen picture'), ('array board', 'array connectors'), ('array board', 'camera'), ('computer module', 'heat pad')}
-SPARE = [('room for a Dragon Q6A', box(85, 17, 56, 0, NOSE_D - 19.5, 128), None, 0)]      # should no module be sold: against the frame, from the front
+        {('handle', 'trigger'), ('handle', 'stick'), ('handle', 'select key'), ('front plate', 'screws'), ('bumpers left', 'strap ring left'), ('bumpers right', 'strap ring right'), ('keys', 'key board'), ('key board', 'knobs'), ('camera', 'lens'), ('screen', 'screen picture'), ('array board', 'array connectors'), ('array board', 'camera'), ('computer module', 'heat pad'), ('carrier board', 'carrier parts'), ('carrier board', 'computer module'), ('carrier parts', 'computer module')}
+SPARE = [('room for a Dragon Q6A', flip(box(85, 17, 56, 0, NOSE_D - 19.5, 128)), None, 0)]      # should no module be sold: against the frame, from the front
 for i, (a, sa, *_) in enumerate(P + SPARE):
     for b, sb, *_ in (P + SPARE)[i + 1:]:
         if (a, b) in TOUCH or not sa.BoundBox.intersect(sb.BoundBox):
@@ -258,8 +268,8 @@ def obj(name, parts, cut=None):
                 s = s.cut(cut)
             pts, tri = s.tessellate(.25)
             m.write(f'newmtl m{i}\nKd {c[0]} {c[1]} {c[2]}\nKs .2 .2 .2\nNs 40\n')
-            f.write(f'o {n.replace(" ", "_")}\nusemtl m{i}\n' + ''.join(f'v {p.x:.3f} {p.z:.3f} {p.y:.3f}\n' for p in pts))
-            f.write(''.join(f'f {a + base} {c_ + base} {b + base}\n' for a, b, c_ in tri))
+            f.write(f'o {n.replace(" ", "_")}\nusemtl m{i}\n' + ''.join(f'v {p.x:.3f} {p.z:.3f} {-p.y:.3f}\n' for p in pts))
+            f.write(''.join(f'f {a + base} {b + base} {c_ + base}\n' for a, b, c_ in tri))
             base += len(pts)
 
 
