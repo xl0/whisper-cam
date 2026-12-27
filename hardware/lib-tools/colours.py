@@ -32,7 +32,7 @@ save(f'{o.config}/colors/whisper.json', t)
 p = load(f'{o.config}/pcbnew.json'); p.setdefault('appearance', {})['color_theme'] = 'whisper'; save(f'{o.config}/pcbnew.json', p)
 base = glob.glob(f'{o.project}/*.kicad_pro')[0][:-len('.kicad_pro')]
 if os.path.exists(base + '.kicad_prl'):
-    l = load(base + '.kicad_prl'); l['board']['opacity']['zones'] = .3; l['board']['net_color_mode'] = 2 if o.hue else l['board']['net_color_mode']
+    l = load(base + '.kicad_prl'); l['board']['opacity']['zones'] = .3; l['board']['net_color_mode'] = 1      # tracks in their layer's colour; 2 (Appearance > Nets > Net colors: All) shows the nets' own
     save(base + '.kicad_prl', l)
 if o.hue:
     from look import Board
