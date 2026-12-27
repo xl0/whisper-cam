@@ -785,10 +785,6 @@
         "pattern": "*/MDI*"
       },
       {
-        "netclass": "ETH_100",
-        "pattern": "*/ETH?"
-      },
-      {
         "netclass": "PCIE_85",
         "pattern": "*/PCIE_TX*"
       },

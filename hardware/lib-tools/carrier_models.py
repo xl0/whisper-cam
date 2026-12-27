@@ -45,12 +45,12 @@ body = box(-1.69, -11.3, 1.69, 11.3, 0, 1.45).cut(box(-0.8, -10.4, 0.8, 10.4, 0.
 save("DF40C-100DS_V", (body, BEIGE), (many([box(s * 1.89 - 0.35, y - 0.06, s * 1.89 + 0.35, y + 0.06, 0, 0.15) for s in (-1, 1) for y in ys]), GOLD))
 body = box(-11.3, -1.69, 11.3, 1.69, 0, 1.45).cut(box(-10.4, -0.8, 10.4, 0.8, 0.45, 1.5))
 save("DF40C-100DS_H", (body, BEIGE), (many([box(y - 0.06, s * 1.89 - 0.35, y + 0.06, s * 1.89 + 0.35, 0, 0.15) for s in (-1, 1) for y in ys]), GOLD))
-# the module: its board alone, at the connectors' 1.5 mm; origin the chip's middle
-pcb = box(-16.51, -22.34, 24.49, 33.66, 1.5, 2.7)
+# the module: its board (1.41 thick) at the connectors' 1.5 mm, the chip's top 1.66 above it (Radxa's STEP); origin the chip's middle
+pcb = box(-16.51, -22.34, 24.49, 33.66, 1.5, 2.91)
 for x in (-12.5, 20.5):
     for y in (-18.3, 29.65):
-        pcb = pcb.cut(cyl(x, y, 2.6, 1.4, 2.8))
-save("CM5_module_board", (pcb, GREEN), (box(-8.5, -8.5, 8.5, 8.5, 2.7, 3.9), BLACK))
+        pcb = pcb.cut(cyl(x, y, 2.6, 1.4, 3.0))
+save("CM5_module_board", (pcb, GREEN), (box(-8.5, -8.5, 8.5, 8.5, 2.91, 4.57), BLACK))
 # TI RPW0010A, 2 x 2 x 1; RHL0014A, 3.5 x 3.5 x 1
 save("TI_RPW0010A", (box(-1, -1, 1, 1, 0.02, 1.0), BLACK), (cyl(-0.6, -0.6, 0.3, 1.0, 1.01), METAL))
 save("TI_RHL0014A", (box(-1.75, -1.75, 1.75, 1.75, 0.02, 1.0), BLACK), (cyl(-1.1, -1.1, 0.4, 1.0, 1.01), METAL))
@@ -85,4 +85,11 @@ save("QFN-28_4x4x0.55", (box(-2, -2, 2, 2, 0.02, 0.57), BLACK), (cyl(-1.3, -1.3,
 cap = box(-2.55, -2.55, 2.55, 2.55, 0, 1.2)
 leads = [box(x - 0.5, y - 0.25, x + 0.5, y + 0.25, 0, 0.3) for x in (-3.0, 3.0) for y in (-1.85, 1.85)]
 save("SW_XKB_TS-1187A", (cap, METAL), (cyl(0, 0, 3.0, 1.2, 1.5), BLACK), (many(leads), GOLD))
+# CND-tek G2406S: body 15.1 x 7.1, top at 4.0 (4.38 at most), 24 bent leads 10.0 over all
+body = box(-7.55, -3.55, 7.55, 3.55, 0.25, 4.0)
+leads = [box(-5.5 + i - 0.2, s * 4.0 - 0.5 if s > 0 else -5.0, -5.5 + i + 0.2, 5.0 if s > 0 else s * 4.0 + 0.5, 0, 0.3)
+         .fuse(box(-5.5 + i - 0.2, 3.5 if s > 0 else -3.8, -5.5 + i + 0.2, 3.8 if s > 0 else -3.5, 0, 1.4))
+         .fuse(box(-5.5 + i - 0.2, 3.55 if s > 0 else -4.0, -5.5 + i + 0.2, 4.0 if s > 0 else -3.55, 1.1, 1.4))
+         for i in range(12) for s in (-1, 1)]
+save("Transformer_CND_G2406S", (body, BLACK), (many(leads), GOLD), (cyl(-6.6, 2.6, 0.8, 4.0, 4.01), METAL))
 os._exit(0)

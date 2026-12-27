@@ -174,6 +174,32 @@ def save(fp, ref_y, value_y=0):
     client.save_library_footprint(fp)
 
 
+# --- the array link's transformer, CND-tek G2406S (C507595): land and body from the maker's drawing
+# module side TD (pins 1-12) left, cable side MX (13-24) right; pins of one winding face each other
+# (the flat cable's connector, FFC_40P_0.5mm_AFC01-S40FCA-00 and its model, is a copy of the array's: not made here)
+left, right = [], []
+for k in range(4):
+    y = -19.05 + 10.16 * k
+    left += [(3 * k + 1, f'TCT{k + 1}', 'pas', 'left', y), (3 * k + 2, f'TD{k + 1}+', 'pas', 'left', y + 2.54),
+             (3 * k + 3, f'TD{k + 1}-', 'pas', 'left', y + 5.08)]
+    right += [(24 - 3 * k, f'MCT{k + 1}', 'pas', 'right', y), (23 - 3 * k, f'MX{k + 1}+', 'pas', 'right', y + 2.54),
+              (22 - 3 * k, f'MX{k + 1}-', 'pas', 'right', y + 5.08)]
+symbol('G2406S', 'T', 'G2406S', 'wcam:Transformer_CND_G2406S', 'https://www.lcsc.com/datasheet/C507595.pdf',
+       'Gigabit Ethernet transformer, four 1CT:1CT channels with common mode chokes on the MX side', left + right, 10.16, 21.59)
+
+fp = fp_new('Transformer_CND_G2406S')
+for i in range(12):
+    smd(fp, i + 1, -5.5 + i, 4.675, 0.6, 1.35)
+    smd(fp, 24 - i, -5.5 + i, -4.675, 0.6, 1.35)
+lines(fp, L.BL_F_Fab, 0.1, [(-7.55, -3.55), (7.55, -3.55), (7.55, 3.55), (-6.55, 3.55), (-7.55, 2.55), (-7.55, -3.55)])
+lines(fp, L.BL_F_CrtYd, 0.05, rect(-7.8, -5.6, 7.8, 5.6))
+for s in (-1, 1):
+    lines(fp, L.BL_F_SilkS, 0.12, [(s * 6.2, -3.66), (s * 7.66, -3.66), (s * 7.66, 3.66), (s * 6.2, 3.66)])
+lines(fp, L.BL_F_SilkS, 0.3, [(-6.6, 4.4), (-6.6, 5.0)])          # beside pin 1
+model(fp, 'Transformer_CND_G2406S')
+fp.proto.attributes.description = 'CND-tek G2406S, 24 pins at 1.0 mm, 15.1 x 7.1 mm body, 4.38 mm high at most'
+save(fp, -6.8)
+
 # --- the module: pads from the table (mm from the chip's middle), each connector's footprint about its own middle
 pads = list(csv.reader(open(f'{repo}/docs/radxa-cm5-footprint.csv')))[1:]
 for ref, name in (('XA', 'DF40C-100DS_XA'), ('XB', 'DF40C-100DS_XB'), ('XJ', 'DF40C-100DS_XJ')):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Checks the carrier's schematic against its specification: `docs/carrier-board.md`, `docs/power.md` 3 and 5,
-`docs/array-board.md` 6, `docs/radxa-cm5-pins.csv`, `docs/radxa-cm5-footprint.csv`. The expectations are written here
+`docs/array-link.md`, `docs/radxa-cm5-pins.csv`, `docs/radxa-cm5-footprint.csv`. The expectations are written here
 from the documents, not taken from the script that drew the schematic. In hardware/carrier:
 
     kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net"""
@@ -112,6 +112,37 @@ def series(a, value, b, what, fitted=True):
         between(net(a), net(b), value, what, fitted)
 
 
+def ohms(ref):
+    m = re.match(r"([\d.]+)([kM]?)", parts[ref]["value"])
+    return float(m[1]) * {"": 1, "k": 1e3, "M": 1e6}[m[2]]
+
+
+def farads(ref):
+    m = re.match(r"([\d.]+)([pnu])", parts[ref]["value"])
+    return float(m[1]) * {"p": 1e-12, "n": 1e-9, "u": 1e-6}[m[2]]
+
+
+def one_r(a, b, what, kind="R"):
+    found = [r for r, _ in two_pin(a, b, kinds=kind) if not parts[r]["dnp"]]
+    check(len(found) == 1, f"{what}: {len(found)} x {kind} between {a} and {b}: {found}")
+    return found[0] if found else None
+
+
+def span(vref, top, bottom, tol, what, window):
+    low = vref[0] * (1 + ohms(top) * (1 - tol) / ohms(bottom) / (1 + tol))
+    high = vref[1] * (1 + ohms(top) * (1 + tol) / ohms(bottom) / (1 - tol))
+    check(window[0] - 0.05 <= low and high <= window[1] + 0.05, f"{what}: {low:.3f}-{high:.3f} V, specified {window[0]}-{window[1]} V (given to 0.1 V)")
+
+
+def near(got, want, what, rel=0.011):
+    check(abs(got - want) <= rel * want, f"{what}: {got:.4g}, specified {want:.4g}")
+
+
+def caps(a, b, values, what):
+    found = sorted(parts[r]["value"] for r, _ in two_pin(a, b, kinds="C") if not parts[r]["dnp"])
+    check(found == sorted(values), f"{what}: capacitors {found}, specified {sorted(values)}")
+
+
 # ---------------------------------------------------------------- the module's pins
 MODULE = {"U13-A": "XA1", "U13-B": "XB1", "J1": "XJ1"}
 pins = list(csv.DictReader(open(DOCS / "radxa-cm5-pins.csv")))
@@ -121,6 +152,7 @@ XB = lambda n: f"XB1.{n}"
 XJ = lambda n: f"XJ1.{n}"
 # every pin the specification uses; all others, but supplies and ground, stay open
 USED = {XA(n) for n in (3, 4, 5, 6, 9, 10, 11, 12, 21, 28, 30, 31, 51, 55, 57, 61, 62, 63, 67, 69, 73, 75, 78, 92, 93, 99, 100)}
+USED |= {XA(56), XA(58)}                                                # time marks from the FPGA
 USED |= {XB(n) for n in (102, 103, 105, 106, 109, 110, 112, 116, 118, 122, 124, 151, 153, 170, 172, 176, 178, 182, 184, 188, 190, 199, 200)}
 USED |= {XJ(n) for n in (18, 24, 26, 40, 45, 47, 63, 65, 69, 71, 74, 89)}
 for row in pins:
@@ -143,9 +175,30 @@ for xb, j in ((151, 13), (153, 19), (199, 16), (200, 15)):
 for pin in ("2", "5", "8", "11", "17", "SH"):
     on(f"J3.{pin}", "GND", "HDMI shield")
 series(XB(106), "0", "TP8.1", "HDMI 5 V from 5V")
-for k, xa in enumerate((12, 10, 4, 6, 11, 9, 3, 5), 1):
-    series(XA(xa), "0", f"J5.{k}", "Ethernet")
-check(net("J5.9") is None, "J5.9 open")
+# Ethernet: module - transformer - flat cable, pin by pin. A winding's end at TD pin t is MX pin 25 - t (dot to dot: 2-23, 5-20, ...)
+channels = []
+for mdi, (xa_p, xa_n, j8_p, j8_n) in enumerate(((12, 10, 2, 3), (4, 6, 5, 6), (11, 9, 8, 9), (3, 5, 11, 12))):
+    ends = []
+    for xa, j8, pol in ((xa_p, j8_p, "+"), (xa_n, j8_n, "-")):
+        td = [int(pin) for ref, pin in nets.get(net(XA(xa)), []) if ref == "T1001"]
+        check(len(td) == 1 and td[0] <= 12, f"MDI{mdi}{pol}: module pin {xa} goes to T1001 pins {td}")
+        if len(td) == 1:
+            ends.append(td[0])
+            same(f"T1001.{25 - td[0]}", f"J8.{j8}", what=f"MDI{mdi}{pol} cable side")
+            check(len(nets[net(XA(xa))]) == 2 and len(nets[net(f"J8.{j8}")]) == 2, f"MDI{mdi}{pol}: something else on the wire")
+    if len(ends) == 2:
+        k = (ends[0] - 1) // 3                          # channel: TD pins 3k+1 (tap), 3k+2, 3k+3
+        check({ends[0], ends[1]} == {3 * k + 2, 3 * k + 3}, f"MDI{mdi}: TD pins {ends} are not one winding")
+        channels.append(k)
+check(sorted(channels) == [0, 1, 2, 3], f"transformer channels used: {channels}")
+same("T1001.1", "T1001.4", "T1001.7", "T1001.10", what="module side's centre taps")
+caps(net("T1001.1"), "GND", ["100n 16V"], "module side's centre taps")
+taps = [f"T1001.{pin}" for pin in (24, 21, 18, 15)]
+check(len({net(t) for t in taps}) == 4, "cable side's centre taps are apart")
+for t in taps:
+    caps(net(t), "GND", ["100n 16V"], f"cable side's centre tap {t}")
+check((parts["T1001"]["value"], parts["T1001"]["lcsc"]) == ("G2406S", "C507595"), "transformer")
+check(parts["J8"]["lcsc"] == "C262674", "flat cable connector")
 for xb, m2 in ((122, 35), (124, 37)):
     series(XB(xb), "100n 16V", f"J901.{m2}", "PCIe transmit")
 for xb, m2 in ((116, 41), (118, 43), (110, 47), (112, 49), (109, 52), (102, 53)):
@@ -174,18 +227,24 @@ on("J4.5", "GND"), on("J4.6", "GND"), on("J6.4", "GND"), on("J7.4", "GND"), on("
 for conn, value in (("J4.1", "1.5A PTC"), ("J4.2", "1.5A PTC"), ("J6.1", "0.75A PTC"), ("J7.1", "0.5A PTC"), ("J9.1", "0.5A PTC"), ("J3.18", "0.5A PTC")):
     between("5V", net(conn), value, f"5 V of {conn}")
 check(len({net(n) for n in ("J4.1", "J6.1", "J7.1", "J9.1", "J3.18")}) == 5, "a PTC each")
-for xa, j8 in ((28, 12), (100, 13), (21, 14)):
+for xa, j8 in ((28, 30), (100, 31), (21, 32)):
     same(XA(xa), f"J8.{j8}", what="JTAG")
-series(XA(30), "47", "J8.9", "TCK")
-series(XA(31), "47", "J8.11", "TMS")
+series(XA(30), "47", "J8.27", "TCK")
+series(XA(31), "47", "J8.29", "TMS")
 between(net(XA(21)), "3V3_HOST", "10k", "nJTAG_EN pull-up, unfitted: the array has 100k", fitted=False)
-for j8 in (9, 11):
+for j8 in (27, 29):
     between(net(f"J8.{j8}"), "GND", "22p C0G", "JTAG capacitor place", fitted=False)
-# docs/array-board.md 6
-for k, name in enumerate("5V 5V GND GND 2V2 2V2 GND GND - GND - - - - GND - - - GND GND".split(), 1):
-    if name != "-":
+# docs/array-link.md, the pin table
+supplies = {"GND": (1, 4, 7, 10, 13, 14, 15, 16, 25, 26, 28, 33, 37, 40, "MP"), "5V": (17, 18, 23, 24), "2V2": (19, 20, 21, 22)}
+for name, pins_ in supplies.items():
+    for k in pins_:
         on(f"J8.{k}", name, "array connector")
-between("3V3_MCU", net("J8.18"), "100", "J8 3V3_MCU")
+signals = {2, 3, 5, 6, 8, 9, 11, 12, 27, 29, 30, 31, 32, 34, 35, 36, 38, 39}
+check(signals | {k for v in supplies.values() for k in v} == set(range(1, 41)) | {"MP"}, "not all 40 pins are looked at")
+between("3V3_MCU", net("J8.36"), "100", "J8 3V3_MCU")
+for xa, j8 in ((56, 38), (58, 39)):
+    series(XA(xa), "33", f"J8.{j8}", "DBG")
+    check(any(r.startswith("TP") for r, _ in nets.get(net(f"J8.{j8}"), [])), f"no pad on DBG at J8.{j8}")
 series(XJ(40), "1k", "U601.9", "UART to PA3")
 series("U601.8", "1k", XJ(89), "UART from PA2")
 on("J12.1", "GND")
@@ -250,37 +309,6 @@ for row in pins:
 
 
 # ---------------------------------------------------------------- values: thresholds, limits, outputs (power.md 3)
-def ohms(ref):
-    m = re.match(r"([\d.]+)([kM]?)", parts[ref]["value"])
-    return float(m[1]) * {"": 1, "k": 1e3, "M": 1e6}[m[2]]
-
-
-def farads(ref):
-    m = re.match(r"([\d.]+)([pnu])", parts[ref]["value"])
-    return float(m[1]) * {"p": 1e-12, "n": 1e-9, "u": 1e-6}[m[2]]
-
-
-def one_r(a, b, what, kind="R"):
-    found = [r for r, _ in two_pin(a, b, kinds=kind) if not parts[r]["dnp"]]
-    check(len(found) == 1, f"{what}: {len(found)} x {kind} between {a} and {b}: {found}")
-    return found[0] if found else None
-
-
-def span(vref, top, bottom, tol, what, window):
-    low = vref[0] * (1 + ohms(top) * (1 - tol) / ohms(bottom) / (1 + tol))
-    high = vref[1] * (1 + ohms(top) * (1 + tol) / ohms(bottom) / (1 - tol))
-    check(window[0] - 0.05 <= low and high <= window[1] + 0.05, f"{what}: {low:.3f}-{high:.3f} V, specified {window[0]}-{window[1]} V (given to 0.1 V)")
-
-
-def near(got, want, what, rel=0.011):
-    check(abs(got - want) <= rel * want, f"{what}: {got:.4g}, specified {want:.4g}")
-
-
-def caps(a, b, values, what):
-    found = sorted(parts[r]["value"] for r, _ in two_pin(a, b, kinds="C") if not parts[r]["dnp"])
-    check(found == sorted(values), f"{what}: capacitors {found}, specified {sorted(values)}")
-
-
 RISE, FALL = (1.183, 1.223), (1.076, 1.116)
 for u, supply, k, on_w, off_w, amps in (("U11", "BATA", "A", (6.3, 6.75), (5.7, 6.15), 5.0), ("U12", "BATB", "B", (6.3, 6.75), (5.7, 6.15), 5.0),
                                         ("U13", "VBUS", "U", (7.7, 8.2), (7.0, 7.5), 3.0)):
@@ -417,7 +445,7 @@ near(ohms(one_r(net(U(13)), "GND", "HOST_ON bottom")), 1e6, "HOST_ON 1M")
 same(U(24), "Q601.1", what="power key gate")
 near(ohms(one_r(net(U(24)), "GND", "gate pull-down")), 100e3, "gate pull-down")
 on("Q601.2", "GND")
-for pin, j8, j2 in ((26, 16, 9), (27, 17, 10)):
+for pin, j8, j2 in ((26, 34, 9), (27, 35, 10)):
     same(U(pin), f"J8.{j8}", what="I2C1")
     series(U(pin), "0", f"J2.{j2}", "HUSB238 link")
     near(ohms(one_r(net(U(pin)), "3V3_MCU", "I2C pull-up")), 4.7e3, "I2C pull-up")
