@@ -101,7 +101,6 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - numbers for 557bc27 (`.local/review/`): all supplies within their limits, impedance fine with the ground areas in
 - [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
       every chip and measure), then the numbers (impedance, drops) and the review
-- After every `kc route --apply` count doubled tracks until the router is mended
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
 - [ ] Bench board for the array (supply, network, JTAG, currents): `docs/array-link.md` 5; then a thinner case
