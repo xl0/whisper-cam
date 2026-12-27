@@ -83,12 +83,13 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] `firmware/power/` to the new design, with the service's side of `--mcu`; nothing limits the
       host's load to its `pmax` yet
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
-      with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
+      with the open driver and, as fallback, Arm's closed one on Rockchip's kernel (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
 - [x] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/array-link.md`: array routed, carrier placed
 - [x] Array: connector's mouth away from the microphones, slow signals out of inner layer 2
 - [x] Array: second reader for the changed tab: nothing to mend
-- [ ] Array: mend what looking at the copper found (PHY capacitors far from their pins, grounds without a near via, supplies on
-      single vias, dead copper), then look at all tiles again
+- [x] Array: what looking at the copper found is mended (PHY capacitors at their pins, ground vias, supply vias doubled).
+      Left, harmless: seven supply changes of layer on one via, three ground rings (MK94, MK131, MK147) and white patches
+      on the front without a via of their own
 - [ ] Carrier: finish the routing: 5V area (limit 50 mV, 75 accepted), the last lines at U601, vias and copper at the eFuses' power
       pads, plug supplies (5V_J4 and others) at least 0.3 mm, C801 at U801.12, pours, dead copper, DRC 0/0
 - [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
