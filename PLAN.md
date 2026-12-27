@@ -89,7 +89,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Array: second reader for the changed tab: nothing to mend
 - [ ] Array: mend what looking at the copper found (PHY capacitors far from their pins, grounds without a near via, supplies on
       single vias, dead copper), then look at all tiles again
-- [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`), before its review
+- [ ] Carrier: finish the routing: 5V area (limit 50 mV, 75 accepted), the last lines at U601, vias and copper at the eFuses' power
+      pads, plug supplies (5V_J4 and others) at least 0.3 mm, C801 at U801.12, pours, dead copper, DRC 0/0
+- [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
+      every chip and measure), then the numbers (impedance, drops) and the review
+- After every `kc route --apply` count doubled tracks until the router is mended
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
 - [ ] Bench board for the array (supply, network, JTAG, currents): `docs/array-link.md` 5; then a thinner case
