@@ -29,7 +29,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   our own round a bare RK3588. What decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
 - The project is also a trial of how far hardware design by AI agents gets. The tools it lacks are built by another agent;
   **ours is the camera**. A tool with a fault: report it with a way to test it there, go on with what there is, try the mended
-  one when it is ready; wait for a mend only in rare cases. One collected list a session, not a talk. Its figures are checked before
+  one when it is ready; wait for a mend only in rare cases. One collected list a session, of what is true for the tools in general. Its figures are checked before
   they count. The owner hears results and decisions, not what agents tell each other.
 - Worked by physical controls in the first place, as in an aircraft: soft keys round the screen with
   their labels beside them on the display, knobs, trigger and thumb control on the grip. Touch is an
