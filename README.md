@@ -4,21 +4,28 @@ An open-hardware, handheld acoustic camera: a microphone array and a video camer
 direction of each sound drawn over the picture. Meant for finding gas and air leaks,
 electrical discharge and noisy machinery, from about 2 to 100 kHz.
 
-**State: research. No hardware has been built yet; the first board is drawn. The FPGA design and the host software run in simulation;
-nothing has been tested on a real microphone.**
+**State: design. No hardware has been built yet; the microphone array and the carrier board are drawn and routed. The FPGA design and the
+host software run in simulation; nothing has been tested on a real microphone.**
 
 The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
 13 cm across. This project is independent and not affiliated with CRYSOUND.
+
+| | |
+|---|---|
+| ![The camera from the front: microphone disc with the camera in its middle, grip and trigger](docs/img/render-front.jpg) | ![From the back: screen, keys round it, knobs, stick](docs/img/render-back.jpg) |
+
+![The camera taken apart: screen, keys, carrier board, aluminium frame, batteries, microphone array, front plate](docs/img/render-apart.jpg)
+
+*Computer pictures of the first shape. The two boards in it are the real designs:*
+
+| Microphone array, 208 microphones | Its copper: every data line in its own colour | Carrier board with the computer module |
+|---|---|---|
+| ![](docs/img/render-array.jpg) | ![](docs/img/array-copper.png) | ![](docs/img/render-carrier.jpg) |
 
 ![The app on a PC: two leaks marked on a pipe drawing, the device's keys round the screen](app/screen.png)
 
 *The camera's app on a PC. The microphones, the two leaks and the pipes are simulated; finding and
 marking the leaks is the real software.*
-
-![The test board in 3D: 32 microphones on a disc of 66 mm, with a tab for the connector](hardware/tile/tile.jpg)
-
-*The first board, not ordered yet: 32 microphones to test what they really hear through a hole in the
-board. The array of 208 will be twice as wide, 132 mm.*
 
 ## Documents
 

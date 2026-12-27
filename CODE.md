@@ -79,6 +79,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
+- `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
+  array, carrier; its head tells the input files).
 - `docs/array-link.md`: the flat cable that joins array and carrier (on both boards), and the bench board, not
   drawn.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
