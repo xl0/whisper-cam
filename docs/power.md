@@ -162,16 +162,17 @@ The module's converters are not known. Ferrite footprints before the array's mic
 | PA4, PA5, PA6 | voltage at `IN` of A, B, USB: 1 M / 330 k, 10 nF (8.4 V reads 2.08; 9.45 reads 2.34) |
 | PA7 | host on: 100 k from the module's 3.3 V, 1 M to ground |
 | PC6, PA8, PA15 | input eFuses A, B, USB off: open drain, 33 k to `EN` |
-| PA11, PA12 | `EN` of VM and 5 V, 100 k down each |
+| **PB5, PB8** | `EN` of VM and 5 V, 100 k down each. Not on PA11, PA12: a blank chip runs ST's loader, which drives those high (AN2606) |
 | PC14 | rail eFuses' `AUXOFF` (in) |
 | PA2, PA3 | UART to the module (`carrier-board.md`) |
 | PB4 | module power key: 2N7002, gate 100 k down |
 | PB6, PB7 | I2C1, 4.7 k: the array's TMP102 (0x48); HUSB238 (0x08) by 0 Ohm links: it is unpowered without USB, and must not hold the bus (**measure**) |
-| PB5, PB8; PA13, PA14 | LED red, green; programming header |
+| PA11, PA12; PA13, PA14 | LED red, green (they may glow on a blank chip); programming header |
 | PB3 (TIM2), PC15 | converter clock; its gates' enable, low = on, 100 k up |
 
+- When stopping: `EN` low first, then the clock.
 - Around it: 4.7 uF + 0.1 uF at `VDD`, 0.1 uF at `NRST`; the button's wire through 1 k, 0.1 uF and an ESD diode at the plug.
-- **Reset or no program**: the inputs are on, the converters off: nothing runs but the bus. A watchdog reset cuts the host's power.
+- **Reset or no program** (blank or erased: the loader runs): the inputs are on, the converters off: nothing runs but the bus. A watchdog reset cuts the host's power.
 - **Press** (0.3 s): inputs on; best battery 7.0 V or more, or USB 8.3 V or more. Clock on; 5 V on; 100 ms; VM on; if the module's 3.3 V is not there
   in 3 s, one pulse of 200 ms on its power key (**measure**). Else red blinks.
 - **Short press when on**: "halt" over UART; when the module's 3.3 V falls, or after 30 s, VM and 5 V off, inputs off. **Hold 6 s**: off

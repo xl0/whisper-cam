@@ -46,7 +46,7 @@ the carrier's module side. `XA` at x 20.98, `XB` at -13.08 (y 8.13), `XJ` at 4.0
 | USB host 1 | XJ 45 (+), 47 (-) | hub |
 | PCIe | XB 110/112 clock, 116/118 receive, 122/124 transmit, 102 `CLKREQ`, 109 `PERST` | Wi-Fi; transmit through 100 nF |
 | JTAG to the array | XA 28 MOSI, 100 MISO, 30 CLK, 31 CS0 (SPI0), 21 | `TDI`, `TDO`, `TCK`, `TMS`, `nJTAG_EN` |
-| UART to the MCU | XJ 40 (UART3 TX), 89 (RX) | `PA3` through 1 k, `PA2` through 100 Ohm |
+| UART to the MCU | XJ 40 (UART3 TX), 89 (RX) | `PA3` and `PA2` through 1 k each (a blank MCU's loader drives `PA2` into a module that is off) |
 | Console | XA 55 TX, 51 RX (1.5 Mbaud) | 3-pin header |
 | I2C6 | XJ 69 data, 71 clock | clock chip; pull-ups are on the module [S] |
 | microSD | XA 57, 61-63, 67, 69, 75 `SD_PWR_ON`; XJ 74 detect | socket |
@@ -73,7 +73,7 @@ underside lies 1.25-1.5 mm up by the Lotes drawing).
 **3V3W** is the third TPS54620 of `power.md` 3, from the bus; `EN` from XJ 24 (`WIFI_PWR_EN`, 1.8 V; it wants 1.26 V at most [S]) through 1 k, 100 k down.
 Antennas: behind the plastic back shell.
 
-**Hub**: CH334R (C4154405), `V5` from `5V`, **12 MHz crystal** (C9002, no capacitors: they are inside), reset open. Ports: 1 screen's touch (J4),
+**Hub**: CH334R (C4154405), `V5` from `5V`, **12 MHz crystal** (12 pF, C133337, no capacitors: they are inside), reset open. Ports: 1 screen's touch (J4),
 2 key board (J7), 3 Bluetooth, 4 spare (J9).
 
 **Clock chip**: PCF8563T/5 (C7440), 0x51, registers as Radxa's HYM8563. Crystal 32.768 kHz, 12.5 pF (C32346), 12 pF from OSCI to ground only. `3V3_HOST`, and a
@@ -82,7 +82,8 @@ CR1220 (holder C70381) through 1 k, joined by a BAT54C. The batteries get taken 
 **microSD**: TF-01A (C91145) behind a load switch, TPS22919 (C2149796), `ON` = `SD_PWR_ON` with 100 k up (our device tree drives it). **No pull-ups**: the
 module changes the lines from 3.3 to 1.8 V. Detect is 1.8 V: straight to XJ 74, 100 k to XA 73. ESD arrays on the six lines.
 
-**5 V for what hangs outside**: a PTC each: 0.5 A (C269104) for J6, J7, J9 and HDMI, 1.1 A (C269119) for J4.
+**5 V for what hangs outside**: a PTC each; warm, they hold a third less: 0.5 A (C269104) for J7, J9 and HDMI, 0.75 A for
+J6 (camera 0.3 A), 1.5 A for J4 (screen 0.8 A).
 
 ## 4. Connectors
 
@@ -110,7 +111,8 @@ The same limit holds for cut USB cables.
 - **Ethernet without magnetics here**: both ends sit in one case on one ground, and the array's jack has a transformer [S], whose winding only
   ties the two wires of a pair together. Single-transformer links are common practice [E]. In each wire a 0402 place, 0 Ohm: 100 nF if it
   does not link. **Proves itself on the first board**, or a module's IO board and the test board before it.
-- 0402 places for capacitors on `TCK`, `TMS` at J8 stay unfitted. `nJTAG_EN` 10 k up to `3V3_HOST`.
+- 0402 places for capacitors on `TCK`, `TMS` at J8 stay unfitted. `nJTAG_EN`: the array's own 100 k pulls it up; the 10 k to `3V3_HOST` stays
+  unfitted, for with the module off it would pull the line low.
 - **Flashing a blank module**: PC on the USB-C, **a battery in** (a PC gives 5 V, on which the camera does not run), a programmed MCU.
 
 ## 5. Unpowered, reset, module out

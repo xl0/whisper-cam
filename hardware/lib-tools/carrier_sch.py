@@ -34,7 +34,7 @@ R04, C04, C06, C08, C12 = ('Resistor_SMD:R_0402_1005Metric', 'Capacitor_SMD:C_04
                            'Capacitor_SMD:C_0805_2012Metric', 'Capacitor_SMD:C_1206_3216Metric')
 RES = {'0': 'C17168', '47': 'C25118', '100': 'C25076', '665': 'C25129', '750': 'C966737', '1k': 'C11702', '1.1k': 'C25860', '4.7k': 'C25900',
        '5.1k': 'C25905', '10k': 'C25744', '31.6k': 'C2998091', '33k': 'C25779', '36.5k': 'C25887', '41.2k': 'C2998053', '51.1k': 'C11629',
-       '52.3k': 'C26982', '100k': 'C25741', '124k': 'C2933070', '178k': 'C324878', '226k': 'C100317', '267k': 'C270622', '330k': 'C25778',
+       '52.3k': 'C26982', '100k': 'C25741', '124k': 'C2933070', '178k': 'C324878', '226k': 'C100317', '267k': 'C270622', '330': 'C25104', '330k': 'C25778',
        '470k': 'C25790', '1M': 'C26083', '10k 0.1%': 'C190095', '29.4k 0.1%': 'C852690', '35.7k 0.1%': 'C2681604', '46.4k 0.1%': 'C2683025'}
 CAP = {'12p C0G': (C04, 'C1547'), '22p C0G': (C04, 'C1555'), '47p C0G': (C04, 'C1567'), '2.2n 50V': (C04, 'C1531'), '3.3n 50V': (C04, 'C26404'),
        '10n 50V': (C04, 'C15195'), '22n 50V': (C04, 'C1532'), '100n 50V': (C04, 'C307331'), '100n 16V': (C04, 'C1525'),
@@ -510,8 +510,8 @@ if not sch.parts(n):
         u = part(e, (190.5, 106.68), 'MCU_ST_STM32G0:STM32G031G8Ux', ref='U601', value='STM32G031G8U6',
                  footprint='wcam:ST_UFQFPN-28_4x4mm_P0.5mm', LCSC='C432211')
         nets = {1: 'RAIL_FLT', 2: 'CLK_OEn', 5: 'NRST', 6: 'BTN_MCU', 7: 'IMA', 8: 'UART_TX_MCU', 9: 'UART_RX_MCU', 10: 'VSA', 11: 'VSB', 12: 'VSU',
-                13: 'HOST_ON', 14: 'IMB', 15: 'IMU', 16: 'OFF_B', 17: 'OFF_A', 18: 'ENM', 19: 'EN5', 20: 'SWDIO', 21: 'SWCLK', 22: 'OFF_U',
-                23: 'CLK914', 24: 'PWRKEY', 25: 'LED_R', 26: 'SCL', 27: 'SDA', 28: 'LED_G'}
+                13: 'HOST_ON', 14: 'IMB', 15: 'IMU', 16: 'OFF_B', 17: 'OFF_A', 18: 'LED_R', 19: 'LED_G', 20: 'SWDIO', 21: 'SWCLK', 22: 'OFF_U',
+                23: 'CLK914', 24: 'PWRKEY', 25: 'ENM', 26: 'SCL', 27: 'SDA', 28: 'EN5'}
         for q in u.pins:
             if int(q.number) in nets:
                 e.label(nets[int(q.number)], q, kind='global', stub=7.62)
@@ -539,7 +539,7 @@ if not sch.parts(n):
         e.label('HOST_ON', P(33.02, 133.35), kind='global', stub=0)
         note(e, (60.96, 111.76), 'UART to the module (PA2 high-impedance until HOST_ON):')
         flat(e, (83.82, 127.0), 'UART_MOD_TX', 'UART_RX_MCU', stub=5.08, ref='R632', **res('1k'))
-        flat(e, (83.82, 137.16), 'UART_TX_MCU', 'UART_MOD_RX', stub=5.08, ref='R633', **res('100'))
+        flat(e, (83.82, 137.16), 'UART_TX_MCU', 'UART_MOD_RX', stub=5.08, ref='R633', **res('1k'))
         note(e, (25.4, 162.56), 'Module power key: drain to XA 99 (Radxa, closed) or XA 92 (Pi CM5) by the three-way solder link.')
         q = part(e, (58.42, 185.42), 'Transistor_FET:2N7002', ref='Q601', value='2N7002', LCSC='C8545')
         net(e, 'PWRKEY', q.pin('G'), 5.08), e.power('GND', q.pin('S'))
@@ -551,7 +551,7 @@ if not sch.parts(n):
         e.label('RESET_L', jp.pin(3), kind='global', stub=2.54)
         e.wire(q.pin('D'), P(96.52, 180.34), jp.pin(2))
         note(e, (78.74, 190.5), 'pads 1-2 bridged: XA 99')
-        note(e, (25.4, 213.36), 'Button (J10): ESD diode at the plug, 1k, 100n; pull-up inside PA0. LEDs: 1k each.')
+        note(e, (25.4, 213.36), 'Button (J10): ESD diode at the plug, 1k, 100n; pull-up inside PA0. LEDs: red 1k, green 330 (3.3 V).')
         j = part(e, (48.26, 238.76), 'Connector_Generic:Conn_01x05', mirror='y', ref='J10', value='SM05B-GHS-TB: button, light',
                  footprint='Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal', LCSC='C189896')
         for i, name in enumerate(('BTN', 'GND', 'LEDR_J', 'LEDG_J', 'GND')):
@@ -563,7 +563,9 @@ if not sch.parts(n):
         flat(e, (106.68, 233.68), 'BTN', 'BTN_MCU', ref='R635', **res('1k'))
         vert(e, (129.54, 243.84), 'BTN_MCU', 'GND', ref='C630', **cap('100n 16V'))
         flat(e, (106.68, 256.54), 'LED_R', 'LEDR_J', ref='R636', **res('1k'))
-        flat(e, (106.68, 266.7), 'LED_G', 'LEDG_J', ref='R637', **res('1k'))
+        flat(e, (106.68, 266.7), 'LED_G', 'LEDG_J', ref='R637', **res('330'))
+        note(e, (149.86, 142.24), "VM and 5V EN on PB5, PB8, not PA11, PA12: a blank chip runs ST's loader (AN2606),\n"
+             "which drives those high (PA2 too: hence 1k in the UART). The LEDs on PA11, PA12 may glow then.")
         note(e, (172.72, 162.56), 'I2C1: the array\'s TMP102 (0x48) on J8; HUSB238 (0x08) by 0R links (unpowered without USB: measure).')
         vert(e, (180.34, 187.96), '3V3_MCU', 'SCL', ref='R638', **res('4.7k'))
         vert(e, (198.12, 187.96), '3V3_MCU', 'SDA', ref='R639', **res('4.7k'))
@@ -651,10 +653,12 @@ if not sch.parts(n):
 
 
 # ---------------------------------------------------------------- HDMI, USB
-def ptc(e, at, ref, name, big=False):
-    f = flat(e, at, '5V', name, stub=5.08, lib='Device:Polyfuse', ref=ref, value='1.1A PTC' if big else '0.5A PTC',
-             footprint='Fuse:Fuse_1206_3216Metric' if big else 'Fuse:Fuse_0805_2012Metric', LCSC='C269119' if big else 'C269104')
-    return f
+PTC = {'F802': ('1.5A PTC', 'Fuse:Fuse_1206_3216Metric', 'C135341'), 'F803': ('0.75A PTC', 'Fuse:Fuse_0805_2012Metric', 'C269105')}
+
+
+def ptc(e, at, ref, name):
+    value, footprint, lcsc = PTC.get(ref, ('0.5A PTC', 'Fuse:Fuse_0805_2012Metric', 'C269104'))
+    return flat(e, at, '5V', name, stub=5.08, lib='Device:Polyfuse', ref=ref, value=value, footprint=footprint, LCSC=lcsc)
 
 
 n = page('USB_HDMI')
@@ -695,23 +699,23 @@ if not sch.parts(n):
         e.power('GND', u.pin('14'))
         e.label('HUB_XO', u.pin('15'), kind='global', stub=5.08)
         e.label('HUB_XI', u.pin('16'), kind='global', stub=5.08)
-        y = part(e, (248.92, 101.6), 'Device:Crystal_GND24', ref='Y801', value='12MHz', footprint='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', LCSC='C9002')
+        y = part(e, (248.92, 101.6), 'Device:Crystal_GND24', ref='Y801', value='12MHz 12pF', footprint='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', LCSC='C133337')
         net(e, 'HUB_XI', y.pin(1), 2.54), net(e, 'HUB_XO', y.pin(3), 2.54)
         e.power('GND', y.pin(2), stub=0) if y.pin(2).out == (0, 1) else net(e, 'GND', y.pin(2))
         net(e, 'GND', y.pin(4)) if y.pin(4).out == (0, 1) else e.label('GND', y.pin(4), kind='global', stub=2.54)
-        note(e, (233.68, 116.84), '12 MHz, no capacitors: inside the hub.')
+        note(e, (233.68, 116.84), '12 MHz, 12 pF load, no capacitors: about 16 pF each inside the hub.')
         vert(e, (353.06, 55.88), '5V', 'GND', ref='C801', **cap('1u 25V'))
         vert(e, (368.3, 55.88), 'HUB_V33', 'GND', ref='C802', **cap('10u 10V'))
         vert(e, (383.54, 55.88), 'HUB_V33', 'GND', ref='C803', **cap('100n 16V'))
     with sch.edit('USB ports', sheet=n) as e:
-        title(e, (20.32, 160.02), '5 V for what hangs outside: a PTC each', 'J6 camera is alone on USB host 0 of the module. 90 Ohm pairs.')
+        title(e, (20.32, 160.02), '5 V for what hangs outside: a PTC each', 'J6 camera is alone on USB host 0 of the module. 90 Ohm pairs. Held at 60 C: F802 1.06 A, F803 0.53 A.')
         for i, (ref, fref, supply, data, words) in enumerate((('J4', 'F802', '5V_J4', 'TOUCH', 'screen: two USB-C, 0.8 A'),
                                                              ('J6', 'F803', '5V_J6', 'USB0', 'camera'),
                                                              ('J7', 'F804', '5V_J7', 'KEYS', 'key board'),
                                                              ('J9', 'F805', '5V_J9', 'SPARE', 'spare'))):
             x = 40.64 + i * 91.44
             big = ref == 'J4'
-            ptc(e, (x + 7.62, 182.88), fref, supply, big)
+            ptc(e, (x + 7.62, 182.88), fref, supply)
             n_pins = 6 if big else 4
             j = part(e, (x + 45.72, 213.36), f'Connector_Generic:Conn_01x0{n_pins}', ref=ref, value=f'SM0{n_pins}B-GHS-TB: {words}',
                      footprint=f'Connector_JST:JST_GH_SM0{n_pins}B-GHS-TB_1x0{n_pins}-1MP_P1.25mm_Horizontal',
@@ -808,7 +812,7 @@ if not sch.parts(n):
 CLIPS = ['BATA', 'BATB', 'VBUS', 'BUS', 'CONVM', 'CONV5', 'VM', '5V', '2V2', '3V3_MCU', 'GND', 'GND', 'GND']
 PADS = ['ENA', 'ENB', 'ENU', 'ENM', 'EN5', 'IMA', 'IMB', 'IMU', 'RAIL_FLT', 'FLTA', 'FLTB', 'FLTU', 'AUXOFFA', 'AUXOFFB', 'AUXOFFU',
         'FLTVM', 'FLT5', 'ILMVM', 'ILM5', 'PGM', 'PG5', 'PGW', '3V3_HOST', '1V8_HOST', '3V3W', 'SCL', 'SDA', 'UART_TX_MCU', 'UART_RX_MCU',
-        'HOST_ON', 'NRST', 'RESET_L', 'RECOVERY', 'FAN_PWM']
+        'HOST_ON', 'NRST', 'RESET_L', 'RECOVERY', 'FAN_PWM', 'SD_VDD', 'HDMI_5V', '5V_J4', '5V_J6', 'nJTAG_EN']
 n = page('Array_Test')
 if not sch.parts(n):
     with sch.edit('Array connector', sheet=n) as e:
@@ -823,10 +827,11 @@ if not sch.parts(n):
         flat(e, (38.1, 121.92), '3V3_MCU', '3V3_ARR', stub=5.08, ref='R1003', **res('100'))
         vert(e, (86.36, 111.76), 'TCK_J', 'GND', ref='C1001', dnp=True, **cap('22p C0G'))
         vert(e, (106.68, 111.76), 'TMS_J', 'GND', ref='C1002', dnp=True, **cap('22p C0G'))
-        vert(e, (127.0, 111.76), '3V3_HOST', 'nJTAG_EN', ref='R1004', **res('10k'))
-        note(e, (17.78, 132.08), 'C1001, C1002 unfitted (value open). nJTAG_EN: 10k up to 3V3_HOST. SCL, SDA: the array\'s TMP102, pull-ups at the MCU.')
+        vert(e, (127.0, 111.76), '3V3_HOST', 'nJTAG_EN', ref='R1004', dnp=True, **res('10k'))
+        note(e, (17.78, 137.16), "R1004 unfitted: the array pulls nJTAG_EN up with 100k. With the module off,\n10k to 3V3_HOST would pull the line low.")
+        note(e, (17.78, 132.08), 'C1001, C1002 unfitted (value open). SCL, SDA: the array\'s TMP102, pull-ups at the MCU.')
     with sch.edit('Test clips', sheet=n) as e:
-        note(e, (170.18, 30.48), 'Clips (Keystone 5015). No bare points over the frame: it is metal.')
+        note(e, (170.18, 30.48), 'Clips (Keystone 5015): on the back side (towards the screen, away from the grounded frame), outside x -55..55.')
         for i, name in enumerate(CLIPS):
             x, y = 182.88 + (i % 7) * 30.48, 45.72 + (i // 7) * 20.32
             t = part(e, (x, y), 'Connector:TestPoint', ref=f'TP{i + 1}', value=name, footprint='wcam:TestPoint_Keystone_5015', LCSC='C2906768')
@@ -837,7 +842,7 @@ if not sch.parts(n):
     with sch.edit('Test pads', sheet=n) as e:
         note(e, (170.18, 88.9), 'Pads (bare copper, nothing to buy). 3V3_WIFI is the net 3V3W.')
         for i, name in enumerate(PADS):
-            x, y = 182.88 + (i % 7) * 30.48, 101.6 + (i // 7) * 20.32
+            x, y = (182.88 + (i % 7) * 30.48, 101.6 + (i // 7) * 20.32) if i < 34 else (396.24, 101.6 + (i - 34) * 20.32)
             t = part(e, (x, y), 'Connector:TestPoint', ref=f'TP{i + 21}', value=name, footprint='TestPoint:TestPoint_Pad_D1.0mm')
             e.set(t, in_bom=False)
             e.label(name, t.pin(1), kind='global', stub=2.54)

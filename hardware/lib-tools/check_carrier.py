@@ -167,14 +167,14 @@ for hub_m, hub_p, m, p, what in ((7, 8, "J4.3", "J4.4", "touch"), (5, 6, "J7.2",
     same(f"U801.{hub_m}", m, what=what)
     same(f"U801.{hub_p}", p, what=what)
 on("J4.5", "GND"), on("J4.6", "GND"), on("J6.4", "GND"), on("J7.4", "GND"), on("J9.4", "GND")
-for conn, value in (("J4.1", "1.1A PTC"), ("J4.2", "1.1A PTC"), ("J6.1", "0.5A PTC"), ("J7.1", "0.5A PTC"), ("J9.1", "0.5A PTC"), ("J3.18", "0.5A PTC")):
+for conn, value in (("J4.1", "1.5A PTC"), ("J4.2", "1.5A PTC"), ("J6.1", "0.75A PTC"), ("J7.1", "0.5A PTC"), ("J9.1", "0.5A PTC"), ("J3.18", "0.5A PTC")):
     between("5V", net(conn), value, f"5 V of {conn}")
 check(len({net(n) for n in ("J4.1", "J6.1", "J7.1", "J9.1", "J3.18")}) == 5, "a PTC each")
 for xa, j8 in ((28, 12), (100, 13), (21, 14)):
     same(XA(xa), f"J8.{j8}", what="JTAG")
 series(XA(30), "47", "J8.9", "TCK")
 series(XA(31), "47", "J8.11", "TMS")
-between(net(XA(21)), "3V3_HOST", "10k", "nJTAG_EN pull-up")
+between(net(XA(21)), "3V3_HOST", "10k", "nJTAG_EN pull-up, unfitted: the array has 100k", fitted=False)
 for j8 in (9, 11):
     between(net(f"J8.{j8}"), "GND", "22p C0G", "JTAG capacitor place", fitted=False)
 # docs/array-board.md 6
@@ -183,7 +183,7 @@ for k, name in enumerate("5V 5V GND GND 2V2 2V2 GND GND - GND - - - - GND - - - 
         on(f"J8.{k}", name, "array connector")
 between("3V3_MCU", net("J8.18"), "100", "J8 3V3_MCU")
 series(XJ(40), "1k", "U601.9", "UART to PA3")
-series("U601.8", "100", XJ(89), "UART from PA2")
+series("U601.8", "1k", XJ(89), "UART from PA2")
 on("J12.1", "GND")
 same(XA(55), "J12.2", what="console TX")
 same(XA(51), "J12.3", what="console RX")
@@ -308,7 +308,7 @@ for u, supply, k, on_w, off_w, amps in (("U11", "BATA", "A", (6.3, 6.75), (5.7, 
 caps("BUS", "GND", ["220u 16V polymer"] * 2 + ["10u 50V", "10u 50V", "100n 50V", "100n 50V"] * 3, "bus")
 
 # the three buck cells
-for u, vout, fb_top, volts, en_from in (("U301", "CONVM", 41.2e3, 4.10, "U601.18"), ("U401", "CONV5", 52.3e3, 4.98, "U601.19"),
+for u, vout, fb_top, volts, en_from in (("U301", "CONVM", 41.2e3, 4.10, "U601.25"), ("U401", "CONV5", 52.3e3, 4.98, "U601.28"),
                                         ("U501", "3V3W", 31.6e3, 3.33, None)):
     for p in (4, 5, 6):
         on(f"{u}.{p}", "BUS", f"{u} input")
@@ -335,6 +335,8 @@ for u, vout, fb_top, volts, en_from in (("U301", "CONVM", 41.2e3, 4.10, "U601.18
     on(f"U203.{gate}", rt, f"{u} clock gate")
     if en_from:
         same(f"{u}.10", en_from, what=f"{u} EN from the MCU")
+    # a blank STM32G031 runs ST's loader, which drives PA2, PA9/PA11 and PA10/PA12 (pins 8, 18, 19)
+    check(not {("U601", p) for p in ("8", "18", "19")} & set(nets[en]), f"{u} EN on a pin the boot loader drives")
 series(XJ(24), "1k", "U501.10", "3V3W EN")
 for a, oe in ((2, 1), (5, 4), (9, 10)):
     same(f"U203.{a}", "U601.23", what="clock in")
@@ -415,8 +417,8 @@ for pin, j8, j2 in ((26, 16, 9), (27, 17, 10)):
     same(U(pin), f"J8.{j8}", what="I2C1")
     series(U(pin), "0", f"J2.{j2}", "HUSB238 link")
     near(ohms(one_r(net(U(pin)), "3V3_MCU", "I2C pull-up")), 4.7e3, "I2C pull-up")
-series(U(25), "1k", "J10.3", "red LED")
-series(U(28), "1k", "J10.4", "green LED")
+series(U(18), "1k", "J10.3", "red LED")
+series(U(19), "330", "J10.4", "green LED")
 on("J10.2", "GND"), on("J10.5", "GND")
 same(U(20), "J11.2", what="SWDIO")
 same(U(21), "J11.4", what="SWCLK")
@@ -445,6 +447,14 @@ for name in "BATA BATB VBUS BUS CONVM CONV5 VM 5V 2V2 3V3_MCU".split():
 check(sum(1 for r, _ in nets["GND"] if r.startswith("TP")) == 3, "three ground clips")
 for name in "ENA ENB ENM EN5 ENU IMA IMB IMU RAIL_FLT 3V3_HOST 1V8_HOST 3V3W SCL SDA HOST_ON NRST UART_TX_MCU UART_RX_MCU".split():
     check(any(r.startswith("TP") for r, _ in nets.get(name, [])), f"no pad on {name}")
+
+# ---------------------------------------------------------------- PTCs warm, pads for bring-up, hub crystal
+HOLD_60C = {"C135341": 1.06, "C269105": 0.53, "C269104": 0.33}          # A, from the makers' derating tables
+for ref, lcsc, need in (("F801", "C269104", 0), ("F802", "C135341", 1.0), ("F803", "C269105", 0.45), ("F804", "C269104", 0), ("F805", "C269104", 0)):
+    check(parts[ref]["lcsc"] == lcsc and HOLD_60C[lcsc] >= need, f"{ref}: {parts[ref]['lcsc']}, holds {HOLD_60C.get(parts[ref]['lcsc'])} A at 60 C, want {need}")
+for name in ("SD_VDD", "HDMI_5V", "5V_J4", "5V_J6", "nJTAG_EN"):
+    check(any(r.startswith("TP") for r, _ in nets.get(name, [])), f"no pad on {name}")
+check((parts["Y801"]["value"], parts["Y801"]["lcsc"]) == ("12MHz 12pF", "C133337"), "hub crystal: 12 MHz, 12 pF")
 
 # ---------------------------------------------------------------- parts: order number, footprint, pads, 3D model
 footprints = {}
