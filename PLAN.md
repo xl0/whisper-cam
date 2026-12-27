@@ -78,11 +78,13 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       nothing
 - [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated and reviewed
 - [x] `docs/carrier-board.md`: with the module's socket; reviewed on paper
-- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed; next the redrawn schematic goes in, then routing; then its two small boards (USB-C port, battery contacts)
+- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed; next the redrawn schematic goes in, then the flat cable, then routing; then its two small boards (USB-C port, battery contacts)
 - [x] `firmware/power/` to the new design, with the service's side of `--mcu`; nothing limits the
       host's load to its `pmax` yet
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
       with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
+- [ ] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/array-link.md`: after the redrawn schematics are in:
+      array's tab, carrier, then the bench board (supply, network, JTAG, currents); then a thinner case
 - [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`

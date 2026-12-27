@@ -126,6 +126,7 @@ translator wants pulls above 50 k). A host pin Linux has not claimed may still b
 the '125 cannot fight it. J1's stays in: it powers the array.
 
 ## 5. Ethernet
+**To change: `array-link.md` (flat cable, no jack here).**
 **RTL8211FD-CG to an RJ45 jack with magnetics (HR911130C), patch cable to the Q6A.** Without magnetics
 was rejected: capacitive coupling is unproven with this voltage-mode driver [E]; a transformer gives
 no DC path to a powered host and takes a laptop at bring-up. The jack is through-hole, in the tab,
@@ -161,6 +162,7 @@ MDIO are driven by the gateware (`rtl/mdio.v`: 1.5 MHz, PHY address 1). No serie
 each direction's group length-matched +-2 mm [E].
 
 ## 6. Connector, temperature, currents
+**To change: `array-link.md`.**
 **J1** to the carrier: 2 x 10, 2.54 mm shrouded box header, straight ribbon, 20 cm or less.
 
 | Pin | Signal | Pin | Signal |
