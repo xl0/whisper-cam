@@ -475,7 +475,8 @@ same("D903.3", "U902.8", what="clock supply")
 on("D903.1", "3V3_HOST")
 series("D903.2", "1k", "BT901.1", "coin cell")
 on("BT901.2", "GND")
-between(net("U902.7"), net("J901.50"), "0", "32 kHz link", fitted=False)
+for n in ("U902.7", "J901.50"):
+    check(net(n) is None, f"{n}: the 32 kHz option is dropped, the pin stays open")
 
 # test points of carrier-board.md 8
 for name in "BATA BATB VBUS BUS CONVM CONV5 VM 5V 2V2 3V3_MCU".split():
