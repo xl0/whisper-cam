@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Compares the array board's schematic with the tables it must follow, not with the script that drew it:
 docs/array-208.csv, docs/array-208-wiring.csv, the flat cable's connector J1 with the pin table of docs/array-link.md, and the FPGA with what gateware/scripts/pins.py gives the
-gateware. A supply's net is called as the supply; a signal between sheets has a leading slash (`/PDM0`). In hardware/array: `kc py ../lib-tools/check_array.py`."""
+gateware. On the board: the room in front of J1 for the cable. A supply's net is called as the supply; a signal between sheets has a leading slash (`/PDM0`). In hardware/array: `kc py ../lib-tools/check_array.py`."""
 import os
 import re
 import subprocess
@@ -70,6 +70,8 @@ for line in open(f'{repo}/docs/array-link.md'):
         names = re.findall(r'`(\w+)`', signal) or [signal]
         if '+, -' in signal:
             names = [names[0] + '_P', names[0] + '_N']
+        elif '-, +' in signal:
+            names = [names[0] + '_N', names[0] + '_P']
         for n, name in zip(numbers, names if len(names) > 1 else names * len(numbers)):
             want[n] = name
 ok(sorted(want) == list(range(1, 41)), f'the pin table of array-link.md gives {len(want)} of 40 pins')
@@ -114,5 +116,16 @@ for u in parts['U20']:
             ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
 for b in range(13):
     ok(ends(f'R{601 + b}') == {f'/FCLK{b}', f'/CLKB{b}'}, f'clock {b}')
+
+# the flat cable runs out of J1's mouth and lies over the board for 12 mm: nothing under it above 0.6 mm
+FLAT = {'R_0402_1005Metric': 0.4, 'C_0402_1005Metric': 0.55, 'TestPoint_2Pads_SMD_P2.54mm': 0, 'Fiducial_1mm_Mask2mm': 0}     # mm; any other is higher
+# (boxes are courtyards: 0.2 of margin at the sides, so that U23's beside the zone does not count)
+j = pcb.part('J1')
+mouth = j.at[1] + 2.67
+ok(j.angle == 0 and abs(j.at[0] - 192) < 0.01, f'J1 at {j.at}, {j.angle}: the cable zone assumes mouth down at x 192')
+for f in pcb.parts():
+    x1, y1, x2, y2 = f.box()
+    if f.ref != 'J1' and x2 > 181.2 and x1 < 203 and y2 > mouth and y1 < mouth + 12:
+        ok(FLAT.get(f.lib.split(':')[1], 9) <= 0.6, f'{f.ref} ({f.lib}) in the cable zone of J1')
 
 print(len(parts), 'parts;', 'wrong:' if bad else 'nothing wrong', *bad[:20])

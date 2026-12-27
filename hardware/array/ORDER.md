@@ -37,7 +37,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 ## In the fab's preview
 
 - [ ] Pin 1 of every chip, above all U20 (turned 45 degrees, corner A1 towards the microphones), U23, D1, and J1 (pin 1
-      on the right, the mouth up towards the microphones).
+      on the left, the mouth down, away from the microphones).
 - [ ] The microphones stand in steps of 15 degrees: the ring over the hole at each.
 
 ## By hand, afterwards
@@ -47,7 +47,7 @@ Nothing is soldered by hand.
 - **R777 must be fitted before power**: the core regulator senses behind it and runs up without it. To measure
   the core's current, replace it by a small shunt; never leave it open.
 - M2 screws in the 3.2 mm holes: washers, 5 mm across at most, there is no track within 2.75 mm.
-- Flat cable: 40 ways, 0.5 mm, **contacts on opposite sides** (C2857751), contacts towards the board at J1.
+- Flat cable: 40 ways, 0.5 mm, **contacts on the same side** (type A, C2857536), contacts towards the board at J1.
 
 ## First power
 

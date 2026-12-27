@@ -117,24 +117,25 @@ and a bad image would cut the only path.
 **74LVC125APW (Nexperia)** between connector and FPGA, VCC 3V3, 100 nF. Its `Ioff` keeps every pin
 high-impedance with VCC = 0 [S][lvc]; TI's SN74LVC125A states no `Ioff`: do not substitute it.
 Gates, input pin to output pin: 2-3 J1 TCK to T10; 5-6 J1 TMS to T11; 9-8 J1 TDI to R11; 12-11 TDO
-M10 - 330 ohm - J1. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak: the Q6A's level translators
+M10 - 330 ohm - J1. The '125 and all that hangs on it lie in the tab's lower right corner (KiCad (196, 190)), below the cable
+zone, so that the host's side runs round the right edge on the outer layers and only the lines to the FPGA (and `DBG`) cross part of the tab. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak: the Q6A's level translators
 drive weakly [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **100 k up to 3V3** (the
 translator wants pulls above 50 k). A host pin Linux has not claimed may still be held low: the host
 **drives GPIO57 high from boot**, and low only to program.
 **Bench JTAG** is the bench board's (`array-link.md` 5), through the same cable and '125. For another adapter on the
-bare board: 1 mm pads `TCK`, `TMS`, `TDI`, `TDO` (TP34-TP37) on the FPGA's side of the '125. **Use them with `nJTAG_EN`
+bare board: 1 mm pads `TCK`, `TMS`, `TDI`, `TDO` (TP34-TP37) on the FPGA's side of the '125, left of it. **Use them with `nJTAG_EN`
 high or the cable out**, so the '125 cannot fight it.
 
 ## 5. Ethernet
 **RTL8211FD-CG, its four pairs straight to the flat cable J1; the transformer is on the carrier** (`array-link.md` 3).
-Pairs on the parts' side over the unbroken ground of In1, no vias, 22-30 mm, 100 ohm (98 solved, on the assumed stack),
+Pairs on the parts' side over the unbroken ground of In1, no vias, under J1's body into its pads, 12-19 mm, 100 ohm (98-99 solved, on the assumed stack),
 the two sides of a pair within 0.5 mm.
 
 **PHY** (QFN-40; EPAD 41 to GND with vias) [S][rtl]:
 
 | Pins | Connection |
 |---|---|
-| 1,2 / 4,5 / 6,7 / 9,10 MDI0-3 +,- | J1 2,3 / 5,6 / 8,9 / 11,12 |
+| 1,2 / 4,5 / 6,7 / 9,10 MDI0-3 +,- | J1 12,11 / 9,8 / 6,5 / 3,2 (MDI3 first, - before +: `array-link.md`) |
 | 20 TXC; 18,17,16,15 TXD0-3; 19 TXCTL | E15; D16 C15 C16 B16; E16 |
 | 27 RXC; 25,24,23,22 RXD0-3; 26 RXCTL | K16; G15 G16 F15 F16; H15 (22 ohm footprint in RXC, at PHY) |
 | 12 PHYRSTB | D14, **4.7 k down** |
@@ -158,21 +159,29 @@ each direction's group length-matched +-2 mm [E].
 
 ## 6. Connector, temperature, currents
 **J1**: flat cable connector, 40 ways, 0.5 mm, bottom contact, flip lock, 2 mm high (AFC01-S40FCA-00); pin table and cable
-in `array-link.md`. At KiCad (192, 164.8), the mouth up towards the microphones, **pin 1 on the right** seen from the parts'
-side. `DBG0`, `DBG1` leave through 33 ohm (R780, R781).
+in `array-link.md`. At KiCad (192, 167), angle 0: **the mouth down, away from the microphones, pin 1 on the left** (x 182.25)
+seen from the parts' side. The cable runs on downwards for 12 mm (x 181 to 203, y 170 to 182): nothing there above 0.6 mm.
+`DBG0`, `DBG1` leave through 33 ohm (R780, R781).
 
-10 uF X5R at 5V and at 2V2 on arrival, at J1.
+10 uF X5R at 5V and at 2V2 on arrival, above J1's pads (C555, C556).
 
 | Rail at J1 | Typ / peak | Per way, peak | Drop to the regulators' inputs at the peak [C] |
 |---|---|---|---|
-| 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from `power.md`] | 0.23 A | 36 mV or less |
-| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 23 mV |
+| 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from `power.md`] | 0.23 A | 38 mV or less |
+| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 21 mV |
 
-Both run as areas in In2, above the signals that hop through that layer (KiCad y 152-160), not as tracks. The cable and
-both connectors come on top (about 30 mV [E]); the mic LDOs need 2.0 V in (200 mV dropout maximum [S]): 0.13 V spare.
-The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at 93 C/W [C]: give its pad copper and vias.
+Both run as areas in In2 from J1 to the left (KiCad y 152-161), side by side, not as tracks. The drop is solved for DC with
+0.3 A at each mic LDO's ferrite and 0.32 A at the core's LDO (0.92 A in all); the cable and both connectors come on top (about 30 mV [E]); the mic
+LDOs need 2.0 V in (200 mV dropout maximum [S]): 0.13 V spare. The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at
+93 C/W [C]: give its pad copper and vias.
 
-**Temperature**: TMP102AIDRLR at the edge near (56, -47), away from FPGA and PHY. 1 SCL, 2 GND,
+**The data lines cross both areas**, and their return current, in In2 0.1 mm away, has to get from one net to the next.
+Along each area four **1 nF C0G 0402** to ground (C560-C563 on 5V, C564-C567 on 2V2; x about 110 to 180) give it a way
+[E: without them an area is a line of some 10 ohm over the planes, and lines that switch together add up in it; neither
+simulated nor measured].
+
+**Temperature**: TMP102AIDRLR at the right edge beside J1, KiCad (206, 154) (array x -56, y -54): at the old place, on the
+other side, its three lines crossed the whole board. 1 SCL, 2 GND,
 3 ALERT (open), 4 ADD0 (GND: 0x48), 5 V+ = **3V3_MCU**, 6 SDA; 100 nF **C0G 1206**. Read by the
 carrier's MCU on its I2C1 (pull-ups there), so it never loads the bus when the array is off. Inputs
 stand 4 V unpowered [S][tmp].
@@ -233,6 +242,7 @@ lines: at a via or through the gateware on a `DBG` pad.
 | TMP102AIDRLR | C99269, 0.59, 25902 | TMP112AIDRLR C28927, 0.69 |
 | BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
 | J1 AFC01-S40FCA-00 | C262674, 0.23, 57420 | Hirose FH12-40S-0.5SH (check contact side and land) |
+| 1 nF C0G 0402 GRM1555C1H102JA01D (8) | C76947, price and stock not looked up | any C0G |
 | M2 low-head screws and nuts (10) | any hardware shop, length with the case | pan head |
 | 0402: 0, 22, 33, 330 ohm | C17168, C25092, C25105, C25104 | any 1 % |
 | 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k, 100 k, 1 M | C11702, C25867, C25884, C25900, C25744, C25741, C26083 | any 1 % |
@@ -244,8 +254,10 @@ caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some
 X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 
 ## 12. Open, and what decides it
-- JTAG, `SCL`, `SDA`, `3V3_MCU`, `DBG` cross the tab from J1 to the left, about 0.67 m of them in In2: slots in the plane
-  under the data lines on the back. The first board shows if it matters; a second version routes them on the outer layers.
+- Ground under the data lines (In2, 0.1 mm below them): no long way runs there any more, 0.36 m of track in all (0.90 m
+  before), mostly short hops of data and configuration lines near the FPGA; `DBG1` has the longest (39 mm). 94 of 102 lines still
+  cross a gap, mostly the edges of the supply areas: `lib-tools/check_return.py` counts them. Whether it matters, the first
+  board shows: a scope on a data line beside the FPGA.
 - For a second version: 100 nF from 3V3 to GND near (137, 177) and from 1V8_LOG to GND near (152, 172), KiCad mm, where
   CLKB11 and FCLK7 change the plane they run over; a ground via at the five clock vias without one.
 - Hole, ring, thickness, mic part, ringing on the data lines: the tile; a scope at bring-up.

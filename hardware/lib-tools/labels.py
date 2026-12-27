@@ -17,9 +17,9 @@ from kipy.geometry import Vector2
 BOARDS = {'array': dict(
     hide=r'C([1-9]|[1-9]\d|1\d\d|20[0-8])|C3(0[1-9]|1[0-3])|R([1-9]|[1-9]\d|1[0-4]\d|15[0-2])|H\d+|FID\d',   # a microphone's own: same number
     value=r'TP\d+', named={'J1', 'TP3'}, noted=r'R78[01]',
-    words=[('TO CARRIER', 196, 160.3, 0, 1.3), ('1', 202.3, 170.7, 0, .8), ('40', 180.6, 169.4, 0, .8),
-           ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on opposite sides', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
-           ('whisper-cam', 199, 183.5, 0, 2), ('microphone array, rev A', 199, 186.3, 0, 1)])}
+    words=[('TO CARRIER', 196, 171.5, 0, 1.3), ('1', 180.3, 162.4, 0, .8), ('40', 204, 162.4, 0, .8),
+           ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on the SAME side', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
+           ('whisper-cam', 197, 179.3, 0, 2), ('microphone array, rev A', 199.5, 182, 0, 1)])}
 SIZE, NARROW, LINE, GAP = .8, .7, .12, .13           # height, width of a letter, stroke, clearance; mm
 FAR, REACH = 1.6, 10                                 # dearer places are not beside the part; how far a line may lead
 F, SILK, CRTYD = (BoardLayer.Value(n) for n in ('BL_F_Cu', 'BL_F_SilkS', 'BL_F_CrtYd'))

@@ -14,26 +14,32 @@ pitch**, takes their place. **Array drawn and routed; not reviewed, not built.**
 ## 2. The cable
 
 A plain **FFC** (flexible flat cable; white, blue tabs) off the shelf, not a made-to-order FPC: 40 ways, 0.5 mm, 0.3 mm thick, 15 cm, 0.5 A a
-way; **contacts on opposite sides** (type B, LCSC C2857751, $0.17, thousands in stock). Not matched to 100 Ohm, but short against
+way; **contacts on the same side** (type A, LCSC C2857536; price and stock not looked up). Not matched to 100 Ohm, but short against
 the wave of 1000BASE-T [E]; shielded ones exist, should the first board show errors. **Both ends the same part**: JUSHUO
 AFC01-S40FCA-00 (C262674, $0.23, 57000), 2 mm high, flip lock, bottom contact; footprint `wcam:FFC_40P_0.5mm_AFC01-S40FCA-00` from
 the maker's drawing, the same in both boards' libraries.
 
-**How it runs** (x_user = seen by the user, from the array's middle): the array's connector on the parts' side at x_user +42, mouth
-up; the carrier's on its face towards the array, at x_user +42, mouth down. The cable goes up over the array's tab, bends away from
-the board, passes the frame's slot and goes up into the carrier: an S, no twist, so pin n stays at the same x_user at both ends:
-**pin 1 at the user's right** (x_user +51.75), pin 40 at +32.25. 20.5 mm wide, so x_user +31.75 to +52.25.
+**How it runs** (x_user = seen by the user, from the array's middle): both connectors on parts' sides facing each other's way, at
+x_user +42, **both mouths down**. The cable leaves the array's connector downwards, runs straight for 12 mm or more, makes a
+**U-turn** away from the board and enters the carrier's from below. So array pin n joins **carrier pin 41 - n**: the table below
+is by the array's pins. On the array **pin 1 is at the user's left** (x_user +32.25), pin 40 at +51.75; on the carrier pin 1 is at
+the user's right. 20.5 mm wide, so x_user +31.75 to +52.25.
+
+- Why the mouth is down: turned up, it faced a 1206 capacitor and a microphone 3 mm away, and the cable could not go in.
+- In front of the array's mouth (KiCad x 181 to 203, 12 mm) nothing is higher than 0.6 mm (`check_array.py`), and there is room
+  for a finger at the flip lock.
+- The MDI ways are in the order the PHY's pins need with the pads turned away from the mouth: MDI3 first, - before +.
 
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
 | 1 | GND | 23, 24 | `5V` |
-| 2, 3 | `MDI0` +, - | 25, 26 | GND |
+| 2, 3 | `MDI3` -, + | 25, 26 | GND |
 | 4 | GND | 27 | `TCK` |
-| 5, 6 | `MDI1` +, - | 28 | GND |
+| 5, 6 | `MDI2` -, + | 28 | GND |
 | 7 | GND | 29 | `TMS` |
-| 8, 9 | `MDI2` +, - | 30 | `TDI` |
+| 8, 9 | `MDI1` -, + | 30 | `TDI` |
 | 10 | GND | 31 | `TDO` |
-| 11, 12 | `MDI3` +, - | 32 | `nJTAG_EN` |
+| 11, 12 | `MDI0` -, + | 32 | `nJTAG_EN` |
 | 13-16 | GND | 33 | GND |
 | 17, 18 | `5V` | 34, 35 | `SCL`, `SDA` |
 | 19-22 | `2V2` | 36 | `3V3_MCU` (100 Ohm at the carrier) |
@@ -41,8 +47,8 @@ the board, passes the frame's slot and goes up into the carrier: an S, no twist,
 | | | 38, 39 | `DBG0`, `DBG1` (FPGA, 3.3 V; 33 Ohm at the array) |
 | | | 40 | GND |
 
-- **The wrong cable turns the row round** (1 to 40): the supplies lie in the middle, mirror to themselves, ground to ground. Nothing gets a
-  supply but `MDI1`, 3.3 V through 100 Ohm.
+- **The wrong cable (type B) joins pin n to the carrier's pin n**, the row turned round: the supplies lie in the middle and meet
+  themselves. Nothing gets a supply but `MDI2`, 3.3 V through 100 Ohm.
 - Current [C]: `2V2` 0.92 A peak in 4 ways, `5V` 0.47 A in 4, back through 14 grounds.
 - `DBG0`, `DBG1`: spare FPGA pins; to the carrier for a time mark (camera frame, clock), to the bench board for a logic analyser.
 

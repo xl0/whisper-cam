@@ -59,7 +59,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `hardware/array/`: the 208-microphone board, routed, not ordered; `ORDER.md` is its checklist, `lib-tools/fab.py`
   makes the lists for each build. `lib-tools/labels.py` places the names on the silkscreen, all together: run it again
   after moving parts; `assembly.pdf` has every part's name in its outline. `buffer.kicad_sch` is used 13 times. The schematic has no global labels (`PLAN.md`, "Schematics");
-  `lib-tools/same_netlist.py A.net B.net` shows that a redraw joins the same pins. `array_sch.py`, `array_pcb.py` and
+  `lib-tools/same_netlist.py A.net B.net` shows that a redraw joins the same pins; `check_return.py` counts the signals that cross a gap
+  in the plane below them. `array_sch.py`, `array_pcb.py` and
   `array_lib.py` drew its beginning; the KiCad files have gone on since and are the truth. `check_array.py`
   compares the schematic with `docs/array-208*.csv` and the FPGA pins with `gateware/scripts/pins.py`: run it
   after every change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing:
