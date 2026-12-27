@@ -4,9 +4,11 @@ the top: "Exploded view" pulls the camera apart and puts it together, the slider
 
     freecad live.py             once; it then stays open. A changed live.py is taken over in the open window, never restart for it
     echo 100 > out/apart        presses the button from outside, 0 to 100
+    cp SCRIPT out/do.py         runs a script in the open window; what it prints or breaks on: out/do.log
     kill PID                    closes it properly, as its own X would
 
 The document is only a view and marked temporary: nothing to save, nothing to recover."""
+import contextlib
 import os
 import signal
 import traceback
@@ -16,7 +18,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SELF, PATH, TOLD = os.path.join(HERE, 'live.py'), os.path.join(HERE, 'case.FCStd'), os.path.join(HERE, 'out', 'apart')
+SELF, PATH, TOLD, DO = (os.path.join(HERE, *p) for p in (['live.py'], ['case.FCStd'], ['out', 'apart'], ['out', 'do.py']))
 NAME = 'whisper_cam_live'
 stamp = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0
 
@@ -29,7 +31,7 @@ if before:
 if NAME not in App.listDocuments():
     App.newDocument(NAME, 'whisper-cam, live', False, True)
 doc = App.getDocument(NAME)
-far, seen = {}, {SELF: stamp(SELF), TOLD: stamp(TOLD), PATH: 0}
+far, seen = {}, {SELF: stamp(SELF), TOLD: stamp(TOLD), DO: stamp(DO), PATH: 0}
 
 
 def changed(path):
@@ -99,6 +101,13 @@ def tick():
         text = open(TOLD).read().strip()
         if text.isdigit():
             go(int(text))
+    if changed(DO):
+        with open(os.path.join(HERE, 'out', 'do.log'), 'w') as log, contextlib.redirect_stdout(log):
+            try:
+                exec(compile(open(DO).read(), DO, 'exec'), {'__file__': DO, '__name__': '__main__'})
+                print('done')
+            except Exception:
+                log.write(traceback.format_exc())
 
 
 def leave(*_):

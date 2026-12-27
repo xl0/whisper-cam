@@ -70,7 +70,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `hardware/case/`: the whole camera as a FreeCAD model. `freecadcmd case.py` builds it from numbers at its head, says
   what collides, the weight, the balance and what it lies on. `freecad live.py` is a window that follows each new state
   and takes over changes of its own script: leave it open, never restart it for an update. Its button pulls the camera
-  apart; `echo 100 > out/apart` presses it from outside. `apart.py` draws the exploded picture with names.
+  apart; `echo 100 > out/apart` presses it from outside. `cp SCRIPT out/do.py` runs a script in it.
+  `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   The parts inside are blocks of true size; screw bosses, seams and cables are missing.
 - `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
   complete enough to draw its schematic from.
