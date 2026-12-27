@@ -41,7 +41,7 @@ the carrier's module side. `XA` at x 20.98, `XB` at -13.08 (y 8.13), `XJ` at 4.0
 | Reset; maskrom; recovery | XA 92; XA 93; XJ 26 | pads; a small button to ground; pads |
 | HDMI 0 | XB 170/172, 176/178, 182/184, 188/190; 151, 153, 199, 200 | J3; levels and pull-ups are on the module [S] |
 | Ethernet | XA 3-12 | T1001, then J8 |
-| Time marks from the array | XA 56 (`GPIO0_C7`, PWM6), 58 (`GPIO0_D0`, PWM7) | `DBG0`, `DBG1` of J8 through 33 Ohm; 3.3 V, can interrupt, PWM capture [S: Radxa's pinout; capture not tried] |
+| Time mark from the array | XA 56 (`GPIO0_C7`, PWM6) | `DBG0` of J8 through 33 Ohm; 3.3 V, can interrupt, PWM capture [S: Radxa's pinout; capture not tried]. `DBG1` ends on its test pad: XA 58 has no way out of the connector, left open |
 | USB 2, also flashing | XB 103 (-), 105 (+) | USB-C's data, through USBLC6-2SC6. ID (101) and `VBUSDET` (XJ 97) open [S: pulled up on the module] |
 | USB host 0 | XJ 63 (+), 65 (-) | J6, camera, alone on its port |
 | USB host 1 | XJ 45 (+), 47 (-) | hub |
@@ -69,7 +69,7 @@ underside lies 1.25-1.5 mm up by the Lotes drawing).
 | 1, 7, 18, 33, 39, 45, 51, 57, 63, 69, 75 | ground | 47, 49 | clock: XB 110, 112 |
 | 3, 5 | USB +, -: hub port 3 | 52 | `PERST`: XB 109 direct, 10 k **down** |
 | 35, 37 | transmit: XB 122, 124 through 100 nF | 53 | `CLKREQ`: XB 102, 10 k up to `3V3W` |
-| 54, 56 | `W_DISABLE`: 10 k up each | 50, 55 | clock 32 kHz from the clock chip, unfitted link; wake, open |
+| 54, 56 | `W_DISABLE`: 10 k up each | 50, 55 | open (the 32 kHz link from the clock chip is dropped) |
 
 **3V3W** is the third TPS54620 of `power.md` 3, from the bus; `EN` from XJ 24 (`WIFI_PWR_EN`, 1.8 V; it wants 1.26 V at most [S]) through 1 k, 100 k down.
 Antennas: behind the plastic back shell.
@@ -101,23 +101,24 @@ J6 (camera 0.3 A), 1.5 A for J4 (screen 0.8 A).
 | **J12** console | three holes, 2.54 mm, unfitted | GND, TX, RX |
 
 **The flat cable** (`array-link.md`): J8 lies on the front, mouth down at the lower edge, its middle at x_user +42 (board x 108), over the array's
-connector. Seen on the parts' side **pin 1 is left**; pin n has the same x_user at both ends, so a cable with contacts on **opposite sides**
-(type B, C2857751) in an S bend through the frame's slot. `1` and `FFC type B` stand beside it.
+connector. Seen on the parts' side **pin 1 is left**. The array's connector is turned by 180 degrees, so the cable makes a U-turn:
+contacts on the **same side** (type A, C2857536), and **carrier pin p carries what `array-link.md` lists for array pin 41-p**.
+`1` and `FFC type A` stand beside it.
 
 - **T1001**, CND-tek G2406S (C507595, 1500 Vrms, 4.38 mm high at most), PHY side TD towards the module, side MX (with the chokes) towards
   J8. One part instead of four TDK ALT4532M-171: less land, $0.47 instead of $4, the pairs go straight through. Its 2.5 mm pitch fans in to J8.
 
 | Pair | Module P, N | T1001 TD P, N | T1001 MX P, N | J8 P, N |
 |---|---|---|---|---|
-| `MDI0` | XA 12, 10 | 12, 11 | 13, 14 | 2, 3 |
-| `MDI1` | XA 4, 6 | 9, 8 | 16, 17 | 5, 6 |
-| `MDI2` | XA 11, 9 | 6, 5 | 19, 20 | 8, 9 |
-| `MDI3` | XA 3, 5 | 3, 2 | 22, 23 | 11, 12 |
+| `MDI0` | XA 12, 10 | 12, 11 | 13, 14 | 29, 30 |
+| `MDI1` | XA 4, 6 | 9, 8 | 16, 17 | 32, 33 |
+| `MDI2` | XA 11, 9 | 6, 5 | 19, 20 | 35, 36 |
+| `MDI3` | XA 3, 5 | 3, 2 | 22, 23 | 38, 39 |
 
   P goes in at the winding's end the maker marks `-`, on both sides alike: dot to dot, nothing changes, and no pair crosses on the parts'
   side. Centre taps: MX side 100 nF to ground each; TD side one 100 nF for all four, as Radxa's IO board (the PHY, RTL8211F, is voltage mode).
 - **One transformer in the link**, none at the array. **Proves itself on the first board.** No ESD parts: both ends inside one case.
-- `TCK`, `TMS`: 47 Ohm and unfitted capacitors at J8; pin 36 `3V3_MCU` through 100 Ohm. `nJTAG_EN`: the array's own 100 k pulls it up; the
+- `TCK`, `TMS`: 47 Ohm and unfitted capacitors at J8; J8 pin 5 `3V3_MCU` through 100 Ohm. `nJTAG_EN`: the array's own 100 k pulls it up; the
   10 k to `3V3_HOST` stays unfitted, for with the module off it would pull the line low.
 - **Flashing a blank module**: PC on the USB-C, **a battery in** (a PC gives 5 V, on which the camera does not run), a programmed MCU.
 
@@ -144,7 +145,12 @@ connector. Seen on the parts' side **pin 1 is left**; pin n has the same x_user 
   the bus capacitors (7.7 mm) and the coin cell. The strip beside the right-hand test loops (board x 217-234, y 85-127) is free. GH connectors are 4.25 mm: either side.
 - Screws: four through the module's own holes into the frame, six more at the rim, M2.5. **Six heads lie behind the screen's electronics, where 1 mm is
   free**: flat heads, or the case 1 mm deeper; decided with the screen in hand. The frame is ground, joined at the screws.
-- **Stack**: JLC04161H-3313 (0.1 mm to the outer planes: narrow pairs): parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet, 85 Ohm PCIe over unbroken ground.
+- **Stack**: JLC04161H-3313 (0.1 mm to the outer planes: narrow pairs): parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet and PCIe's reference clock, 85 Ohm PCIe data over unbroken ground.
+
+**As routed** (not finished: open lines at the MCU, no outer ground pours, 5 V area cut up by slow lines):
+- In1 is ground and nothing else. HDMI, PCIe, Ethernet, USB laid by hand, pairs matched; dives have ground vias and ground in In2.
+- Supplies are areas: `BUS`, `VM`, `VBUS`, `2V2`, the converters' outputs in In2 and outside, `5V` mostly on the back.
+- Class Default: 0.127 mm track and gap, vias 0.45 / 0.25 mm. Net names of the USB minus wires end `_DN` (KiCad pairs P/N).
 
 ## 7. Layout rules, most important first
 
