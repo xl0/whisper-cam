@@ -1,0 +1,178 @@
+(kicad_footprint_lib
+	(version 20261217)
+	(generator "kicad_footprint_editor")
+	(generator_version "11.0")
+	(footprint "CM5_Module_Outline_Holes"
+		(layer "F.Cu")
+		(descr "CM5 module 41 x 56 mm and its four 2.6 mm holes; origin the chip middle. XA 20.98 8.13, XB -13.08 8.13, XJ 4.03 29.68")
+		(property "Reference" ""
+			(at 0 -24 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "a3ea8325-d744-42fc-93de-256d415fc024")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "CM5_Module_Outline_Holes"
+			(at 0 2 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5df4decf-840e-4090-bc26-575e9ddfbe3a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5594ddf6-ce04-41d8-af62-d6b9a8be3516")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "335b17b8-b6ec-4c72-8fd1-7babdd30b5d4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -16.51 -22.34)
+			(end 24.49 -22.34)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "50ae8cbf-2e6f-4938-bf04-ff5707d594b8")
+		)
+		(fp_line
+			(start -16.51 33.66)
+			(end -16.51 -22.34)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "540cf756-d4d6-467e-bc2d-8861b1e56b0f")
+		)
+		(fp_line
+			(start 24.49 -22.34)
+			(end 24.49 33.66)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "b5b3cf5c-4367-468e-9eb8-53b9c534d64e")
+		)
+		(fp_line
+			(start 24.49 33.66)
+			(end -16.51 33.66)
+			(stroke
+				(width 0.12)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "fa987005-6eb3-4be7-bfac-bba0e34e6aef")
+		)
+		(fp_line
+			(start -16.51 -22.34)
+			(end 24.49 -22.34)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "a2afbcc1-a235-4185-b5be-8b916e9cb404")
+		)
+		(fp_line
+			(start -16.51 33.66)
+			(end -16.51 -22.34)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "d5bf9ebe-e8b9-43ae-87d4-d658978eb635")
+		)
+		(fp_line
+			(start 24.49 -22.34)
+			(end 24.49 33.66)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "96295180-92d3-44b7-840d-954e63d42e62")
+		)
+		(fp_line
+			(start 24.49 33.66)
+			(end -16.51 33.66)
+			(stroke
+				(width 0.1)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "128ac409-d829-4b6b-ba2f-b0ca89797b2b")
+		)
+		(pad "1" thru_hole circle
+			(at -12.5 -18.3)
+			(size 4.5 4.5)
+			(drill 2.6)
+			(layers "*.Mask" "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(remove_unused_layers no)
+			(uuid "dde62319-2bc6-4d05-8e80-98fe842cff6d")
+		)
+		(pad "1" thru_hole circle
+			(at -12.5 29.65)
+			(size 4.5 4.5)
+			(drill 2.6)
+			(layers "*.Mask" "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(remove_unused_layers no)
+			(uuid "ce7ab172-130b-4bb3-8087-6cb6faa0849b")
+		)
+		(pad "1" thru_hole circle
+			(at 20.5 -18.3)
+			(size 4.5 4.5)
+			(drill 2.6)
+			(layers "*.Mask" "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(remove_unused_layers no)
+			(uuid "f4f23ef0-b6a4-4101-a515-6d8ad255e8a9")
+		)
+		(pad "1" thru_hole circle
+			(at 20.5 29.65)
+			(size 4.5 4.5)
+			(drill 2.6)
+			(layers "*.Mask" "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(remove_unused_layers no)
+			(uuid "ece651c8-9bf4-42d4-b3ff-26b5751b8a5c")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/wcam.3dshapes/CM5_module_board.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

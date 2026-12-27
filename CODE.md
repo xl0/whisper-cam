@@ -63,6 +63,10 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   after every change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing:
   `docs/array-208-balls.csv` goes through `wiring.py` into the tables and `pins.py`; changing a ball means
   schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
+- `hardware/carrier/`: schematic of the carrier board (computer module's socket, power, Wi-Fi, USB, HDMI; 11 sheets, `buck.kicad_sch` used three
+  times); no layout yet. The KiCad files are the truth; `lib-tools/carrier_lib.py`, `carrier_models.py`, `carrier_sch.py` made its beginning.
+  After every change, in its folder: `kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net` (pins, voltages,
+  thresholds, order numbers against `docs/carrier-board.md`, `docs/power.md`).
 - `hardware/case/`: the whole camera as a FreeCAD model. `freecadcmd case.py` builds it from numbers at its head, says
   what collides, the weight, the balance and what it lies on. `freecad live.py` is a window that follows each new state
   and takes over changes of its own script: leave it open, never restart it for an update. Its button pulls the camera

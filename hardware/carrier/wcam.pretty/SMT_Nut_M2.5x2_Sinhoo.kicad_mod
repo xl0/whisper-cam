@@ -1,0 +1,137 @@
+(kicad_footprint_lib
+	(version 20261217)
+	(generator "kicad_footprint_editor")
+	(generator_version "11.0")
+	(footprint "SMT_Nut_M2.5x2_Sinhoo"
+		(layer "F.Cu")
+		(property "Reference" ""
+			(at 0 -4.2 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "26d41cd7-c999-4f70-939f-b76a79fb735c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SMT_Nut_M2.5x2_Sinhoo"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "ec15becc-f27e-4f38-907b-147810fe9ba8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "fdace647-8866-41a3-bf8a-64aa18a5e5b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8f9449e9-e57e-4d24-9fa4-0bc849918582")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -3.35 -3.35)
+			(end 3.35 -3.35)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "af7b74c6-94f4-421e-8772-c4ef3dc3e4f1")
+		)
+		(fp_line
+			(start -3.35 3.35)
+			(end -3.35 -3.35)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "a28d8480-4e50-44f6-b374-2e1e8a82bbe9")
+		)
+		(fp_line
+			(start 3.35 -3.35)
+			(end 3.35 3.35)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "b20de06b-1a7b-4a8e-b159-dbdba0cb646f")
+		)
+		(fp_line
+			(start 3.35 3.35)
+			(end -3.35 3.35)
+			(stroke
+				(width 0.05)
+				(type default)
+			)
+			(layer "F.CrtYd")
+			(uuid "f43e680c-d7df-4c91-a139-39b2f698ed92")
+		)
+		(pad "" smd rect
+			(at -2.6 0)
+			(size 0.8 2.6)
+			(layers "F.Paste")
+			(uuid "5d0cd35a-888c-4d14-844f-be7700ad0a49")
+		)
+		(pad "" smd rect
+			(at 0 -2.6)
+			(size 2.6 0.8)
+			(layers "F.Paste")
+			(uuid "4fa371cf-7e0b-4853-8698-a1e1f273d745")
+		)
+		(pad "" smd rect
+			(at 0 2.6)
+			(size 2.6 0.8)
+			(layers "F.Paste")
+			(uuid "2ba2b957-d15c-4101-b6ba-0201f3724a7d")
+		)
+		(pad "" smd rect
+			(at 2.6 0)
+			(size 0.8 2.6)
+			(layers "F.Paste")
+			(uuid "956e8f35-7cbe-462a-bfad-4ea967ae8c8e")
+		)
+		(pad "1" thru_hole circle
+			(at 0 0)
+			(size 6.2 6.2)
+			(drill 4.22)
+			(layers "*.Mask" "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
+			(remove_unused_layers no)
+			(uuid "d3067b44-2ccd-42bc-9d3e-e73a80deea61")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/wcam.3dshapes/SMT_Nut_M2.5x2.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
+)

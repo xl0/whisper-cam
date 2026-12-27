@@ -1,0 +1,462 @@
+(kicad_sch
+	(version 20261130)
+	(generator "eeschema")
+	(generator_version "11.0")
+	(uuid "486d0f3c-6a11-43c9-9feb-937984b7ceb0")
+	(paper "A4")
+	(lib_symbols)
+	(text "Schematic of docs/carrier-board.md and docs/power.md 3, 5. Not built, nothing measured."
+		(exclude_from_sim no)
+		(at 25.4 30.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "08d5c826-7ed7-4f08-a45d-22fbd2096df1")
+	)
+	(text "array connector, test points, holes, marks"
+		(exclude_from_sim no)
+		(at 25.4 180.34 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1a824459-8a37-4b65-a4dc-b9ee07b82bb7")
+	)
+	(text "STM32G031: rails, currents, button, SWD"
+		(exclude_from_sim no)
+		(at 208.28 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "20119af6-ef97-4538-ad31-2fa8ad21d890")
+	)
+	(text "3V3W (Wi-Fi), 2V2 (array). MCU, always on: enables, currents, converter clock. Module: XA, XB, XJ."
+		(exclude_from_sim no)
+		(at 25.4 39.37 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "29483da7-263a-486e-acc1-57bfa690d871")
+	)
+	(text "the module's socket; Ethernet, console, keys"
+		(exclude_from_sim no)
+		(at 25.4 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4d6367b6-46bd-4f1f-9e3a-b864b23deceb")
+	)
+	(text "M.2 Wi-Fi, microSD, clock chip"
+		(exclude_from_sim no)
+		(at 208.28 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5d17c0b3-1de8-4f1f-8f52-e9c8bdbd6e8a")
+	)
+	(text "Off this board: port board (USB-C, HUSB238, TVS, USBLC6) on J2, contact board (contacts, 7 A fuses) on J1."
+		(exclude_from_sim no)
+		(at 25.4 41.91 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "85a1fa2f-e40c-4f79-a4cd-be63b90bf30c")
+	)
+	(text "whisper-cam carrier board"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "87ea04bc-8a55-4341-b19b-3ee520bf32c4")
+	)
+	(text "Power: J1 batteries A, B and J2 USB-C 9 V -> three eFuses -> BUS -> VM (module), 5V (array, screen, USB),"
+		(exclude_from_sim no)
+		(at 25.4 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ba76c3f8-d5bc-4bf4-9be5-81da88eaa121")
+	)
+	(text "HDMI to the screen; USB hub and ports"
+		(exclude_from_sim no)
+		(at 116.84 129.54 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "bb0261a2-a8b3-4c7f-8c4e-d5cf367bcd81")
+	)
+	(text "J1, J2; three eFuses onto BUS; bus capacitors; 3V3_MCU"
+		(exclude_from_sim no)
+		(at 25.4 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "df05ba60-8bc5-4f75-8c13-1f96bf05fddc")
+	)
+	(text "VM, 5V, 3V3W, 2V2; rail eFuses; clock gates"
+		(exclude_from_sim no)
+		(at 116.84 78.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ffe088e1-1c7c-448e-aefa-cc83cd9f338b")
+	)
+	(sheet
+		(at 25.4 106.68)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3a8f826d-e036-4509-9c2d-fda5839e6260")
+		(property "Sheetname" "Module"
+			(at 25.4 105.41 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "module.kicad_sch"
+			(at 25.4 125.73 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 116.84 106.68)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3d8c0776-73e9-467b-8645-fe8b4b3bc24d")
+		(property "Sheetname" "USB_HDMI"
+			(at 116.84 105.41 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "usb_hdmi.kicad_sch"
+			(at 116.84 125.73 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 157.48)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7a8ce319-92cc-418e-b6fa-62f63ba3d4bc")
+		(property "Sheetname" "Array_Test"
+			(at 25.4 156.21 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "array_test.kicad_sch"
+			(at 25.4 176.53 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 208.28 106.68)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "8f2e7cfc-2d90-46b9-bf42-4db0e8f5d82a")
+		(property "Sheetname" "Wireless_SD_RTC"
+			(at 208.28 105.41 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "wireless.kicad_sch"
+			(at 208.28 125.73 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 116.84 55.88)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "95f5cc41-275c-4dc6-b7e4-653432c8cecd")
+		(property "Sheetname" "Converters"
+			(at 116.84 54.61 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "converters.kicad_sch"
+			(at 116.84 74.93 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 55.88)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d1f05c29-fd39-4cf4-b73d-de2601ae8e57")
+		(property "Sheetname" "Inputs"
+			(at 25.4 54.61 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "inputs.kicad_sch"
+			(at 25.4 74.93 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 208.28 55.88)
+		(size 63.5 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d8e77ea6-1c3d-4520-8e63-9d8e6631c43d")
+		(property "Sheetname" "PowerMCU"
+			(at 208.28 54.61 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 208.28 74.93 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

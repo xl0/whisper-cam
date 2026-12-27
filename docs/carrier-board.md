@@ -59,7 +59,8 @@ the carrier's module side. `XA` at x 20.98, `XB` at -13.08 (y 8.13), `XJ` at 4.0
 
 ## 3. Blocks
 
-**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, its nut at 30 mm (SMTSO2520MTJ C2916379, height to check).
+**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, its nut at 30 mm, 1.5 mm high (C2915629; the card's
+underside lies 1.25-1.5 mm up by the Lotes drawing).
 
 | M.2 pin | Signal | M.2 pin | Signal |
 |---|---|---|---|
@@ -157,7 +158,7 @@ at the MCU, `RAIL_FLT`, the three `FLT` and `AUXOFF`, `PWRGD`, `3V3_HOST`, `1V8_
 - **Module**: `XJ`'s counting (2), stack height, current of its 3.3 V, whether card detect works (a transistor on the module may hold it): a module.
 - Contacts of the NP-F550; place of J1: a battery and a mounting plate.
 - Screen's plugs and their depth: the screen. Our own module: it copies `XA`, `XB`, `XJ` as listed here.
-- Land pattern of the DF40 against Hirose's drawing; heights of coin holder and M.2 nut. Cost: not summed.
+- Current of an SD card from the module's 3.3 V. Height of the coin holder. Cost: not summed.
 
 ## 10. Reviewed
 
