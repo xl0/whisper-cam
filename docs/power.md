@@ -110,8 +110,10 @@ at 2 A leaves 5 V on VBUS: the channel stays off, the batteries go on.
 - The two `AUXOFF` to one MCU pin, its internal pull-up on only while running. **Judged from 200 ms after both rails are on**: an unpowered eFuse holds
   the line low. `FLT` of both to test pads: it also goes low when the part merely blocks.
 
-### 2.2 V: TPS62A02A (`TPS62A02.md`)
-Forced PWM 2.4 MHz, from the 5 V rail: 267 k / 100 k, 1.0 uH (saturation 3 A or more), 10 uF in, 2 x 22 uF out, `EN` to `IN`.
+### 2.2 V rail, set to 2.32 V: TPS62A02A (`TPS62A02.md`)
+Forced PWM 2.4 MHz, from the 5 V rail: 287 k / 100 k (2.32 V), 1.0 uH (saturation 3 A or more), 10 uF in, 2 x 22 uF out, `EN` to `IN`.
+Raised from 2.2 V for what is lost on the way to the array at 0.92 A (about 0.2 V: both boards' copper and the flat cable).
+No sense line through the plug: an open cable must not make the converter run away.
 
 ### Always on
 - **HT7533-1** (3.3 V, 30 V input, 2.5 uA) from A, B and VBUS through a BAT54C and half a second one. 1 uF 50 V in, 10 uF out.
@@ -199,7 +201,7 @@ screen or array until step 6.
 2. No program in the MCU. Supply on A, limit 0.2 A, raise from 5 V: bus on at 6.3-6.75 V; lower: off at 5.7-6.15 V. B alike.
    With A at 7.0 V and B at 8.0 V: no current back into A.
 3. 9 V on VBUS: bus on at 7.7-8.2 V, gone at 10.5-11.3 V. Do not pass 12 V.
-4. A at 7.4 V, limit 1 A. Converter `EN` to 3.3 V: VM 4.02-4.18 V, 5 V 4.9-5.1 V, 3.3 V, then 2.2 V. 5 Ohm on each rail.
+4. A at 7.4 V, limit 1 A. Converter `EN` to 3.3 V: VM 4.02-4.18 V, 5 V 4.9-5.1 V, 3.3 V, then 2.2 V rail (2.27-2.37 V). 5 Ohm on each rail.
 5. `EN` to ground. Second supply into each **converter output**, raise from 4 V: its eFuse output gone at 4.65-4.83 V (VM), 5.40-5.60 V
    (5 V); do not pass 6.0 V. **A rail that does not cut is not used.**
 6. Program. Press: green. Load steps 0.3-3 A on VM and 0.3-2 A on 5 V with an oscilloscope: under 5 % and no ringing. A USB-C charger:

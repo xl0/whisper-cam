@@ -152,7 +152,7 @@ XB = lambda n: f"XB1.{n}"
 XJ = lambda n: f"XJ1.{n}"
 # every pin the specification uses; all others, but supplies and ground, stay open
 USED = {XA(n) for n in (3, 4, 5, 6, 9, 10, 11, 12, 21, 28, 30, 31, 51, 55, 57, 61, 62, 63, 67, 69, 73, 75, 78, 92, 93, 99, 100)}
-USED |= {XA(56), XA(58)}                                                # time marks from the FPGA
+USED |= {XA(56)}                                                # time marks from the FPGA
 USED |= {XB(n) for n in (102, 103, 105, 106, 109, 110, 112, 116, 118, 122, 124, 151, 153, 170, 172, 176, 178, 182, 184, 188, 190, 199, 200)}
 USED |= {XJ(n) for n in (18, 24, 26, 40, 45, 47, 63, 65, 69, 71, 74, 89)}
 for row in pins:
@@ -245,8 +245,9 @@ on("J8.MP", "GND", "array connector")
 signals = {2, 3, 5, 6, 8, 9, 11, 12, 27, 29, 30, 31, 32, 34, 35, 36, 38, 39}
 check(signals | {k for v in supplies.values() for k in v} == set(range(1, 41)), "not all 40 pins are looked at")
 between("3V3_MCU", net(J(36)), "100", "J8 3V3_MCU")
-for xa, j8 in ((56, 38), (58, 39)):
-    series(XA(xa), "33", J(j8), "DBG")
+series(XA(56), "33", J(38), "DBG0")
+# DBG1 (array pin 39) ends on its test pad: XA 58 has no way out of the module's connector
+for j8 in (38, 39):
     check(any(r.startswith("TP") for r, _ in nets.get(net(J(j8)), [])), f"no pad on DBG at {J(j8)}")
 series(XJ(40), "1k", "U601.9", "UART to PA3")
 series("U601.8", "1k", XJ(89), "UART from PA2")
@@ -414,10 +415,10 @@ if jp:
     low, high = RISE[0] * (1 + ohms(top) * 0.999 / (both * 1.001)), RISE[1] * (1 + ohms(top) * 1.001 / (both * 0.999))
     check(5.36 <= low and high <= 5.65, f"VM cut-off with JP202: {low:.2f}-{high:.2f} V, specified 5.39-5.62")
 
-# 2.2 V, always on
+# the "2.2 V" rail, always on: set to 2.32 V for the drop to the array
 on("U204.4", "5V"), on("U204.1", "5V"), on("U204.2", "GND")
 fb = net("U204.6")
-near(0.6 * (1 + ohms(one_r("2V2", fb, "2V2 FB top")) / ohms(one_r(fb, "GND", "2V2 FB bottom"))), 2.2, "2V2", 0.005)
+near(0.6 * (1 + ohms(one_r("2V2", fb, "2V2 FB top")) / ohms(one_r(fb, "GND", "2V2 FB bottom"))), 2.32, "2V2", 0.005)
 coil = one_r(net("U204.3"), "2V2", "2V2 coil", "L")
 check(coil and parts[coil]["value"].startswith("1u"), "2V2 coil 1 uH")
 check(sum(1 for r, _ in two_pin("2V2", "GND", kinds="C") if parts[r]["value"] == "22u 25V") == 2, "2V2 2 x 22u")

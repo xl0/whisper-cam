@@ -3183,7 +3183,7 @@
 		)
 		(uuid "b66bbae2-6b8c-4a18-ac78-01288c327cbc")
 	)
-	(text "C1001, C1002 unfitted (value open). SCL, SDA: the array's TMP102, pull-ups at the MCU.\nDBG0, DBG1: spare FPGA pins (3.3 V), 33 Ohm at the array too."
+	(text "C1001, C1002 unfitted (value open). SCL, SDA: the array's TMP102, pull-ups at the MCU.\nDBG0, DBG1: spare FPGA pins (3.3 V), 33 Ohm at the array too. DBG1 only to its test pad (no way out of the module pin)."
 		(exclude_from_sim no)
 		(at 20.32 139.7 0)
 		(effects
@@ -3288,12 +3288,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e5e9b426-44b5-47d7-82fc-1739294f7a3b")
-	)
-	(junction
-		(at 99.06 129.54)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f6c8ff9c-b521-4331-ad3b-1a7923c47a71")
 	)
 	(wire
 		(pts
@@ -3797,16 +3791,6 @@
 	)
 	(wire
 		(pts
-			(xy 90.17 129.54) (xy 99.06 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7496d985-6a50-420e-9fde-ccc0d0b8f379")
-	)
-	(wire
-		(pts
 			(xy 264.16 60.96) (xy 261.62 60.96)
 		)
 		(stroke
@@ -4204,16 +4188,6 @@
 			(type default)
 		)
 		(uuid "e842bb81-8e7d-45ad-82ee-c5829149d898")
-	)
-	(wire
-		(pts
-			(xy 82.55 129.54) (xy 50.8 129.54)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ed6e0a5e-8bfa-40ae-8443-df335f1c570b")
 	)
 	(wire
 		(pts
@@ -4752,17 +4726,6 @@
 			(justify right)
 		)
 		(uuid "43945d15-2b9d-46b9-9938-ea300f0f5a99")
-	)
-	(hierarchical_label "DBG1"
-		(shape passive)
-		(at 50.8 129.54 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "5d39fcb6-66aa-411a-b32e-b2240ba63184")
 	)
 	(hierarchical_label "TDI"
 		(shape passive)
@@ -7629,97 +7592,6 @@
 			(project "carrier"
 				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/7a8ce319-92cc-418e-b6fa-62f63ba3d4bc"
 					(reference "#PWR0146")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 86.36 129.54 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "95dda0c8-edf6-4a33-88e0-8cfab346a9a0")
-		(property "Reference" "R1006"
-			(at 86.36 133.35 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "33"
-			(at 86.36 135.89 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 86.36 129.54 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 86.36 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C25105"
-			(at 86.36 129.54 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "de381ac2-858e-461b-9afe-9fe56e0f4701")
-		)
-		(pin "2"
-			(uuid "7f7d3d6d-19e7-4216-86b5-27b8915c25bf")
-		)
-		(instances
-			(project "carrier"
-				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/7a8ce319-92cc-418e-b6fa-62f63ba3d4bc"
-					(reference "R1006")
 					(unit 1)
 				)
 			)

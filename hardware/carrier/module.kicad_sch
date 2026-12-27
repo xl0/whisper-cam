@@ -7679,6 +7679,10 @@
 		(uuid "c05b7be5-586e-4042-97a5-8ebd20993efd")
 	)
 	(no_connect
+		(at 121.92 120.65)
+		(uuid "c1495914-48cc-46b7-a6f2-95aebdd8cca5")
+	)
+	(no_connect
 		(at 462.28 148.59)
 		(uuid "c612bc2c-3653-47aa-9d6a-d373128cb65d")
 	)
@@ -9584,16 +9588,6 @@
 		)
 		(uuid "fd92d64f-0326-4adf-bb82-340f9116d7f7")
 	)
-	(wire
-		(pts
-			(xy 121.92 120.65) (xy 127 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ffc2ea99-edd1-4611-81f2-ab707a16aaf5")
-	)
 	(label "MASKROM"
 		(at 314.96 266.7 0)
 		(effects
@@ -10312,17 +10306,6 @@
 			(justify right)
 		)
 		(uuid "e78e19b8-3167-481b-b3b2-30df7819c97e")
-	)
-	(hierarchical_label "DBG1"
-		(shape passive)
-		(at 127 120.65 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ee20d523-c5f9-4b6d-bc06-a670772e7239")
 	)
 	(hierarchical_label "TMS"
 		(shape output)

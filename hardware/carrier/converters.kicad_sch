@@ -2777,7 +2777,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "2V2 for the array's regulators: TPS62A02A, forced PWM 2.4 MHz, 0.6 V x (1 + 267/100) = 2.20 V. EN to IN."
+	(text "2V2 for the array's regulators: TPS62A02A, forced PWM 2.4 MHz, 0.6 V x (1 + 287/100) = 2.32 V (raised for the drop in the flat cable and the copper). EN to IN."
 		(exclude_from_sim no)
 		(at 91.44 337.82 0)
 		(effects
@@ -10837,7 +10837,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "267k"
+		(property "Value" "287k"
 			(at 226.06 358.1399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10881,7 +10881,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C270622"
+		(property "LCSC" "C474134"
 			(at 223.52 356.87 0)
 			(hide yes)
 			(show_name no)

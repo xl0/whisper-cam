@@ -820,16 +820,6 @@
 	)
 	(wire
 		(pts
-			(xy 266.7 200.66) (xy 330.2 200.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ea338371-9bda-4920-8b37-27caa1c693dc")
-	)
-	(wire
-		(pts
 			(xy 76.2 66.04) (xy 127 66.04)
 		)
 		(stroke
@@ -1027,16 +1017,6 @@
 			(justify left bottom)
 		)
 		(uuid "21083f30-c748-4881-ba21-f8c12123dd93")
-	)
-	(label "DBG1"
-		(at 271.78 200.66 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "21787539-5c1d-4972-ba29-6f0d631e09fb")
 	)
 	(label "USB_OTG_DN"
 		(at 81.28 40.64 0)
@@ -2255,16 +2235,6 @@
 				(justify right)
 			)
 		)
-		(pin "DBG1" passive
-			(at 266.7 200.66 0)
-			(uuid "f5bd58e4-14b1-4856-9308-28097470c87b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
 		(instances
 			(project "carrier"
 				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
@@ -2688,16 +2658,6 @@
 		(pin "DBG0" passive
 			(at 330.2 198.12 180)
 			(uuid "0c6984b8-55dc-4f03-8493-e6d2db20ae3a")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "DBG1" passive
-			(at 330.2 200.66 180)
-			(uuid "199ad586-e7ed-42dd-87d3-cb967a3db980")
 			(effects
 				(font
 					(size 1.27 1.27)
