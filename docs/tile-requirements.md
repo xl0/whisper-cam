@@ -1,12 +1,13 @@
 # Tile: requirements for the 32-microphone test board
 
-Why each is here: [`test-plan.md`](test-plan.md). Drawn in `hardware/tile/` as a bare board with a header; being changed to the state described here. **[S]**
+Why each is here: [`test-plan.md`](test-plan.md). Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`;
+the board there is still the older one, without FPGA. **[S]**
 sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
 - A disc of 66 mm round the patch with a tab for the electronics; 4 layers, solid ground plane, 1.0 mm.
-- **Sound side bare and flat**: no parts; the header's pins stand out 2 mm, on the tab only. Everything SMT on the other side,
+- **Sound side bare and flat**: no parts; the pins of jack, terminal and USB-C stand out, at the tab's far end only. Everything SMT on the other side,
   which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: 5, all assembled (160 microphones).
 - No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
@@ -48,17 +49,19 @@ sourced, **[C]** calculated, **[E]** estimated or our choice.
   microphone [S] datasheet.
 - **Clock**: 2 x LMK1C1104 at VMIC (3.3 V tolerant input at any supply [S][lmk]), one per 8 lines:
   buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. An 0402 in series at each
-  output, **0 ohm fitted, as on the array** (15 to try); 33 ohm footprint in series at each buffer
-  input. Enable tied on.
-- **Data**: one trace per pair, short; 0 ohm in series at the connector (room for 22-47 ohm);
-  unfitted pull-down footprint. No pull fitted: the line must hold its level between drivers.
-- **Supply**: VMIC, 1.8 V, from a low-noise LDO (TPS7A9001, C840111) fed by `2V2` as on the array; R20 1.43k, R21 1.15k [C]. 250 mA or more, under 30 uVrms 10 Hz-100 kHz [E]; load is
-  32 x 2 mA max [S] plus buffers [E]. LDO and its capacitors at the board edge. A link at its output
-  for measuring current or feeding an outside supply. 
+  output, **0 ohm fitted, as on the array** (15 to try); 33 ohm in series in each
+  line from the FPGA (R17, R18), at the FPGA. Enable tied on.
+- **Data**: one trace per pair, short, straight to its ball as on the array: no series resistor, no pull. The line must hold its level
+  between drivers; the ball's own weak pull can be switched on in the gateware.
+- **Supply**: VMIC, 1.8 V, from a low-noise LDO (TPS7A9001, C840111) fed by `2V2` through a ferrite; R20 1.43k, R21 1.15k [C]. It feeds the
+  FPGA's 1.8 V banks too, through a ferrite (`1V8_LOG`): microphones and banks rise together. Under 30 uVrms 10 Hz-100 kHz [E]. R19 at its
+  output is the link for a meter or an outside supply.
   It must rise by **0.1 V/ms or more**, or the clock buffers may not start [S][lmk] "VDD ramp rate": 1 uF at
   NR/SS with SS_CTRL at the input gives 0.27-0.62 V/ms [C]; with SS_CTRL at ground it would be 0.026.
+- **Border**: data, the two clocks and VMIC (pin `1V8`) are all that crosses the edge of the sheet Microphones, ground aside: a connector could take
+  its place.
 - **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
-- **Test points**, each with a ground pad beside it: VMIC, 5 V, 3V3; the 8 clock nets; both buffer
+- **Test points**, each with a ground pad beside it: `VIN` and every rail; the 8 clock nets; both buffer
   inputs; DATA of lines 0, 7, 8, 15 at the microphone.
 
 ## FPGA, network and USB on the board
@@ -69,17 +72,38 @@ One USB-C cable for power and programming, one network cable to a PC: the board 
 
 | Block | What |
 |---|---|
-| FPGA, flash, 24 MHz, LED | the array's `fpga` and `config` sheets; LFE5U-25F-7BG256I. The '125 and `nJTAG_EN` go: JTAG comes from the CH347F straight |
-| Microphone lines | 16 of the array's 104 data balls and 2 of its 13 clock balls, chosen for short ways without crossings; 1.8 V bank, `VMIC` = **1.8 V** as on the array (R20 1.43k) |
-| Network | the array's `ethernet` sheet (RTL8211FD); its four pairs, 100 ohm, to an RJ45 jack with magnetics, HR911130C (C50933), each centre tap 100 nF to ground |
-| Supply | USB-C, 5 V (5.1 k at each CC), **or** a two-way screw terminal for a quiet laboratory supply; a jumper chooses; then the carrier's 5 V eFuse circuit (TPS259470A). Need: about 2 W [E], a PC's port is enough |
-| Rails | `2V2` by TPS62A02A as on the carrier (there U204); the rest as on the array's `power` sheet, one microphone LDO in place of two |
-| USB | CH347F (C18221627) on the same USB-C, high speed: JTAG (openFPGALoader), UART on two spare FPGA balls |
-| Debug | `DBG0`, `DBG1`, UART and JTAG on one 2.54 mm pin row; test points on every rail with a ground pad; links in 5V, 2V2 and VMIC for a meter |
+| FPGA, flash, 24 MHz, LED | the array's sheets; LFE5U-25F-7BG256I. Cable, '125, `nJTAG_EN` and thermometer are gone |
+| Network | the array's `ethernet` sheet (RTL8211FD), its pairs to the jack J2, HR911130C (C50933). The jack has **one** tap for all four pairs: 100 nF to ground, nothing else (the PHY drives by voltage). Shield 1 nF 2 kV and 1 M to ground. Green: gigabit, blinks with data; yellow: only 100 Mbit, nothing is streamed |
+| USB | J1, HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06 on data and CC. CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0 |
+| Supply | JP1 takes 5 V from USB-C (1-2) or from J3 (2-3), a screw terminal; J3 stands reversal and 12 V. Then TPS259470A: off above 5.4-5.6 V, limit 1.34 A (1.14-1.54), 0.6 V/ms |
+| Rails | `2V2` (set to 2.28 V: 100 k / 35.7 k, parts that are on the board anyway) by TPS62A02A; the rest as on the array, one microphone LDO in place of two. Core waits for 3.3 V |
+| Links, 0 ohm 0805 | 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777 |
+| Debug | J4, 2 x 6 pins, 2.54 mm, SMD: 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground |
+
+**Balls** that the array has not, or has for other lines; all others are the array's. The FPGA lies with row A towards the microphones and the
+parts seen from their side: left to right `FCLK1` B14, `PDM15` A14, `PDM11` A13, `PDM10` B12, `PDM9` A12, `PDM13` B11, `PDM2` A11, `PDM3` A10,
+`PDM12` B9, `PDM8` A9, `FCLK0` A8, `PDM6` A7, `PDM0` A6, `PDM7` B5, `PDM5` A5, `PDM14` A4, `PDM4` A3, `PDM1` A2. All in banks 0 and 1 and
+the outer two rows. The order is that of straight lines from the patch to the FPGA [C]; not routed yet. `UART_TX` R12, `UART_RX` T13: bank 3, beside the JTAG balls.
+
+| Rail | Typical / peak, A [E: the array's numbers, too high for 32 microphones] | Limit, A |
+|---|---|---|
+| VMIC with `1V8_LOG` | 0.08 / 0.09 | 0.5 |
+| 1V1 | 0.25 / 0.40 | 0.5 |
+| 2V5, from 3V3 | 0.07 / 0.15 | 1 |
+| 3V3, with 2V5 and the CH347F | 0.33 / 0.52 | 1; its LDO burns 0.6 / 0.9 W: copper and vias under it |
+| 2V2 | 0.33 / 0.49 | 2 |
+| **5V** | **0.51 / 0.79**: 2.6 / 3.9 W | eFuse, 1.14 at least |
+
+A USB-C port of 1.5 A is enough, one of 0.9 A too; an old USB 2.0 port (0.5 A) is not. Switched on it draws some 40 mA for the 5V
+capacitors; only 1.1 uF lie straight on VBUS.
+
+**One plug alone feeds nothing back**: JP1 parts USB from the terminal, the eFuse blocks backwards, the network has its transformer. Without
+VBUS the CH347F is held in reset (Q801, Q802), so it does not pull D+ up into a PC that is off [E: that reset frees D+ and the JTAG pins is not in
+the data sheet: measure]. Its outputs go through 330 ohm: an adapter at J4 wins. Never drive J4 with the board off.
 
 - **Quiet end, loud end**: USB, network, converter, CH347F at the tab's far end, FPGA between; the nearest switching part or class 2 capacitor
   25 mm or more from a port, ground whole under all lines from the patch to the FPGA. For measurements: laboratory supply, USB out.
-- The tab grows as it needs, about 60 mm wide and 90 long; all parts on the parts' side; only the jack's and terminal's pins stand out on
+- The tab grows as it needs, about 60 mm wide and 90 long; all parts on the parts' side; only the pins of jack, terminal and USB-C stand out on
   the sound side. One thickness, **1.0 mm**, the array's stack.
 - Quantity **5**, all assembled.
 
@@ -120,8 +144,8 @@ SPH0641LU4H needs before its ultrasonic clock exists. The Colorlight i5 top stay
 
 ## Left out
 
-FPGA, PHY, camera, screen, battery, analog or reference microphones, IM72D128 or other footprints,
-SELECT jumpers, translators, on-board temperature sensor, switching regulators, the 6 mm-pitch
+Camera, screen, battery, analog or reference microphones, IM72D128 or other footprints,
+SELECT jumpers, translators, on-board temperature sensor, the 6 mm-pitch
 full array.
 
 [lmk]: https://www.ti.com/lit/ds/symlink/lmk1c1104.pdf

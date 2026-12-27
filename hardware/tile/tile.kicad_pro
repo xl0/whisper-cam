@@ -710,27 +710,27 @@
     "netclass_patterns": [
       {
         "netclass": "CLOCK",
-        "pattern": "/MCLK*"
+        "pattern": "*/MCLK?"
       },
       {
         "netclass": "CLOCK",
-        "pattern": "/CLKB*"
+        "pattern": "*/CLKB?"
       },
       {
         "netclass": "FEED",
-        "pattern": "/VMIC*"
+        "pattern": "*/VMIC_?"
       },
       {
         "netclass": "SUPPLY",
-        "pattern": "+5V"
+        "pattern": "5V"
       },
       {
         "netclass": "SUPPLY",
-        "pattern": "+3V3"
+        "pattern": "3V3"
       },
       {
         "netclass": "SUPPLY",
-        "pattern": "Net-(C36*"
+        "pattern": "VMIC*"
       }
     ]
   },

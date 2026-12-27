@@ -111,7 +111,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
 - [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
 - [ ] **Next after the carrier**: the 32-microphone board gets its own FPGA, network jack and USB-C (`docs/tile-requirements.md`), a small camera
-      for a PC and the array's rehearsal. The owner wants it ordered first, before the rest is complete. Sheets from the array; then
+      for a PC and the array's rehearsal. The owner wants it ordered first, before the rest is complete. Schematic drawn; open: one board or a base with the small
+      microphone board plugged in; then
       gateware `--board tile`, order list
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
       80 kHz, and the hole through the board: 0.6 and 0.8 mm holes, 1.0 and 1.6 mm boards, with and
