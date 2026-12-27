@@ -108,6 +108,15 @@ next(p for p in s.pins if p.name == 'QOD').electrical_type = E.EPT_PASSIVE
 client.save_library_symbol(s)
 
 
+# a power symbol for each rail KiCad has none of: supplies are the schematic's only global nets
+for rail in ('BUS', 'BATA', 'BATB', 'VM', '5V', '2V2', '3V3W', '3V3_MCU', '3V3_HOST', '1V8_HOST'):
+    s = client.get_library_symbol('power:+5V')
+    s.proto.id.library_nickname, s.proto.id.entry_name = 'wcam', rail
+    s.value_field.text.value = rail
+    s.description_field.text.value = f'Power symbol: global net {rail}'
+    client.save_library_symbol(s)
+
+
 # ---------------------------------------------------------------- footprints
 def fp_new(name):
     fp = Footprint()

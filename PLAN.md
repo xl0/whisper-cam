@@ -39,8 +39,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
 - Parts lists and costs: international prices (LCSC, Mouser, makers' shops), without import tax and shipping.
 - Nothing is ordered until the design is complete.
-- Boards are drawn with the agent framework in KiCad 11 (development version), in the owner's open
-  KiCad where possible.
+- Boards are drawn with the agent framework in KiCad 11 (development version), **live in the owner's open KiCad**, so that
+  every change can be watched; not on copies, not by writing files. Where that hurts, the framework gets mended.
 - Schematics: **no global labels**. Supplies are power symbols and the only global nets; every other net is local to its
   sheet and leaves it by a hierarchical label and a sheet pin, wired on the sheet above. What a signal passes through is
   wired in the order it passes it, the wire carrying the net's name; labels alone only where a wire would cross a block.

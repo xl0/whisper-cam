@@ -59,7 +59,11 @@ for c in all_(all_(tree, "components")[0], "comp"):
                                 pins=libpins[one(source, "lib"), one(source, "part")])
 net_of, nets = {}, {}
 for n in all_(all_(tree, "nets")[0], "net"):
-    name = one(n, "name").removeprefix("/")
+    # a net's name without the sheet it is named on: "/Converters/ENM" is ENM
+    name = one(n, "name")
+    if not name.startswith(("Net-(", "unconnected-")):
+        name = name.rsplit("/", 1)[-1]
+    check(name not in nets, f"two nets are called {name}: {one(n, 'name')}")
     nets[name] = [(one(q, "ref"), one(q, "pin")) for q in all_(n, "node")]
     for node in nets[name]:
         net_of[node] = name

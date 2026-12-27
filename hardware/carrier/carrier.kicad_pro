@@ -742,63 +742,63 @@
     "netclass_patterns": [
       {
         "netclass": "USB_90",
-        "pattern": "USB0_D?"
+        "pattern": "*/USB0_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "USB1_D?"
+        "pattern": "*/USB1_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "USB_OTG_D?"
+        "pattern": "*/USB_OTG_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "M2_USB_D?"
+        "pattern": "*/M2_USB_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "KEYS_D?"
+        "pattern": "*/KEYS_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "TOUCH_D?"
+        "pattern": "*/TOUCH_D?"
       },
       {
         "netclass": "USB_90",
-        "pattern": "SPARE_D?"
+        "pattern": "*/SPARE_D?"
       },
       {
         "netclass": "HDMI_100",
-        "pattern": "TMDS_*"
+        "pattern": "*/TMDS_*"
       },
       {
         "netclass": "HDMI_100",
-        "pattern": "HDMI_D?_?"
+        "pattern": "*/HDMI_D?_?"
       },
       {
         "netclass": "HDMI_100",
-        "pattern": "HDMI_CK_?"
+        "pattern": "*/HDMI_CK_?"
       },
       {
         "netclass": "ETH_100",
-        "pattern": "MDI*"
+        "pattern": "*/MDI*"
       },
       {
         "netclass": "ETH_100",
-        "pattern": "ETH[1-8]"
+        "pattern": "*/ETH?"
       },
       {
         "netclass": "PCIE_85",
-        "pattern": "PCIE_TX*"
+        "pattern": "*/PCIE_TX*"
       },
       {
         "netclass": "PCIE_85",
-        "pattern": "PCIE_RX_*"
+        "pattern": "*/PCIE_RX_*"
       },
       {
         "netclass": "PCIE_85",
-        "pattern": "PCIE_CLK_?"
+        "pattern": "*/PCIE_CLK_?"
       },
       {
         "netclass": "POWER",
@@ -826,11 +826,11 @@
       },
       {
         "netclass": "POWER",
-        "pattern": "CONVM"
+        "pattern": "*/CONVM"
       },
       {
         "netclass": "POWER",
-        "pattern": "CONV5"
+        "pattern": "*/CONV5"
       },
       {
         "netclass": "POWER",

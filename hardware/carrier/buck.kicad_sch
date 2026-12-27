@@ -599,6 +599,145 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "wcam:BUS"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "BUS"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol: global net BUS"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BUS_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BUS_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "wcam:TPS54620RGY"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -1386,30 +1525,6 @@
 		)
 		(uuid "fc8c2268-e354-4272-9c49-fe395c41deb7")
 	)
-	(global_label "BUS"
-		(shape passive)
-		(at 38.1 76.2 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "8537ca78-27b5-4609-ad49-61e44928e5e3")
-		(property "Intersheetrefs" ""
-			(at 32.4161 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
 	(hierarchical_label "FB"
 		(shape passive)
 		(at 162.56 91.44 0)
@@ -1490,6 +1605,7 @@
 		)
 		(property "Value" "GND"
 			(at 223.52 96.52 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1778,6 +1894,7 @@
 		)
 		(property "Value" "GND"
 			(at 111.76 115.5699 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2065,6 +2182,7 @@
 		)
 		(property "Value" "GND"
 			(at 139.7 119.38 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2151,6 +2269,7 @@
 		)
 		(property "Value" "GND"
 			(at 185.42 110.4899 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2238,6 +2357,7 @@
 		)
 		(property "Value" "GND"
 			(at 134.62 119.38 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3068,6 +3188,7 @@
 		)
 		(property "Value" "GND"
 			(at 205.74 96.52 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3154,6 +3275,7 @@
 		)
 		(property "Value" "GND"
 			(at 88.9 85.0899 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3241,6 +3363,7 @@
 		)
 		(property "Value" "GND"
 			(at 50.8 88.9 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3327,6 +3450,7 @@
 		)
 		(property "Value" "GND"
 			(at 170.18 121.92 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3615,6 +3739,7 @@
 		)
 		(property "Value" "GND"
 			(at 119.38 107.95 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3701,6 +3826,7 @@
 		)
 		(property "Value" "GND"
 			(at 144.78 119.38 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3787,6 +3913,7 @@
 		)
 		(property "Value" "GND"
 			(at 101.6 97.7899 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3874,6 +4001,7 @@
 		)
 		(property "Value" "GND"
 			(at 104.14 90.17 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4162,6 +4290,7 @@
 		)
 		(property "Value" "GND"
 			(at 187.96 96.52 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4248,6 +4377,7 @@
 		)
 		(property "Value" "GND"
 			(at 68.58 88.9 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4405,6 +4535,92 @@
 				)
 				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/95f5cc41-275c-4dc6-b7e4-653432c8cecd/434aabac-90fe-40d8-850d-6ebc39f2eb32"
 					(reference "R503")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:BUS")
+		(at 38.1 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "ea93396a-56e1-4622-b5bb-ffe3b882aeb1")
+		(property "Reference" "#PWR0179"
+			(at 38.1 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BUS"
+			(at 38.1 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 38.1 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol: global net BUS"
+			(at 38.1 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "08cfb188-659b-4a17-bf58-0ab8dc240960")
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/95f5cc41-275c-4dc6-b7e4-653432c8cecd/17dfc7d2-c14c-4811-acae-a09796f7c8c9"
+					(reference "#PWR0179")
+					(unit 1)
+				)
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/95f5cc41-275c-4dc6-b7e4-653432c8cecd/43365396-faec-4cf8-b864-3ef34024f9dd"
+					(reference "#PWR?")
+					(unit 1)
+				)
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/95f5cc41-275c-4dc6-b7e4-653432c8cecd/434aabac-90fe-40d8-850d-6ebc39f2eb32"
+					(reference "#PWR?")
 					(unit 1)
 				)
 			)

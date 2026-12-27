@@ -44,11 +44,11 @@ project.set_net_classes([default,
                          netclass('PCIE_85', 4, 0.168, 0.127, gap=0.15),
                          netclass('POWER', 5, 0.5, 0.2, via=(0.8, 0.4))])
 
-PATTERNS = {'USB_90': ['USB0_D?', 'USB1_D?', 'USB_OTG_D?', 'M2_USB_D?', 'KEYS_D?', 'TOUCH_D?', 'SPARE_D?'],
-            'HDMI_100': ['TMDS_*', 'HDMI_D?_?', 'HDMI_CK_?'],
-            'ETH_100': ['MDI*', 'ETH[1-8]'],
-            'PCIE_85': ['PCIE_TX*', 'PCIE_RX_*', 'PCIE_CLK_?'],
-            'POWER': ['BUS', 'BATA', 'BATB', 'VBUS', 'VM', '5V', 'CONVM', 'CONV5', '3V3W', '2V2', 'Net-(C?06-Pad2)', 'Net-(U204-SW)']}
+PATTERNS = {'USB_90': ['*/USB0_D?', '*/USB1_D?', '*/USB_OTG_D?', '*/M2_USB_D?', '*/KEYS_D?', '*/TOUCH_D?', '*/SPARE_D?'],
+            'HDMI_100': ['*/TMDS_*', '*/HDMI_D?_?', '*/HDMI_CK_?'],
+            'ETH_100': ['*/MDI*', '*/ETH?'],
+            'PCIE_85': ['*/PCIE_TX*', '*/PCIE_RX_*', '*/PCIE_CLK_?'],
+            'POWER': ['BUS', 'BATA', 'BATB', 'VBUS', 'VM', '5V', '*/CONVM', '*/CONV5', '3V3W', '2V2', 'Net-(C?06-Pad2)', 'Net-(U204-SW)']}
 rules = []
 for cls, patterns in PATTERNS.items():
     for p in patterns:
