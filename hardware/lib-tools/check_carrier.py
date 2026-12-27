@@ -176,16 +176,18 @@ for pin in ("2", "5", "8", "11", "17", "SH"):
     on(f"J3.{pin}", "GND", "HDMI shield")
 series(XB(106), "0", "TP8.1", "HDMI 5 V from 5V")
 # Ethernet: module - transformer - flat cable, pin by pin. A winding's end at TD pin t is MX pin 25 - t (dot to dot: 2-23, 5-20, ...)
+# The array's connector is turned: pin n of the array (docs/array-link.md) arrives at J8 pin 41 - n (type A cable, U-turn).
+J = lambda n: f"J8.{41 - n}"
 channels = []
-for mdi, (xa_p, xa_n, j8_p, j8_n) in enumerate(((12, 10, 2, 3), (4, 6, 5, 6), (11, 9, 8, 9), (3, 5, 11, 12))):
+for mdi, (xa_p, xa_n, a_p, a_n) in enumerate(((12, 10, 12, 11), (4, 6, 9, 8), (11, 9, 6, 5), (3, 5, 3, 2))):
     ends = []
-    for xa, j8, pol in ((xa_p, j8_p, "+"), (xa_n, j8_n, "-")):
+    for xa, a, pol in ((xa_p, a_p, "+"), (xa_n, a_n, "-")):
         td = [int(pin) for ref, pin in nets.get(net(XA(xa)), []) if ref == "T1001"]
         check(len(td) == 1 and td[0] <= 12, f"MDI{mdi}{pol}: module pin {xa} goes to T1001 pins {td}")
         if len(td) == 1:
             ends.append(td[0])
-            same(f"T1001.{25 - td[0]}", f"J8.{j8}", what=f"MDI{mdi}{pol} cable side")
-            check(len(nets[net(XA(xa))]) == 2 and len(nets[net(f"J8.{j8}")]) == 2, f"MDI{mdi}{pol}: something else on the wire")
+            same(f"T1001.{25 - td[0]}", J(a), what=f"MDI{mdi}{pol} cable side")
+            check(len(nets[net(XA(xa))]) == 2 and len(nets[net(J(a))]) == 2, f"MDI{mdi}{pol}: something else on the wire")
     if len(ends) == 2:
         k = (ends[0] - 1) // 3                          # channel: TD pins 3k+1 (tap), 3k+2, 3k+3
         check({ends[0], ends[1]} == {3 * k + 2, 3 * k + 3}, f"MDI{mdi}: TD pins {ends} are not one winding")
@@ -228,23 +230,24 @@ for conn, value in (("J4.1", "1.5A PTC"), ("J4.2", "1.5A PTC"), ("J6.1", "0.75A 
     between("5V", net(conn), value, f"5 V of {conn}")
 check(len({net(n) for n in ("J4.1", "J6.1", "J7.1", "J9.1", "J3.18")}) == 5, "a PTC each")
 for xa, j8 in ((28, 30), (100, 31), (21, 32)):
-    same(XA(xa), f"J8.{j8}", what="JTAG")
-series(XA(30), "47", "J8.27", "TCK")
-series(XA(31), "47", "J8.29", "TMS")
+    same(XA(xa), J(j8), what="JTAG")
+series(XA(30), "47", J(27), "TCK")
+series(XA(31), "47", J(29), "TMS")
 between(net(XA(21)), "3V3_HOST", "10k", "nJTAG_EN pull-up, unfitted: the array has 100k", fitted=False)
 for j8 in (27, 29):
-    between(net(f"J8.{j8}"), "GND", "22p C0G", "JTAG capacitor place", fitted=False)
-# docs/array-link.md, the pin table
-supplies = {"GND": (1, 4, 7, 10, 13, 14, 15, 16, 25, 26, 28, 33, 37, 40, "MP"), "5V": (17, 18, 23, 24), "2V2": (19, 20, 21, 22)}
+    between(net(J(j8)), "GND", "22p C0G", "JTAG capacitor place", fitted=False)
+# docs/array-link.md, the pin table: by the array's numbers
+supplies = {"GND": (1, 4, 7, 10, 13, 14, 15, 16, 25, 26, 28, 33, 37, 40), "5V": (17, 18, 23, 24), "2V2": (19, 20, 21, 22)}
 for name, pins_ in supplies.items():
     for k in pins_:
-        on(f"J8.{k}", name, "array connector")
+        on(J(k), name, "array connector")
+on("J8.MP", "GND", "array connector")
 signals = {2, 3, 5, 6, 8, 9, 11, 12, 27, 29, 30, 31, 32, 34, 35, 36, 38, 39}
-check(signals | {k for v in supplies.values() for k in v} == set(range(1, 41)) | {"MP"}, "not all 40 pins are looked at")
-between("3V3_MCU", net("J8.36"), "100", "J8 3V3_MCU")
+check(signals | {k for v in supplies.values() for k in v} == set(range(1, 41)), "not all 40 pins are looked at")
+between("3V3_MCU", net(J(36)), "100", "J8 3V3_MCU")
 for xa, j8 in ((56, 38), (58, 39)):
-    series(XA(xa), "33", f"J8.{j8}", "DBG")
-    check(any(r.startswith("TP") for r, _ in nets.get(net(f"J8.{j8}"), [])), f"no pad on DBG at J8.{j8}")
+    series(XA(xa), "33", J(j8), "DBG")
+    check(any(r.startswith("TP") for r, _ in nets.get(net(J(j8)), [])), f"no pad on DBG at {J(j8)}")
 series(XJ(40), "1k", "U601.9", "UART to PA3")
 series("U601.8", "1k", XJ(89), "UART from PA2")
 on("J12.1", "GND")
@@ -446,7 +449,7 @@ same(U(24), "Q601.1", what="power key gate")
 near(ohms(one_r(net(U(24)), "GND", "gate pull-down")), 100e3, "gate pull-down")
 on("Q601.2", "GND")
 for pin, j8, j2 in ((26, 34, 9), (27, 35, 10)):
-    same(U(pin), f"J8.{j8}", what="I2C1")
+    same(U(pin), J(j8), what="I2C1")
     series(U(pin), "0", f"J2.{j2}", "HUSB238 link")
     near(ohms(one_r(net(U(pin)), "3V3_MCU", "I2C pull-up")), 4.7e3, "I2C pull-up")
 series(U(18), "1k", "J10.3", "red LED")
