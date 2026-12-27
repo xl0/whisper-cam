@@ -364,7 +364,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "",
+      "sch_revision": "A",
       "sections": ""
     },
     "layer_pairs": [],
@@ -769,10 +769,6 @@
         "pattern": "/Ethernet/PHY_RXC"
       },
       {
-        "netclass": "MDI",
-        "pattern": "/Ethernet/MDI?_*"
-      },
-      {
         "netclass": "FEED",
         "pattern": "/B*/VM*"
       },
@@ -803,6 +799,10 @@
       {
         "netclass": "SUPPLY",
         "pattern": "1V0"
+      },
+      {
+        "netclass": "MDI",
+        "pattern": "/MDI?_*"
       }
     ]
   },

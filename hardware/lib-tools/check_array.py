@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Compares the array board's schematic with the tables it must follow, not with the script that drew it:
-docs/array-208.csv, docs/array-208-wiring.csv, and the FPGA with what gateware/scripts/pins.py gives the
+docs/array-208.csv, docs/array-208-wiring.csv, the flat cable's connector J1 with the pin table of docs/array-link.md, and the FPGA with what gateware/scripts/pins.py gives the
 gateware. A supply's net is called as the supply; a signal between sheets has a leading slash (`/PDM0`). In hardware/array: `kc py ../lib-tools/check_array.py`."""
 import os
 import re
@@ -55,6 +55,39 @@ for b in range(13):
     u, rail = f'U{b + 1}', '1V8_A' if b < 6 else '1V8_B'
     ok([net(u, p) for p in ('1', '2', '4', '6')] == [f'/CLKB{b}', rail, 'GND', rail], f'{u}')
     ok(ends(f'C{301 + b}') == {rail, 'GND'}, f'C{301 + b}')
+
+# J1, the flat cable: the pin table as the document has it
+want = {}
+for line in open(f'{repo}/docs/array-link.md'):
+    cells = [c.strip() for c in line.split('|')[1:-1]]
+    if len(cells) != 4:
+        continue
+    for pins, signal in (cells[:2], cells[2:]):
+        if not pins[:1].isdigit():
+            continue
+        lo, _, hi = pins.partition('-')
+        numbers = list(range(int(lo), int(hi) + 1)) if hi else [int(n) for n in pins.split(',')]
+        names = re.findall(r'`(\w+)`', signal) or [signal]
+        if '+, -' in signal:
+            names = [names[0] + '_P', names[0] + '_N']
+        for n, name in zip(numbers, names if len(names) > 1 else names * len(numbers)):
+            want[n] = name
+ok(sorted(want) == list(range(1, 41)), f'the pin table of array-link.md gives {len(want)} of 40 pins')
+for n, name in want.items():
+    have = net('J1', str(n))
+    if name.startswith('DBG'):                                   # through 33 ohm
+        r = next((r for r in parts if r.startswith('R') and have in ends(r)), None)
+        ok(r and parts[r][0].value == '33' and ends(r) == {have, f'/{name}'}, f'J1.{n} {name}: not through 33 ohm')
+        continue
+    full = f'/{name}' if name.startswith('MDI') else f'/Config/H_{name}' if name in ('TCK', 'TMS', 'TDI', 'TDO') else \
+        f'/Config/{name}' if name in ('nJTAG_EN', 'SCL', 'SDA') else name
+    ok(have == full, f'J1.{n} is on {have}, the table says {name}')
+ok(net('J1', 'MP') == 'GND', 'J1 fitting nails')
+for pin, name in (('1', '0_P'), ('2', '0_N'), ('4', '1_P'), ('5', '1_N'), ('6', '2_P'), ('7', '2_N'), ('9', '3_P'), ('10', '3_N')):
+    ok(net('U23', pin) == f'/MDI{name}', f'PHY pair pin {pin}')
+# JTAG: the carrier through the '125 to the FPGA, test pads on the FPGA's side
+for pad, name, inp, out in (('TP34', 'TCK', '2', '3'), ('TP35', 'TMS', '5', '6'), ('TP36', 'TDI', '9', '8'), ('TP37', 'TDO', '11', '12')):
+    ok(net(pad, '1') == net('U22', out) == f'/{name}', f'{pad} {name}')
 
 # FPGA: every ball the gateware uses, on the net of that name
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout

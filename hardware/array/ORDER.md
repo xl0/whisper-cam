@@ -36,23 +36,25 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 ## In the fab's preview
 
-- [ ] Pin 1 of every chip, above all U20 (turned 45 degrees, corner A1 towards the microphones), U23, J2, D1.
+- [ ] Pin 1 of every chip, above all U20 (turned 45 degrees, corner A1 towards the microphones), U23, D1, and J1 (pin 1
+      on the right, the mouth up towards the microphones).
 - [ ] The microphones stand in steps of 15 degrees: the ring over the hole at each.
-- [ ] R722 stays empty.
 
 ## By hand, afterwards
 
-- **J1** (C2977593) and **J3** (C50933): their joints are on the sound side beside the open holes. Cover the holes with
-  tape, solder with an iron, no-clean flux, no washing.
+Nothing is soldered by hand.
+
 - **R777 must be fitted before power**: the core regulator senses behind it and runs up without it. To measure
   the core's current, replace it by a small shunt; never leave it open.
 - M2 screws in the 3.2 mm holes: washers, 5 mm across at most, there is no track within 2.75 mm.
+- Flat cable: 40 ways, 0.5 mm, **contacts on opposite sides** (C2857751), contacts towards the board at J1.
 
 ## First power
 
 1. Ohms from every named test point to ground first: none near a short.
-2. Bench supply at J1, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
+2. Bench supply through J1 (bench board, `../../docs/array-link.md` 5), no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
 3. **2.2 V** as well, limit 0.5 A. Meter `1V8_A`, `1V8_B`, `1V8_LOG`, then `1V1` (1.05 to 1.15 V).
-4. Both off, the bench JTAG on J2, on again: the FPGA must answer with its IDCODE. Then the carrier's ribbon.
+4. Both off, JTAG from the bench board (or at TP34-TP37), on again: the FPGA must answer with its IDCODE. Then the
+   carrier's cable.
 5. With the gateware: does the PHY answer, and do 1000 Mbit/s run without errors? Errors on receive only: its receive
    delay (RXDLY, a strap without a resistor) comes first in suspicion.

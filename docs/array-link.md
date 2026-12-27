@@ -1,7 +1,7 @@
 # One flat cable between array and carrier, and the bench board
 
 2026-12-26. Decided: the array's RJ45 jack (13.3 mm high) and its 2 x 10 box header (15 mm with plug) go; one **40-way FFC, 0.5 mm
-pitch**, takes their place. **Not drawn yet; not reviewed.** Replaces `array-board.md` 5 (jack) and 6 (J1), `carrier-board.md` J5 and J8.
+pitch**, takes their place. **Array drawn and routed; not reviewed, not built.** Replaces `carrier-board.md` J5 and J8.
 **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## 1. Why
@@ -14,10 +14,15 @@ pitch**, takes their place. **Not drawn yet; not reviewed.** Replaces `array-boa
 ## 2. The cable
 
 A plain **FFC** (flexible flat cable; white, blue tabs) off the shelf, not a made-to-order FPC: 40 ways, 0.5 mm, 0.3 mm thick, 15 cm, 0.5 A a
-way; LCSC C2857751 (contacts on opposite sides) or C2857536 (same side), $0.17, thousands in stock. Not matched to 100 Ohm, but short against
-the wave of 1000BASE-T [E]; shielded ones exist, should the first board show errors. Connector: 2 mm high, flip lock, bottom contact, e.g. AFC01-S40FCA-00 (C262674, $0.22,
-55000) or gold FH34SRJ-40S (C506798, 1 mm high). **Both ends the same part; which cable (contacts on the same or on opposite sides) follows
-from how the two boards face each other: to be fixed with the layouts, printed on both boards.**
+way; **contacts on opposite sides** (type B, LCSC C2857751, $0.17, thousands in stock). Not matched to 100 Ohm, but short against
+the wave of 1000BASE-T [E]; shielded ones exist, should the first board show errors. **Both ends the same part**: JUSHUO
+AFC01-S40FCA-00 (C262674, $0.23, 57000), 2 mm high, flip lock, bottom contact; footprint `wcam:FFC_40P_0.5mm_AFC01-S40FCA-00` from
+the maker's drawing, the same in both boards' libraries.
+
+**How it runs** (x_user = seen by the user, from the array's middle): the array's connector on the parts' side at x_user +42, mouth
+up; the carrier's on its face towards the array, at x_user +42, mouth down. The cable goes up over the array's tab, bends away from
+the board, passes the frame's slot and goes up into the carrier: an S, no twist, so pin n stays at the same x_user at both ends:
+**pin 1 at the user's right** (x_user +51.75), pin 40 at +32.25. 20.5 mm wide, so x_user +31.75 to +52.25.
 
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
@@ -51,8 +56,8 @@ matched, see 2. The array's 1 nF || 1 M at the jack goes.
 
 ## 4. Changes to the boards
 
-- **Array** (finished, routed, not ordered): J1, J3 and the jack's parts out; FFC at the PHY's edge of the tab; J2 (bench JTAG) goes too: the bench
-  board has it. Microphones, FPGA, PHY, RGMII stay as they lie. The tab may become shorter.
+- **Array** (done): J1 (box header), J2 (bench JTAG: the bench board has it; pads `TCK`-`TDO` stay), J3 and the jack's parts out; the
+  FFC on the parts' side of the tab; outline unchanged. Microphones, FPGA, PHY, RGMII stay as they lie.
 - **Carrier** (placed): J5 with its eight 0 Ohm places and J8 out; FFC and transformer in.
 - **Case**: cable's way through the frame; then thinner.
 

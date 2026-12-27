@@ -4,7 +4,8 @@
 A name lies on no pad, part, hole, edge or other name, and nearer to its own part than to any other. Where that fails for some,
 it moves others and tries again. What finds no place beside its part goes to the nearest free space with a thin line to the
 part; what finds none there either goes off the silkscreen (it stays on the Fab drawing) and is listed. BOARDS says per board: which names are left out, which parts are called by their value (test points), and the words
-at the connectors, which come first and keep their place: (text, x, y, angle, size)."""
+at the connectors, which come first and keep their place: (text, x, y, angle, size); `noted`: parts whose name is a text of its own, as
+their footprint's was never given the size here (writing a whole footprint back to change it can lose things)."""
 import math
 import os
 import random
@@ -15,10 +16,10 @@ from kipy.geometry import Vector2
 
 BOARDS = {'array': dict(
     hide=r'C([1-9]|[1-9]\d|1\d\d|20[0-8])|C3(0[1-9]|1[0-3])|R([1-9]|[1-9]\d|1[0-4]\d|15[0-2])|H\d+|FID\d',   # a microphone's own: same number
-    value=r'TP\d+', named={'J1', 'J2', 'J3', 'TP3'},
-    words=[('J1 CARRIER', 109, 196.6, 0, 1.5), ('1,2: 5V  5,6: 2V2', 109, 198.6, 0, .8),
-           ('J2 JTAG', 97.4, 181.2, 90, 1.5), ('J3 ETHERNET', 192, 176.6, 0, 1.5), ('1V8_A', 100.2, 172.87, 0, .7),
-           ('whisper-cam', 196.6, 161.6, 0, 2), ('microphone array, rev A', 196.6, 164.4, 0, 1)])}
+    value=r'TP\d+', named={'J1', 'TP3'}, noted=r'R78[01]',
+    words=[('TO CARRIER', 196, 160.3, 0, 1.3), ('1', 202.3, 170.7, 0, .8), ('40', 180.6, 169.4, 0, .8),
+           ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on opposite sides', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
+           ('whisper-cam', 199, 183.5, 0, 2), ('microphone array, rev A', 199, 186.3, 0, 1)])}
 SIZE, NARROW, LINE, GAP = .8, .7, .12, .13           # height, width of a letter, stroke, clearance; mm
 FAR, REACH = 1.6, 10                                 # dearer places are not beside the part; how far a line may lead
 F, SILK, CRTYD = (BoardLayer.Value(n) for n in ('BL_F_Cu', 'BL_F_SilkS', 'BL_F_CrtYd'))
@@ -74,7 +75,7 @@ for fp in pcb.api.get_footprints():
     for q in d.pads:
         (x, y), s = mm(q.position), max((max(mm(c.size)) for c in q.padstack.copper_layers), default=0)
         w, h = mm(q.padstack.copper_layers[0].size) if q.padstack.copper_layers else (0, 0)
-        if round(q.padstack.angle.degrees - A) % 180 == 90 and w != h:
+        if round(q.padstack.angle.degrees) % 180 == 90:            # the pad's angle counts from the footprint's
             w, h = h, w
         hole = q.padstack.drill.diameter.x / 1e6
         w, h = max(w, hole), max(h, hole)
@@ -271,18 +272,19 @@ for r, v in best[1].items():
 lost = sorted(set(todo) - set(state))
 
 fps = {fp.reference_field.text.value: fp for fp in pcb.api.get_footprints()}
-with pcb.edit('Names on the silkscreen: size, and which are seen') as e:
+noted = lambda ref: re.fullmatch(cfg['value'], ref) or re.fullmatch(cfg['noted'], ref)
+with pcb.edit('Names on the silkscreen: which are seen') as e:
     e.remove([x for x in (*pcb.api.get_text(), *pcb.api.get_shapes()) if x.layer == SILK])
     for ref, fp in fps.items():
-        a = fp.reference_field.text.attributes
-        a.size, a.stroke_width = Vector2.from_xy(int(NARROW * 1e6), int(SIZE * 1e6)), int(LINE * 1e6)
-        fp.reference_field.visible = ref in state and not re.fullmatch(cfg['value'], ref)
-        fp.value_field.visible = False
-        e.update(fp)
+        seen = ref in state and not noted(ref)
+        if fp.reference_field.visible != seen:
+            e.text(ref, visible=seen)
+        if fp.value_field.visible:
+            e.text(ref, field='value', visible=False)
 with pcb.edit('Names at their parts, words at the connectors') as e:
     for ref, (_, x, y, deg, _p) in state.items():
-        if re.fullmatch(cfg['value'], ref):
-            e.note(todo[ref], (x, y), layer='F.SilkS', size=SIZE * 1.1, angle=deg)
+        if noted(ref):
+            e.note(todo[ref], (x, y), layer='F.SilkS', size=SIZE * (1.1 if re.fullmatch(cfg['value'], ref) else 1), angle=deg)
         else:
             e.text(ref, to=(x, y), angle=(deg - parts[ref][1]) % 360)      # the angle counts from the part's
     for a, b in leads.values():

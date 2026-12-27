@@ -7,7 +7,7 @@
 The BOM must carry the order numbers: `kc export gerbers pos bom --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}'`.
 - positions: the origin of the microphones' footprint is the sound port and that of the header is pin 1,
   the fab wants the middle of the body; parts that are not bought are left out;
-- parts soldered by hand are left out too (BY_HAND): their joints are on the sound side, beside the open
+- parts soldered by hand are left out too (BY_HAND: the tile's header): their joints are on the sound side, beside the open
   sound holes, which no solder wave or flux spray may reach;
 - MICS, array only: 128, 96 or 64 fits only the microphones that docs/array-208.csv gives to that build, with
   their capacitors, and leaves out the resistors of clock nets without any;
@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-BY_HAND = {"tile": {"J1"}, "array": {"J1", "J3"}}
+BY_HAND = {"tile": {"J1"}, "array": set()}
 
 # the body's middle from the footprint's origin, mm, y down, unturned
 MIDDLE = {"Knowles_LGA-5": (0, -0.71),               # datasheet: 3.50 / 2 - 1.04
