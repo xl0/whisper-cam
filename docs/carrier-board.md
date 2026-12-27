@@ -131,12 +131,13 @@ The same limit holds for cut USB cables.
 ## 6. Board, place, cooling
 
 - **172 x 82 mm, 4 layers, 1.6 mm** (`hardware/case/`): behind the aluminium frame, the module between them with its chip on the frame (pad 0.9 mm).
-  The middle of the module 19 mm above the board's middle.
+  The middle of the module 19 mm above the board's middle. Board in KiCad: x 64-236, y 59-141, seen from the frame; case x = 150 - x, case z = 233 - y.
 - **Front side** (to the frame): module, all chips; **5 mm high at most**, no part under the module, and over the frame no bare points: it is metal.
 - **Back side** (to the screen): between x -55 and 55 no part above 1 mm (the screen's electronics [E]); outside it up to 9.5 mm: J1, J3, J8,
   the bus capacitors (7.7 mm) and the coin cell. GH connectors are 4.25 mm: either side.
-- Screws: four through the module's own holes into the frame, six more at the rim, M2.5. The frame is ground, joined at the screws.
-- **Stack**: parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet, 85 Ohm PCIe over unbroken ground.
+- Screws: four through the module's own holes into the frame, six more at the rim, M2.5. **Six heads lie behind the screen's electronics, where 1 mm is
+  free**: flat heads, or the case 1 mm deeper; decided with the screen in hand. The frame is ground, joined at the screws.
+- **Stack**: JLC04161H-3313 (0.1 mm to the outer planes: narrow pairs): parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet, 85 Ohm PCIe over unbroken ground.
 
 ## 7. Layout rules, most important first
 
@@ -160,6 +161,7 @@ at the MCU, `RAIL_FLT`, the three `FLT` and `AUXOFF`, `PWRGD`, `3V3_HOST`, `1V8_
 - **Module**: `XJ`'s counting (2), stack height, current of its 3.3 V, whether card detect works (a transistor on the module may hold it): a module.
 - Contacts of the NP-F550; place of J1: a battery and a mounting plate.
 - Screen's plugs and their depth: the screen. Our own module: it copies `XA`, `XB`, `XJ` as listed here.
+- Depth of the plugs at the sides (HDMI, array ribbon): 27 mm to the case wall. Place of the Wi-Fi card's nut: a card.
 - Current of an SD card from the module's 3.3 V. Height of the coin holder. Cost: not summed.
 
 ## 10. Reviewed

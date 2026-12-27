@@ -1,0 +1,5 @@
+(version 1)
+# The microSD socket's land has 0.15 mm between the card-detect contact and the shell pad beside it.
+(rule "J902: the socket's own land"
+  (condition "A.memberOfFootprint('J902') && B.memberOfFootprint('J902')")
+  (constraint clearance (min 0.127mm)))

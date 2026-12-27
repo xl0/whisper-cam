@@ -78,7 +78,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       nothing
 - [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated and reviewed
 - [x] `docs/carrier-board.md`: with the module's socket; reviewed on paper
-- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; next placement, then routing; then its two small boards (USB-C port, battery contacts)
+- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed; next the redrawn schematic goes in, then routing; then its two small boards (USB-C port, battery contacts)
 - [x] `firmware/power/` to the new design, with the service's side of `--mcu`; nothing limits the
       host's load to its `pmax` yet
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
