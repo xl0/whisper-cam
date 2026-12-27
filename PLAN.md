@@ -79,7 +79,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       nothing
 - [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated and reviewed
 - [x] `docs/carrier-board.md`: with the module's socket; reviewed on paper
-- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed; next the redrawn schematic goes in, next routing; then its two small boards (USB-C port, battery contacts)
+- [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed, routed but for one line; then its two small boards (USB-C port, battery contacts)
 - [x] `firmware/power/` to the new design, with the service's side of `--mcu`; nothing limits the
       host's load to its `pmax` yet
 - [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
@@ -90,8 +90,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Array: what looking at the copper found is mended (PHY capacitors at their pins, ground vias, supply vias doubled).
       Left, harmless: seven supply changes of layer on one via, three ground rings (MK94, MK131, MK147) and white patches
       on the front without a via of their own
-- [ ] Carrier: finish the routing: 5V area (limit 50 mV, 75 accepted), the last lines at U601, vias and copper at the eFuses' power
-      pads, plug supplies (5V_J4 and others) at least 0.3 mm, C801 at U801.12, pours, dead copper, DRC 0/0
+- [ ] Carrier: routed but for one line. Left:
+      - `OFF_U`, U601.22 to R133.1: both ends boxed in; a pin swap (PC6, PA8, PA15) or R133 (pull-up at U13) elsewhere
+      - the router's detours: battery sense lines 101 mm for 37, UART_RX_MCU; best the corner at 160-180 x 115-134 laid anew
+      - SD lines 71-111 mm, unmatched: too uneven for the fastest cards; C801 not joined straight to U801.12
+      - no via beside U202's and U13's supply pads; return vias; 20 dangling vias, 6 track ends
+      - pairs' impedance again, now that the outer ground areas are in
 - [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
       every chip and measure), then the numbers (impedance, drops) and the review
 - After every `kc route --apply` count doubled tracks until the router is mended

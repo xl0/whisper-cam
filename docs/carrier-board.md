@@ -147,9 +147,10 @@ contacts on the **same side** (type A, C2857536), and **carrier pin p carries wh
   free**: flat heads, or the case 1 mm deeper; decided with the screen in hand. The frame is ground, joined at the screws.
 - **Stack**: JLC04161H-3313 (0.1 mm to the outer planes: narrow pairs): parts; ground; `VM`, `5V`, bus; signals with ground. 90 Ohm USB, 100 Ohm HDMI, Ethernet and PCIe's reference clock, 85 Ohm PCIe data over unbroken ground.
 
-**As routed** (not finished: open lines at the MCU, no outer ground pours, 5 V area cut up by slow lines):
+**As routed** (not finished: `OFF_U` from the MCU to R133 is open):
 - In1 is ground and nothing else. HDMI, PCIe, Ethernet, USB laid by hand, pairs matched; dives have ground vias and ground in In2.
-- Supplies are areas: `BUS`, `VM`, `VBUS`, `2V2`, the converters' outputs in In2 and outside, `5V` mostly on the back.
+- Supplies are areas: `BUS`, `VM`, `VBUS`, `2V2`, the converters' outputs in In2 and outside; `5V` in In2 below `VM` (x 122-178), joined to the back's 5 V areas.
+- Ground pours on both outer layers, 0.45 mm off other copper. Plug supplies 0.3 mm (J4 0.5) but at tight pads.
 - Class Default: 0.127 mm track and gap, vias 0.45 / 0.25 mm. Net names of the USB minus wires end `_DN` (KiCad pairs P/N).
 
 ## 7. Layout rules, most important first
