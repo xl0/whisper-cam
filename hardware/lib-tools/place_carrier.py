@@ -251,7 +251,7 @@ with pcb.edit('Silkscreen: which names are seen') as e:
     for fp in pcb.api.get_footprints():
         ref = fp.reference_field.text.value
         want = ref.startswith(NAMED)
-        # only what is wrong: an update through the API drops a footprint's net-tie groups (JP601; `kc update JP601` mends it)
+        # only what is wrong: after any write through the API, KiCad reports a solder jumper as differing from its library (harmless)
         if (fp.reference_field.visible, fp.value_field.visible) != (want, False):
             fp.reference_field.visible, fp.value_field.visible = want, False
             e.update(fp)
