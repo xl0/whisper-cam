@@ -86,6 +86,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       with open drivers (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
 - [ ] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/array-link.md`: after the redrawn schematics are in:
       array's tab, carrier, then the bench board (supply, network, JTAG, currents); then a thinner case
+- [ ] Case: aluminium frame as a laser-cut and bent sheet (5052, 1.5 mm, square corners open, no chamfer) instead of a milled tray: a small
+      part of the price for single pieces; the shells' seam follows; chip spot as a separate shim
 - [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
