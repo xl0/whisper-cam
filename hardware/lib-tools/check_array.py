@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Compares the array board's schematic with the tables it must follow, not with the script that drew it:
 docs/array-208.csv, docs/array-208-wiring.csv, and the FPGA with what gateware/scripts/pins.py gives the
-gateware. In hardware/array: `kc py ../lib-tools/check_array.py`."""
+gateware. A supply's net is called as the supply; a signal between sheets has a leading slash (`/PDM0`). In hardware/array: `kc py ../lib-tools/check_array.py`."""
 import os
 import re
 import subprocess
@@ -40,7 +40,7 @@ for row in rows:
     clock, line, select = (int(row[i]) for i in (4, 5, 6))
     ref, u = f'MK{2 * line + 2 - select}', f'U{clock // 4 + 1}'
     ok(int(wiring[line][1]) * 4 + int(wiring[line][2]) == clock, f'{ref}: the two tables differ')
-    ok(net(ref, 'DATA') == f'PDM{line}', f'{ref} data {net(ref, "DATA")}')
+    ok(net(ref, 'DATA') == f'/PDM{line}', f'{ref} data {net(ref, "DATA")}')
     ok(net(ref, 'GND') == 'GND', f'{ref} ground')
     vdd = net(ref, 'VDD')
     ok(net(ref, 'SEL') == (vdd if select else 'GND'), f'{ref} select')
@@ -53,7 +53,7 @@ ok(len({net(f'MK{i}', 'VDD') for i in range(1, 209)}) == 52, 'supply groups')
 ok(len({net(f'MK{i}', 'CLOCK') for i in range(1, 209)}) == 52, 'clock nets')
 for b in range(13):
     u, rail = f'U{b + 1}', '1V8_A' if b < 6 else '1V8_B'
-    ok([net(u, p) for p in ('1', '2', '4', '6')] == [f'CLKB{b}', rail, 'GND', rail], f'{u}')
+    ok([net(u, p) for p in ('1', '2', '4', '6')] == [f'/CLKB{b}', rail, 'GND', rail], f'{u}')
     ok(ends(f'C{301 + b}') == {rail, 'GND'}, f'C{301 + b}')
 
 # FPGA: every ball the gateware uses, on the net of that name
@@ -73,13 +73,13 @@ for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     else:
         want = {'rgmii_txd': 'TXD', 'rgmii_rxd': 'RXD'}[m[1]] + m[2]
     used.add(ball)
-    ok(net('U20', ball) == want, f'ball {ball}: {net("U20", ball)}, the gateware has {port}')
+    ok(net('U20', ball) == f'/{want}', f'ball {ball}: {net("U20", ball)}, the gateware has {port}')
 ok(len(used) == 104 + 13 + 18, f'{len(used)} balls in the gateware')
 for u in parts['U20']:
     for q in u.pins:
         if re.match(r'P[LRTB]\d', q.name) and q.number not in used and q.net.strip('/') not in SPARE:
             ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
 for b in range(13):
-    ok(ends(f'R{601 + b}') == {f'FCLK{b}', f'CLKB{b}'}, f'clock {b}')
+    ok(ends(f'R{601 + b}') == {f'/FCLK{b}', f'/CLKB{b}'}, f'clock {b}')
 
 print(len(parts), 'parts;', 'wrong:' if bad else 'nothing wrong', *bad[:20])

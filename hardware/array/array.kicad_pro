@@ -746,31 +746,31 @@
       },
       {
         "netclass": "CLOCK",
-        "pattern": "CLKB*"
+        "pattern": "/CLKB*"
       },
       {
         "netclass": "CLOCK",
-        "pattern": "CLK24"
+        "pattern": "/CLK24"
       },
       {
         "netclass": "CLOCK",
-        "pattern": "CLK125"
+        "pattern": "/CLK125"
       },
       {
         "netclass": "RGMII",
-        "pattern": "TX*"
+        "pattern": "/TX*"
       },
       {
         "netclass": "RGMII",
-        "pattern": "RX*"
+        "pattern": "/RX*"
       },
       {
         "netclass": "RGMII",
-        "pattern": "PHY_RXC"
+        "pattern": "/Ethernet/PHY_RXC"
       },
       {
         "netclass": "MDI",
-        "pattern": "MDI?_*"
+        "pattern": "/Ethernet/MDI?_*"
       },
       {
         "netclass": "FEED",

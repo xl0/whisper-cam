@@ -4,6 +4,12 @@
 	(generator_version "11.0")
 	(uuid "6d288cb1-7900-413e-90b1-b3b09096e495")
 	(paper "A4")
+	(title_block
+		(title "whisper-cam array: Mechanics")
+		(date "2026-12-26")
+		(rev "A")
+		(comment 1 "CERN-OHL-S-2.0")
+	)
 	(lib_symbols
 		(symbol "Mechanical:Fiducial"
 			(exclude_from_sim no)
@@ -203,9 +209,20 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Ten M2 mounting holes and three fiducials; nothing is connected."
+		(exclude_from_sim no)
+		(at 30.48 25.4 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+			)
+			(justify left bottom)
+		)
+		(uuid "25d8083b-0475-5145-a0a2-3001683f3094")
+	)
 	(symbol
 		(lib_id "Mechanical:Fiducial")
-		(at 76.2 114.3 0)
+		(at 71.12 114.3 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -213,10 +230,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "0702031b-2710-43b7-9f48-1f5e559f206f")
 		(property "Reference" "FID2"
-			(at 78.74 113.0299 0)
+			(at 73.66 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -227,7 +243,7 @@
 			)
 		)
 		(property "Value" "1 mm"
-			(at 78.74 115.5699 0)
+			(at 73.66 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -238,7 +254,7 @@
 			)
 		)
 		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 76.2 114.3 0)
+			(at 71.12 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -249,7 +265,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 76.2 114.3 0)
+			(at 71.12 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -260,7 +276,7 @@
 			)
 		)
 		(property "Description" "Fiducial Marker"
-			(at 76.2 114.3 0)
+			(at 71.12 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -289,10 +305,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "11c7e2bd-f497-4cc7-8888-7f1350c209f4")
 		(property "Reference" "H1"
-			(at 53.34 49.5299 0)
+			(at 53.34 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -303,7 +318,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 53.34 52.0699 0)
+			(at 53.34 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -357,7 +372,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:Fiducial")
-		(at 101.6 114.3 0)
+		(at 91.44 114.3 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -365,10 +380,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "2df6788a-8787-45eb-8cda-ae1da1381e57")
 		(property "Reference" "FID3"
-			(at 104.14 113.0299 0)
+			(at 93.98 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -379,7 +393,7 @@
 			)
 		)
 		(property "Value" "1 mm"
-			(at 104.14 115.5699 0)
+			(at 93.98 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -390,7 +404,7 @@
 			)
 		)
 		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 101.6 114.3 0)
+			(at 91.44 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -401,7 +415,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 101.6 114.3 0)
+			(at 91.44 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -412,7 +426,7 @@
 			)
 		)
 		(property "Description" "Fiducial Marker"
-			(at 101.6 114.3 0)
+			(at 91.44 114.3 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -433,7 +447,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 76.2 50.8 0)
+		(at 71.12 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -441,10 +455,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "393758e4-adfa-4ad9-98ee-6b73336080cb")
 		(property "Reference" "H2"
-			(at 78.74 49.5299 0)
+			(at 73.66 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -455,7 +468,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 78.74 52.0699 0)
+			(at 73.66 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -466,7 +479,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 76.2 50.8 0)
+			(at 71.12 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -477,7 +490,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 76.2 50.8 0)
+			(at 71.12 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -488,7 +501,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 76.2 50.8 0)
+			(at 71.12 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -517,10 +530,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "3d5b115e-7771-4986-95ef-8f4a4f4d0e70")
 		(property "Reference" "H6"
-			(at 53.34 74.9299 0)
+			(at 53.34 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -531,7 +543,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 53.34 77.4699 0)
+			(at 53.34 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -585,7 +597,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 101.6 50.8 0)
+		(at 91.44 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -593,10 +605,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "4c568bc9-a0ba-40fd-87ba-1a678686a16d")
 		(property "Reference" "H3"
-			(at 104.14 49.5299 0)
+			(at 93.98 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -607,7 +618,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 104.14 52.0699 0)
+			(at 93.98 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -618,7 +629,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 101.6 50.8 0)
+			(at 91.44 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -629,7 +640,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 101.6 50.8 0)
+			(at 91.44 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -640,7 +651,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 101.6 50.8 0)
+			(at 91.44 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -661,7 +672,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 152.4 50.8 0)
+		(at 132.08 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -669,10 +680,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "4e8cd8ae-119e-46ee-ac77-30d1551d4944")
 		(property "Reference" "H5"
-			(at 154.94 49.5299 0)
+			(at 134.62 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -683,7 +693,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 154.94 52.0699 0)
+			(at 134.62 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -694,7 +704,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 152.4 50.8 0)
+			(at 132.08 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -705,7 +715,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 50.8 0)
+			(at 132.08 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -716,7 +726,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 152.4 50.8 0)
+			(at 132.08 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -745,10 +755,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "69d8039e-8675-460d-b519-10d1e32fb700")
 		(property "Reference" "FID1"
-			(at 53.34 113.0299 0)
+			(at 53.34 113.03 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -759,7 +768,7 @@
 			)
 		)
 		(property "Value" "1 mm"
-			(at 53.34 115.5699 0)
+			(at 53.34 115.57 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -813,7 +822,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 152.4 76.2 0)
+		(at 132.08 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -821,10 +830,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "6cbf04c8-3e4b-4b02-8e78-febe8cec4da3")
 		(property "Reference" "H10"
-			(at 154.94 74.9299 0)
+			(at 134.62 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -835,7 +843,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 154.94 77.4699 0)
+			(at 134.62 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -846,7 +854,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 152.4 76.2 0)
+			(at 132.08 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -857,7 +865,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 76.2 0)
+			(at 132.08 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -868,7 +876,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 152.4 76.2 0)
+			(at 132.08 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -889,7 +897,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 101.6 76.2 0)
+		(at 91.44 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -897,10 +905,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "864dc878-629d-4fdb-a12b-257369385eab")
 		(property "Reference" "H8"
-			(at 104.14 74.9299 0)
+			(at 93.98 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -911,7 +918,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 104.14 77.4699 0)
+			(at 93.98 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -922,7 +929,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 101.6 76.2 0)
+			(at 91.44 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -933,7 +940,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 101.6 76.2 0)
+			(at 91.44 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -944,7 +951,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 101.6 76.2 0)
+			(at 91.44 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -965,7 +972,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 127 50.8 0)
+		(at 111.76 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -973,10 +980,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "8ba7dbf9-bc10-4cd2-9bd0-fbbd74d2fc5e")
 		(property "Reference" "H4"
-			(at 129.54 49.5299 0)
+			(at 114.3 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -987,7 +993,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 129.54 52.0699 0)
+			(at 114.3 52.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -998,7 +1004,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 127 50.8 0)
+			(at 111.76 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1009,7 +1015,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 50.8 0)
+			(at 111.76 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1020,7 +1026,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 127 50.8 0)
+			(at 111.76 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1041,7 +1047,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 76.2 76.2 0)
+		(at 71.12 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1049,10 +1055,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "d5831dbc-4b4e-42e7-ab42-804651499f2b")
 		(property "Reference" "H7"
-			(at 78.74 74.9299 0)
+			(at 73.66 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1063,7 +1068,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 78.74 77.4699 0)
+			(at 73.66 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1074,7 +1079,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 76.2 76.2 0)
+			(at 71.12 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1085,7 +1090,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 76.2 76.2 0)
+			(at 71.12 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1096,7 +1101,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 76.2 76.2 0)
+			(at 71.12 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1117,7 +1122,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 127 76.2 0)
+		(at 111.76 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1125,10 +1130,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "fbfe93c9-07f9-48ca-a8bc-c37b48eddb04")
 		(property "Reference" "H9"
-			(at 129.54 74.9299 0)
+			(at 114.3 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1139,7 +1143,7 @@
 			)
 		)
 		(property "Value" "M2, 3.2 mm"
-			(at 129.54 77.4699 0)
+			(at 114.3 77.47 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1150,7 +1154,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 127 76.2 0)
+			(at 111.76 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1161,7 +1165,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 76.2 0)
+			(at 111.76 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1172,7 +1176,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 127 76.2 0)
+			(at 111.76 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
