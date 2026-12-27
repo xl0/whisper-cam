@@ -261,12 +261,12 @@ model(fp, 'M.2_E_Lotes_APCI0085')
 client.save_library_footprint(fp)
 
 # --- soldered nut M2.5: hole for its 4.09 spigot, ring for its 5.56 flange
-fp = fp_new('SMT_Nut_M2.5x2_Sinhoo')
+fp = fp_new('SMT_Nut_M2.5x1.5_Sinhoo')
 hole(fp, 1, 0, 0, 4.22, 6.2)
 for x, y, w, h in ((0, -2.6, 2.6, 0.8), (0, 2.6, 2.6, 0.8), (-2.6, 0, 0.8, 2.6), (2.6, 0, 0.8, 2.6)):
     smd(fp, '', x, y, w, h, (L.BL_F_Paste,))
 lines(fp, L.BL_F_CrtYd, 0.05, rect(-3.35, -3.35, 3.35, 3.35))
-model(fp, 'SMT_Nut_M2.5x2')
+model(fp, 'SMT_Nut_M2.5x1.5')
 save(fp, -4.2)
 
 # --- CR1220 holder Q&J CR1220-2 (its drawing): 1 is +

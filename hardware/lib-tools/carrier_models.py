@@ -62,9 +62,9 @@ save("HDMI_A_XUNPU_HDMI-001S", (shell, METAL), (box(-5, 3.0, 5, 10.0, 2.6, 3.6),
 # Lotes APCI0085 M.2 E socket: 22 x 7.15 x 3.0, the card goes in from +y
 body = box(-11, -3.5, 11, 2.6, 0, 3.0).cut(box(-10.1, -0.8, 10.1, 2.7, 1.45, 2.35))
 save("M.2_E_Lotes_APCI0085", (body, BLACK), (cyl(-10, 1.5, 0.95, -0.65, 0.01), BLACK), (cyl(10, 1.5, 1.45, -0.65, 0.01), BLACK))
-# Sinhoo SMTSO2520: 5.56 across, 2.0 above the board, 1.53 in the hole
-nut = cyl(0, 0, 5.56, 0, 2.0).fuse(cyl(0, 0, 4.09, -1.5, 0.01)).cut(cyl(0, 0, 2.3, -2, 3))
-save("SMT_Nut_M2.5x2", (nut, METAL))
+# Sinhoo SMTSO2515: 5.56 across, 1.5 above the board, 1.53 in the hole
+nut = cyl(0, 0, 5.56, 0, 1.5).fuse(cyl(0, 0, 4.09, -1.5, 0.01)).cut(cyl(0, 0, 2.3, -2, 3))
+save("SMT_Nut_M2.5x1.5", (nut, METAL))
 # Q&J CR1220-2: 14.8 across, 4.0 high
 holder = cyl(0, 0, 14.8, 0, 4.0).cut(cyl(0, 0, 12.9, 1.0, 4.1))
 save("CR1220_QJ_CR1220-2", (holder, BLACK), (many([box(5.0, -1.15, 9.9, 1.15, 0, 0.2), box(-10.1, -1.15, -5.0, 1.15, 0, 0.2)]), GOLD))

@@ -444,7 +444,7 @@ if not sch.parts(n):
         r = part(e, (327.66, y + 29.21), ref='R203', **res('36.5k 1%'))
         e.wire(ends[1].at, r.pin(1).at)
         e.power('GND', r.pin(2))
-        note(e, (340.36, y + 19.05), 'Both links or none:\nJP201 here, JP202 at U202.')
+        note(e, (340.36, y + 19.05), 'Both links or none:\nJP201 here, JP202 at U201.')
         flat(e, (187.96, 40.64 + 2 * 93.98 + 5.08), 'WIFI_PWR_EN', 'ENW', ref='R223', **res('1k'))
         for i, name in enumerate(('CONVM', 'CONV5', '3V3W', 'VM', '5V', '2V2')):
             flag(e, name, (25.4 + i * 30.48, 269.24))
@@ -749,11 +749,11 @@ if not sch.parts(n):
         for i, (ref, c) in enumerate((('C903', cap('10u 10V')), ('C904', cap('100n 16V')), ('C905', cap('100n 16V')))):
             vert(e, (127.0 + i * 17.78, 215.9), '3V3W', 'GND', ref=ref, **c)
         note(e, (121.92, 241.3), 'At the socket\'s pins 2, 4, 72, 74.')
-        h = part(e, (187.96, 215.9), 'Mechanical:MountingHole_Pad', ref='H901', value='M2.5 nut 2 mm', footprint='wcam:SMT_Nut_M2.5x2_Sinhoo',
-                 LCSC='C2916379')
+        h = part(e, (187.96, 215.9), 'Mechanical:MountingHole_Pad', ref='H901', value='M2.5 nut 1.5 mm', footprint='wcam:SMT_Nut_M2.5x1.5_Sinhoo',
+                 LCSC='C2915629')
         e.set(h, in_bom=True)
         e.power('GND', h.pin(1))
-        note(e, (167.64, 246.38), 'Nut 30 mm from the socket (card 2230).\nHEIGHT to settle: 2.0 mm, but the card\n(Lotes drawing) sits 1.25-1.5 mm up.\nC2915629: the same nut, 1.5 mm.')
+        note(e, (167.64, 246.38), 'Nut 30 mm from the socket (card 2230).\nCard\'s underside 1.25-1.5 mm up (Lotes drawing).')
     with sch.edit('microSD', sheet=n) as e:
         title(e, (228.6, 15.24), 'microSD behind a load switch', 'No pull-ups: the module changes the lines from 3.3 to 1.8 V. SD_PWR_ON is driven by our device tree.')
         sw = part(e, (264.16, 53.34), 'wcam:TPS22919DCK', ref='U901', value='TPS22919', LCSC='C2149796',
