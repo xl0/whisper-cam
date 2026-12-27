@@ -37,6 +37,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   only: no joining of other networks.
 - The key layout of the bezel is good enough to go on with, not final: no work that would fix it.
 - Tools live in self-contained environments inside the repository (`.local/`, `.venv/`).
+- Parts lists and costs: international prices (LCSC, Mouser, makers' shops), without import tax and shipping.
 - Nothing is ordered until the design is complete.
 - Boards are drawn with the agent framework in KiCad 11 (development version), in the owner's open
   KiCad where possible.

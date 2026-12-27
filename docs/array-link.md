@@ -13,7 +13,9 @@ pitch**, takes their place. **Not drawn yet; not reviewed.** Replaces `array-boa
 
 ## 2. The cable
 
-40 ways, 0.5 mm, 0.3 mm thick, 10-20 cm, 0.5 A a way. Connector: 2 mm high, flip lock, bottom contact, e.g. AFC01-S40FCA-00 (C262674, $0.22,
+A plain **FFC** (flexible flat cable; white, blue tabs) off the shelf, not a made-to-order FPC: 40 ways, 0.5 mm, 0.3 mm thick, 15 cm, 0.5 A a
+way; LCSC C2857751 (contacts on opposite sides) or C2857536 (same side), $0.17, thousands in stock. Not matched to 100 Ohm, but short against
+the wave of 1000BASE-T [E]; shielded ones exist, should the first board show errors. Connector: 2 mm high, flip lock, bottom contact, e.g. AFC01-S40FCA-00 (C262674, $0.22,
 55000) or gold FH34SRJ-40S (C506798, 1 mm high). **Both ends the same part; which cable (contacts on the same or on opposite sides) follows
 from how the two boards face each other: to be fixed with the layouts, printed on both boards.**
 
@@ -44,8 +46,8 @@ from how the two boards face each other: to be fixed with the layouts, printed o
 PHY of the array - cable - **transformer on the carrier** - PHY of the computer module. One transformer in the link, as with the jack, so nothing
 unproven: neither voltage-mode PHY needs a bias at its centre taps [S: `carrier-board.md` review]. Candidates: one G2406S (C507595, $0.47, 40000; 24 pins,
 height to check, 5 mm allowed) or four TDK ALT4532M-171 (C2858578, $1 each, 4.5 x 3.2 mm). Centre taps on the cable's side 100 nF to ground each,
-on the module's side as Radxa's IO board. No ESD parts: both ends inside one case. 100 Ohm pairs on both boards; the cable is about that with
-ground on both sides [E]. The array's 1 nF || 1 M at the jack goes.
+on the module's side as Radxa's IO board. No ESD parts: both ends inside one case. 100 Ohm pairs on both boards; the cable is not
+matched, see 2. The array's 1 nF || 1 M at the jack goes.
 
 ## 4. Changes to the boards
 
