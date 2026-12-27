@@ -98,6 +98,16 @@ The app's checks live with it, in `app/` (build and use: `app/README.md`).
   (`shot:FILE.svg`; view it, or `inkscape FILE.svg -o FILE.png`). `wcamctl mock PAGE FILE.svg` draws a
   page with no service.
 
+## parts/
+`python3 agent-loop/parts/shop_search.py "QUERY" ["QUERY" ...] [-n 10] [--sort orders] [--ship-to DE]`:
+AliExpress search from the command line, a table of price (USD), orders, rating and link; standard
+library only, answers kept a day in `.local/shop-cache/`. Its head says what the prices are worth.
+On a bot check it stops: wait or use the browser, do not work round it.
+Elsewhere (tried December 2026): LCSC's product JSON and `so.szlcsc.com/global.html?k=` (CNY, data in
+`__NEXT_DATA__`) answer plain requests; Taobao, 1688, Alibaba, Made-in-China, Superbuy, CSSBuy and
+Tindie do not. For 1688 and Alibaba listings, a web search limited to those domains gives some prices,
+of unknown age.
+
 ## qt/
 A Debian trixie tree with Qt 6.8 (QML), g++, cmake and Vulkan in `.local/qt/` (1.7 GB with the
 packages), for the screen app without root or containers. Needs `apt`, `dpkg-deb`, `gpg`, `bwrap`.
