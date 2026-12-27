@@ -87,6 +87,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/array-link.md`: array routed, carrier placed
 - [x] Array: connector's mouth away from the microphones, slow signals out of inner layer 2
 - [x] Array: second reader for the changed tab: nothing to mend
+- [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
+      fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
 - [ ] Bench board for the array (supply, network, JTAG, currents): `docs/array-link.md` 5; then a thinner case
 - [ ] Case: aluminium frame as a laser-cut and bent sheet (5052, 1.5 mm, square corners open, no chamfer) instead of a milled tray: a small
       part of the price for single pieces; the shells' seam follows; chip spot as a separate shim
