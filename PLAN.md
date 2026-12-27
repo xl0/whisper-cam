@@ -95,7 +95,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - the router's detours: battery sense lines 101 mm for 37, UART_RX_MCU; best the corner at 160-180 x 115-134 laid anew
       - SD lines 71-111 mm, unmatched: too uneven for the fastest cards; C801 not joined straight to U801.12
       - no via beside U202's and U13's supply pads; return vias; 20 dangling vias, 6 track ends
-      - pairs' impedance again, now that the outer ground areas are in
+      - first of all: the areas. Filled anew on another machine, DRC tells 25 ground pads more (one spoke instead of two: U301, U401, U501
+        pads 2 and 15, U204.2, C132, C242, C243 and others); here, after `kc refill`, none, yet it calls the areas out of date each time.
+        Find out which is right. U204.2 (2V2 converter) hangs on one via: add two
+      - numbers for 557bc27 (`.local/review/`): all supplies within their limits, impedance fine with the ground areas in
 - [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
       every chip and measure), then the numbers (impedance, drops) and the review
 - After every `kc route --apply` count doubled tracks until the router is mended
