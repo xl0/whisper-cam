@@ -36,7 +36,7 @@ def netclass(name, priority, width, clearance, gap=None, via=(0.45, 0.25)):
     return c
 
 
-default.track_width, default.clearance, default.via_diameter, default.via_drill = nm(0.2), nm(0.2), nm(0.6), nm(0.3)
+default.track_width, default.clearance, default.via_diameter, default.via_drill = nm(0.127), nm(0.127), nm(0.45), nm(0.25)
 project.set_net_classes([default,
                          netclass('USB_90', 1, 0.148, 0.127, gap=0.15),
                          netclass('HDMI_100', 2, 0.115, 0.127, gap=0.15),
