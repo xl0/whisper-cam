@@ -45,6 +45,12 @@ Its loop lives with it, in `gateware/`; no hardware needed. Once: `sh gateware/s
   `python3 gateware/host/whisper_rx.py --fpga 127.0.0.1`. Port 5000 must be free.
 - Results and what is untested: `docs/fpga-fit.md`.
 
+## board/
+`python3 agent-loop/board/look.py BOARD.kicad_pcb OUT [--tile 25] [--area X0,Y0,X1,Y1] [--sets all F B F+In2] [--names] [--net 'MDI*']`:
+pictures of a board to look at: areas faint, tracks strong, layers over each other or alone, mm along the edges (3 s a
+call, 20 s for a board in tiles; python3-cairo). **Look at every tile before calling a board finished**: dead ends, needless
+necks and leftovers pass all rule checks.
+
 ## calibration/
 `/usr/bin/python3 -B agent-loop/calibration/selfcal.py` (numpy, 35 s, 3 threads). Self-calibration of
 the 208 array from a broadband source at roughly known places: phase error against places, echoes,
