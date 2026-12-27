@@ -95,15 +95,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Array: what looking at the copper found is mended (PHY capacitors at their pins, ground vias, supply vias doubled).
       Left, harmless: seven supply changes of layer on one via, three ground rings (MK94, MK131, MK147) and white patches
       on the front without a via of their own
-- [ ] Carrier: routed but for one line. Left:
-      - `OFF_U`, U601.22 to R133.1: both ends boxed in; a pin swap (PC6, PA8, PA15) or R133 (pull-up at U13) elsewhere
-      - the router's detours: battery sense lines 101 mm for 37, UART_RX_MCU; best the corner at 160-180 x 115-134 laid anew
-      - SD lines 71-111 mm, unmatched: too uneven for the fastest cards; C801 not joined straight to U801.12
-      - no via beside U202's and U13's supply pads; return vias; 20 dangling vias, 6 track ends
-      - first of all: the areas. Filled anew on another machine, DRC tells 25 ground pads more (one spoke instead of two: U301, U401, U501
-        pads 2 and 15, U204.2, C132, C242, C243 and others); here, after `kc refill`, none, yet it calls the areas out of date each time.
-        Find out which is right. U204.2 (2V2 converter) hangs on one via: add two
-      - numbers for 557bc27 (`.local/review/`): all supplies within their limits, impedance fine with the ground areas in
+- [x] Carrier: routed, rule check clean. Known and accepted: VBUS 97 mV, 2V2 39 mV (limits 100, 40), SD lines unmatched (SDR50 at most),
+      U202 and U204 with few vias, battery sense lines long
 - [ ] Carrier: the same look, tile by tile (`agent-loop/board/look.py`; Sonnet does it well, Haiku doesn't: brief it to zoom in on
       every chip and measure), then the numbers (impedance, drops) and the review
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all

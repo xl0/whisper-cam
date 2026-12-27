@@ -67,7 +67,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `docs/array-208-balls.csv` goes through `wiring.py` into the tables and `pins.py`; changing a ball means
   schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
 - `hardware/carrier/`: schematic of the carrier board (computer module's socket, power, Wi-Fi, USB, HDMI; 11 sheets, `buck.kicad_sch` used three
-  times), routed but for `OFF_U`, not reviewed. The KiCad files are the truth; `lib-tools/carrier_lib.py`, `carrier_models.py` made its library.
+  times), routed, not reviewed. The KiCad files are the truth; `lib-tools/carrier_lib.py`, `carrier_models.py` made its library.
   After every change, in its folder: `kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net` (pins, voltages,
   thresholds, order numbers against `docs/carrier-board.md`, `docs/power.md`), and `check_carrier_place.py` on the board
   (module's pads, heights, distances to pins, screws). `place_carrier.py`, `setup_carrier_board.py` made the first placement: running them
