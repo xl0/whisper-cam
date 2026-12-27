@@ -52,6 +52,8 @@ call, 20 s for a board in tiles; python3-cairo). **Look at every tile before cal
 necks and leftovers pass all rule checks. Zoom in on every chip, regulator and capacitor, then measure (`from look import Board`:
 tracks, vias, zones, pads); whole tiles alone show little. A ground pad's way to its next via: `--zone 0.5 --net GND --sets F`.
 
+`art.py BOARD.kicad_pcb OUT.png --hue 'PDM*' --centre 150,100`: the copper as a show picture, on dark ground (`docs/img/*-copper.png`).
+
 ## calibration/
 `/usr/bin/python3 -B agent-loop/calibration/selfcal.py` (numpy, 35 s, 3 threads). Self-calibration of
 the 208 array from a broadband source at roughly known places: phase error against places, echoes,

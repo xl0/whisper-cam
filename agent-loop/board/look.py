@@ -127,7 +127,7 @@ class Board:
                 self.edge.append([put(*q) for q in (arc(*p) if len(p) == 3 else p)])
 
 
-def arc(a, m, b, steps=24):
+def arc(a, m, b, steps=180):
     d = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1]))
     if abs(d) < 1e-9:
         return [a, b]
