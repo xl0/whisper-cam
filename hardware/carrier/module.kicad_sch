@@ -9654,7 +9654,7 @@
 		)
 		(uuid "5ff03d3f-11a5-40d5-b9d4-ba90b729acec")
 	)
-	(label "USB_OTG_DM"
+	(label "USB_OTG_DN"
 		(at 27.94 274.32 0)
 		(effects
 			(font
@@ -9734,7 +9734,7 @@
 		)
 		(uuid "bed7c014-662e-4c0d-88f3-6284ae7adac2")
 	)
-	(label "USB1_DM"
+	(label "USB1_DN"
 		(at 78.74 274.32 180)
 		(effects
 			(font
@@ -9796,7 +9796,7 @@
 		)
 		(uuid "09e5293d-d86b-444d-8d85-210ff561b01f")
 	)
-	(hierarchical_label "USB0_DM"
+	(hierarchical_label "USB0_DN"
 		(shape bidirectional)
 		(at 457.2 130.81 180)
 		(effects
@@ -9895,7 +9895,7 @@
 		)
 		(uuid "34a26683-d73c-4792-9601-59b2cef7e022")
 	)
-	(hierarchical_label "USB_OTG_DM"
+	(hierarchical_label "USB_OTG_DN"
 		(shape bidirectional)
 		(at 259.08 52.07 180)
 		(effects
@@ -10115,7 +10115,7 @@
 		)
 		(uuid "ae46edcc-ccff-4880-bc4e-949766c48cb7")
 	)
-	(hierarchical_label "USB1_DM"
+	(hierarchical_label "USB1_DN"
 		(shape bidirectional)
 		(at 457.2 107.95 180)
 		(effects

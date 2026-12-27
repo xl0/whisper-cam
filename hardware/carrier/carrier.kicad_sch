@@ -1038,7 +1038,7 @@
 		)
 		(uuid "21787539-5c1d-4972-ba29-6f0d631e09fb")
 	)
-	(label "USB_OTG_DM"
+	(label "USB_OTG_DN"
 		(at 81.28 40.64 0)
 		(effects
 			(font
@@ -1408,7 +1408,7 @@
 		)
 		(uuid "9a99c9c5-2aa0-416b-b6a2-d2f7e88c29c0")
 	)
-	(label "USB1_DM"
+	(label "USB1_DN"
 		(at 271.78 78.74 0)
 		(effects
 			(font
@@ -1538,7 +1538,7 @@
 		)
 		(uuid "c4853f34-5e82-4c6e-8e96-9f22ceab9acd")
 	)
-	(label "M2_USB_DM"
+	(label "M2_USB_DN"
 		(at 370.84 76.2 0)
 		(effects
 			(font
@@ -1568,7 +1568,7 @@
 		)
 		(uuid "dec59bdb-9398-4041-b183-f882bd5ead1b")
 	)
-	(label "USB0_DM"
+	(label "USB0_DN"
 		(at 271.78 73.66 0)
 		(effects
 			(font
@@ -1695,7 +1695,7 @@
 				(justify left top)
 			)
 		)
-		(pin "USB_OTG_DM" bidirectional
+		(pin "USB_OTG_DN" bidirectional
 			(at 228.6 40.64 180)
 			(uuid "33e3ffb2-030d-47c5-8557-919e508a0919")
 			(effects
@@ -1895,7 +1895,7 @@
 				(justify right)
 			)
 		)
-		(pin "USB0_DM" bidirectional
+		(pin "USB0_DN" bidirectional
 			(at 266.7 73.66 0)
 			(uuid "44f7a122-024a-40cb-9864-5fc59f8b0d08")
 			(effects
@@ -1915,7 +1915,7 @@
 				(justify right)
 			)
 		)
-		(pin "USB1_DM" bidirectional
+		(pin "USB1_DN" bidirectional
 			(at 266.7 78.74 0)
 			(uuid "f0eb47c0-15d2-4b7c-9937-04b2a00ae24a")
 			(effects
@@ -2440,7 +2440,7 @@
 				(justify left)
 			)
 		)
-		(pin "USB0_DM" bidirectional
+		(pin "USB0_DN" bidirectional
 			(at 330.2 73.66 180)
 			(uuid "bff25f2a-a5f2-411b-b368-c80eddd8a568")
 			(effects
@@ -2460,7 +2460,7 @@
 				(justify left)
 			)
 		)
-		(pin "USB1_DM" bidirectional
+		(pin "USB1_DN" bidirectional
 			(at 330.2 78.74 180)
 			(uuid "2e3b9410-9d6d-463b-a6ac-04585c660808")
 			(effects
@@ -2480,7 +2480,7 @@
 				(justify right)
 			)
 		)
-		(pin "M2_USB_DM" bidirectional
+		(pin "M2_USB_DN" bidirectional
 			(at 368.3 76.2 0)
 			(uuid "8e88a377-ad52-4025-b545-804f3e5065f9")
 			(effects
@@ -2940,7 +2940,7 @@
 				(justify left)
 			)
 		)
-		(pin "M2_USB_DM" bidirectional
+		(pin "M2_USB_DN" bidirectional
 			(at 368.3 91.44 0)
 			(uuid "5629c367-78e5-400e-85b0-5d91fcb3accc")
 			(effects
@@ -3110,7 +3110,7 @@
 				(justify left top)
 			)
 		)
-		(pin "USB_OTG_DM" bidirectional
+		(pin "USB_OTG_DN" bidirectional
 			(at 76.2 40.64 0)
 			(uuid "b18942cb-a2a2-4aae-9e79-12a60f0f6aa0")
 			(effects

@@ -4156,7 +4156,7 @@
 		)
 		(uuid "31121f9d-c9dc-4a9c-add7-eb9454816211")
 	)
-	(label "KEYS_DM"
+	(label "KEYS_DN"
 		(at 340.36 109.22 0)
 		(effects
 			(font
@@ -4166,7 +4166,7 @@
 		)
 		(uuid "3ecf38bb-4616-45c3-a921-cdb644920077")
 	)
-	(label "SPARE_DM"
+	(label "SPARE_DN"
 		(at 340.36 48.26 0)
 		(effects
 			(font
@@ -4286,7 +4286,7 @@
 		)
 		(uuid "ab044b3d-cadb-4e41-abb3-99985efb8ecf")
 	)
-	(label "TOUCH_DM"
+	(label "TOUCH_DN"
 		(at 307.34 147.32 0)
 		(effects
 			(font
@@ -4422,7 +4422,7 @@
 		)
 		(uuid "3f06b54e-83df-4897-bda6-452a5a71f8e9")
 	)
-	(hierarchical_label "M2_USB_DM"
+	(hierarchical_label "M2_USB_DN"
 		(shape bidirectional)
 		(at 350.52 76.2 0)
 		(effects
@@ -4466,7 +4466,7 @@
 		)
 		(uuid "8e533984-21a7-4f17-8b6d-e187ffecd7e0")
 	)
-	(hierarchical_label "USB0_DM"
+	(hierarchical_label "USB0_DN"
 		(shape bidirectional)
 		(at 312.42 195.58 180)
 		(effects
@@ -4499,7 +4499,7 @@
 		)
 		(uuid "dcba3144-a448-48f4-94fe-5582dc80f6b8")
 	)
-	(hierarchical_label "USB1_DM"
+	(hierarchical_label "USB1_DN"
 		(shape bidirectional)
 		(at 210.82 78.74 180)
 		(effects

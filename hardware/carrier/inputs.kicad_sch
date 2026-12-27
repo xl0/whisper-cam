@@ -4836,7 +4836,7 @@
 		)
 		(uuid "9c0f27c0-40d5-499d-9061-b1d1aace74eb")
 	)
-	(hierarchical_label "USB_OTG_DM"
+	(hierarchical_label "USB_OTG_DN"
 		(shape bidirectional)
 		(at 71.12 182.88 0)
 		(effects
