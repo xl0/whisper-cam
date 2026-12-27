@@ -52,7 +52,7 @@ Nothing is soldered by hand.
 ## First power
 
 1. Ohms from every named test point to ground first: none near a short.
-2. Bench supply through J1 (bench board, `../../docs/array-link.md` 5), no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
+2. Bench supply through J1 (bench board, `../../docs/array-link.md` 5) or, without that board, on TP1 (`5V`) and TP2 (`2V2`) and a ground, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
 3. **2.2 V** as well, limit 0.5 A. Meter `1V8_A`, `1V8_B`, `1V8_LOG`, then `1V1` (1.05 to 1.15 V).
 4. Both off, JTAG from the bench board (or at TP34-TP37), on again: the FPGA must answer with its IDCODE. Then the
    carrier's cable.

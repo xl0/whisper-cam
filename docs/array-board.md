@@ -1,6 +1,5 @@
 # Array board: what to draw
-Schematic and layout rules of the microphone board. **Nothing built, routed or measured.** Being
-drawn in `hardware/array/`. **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
+Schematic and layout rules of the microphone board, drawn and routed in `hardware/array/`. **Nothing built or measured.** **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks and signals:
 `../gateware/README.md`; rails: `power.md` 2; other board: `carrier-board.md`.
 
@@ -13,8 +12,8 @@ Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks
   **3 fiducials** on the back; let JLC add its edge rails (both required for standard assembly).
 - Back: parts, signals, RGMII as one bundle without vias. In1: **unbroken ground**. In2: ground over the disc,
   3V3 over the tab, islands under the chips for 1V8_LOG, 1V1, 2V5 (FPGA bank 2) and 1V0; a few signals hop
-  through it for some mm. Front: signals. Ground is poured on both outer layers. 1V8_A, 1V8_B, 5V and 2V2
-  are tracks: the farthest microphones lose 59 mV at 0.29 A [C], of 1.8 V; they need 1.65 V [S] mic.
+  through it for some mm. Front: signals. Ground is poured on both outer layers. 5V and 2V2 cross
+  the tab as areas in In2 (6). 1V8_A, 1V8_B are tracks: the farthest microphones lose 59 mV at 0.29 A [C], of 1.8 V; they need 1.65 V [S] mic.
 - **Four layers suffice**: all is routed. The order at the balls decided it, so the router chose the balls.
 - **Holes**: 0.8 mm non-plated under each mic (208, fitted or not); 16 mm camera hole at (0, 0).
 - **Mounting holes**, 3.2 mm non-plated: inner (37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75),
@@ -107,9 +106,8 @@ from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
 Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: B13 A8 B10 B14 B6 B4 D1 C4 F3 L3 J1 P2 D3).
 
 ## 4. Reprogramming in the closed case
-**The host writes the flash over JTAG, through the carrier** (the carrier's ribbon J6 to the Q6A, the flat cable J1): GPIO bit-bang
-(`openFPGALoader -c libgpiod -d /dev/gpiochip4 --pins TDI:TDO:TCK:TMS`; without `-d` it takes
-gpiochip0, the header is on 4 [S][rad]; needs its libgpiod build [S][ofl]; **untried on the Q6A**).
+**The host writes the flash over JTAG, through the carrier and the flat cable**: the computer module's SPI0 (Radxa CM5: MOSI, MISO, CLK, CS0
+as `TDI`, `TDO`, `TCK`, `TMS`; `carrier-board.md` 2), by openFPGALoader's libgpiod or spidev cable. **Untried.**
 JTAG works whatever the configuration pins and flash hold [S][lat], so **it cannot brick and needs no
 golden image**. Time: minutes [E]. Over Ethernet was rejected: needs gateware that does not exist,
 and a bad image would cut the only path.
@@ -118,10 +116,10 @@ and a bad image would cut the only path.
 high-impedance with VCC = 0 [S][lvc]; TI's SN74LVC125A states no `Ioff`: do not substitute it.
 Gates, input pin to output pin: 2-3 J1 TCK to T10; 5-6 J1 TMS to T11; 9-8 J1 TDI to R11; 12-11 TDO
 M10 - 330 ohm - J1. The '125 and all that hangs on it lie in the tab's lower right corner (KiCad (196, 190)), below the cable
-zone, so that the host's side runs round the right edge on the outer layers and only the lines to the FPGA (and `DBG`) cross part of the tab. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak: the Q6A's level translators
-drive weakly [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **100 k up to 3V3** (the
+zone, so that the host's side runs round the right edge on the outer layers and only the lines to the FPGA (and `DBG`) cross part of the tab. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak, for hosts behind level
+translators as the Q6A's [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **100 k up to 3V3** (the
 translator wants pulls above 50 k). A host pin Linux has not claimed may still be held low: the host
-**drives GPIO57 high from boot**, and low only to program.
+**drives `nJTAG_EN` high from boot**, and low only to program.
 **Bench JTAG** is the bench board's (`array-link.md` 5), through the same cable and '125. For another adapter on the
 bare board: 1 mm pads `TCK`, `TMS`, `TDI`, `TDO` (TP34-TP37) on the FPGA's side of the '125, left of it. **Use them with `nJTAG_EN`
 high or the cable out**, so the '125 cannot fight it.
@@ -171,8 +169,9 @@ seen from the parts' side. The cable runs on downwards for 12 mm (x 181 to 203, 
 | 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 21 mV |
 
 Both run as areas in In2 from J1 to the left (KiCad y 152-161), side by side, not as tracks. The drop is solved for DC with
-0.3 A at each mic LDO's ferrite and 0.32 A at the core's LDO (0.92 A in all); the cable and both connectors come on top (about 30 mV [E]); the mic
-LDOs need 2.0 V in (200 mV dropout maximum [S]): 0.13 V spare. The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at
+0.3 A at each mic LDO's ferrite and 0.32 A at the core's LDO (0.92 A in all); in all some 200 mV are lost from the
+carrier's converter at the full 0.92 A (its copper, cable, both connectors, ground return, ferrites; second reader's sum), and the mic LDOs need
+2.0 V in (205 mV dropout at most [S]): therefore the carrier makes **2.32 V** (`power.md` 3). The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at
 93 C/W [C]: give its pad copper and vias.
 
 **The data lines cross both areas**, and their return current, in In2 0.1 mm away, has to get from one net to the next.
@@ -196,8 +195,8 @@ stand 4 V unpowered [S][tmp].
 | FPGA to PHY TX | PHY in reset | harmless |
 | PHY RXC, RXD, RXCTL to bank 2 | DVDD_RG and VCCIO2 one rail | no back-feed |
 | PHY CLKOUT to L16 | both 3V3 | level not given; a 3.3 V bank reads either |
-| MDIO, PHY and F15 | 1.5 k to 2V5, the pad's and bank 2's rail | idle high; FPGA's weak pull-down loses; off with its rail |
-| MDC, F14 to PHY | 4.7 k down | low while blank; 1.5 MHz bursts when the gateware polls, then low |
+| MDIO, PHY and B15 | 1.5 k to 2V5, the pad's and bank 2's rail | idle high; FPGA's weak pull-down loses; off with its rail |
+| MDC, C14 to PHY | 4.7 k down | low while blank; 1.5 MHz bursts when the gateware polls, then low |
 | `phy_rst_n` | 4.7 k down beats the blank FPGA | PHY held until the gateware releases it |
 | Oscillator to P11 | same 3V3 (ferrite) | no back-feed |
 | Flash DO, CSSPIN, DONE, INITN | 3V3 pull-ups | flash deselected in reset |
@@ -206,7 +205,7 @@ stand 4 V unpowered [S][tmp].
 | `nJTAG_EN`, host booting | 100 k up | may be held low by the translator: '125 on, harmless to the FPGA |
 | TMP102 | MCU's rail and bus | independent of array power |
 | Powered host on the cable, array off | carrier's transformer | no DC path into the PHY |
-| Flat cable (J1) or ribbon (J6) plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
+| Flat cable (J1) plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
 ## 8. Test points
 1 mm pads, ground near: all nine rails; `TCK`, `TMS`, `TDI`, `TDO`; `DBG0`, `DBG1` (P7, R6, 3.3 V), spare balls for the
 gateware. All else is
@@ -254,6 +253,7 @@ caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some
 X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 
 ## 12. Open, and what decides it
+- C556 (10 uF X5R) lies 9.4 mm from MK17's sound port, the rule is 10: there is no room to move it alone.
 - Ground under the data lines (In2, 0.1 mm below them): no long way runs there any more, 0.36 m of track in all (0.90 m
   before), mostly short hops of data and configuration lines near the FPGA; `DBG1` has the longest (39 mm). 94 of 102 lines still
   cross a gap, mostly the edges of the supply areas: `lib-tools/check_return.py` counts them. Whether it matters, the first
@@ -267,11 +267,13 @@ X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 - FPGA below the disc (172.5 mm tall) or beside it (`FPGA_AT`, rerun `wiring.py`): the case.
 - 4 layers, widths: routing. RSET (in no datasheet we have), CLKOUT level, RGMII timing: a
   reference design, the first board. A soft ring round the stack: the built case.
-- JTAG bit-bang on the Q6A: speed, edges over ribbon, flat cable and the translator (50 pF allowed, we have
-  40-50 [E]), GPIO57 at boot: a Q6A and any ECP5 board. Ripple on ceramics near mics: listen.
+- JTAG from the computer module: speed, edges over the flat cable, `nJTAG_EN` at boot: a module and any ECP5 board. Ripple on ceramics near mics: listen.
 
 ## Reviewed
-Twice on paper by a second reader (2026-12-24): **the board may be drawn**. Found right: PHY, FPGA
+2026-12-27, by a reader who had not seen the work, after the change to the flat cable: nothing to mend on the board; the cable's 40 ways found right on
+both boards, the supply areas under the data lines harmless (some 50 mV a line against 600 mV of margin, by hand).
+
+Before that: Twice on paper by a second reader (2026-12-24): **the board may be drawn**. Found right: PHY, FPGA
 balls and configuration, pins of chips and the jack of that time, JTAG (cannot brick), no back-feed, csv counts, BGA
 rules; a coarse check finds room to route.
 
