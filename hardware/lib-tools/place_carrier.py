@@ -63,7 +63,7 @@ for i, ref in enumerate(['TP4', 'TP1', 'TP2', 'TP3', 'TP5', 'TP6', 'TP7', 'TP8',
 
 # ---- Wi-Fi: socket at 90 degrees, the card lies from x 184 to 214 towards +x, its nut under the far end
 put('J901', 185.5, 73.0, 90)
-put('H901', 214.45, 73.0)
+put('H901', 215.25, 73.0)
 put('C901', 178.98, 73.2, 0)
 put('C902', 178.98, 74.4, 0)
 put('C903', 184.0, 86.0, 0)

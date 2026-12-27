@@ -111,7 +111,8 @@ at 2 A leaves 5 V on VBUS: the channel stays off, the batteries go on.
   the line low. `FLT` of both to test pads: it also goes low when the part merely blocks.
 
 ### 2.2 V rail, set to 2.32 V: TPS62A02A (`TPS62A02.md`)
-Forced PWM 2.4 MHz, from the 5 V rail: 287 k / 100 k (2.32 V), 1.0 uH (saturation 3 A or more), 10 uF in, 2 x 22 uF out, `EN` to `IN`.
+Forced PWM 2.4 MHz, from the 5 V rail: 287 k / 100 k (2.32 V), 1.0 uH (saturation 3 A or more), 10 uF in, 2 x 22 uF out and
+22 uF at the array's plug, `EN` to `IN`. `PG`, not used, to ground (TI allows it): the input capacitor's ground runs straight through that pin.
 Raised from 2.2 V for what is lost on the way to the array at 0.92 A (about 0.2 V: both boards' copper and the flat cable).
 No sense line through the plug: an open cable must not make the converter run away.
 

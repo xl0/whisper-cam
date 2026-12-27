@@ -60,8 +60,9 @@ the carrier's module side. `XA` at x 20.98, `XB` at -13.08 (y 8.13), `XJ` at 4.0
 
 ## 3. Blocks
 
-**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, its nut at 30 mm, 1.5 mm high (C2915629; the card's
-underside lies 1.25-1.5 mm up by the Lotes drawing).
+**Wi-Fi**: M.2 E-key socket, 3 mm high (APCI0085-P002A C841649), 2230 card, its nut **28.25 mm from the
+socket's pegs**, 1.5 mm high (C2915629). The slot ends 1.75 mm behind the pegs [S: Lotes, section A-A], the card is 30 mm long with the half hole's middle
+at its end [S: M.2 specification, figure 39]. The card's underside lies 1.25-1.5 mm up. 10 uF and 100 nF at each end of the socket (pins 2, 4 and 72, 74).
 
 | M.2 pin | Signal | M.2 pin | Signal |
 |---|---|---|---|
@@ -81,10 +82,10 @@ Antennas: behind the plastic back shell.
 CR1220 (holder C70381) through 1 k, joined by a BAT54C. The batteries get taken out: without this the camera forgets the time.
 
 **microSD**: TF-01A (C91145) behind a load switch, TPS22919 (C2149796), `ON` = `SD_PWR_ON` with 100 k up (our device tree drives it). **No pull-ups**: the
-module changes the lines from 3.3 to 1.8 V. Detect is 1.8 V: straight to XJ 74, 100 k to XA 73. ESD arrays on the six lines.
+module changes the lines from 3.3 to 1.8 V. 10 uF at the switch's input. Detect is 1.8 V: straight to XJ 74, 100 k to XA 73. ESD arrays on the six lines.
 
 **5 V for what hangs outside**: a PTC each; warm, they hold a third less: 0.5 A (C269104) for J7, J9 and HDMI, 0.75 A for
-J6 (camera 0.3 A), 1.5 A for J4 (screen 0.8 A).
+J6 (camera 0.3 A), 1.5 A for J4 (screen 0.8 A). 10 uF behind each at the plug (not HDMI). At J8: 22 uF and 100 nF on `5V` and on `2V2`.
 
 ## 4. Connectors
 
@@ -150,6 +151,9 @@ contacts on the **same side** (type A, C2857536), and **carrier pin p carries wh
 **As routed** (all lines joined; SD lines 71-111 mm, unmatched: SDR50 at most):
 - In1 is ground and nothing else. HDMI, PCIe, Ethernet, USB laid by hand, pairs matched; dives have ground vias and ground in In2.
 - Supplies are areas: `BUS`, `VM`, `VBUS`, `2V2`, the converters' outputs in In2 and outside; `5V` in In2 below `VM` (x 122-178), joined to the back's 5 V areas.
+- `5V` goes from its eFuse south to the lower In2 area by an area in front (x 176-178, y 110-120), beside it by thin tracks under the module.
+- **No track through an area that carries amperes**: `agent-loop/board/pieces.py` finds those that are cut or hang on one via; run it after routing.
+- The console's lines keep 1.6 mm from both crystals. The sense line of `2V2` starts at C242's via and runs on the back to R241.
 - `OFF_U` (MCU to R133) and nothing else runs 14 mm in In2, in two stretches: under the MCU and below R133, cutting the `5V`, `VBUS` and `2V2` areas
   a little; no fast line crosses them.
 - Ground pours on both outer layers, 0.45 mm off other copper; SMD pads joined solid, through-hole pads by spokes, module holes and

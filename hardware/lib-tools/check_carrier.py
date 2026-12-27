@@ -211,6 +211,10 @@ for m2 in (54, 56):
     between(net(f"J901.{m2}"), "3V3W", "10k", "W_DISABLE pull-up")
 for m2 in (2, 4, 72, 74):
     on(f"J901.{m2}", "3V3W", "M.2")
+caps("3V3W", "GND", ["22u 25V"] * 3 + ["10u 10V"] * 2 + ["100n 16V"] * 3, "3V3W: converter, both ends of the socket")
+caps("3V3_HOST", "GND", ["1u 25V", "10u 10V"], "3V3_HOST: clock chip, card switch")
+for conn in ("J4.1", "J6.1", "J7.1", "J9.1"):
+    caps(net(conn), "GND", ["10u 10V"], f"behind the PTC of {conn}")
 for m2 in (1, 7, 18, 33, 39, 45, 51, 57, 63, 69, 75):
     on(f"J901.{m2}", "GND", "M.2")
 same(XB(103), "J2.7", what="USB flash D-")
@@ -416,12 +420,13 @@ if jp:
     check(5.36 <= low and high <= 5.65, f"VM cut-off with JP202: {low:.2f}-{high:.2f} V, specified 5.39-5.62")
 
 # the "2.2 V" rail, always on: set to 2.32 V for the drop to the array
-on("U204.4", "5V"), on("U204.1", "5V"), on("U204.2", "GND")
+on("U204.4", "5V"), on("U204.1", "5V"), on("U204.2", "GND"), on("U204.5", "GND", "unused power-good, on the way of the input loop")
 fb = net("U204.6")
 near(0.6 * (1 + ohms(one_r("2V2", fb, "2V2 FB top")) / ohms(one_r(fb, "GND", "2V2 FB bottom"))), 2.32, "2V2", 0.005)
 coil = one_r(net("U204.3"), "2V2", "2V2 coil", "L")
 check(coil and parts[coil]["value"].startswith("1u"), "2V2 coil 1 uH")
-check(sum(1 for r, _ in two_pin("2V2", "GND", kinds="C") if parts[r]["value"] == "22u 25V") == 2, "2V2 2 x 22u")
+caps("2V2", "GND", ["22u 25V"] * 3 + ["100n 16V"], "2V2, the last two at J8")
+caps("5V", "GND", ["330u 6.3V 15mR", "10u 10V", "1u 25V", "22u 25V", "100n 16V"], "5V: C263, U204, U801, the last two at J8")
 on("U101.1", "GND"), on("U101.3", "3V3_MCU")
 aon = net("U101.2")
 for d, supply in (("D101.1", "BATA"), ("D101.2", "BATB"), ("D102.1", "VBUS")):

@@ -52,6 +52,9 @@ call, 20 s for a board in tiles; python3-cairo). **Look at every tile before cal
 necks and leftovers pass all rule checks. Zoom in on every chip, regulator and capacitor, then measure (`from look import Board`:
 tracks, vias, zones, pads); whole tiles alone show little. A ground pad's way to its next via: `--zone 0.5 --net GND --sets F`.
 
+`python3 agent-loop/board/pieces.py BOARD.kicad_pcb VM=3@U201 'Net-(C?06-Pad2)=3'` (net = amperes @ feeding part; a second or two a net): supply areas that a track has
+cut, or that hang on thin copper or one via, and the parts behind them. **Run after routing, over every net above 1 A**; `!` on a part that draws little is no fault.
+
 `art.py BOARD.kicad_pcb OUT.png --hue 'PDM*' --centre 150,100`: the copper as a show picture, on dark ground (`docs/img/*-copper.png`).
 
 ## calibration/

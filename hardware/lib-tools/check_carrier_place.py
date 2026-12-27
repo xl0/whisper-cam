@@ -185,12 +185,12 @@ ok(not under, f'under the module: {" ".join(under)}')
 print(f'under the module (front, and pins from the back): {len(under)}')
 # Card: parts below it must stay under 1.0 mm (its underside lies 1.25 to 1.5 mm up)
 s = parts['J901']['at']
-card = (s[0] - 1.1, s[1] - 11, s[0] + 28.9, s[1] + 11)
+card = (s[0] - 0.25, s[1] - 11, s[0] + 29.75, s[1] + 11)    # the slot's end is 1.75 mm behind the pegs (Lotes' section A-A), those at +1.5
 tall = [r for r, p in parts.items() if p['side'] == 'F' and r not in ('J901', 'H901') and overlap(p['box'], card)
         and next(v for k, v in HEIGHT.items() if p['lib'].startswith(k)) > 1.0]
 ok(not tall, f'over 1 mm under the Wi-Fi card: {" ".join(tall)}')
 print(f'Wi-Fi card x {card[0]:.1f}..{card[2]:.1f} y {card[1]:.1f}..{card[3]:.1f}; parts over 1 mm under it: {len(tall)}')
-nut = math.dist(parts['H901']['at'], (s[0] + 28.9, s[1]))
+nut = math.dist(parts['H901']['at'], (s[0] + 29.75, s[1]))   # half hole's middle at the card's end (M.2 specification, figure 39)
 ok(nut < 0.1, f'nut {nut:.2f} mm from the card\'s end')
 
 refs = sorted(parts)
@@ -254,7 +254,10 @@ NEAR += [('C602', 'U601', 3, 3.0), ('C601', 'U601', 3, 4.0), ('C603', 'U601', 5,
          ('C904', 'J901', 2, 6.0),
          ('C1003', 'T1001', 10, 6.0), ('C1004', 'T1001', 15, 3.0), ('C1005', 'T1001', 18, 3.0), ('C1006', 'T1001', 21, 3.0), ('C1007', 'T1001', 24, 3.0),
          ('R1001', 'J8', 14, 4.0), ('R1002', 'J8', 12, 4.0), ('C1001', 'J8', 14, 5.0), ('C1002', 'J8', 12, 5.0), ('R1003', 'J8', 5, 4.0),
-         ('R1005', 'J8', 3, 4.0), ('C905', 'J901', 4, 6.0), ('C251', 'U201', 5, 3.0)]
+         ('R1005', 'J8', 3, 4.0), ('C905', 'J901', 4, 6.0), ('C251', 'U201', 5, 3.0), ('C912', 'J901', 72, 3.0), ('C911', 'J901', 72, 6.0),
+         ('C913', 'U901', 1, 5.0), ('C241', 'U204', 4, 3.0), ('R241', 'U204', 6, 3.0), ('R242', 'U204', 6, 3.0),
+         ('C804', 'J4', 1, 4.0), ('C805', 'J6', 1, 4.0), ('C806', 'J7', 1, 4.0), ('C807', 'J9', 1, 5.0),
+         ('C1008', 'J8', 17, 8.0), ('C1009', 'J8', 17, 3.0), ('C1010', 'J8', 22, 6.0), ('C1011', 'J8', 22, 4.0)]
 over, worst = [], {}
 for a, chip_, pin, limit in NEAR:
     d = gap(a, (chip_, pin))
