@@ -252,6 +252,18 @@ About **$600, or $300 a working board**: parts and spares for two 280 (each 128:
 caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some 20 extended parts,
 X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 
+## 11a. To be added: the array alone at a PC (decided 2026-12-30, not drawn yet)
+USB-C and a network jack on the tab, beside the flat cable, so that the bare array runs at a laptop. Circuits from `hardware/tile/`.
+- **Network**: U23 - transformer G2406S (C507595, as on the carrier) - and on its cable side **both** J1's pairs and a plain RJ45 jack without
+  magnetics, a few mm apart; only one is ever plugged. The carrier stays: a transformer at each end is the usual case. Taps as the PHY
+  (voltage mode) and the jack want.
+- **USB-C**: CH347F for JTAG and UART straight at the port, no hub, no sound data (800 Mbit/s is too much for USB 2.0). It shares the JTAG lines with the
+  '125, which is off without `nJTAG_EN`.
+- **Supply**: 5 V from USB by an eFuse that blocks backwards onto `5V`; `2V2` from an own converter that is off as soon as the carrier feeds. Need for 208
+  microphones about 0.8 A typical [E]: a port of 1.5 A.
+- Jack, USB-C and their parts are left out in the camera (height). The sound side stays flat: SMD jack if there is one.
+- Place: the free lower left of the tab, KiCad x 91-127, y 176-199, and along the lower edge.
+
 ## 12. Open, and what decides it
 - C556 (10 uF X5R) lies 9.4 mm from MK17's sound port, the rule is 10: there is no room to move it alone.
 - Ground under the data lines (In2, 0.1 mm below them): no long way runs there any more, 0.36 m of track in all (0.90 m

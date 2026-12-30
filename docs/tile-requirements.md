@@ -74,7 +74,9 @@ One USB-C cable for power and programming, one network cable to a PC: the board 
 |---|---|
 | FPGA, flash, 24 MHz, LED | the array's sheets; LFE5U-25F-7BG256I. Cable, '125, `nJTAG_EN` and thermometer are gone |
 | Network | the array's `ethernet` sheet (RTL8211FD), its pairs to the jack J2, HR911130C (C50933). The jack has **one** tap for all four pairs: 100 nF to ground, nothing else (the PHY drives by voltage). Shield 1 nF 2 kV and 1 M to ground. Green: gigabit, blinks with data; yellow: only 100 Mbit, nothing is streamed |
-| USB | J1, HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06 on data and CC. CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0 |
+| USB | J1, HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06 on data and CC; then a hub, CH334R (C4154405, as on the carrier), fed from `VBUS` alone. Behind it: |
+| - programming | CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0 |
+| - sound data | USB3320C-EZK (C132156), a USB 2.0 transceiver with ULPI to the FPGA: 8 data, `CLK` 60 MHz, `DIR`, `NXT`, `STP`, `RESETB`. The USB device itself is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): bulk transfer, 32 microphones need 123 of some 300 Mbit/s |
 | Supply | JP1 takes 5 V from USB-C (1-2) or from J3 (2-3), a screw terminal; J3 stands reversal and 12 V. Then TPS259470A: off above 5.4-5.6 V, limit 1.34 A (1.14-1.54), 0.6 V/ms |
 | Rails | `2V2` (set to 2.28 V: 100 k / 35.7 k, parts that are on the board anyway) by TPS62A02A; the rest as on the array, one microphone LDO in place of two. Core waits for 3.3 V |
 | Links, 0 ohm 0805 | 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777 |
@@ -96,6 +98,9 @@ the outer two rows. The order is that of straight lines from the patch to the FP
 
 A USB-C port of 1.5 A is enough, one of 0.9 A too; an old USB 2.0 port (0.5 A) is not. Switched on it draws some 40 mA for the 5V
 capacitors; only 1.1 uF lie straight on VBUS.
+
+**At a phone** the network chip is of no use: the FPGA holds it in power-down while data goes over USB, so that the board stays near 0.4 A [E]; a
+phone gives 0.5 to 0.9 A at best. Else a power bank at J3. USB's rhythm of 8 kHz lies in the band heard: compare the noise with USB and with the network.
 
 **One plug alone feeds nothing back**: JP1 parts USB from the terminal, the eFuse blocks backwards, the network has its transformer. Without
 VBUS the CH347F is held in reset (Q801, Q802), so it does not pull D+ up into a PC that is off [E: that reset frees D+ and the JTAG pins is not in
