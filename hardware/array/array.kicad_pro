@@ -730,6 +730,19 @@
         "via_diameter": 0.45,
         "via_drill": 0.25,
         "wire_width": 6
+      },
+      {
+        "clearance": 0.11,
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.154,
+        "name": "USB90",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 6,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.154,
+        "tuning_profile": "",
+        "via_diameter": 0.45,
+        "via_drill": 0.25
       }
     ],
     "meta": {
@@ -908,6 +921,42 @@
       {
         "netclass": "MDI",
         "pattern": "/MDI?_*"
+      },
+      {
+        "netclass": "MDI",
+        "pattern": "*LINE?_?"
+      },
+      {
+        "netclass": "MDI",
+        "pattern": "/Ethernet/MDI?_?"
+      },
+      {
+        "netclass": "USB90",
+        "pattern": "*USB_DP"
+      },
+      {
+        "netclass": "USB90",
+        "pattern": "*USB_DN"
+      },
+      {
+        "netclass": "SUPPLY",
+        "pattern": "5V_CAR"
+      },
+      {
+        "netclass": "SUPPLY",
+        "pattern": "2V2_CAR"
+      },
+      {
+        "netclass": "SUPPLY",
+        "pattern": "*/5V_SW"
+      },
+      {
+        "netclass": "SUPPLY",
+        "pattern": "*/2V2_REG"
+      },
+      {
+        "netclass": "SUPPLY",
+        "pattern": "VBUS_P"
       }
     ]
   },

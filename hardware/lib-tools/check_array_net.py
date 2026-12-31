@@ -46,8 +46,8 @@ series("U22.11", "330", "J1.31", "TDO to the carrier"), on("U22.14", "3V3"), on(
 on("Q771.1", "5V_CAR"), on("Q771.2", "nJTAG_EN"), on("Q771.3", "JTAG_OE"), between("JTAG_OE", "3V3", "100k", "'125 off")
 between("H_TCK", "GND", "100k", "host side"), between("H_TMS", "3V3_MCU", "100k", "host side"), between("H_TDI", "3V3_MCU", "100k", "host side")
 ALLOWED = {"3V3_MCU": {"J1", "U30", "C558", "R772", "R773"}, "nJTAG_EN": {"J1", "Q771"}, "SCL": {"J1", "U30"}, "SDA": {"J1", "U30"}, "H_TDO": {"J1", "R770"},
-           "2V2_CAR": {"J1", "C556", "C564", "C565", "C566", "C567", "U39", "R909", "R914"},
-           "5V_CAR": {"J1", "C555", "C560", "C561", "C562", "C563", "U38", "U39", "Q771", "Q902", "R911", "R906"}}
+           "2V2_CAR": {"J1", "C556", "C564", "C565", "C566", "C567", "C912", "U39", "R909", "R914"},
+           "5V_CAR": {"J1", "C555", "C560", "C561", "C562", "C563", "C911", "U38", "U39", "Q771", "Q902", "R911", "R906"}}
 for name, refs in ALLOWED.items():
     check({r for r, _ in nets[name] if not r.startswith("#")} == refs, f"on {name}: {sorted({r for r, _ in nets[name]})}")
 
@@ -122,7 +122,7 @@ check(set(links) <= fitted["camera"], "a link is missing in the camera build")
 gone = fitted["default"] - fitted["camera"]
 NEW = {"J2", "J3", "L1", "D801", "U31", "U32", "U33", "U34", "U35", "U38", "U39", "Q801", "Q902", "Y3", "R735", "R736", "R901", "R902", "R903", "R905", "R907", "R908",
        "R910", "R911", "R912", *(f"R80{i}" for i in range(1, 10)), *(f"C80{i}" for i in range(1, 9)),
-       *(f"C{n}" for n in (901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 914, 917, 918))}
+       *(f"C{n}" for n in (901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 914, 917, 918))}
 check(gone == NEW, f"left out in the camera: {sorted(gone ^ NEW)} differ")
 
 # loads, A: typical, peak (`docs/array-board.md` 6)
@@ -134,7 +134,7 @@ bulk = sum(farads(r) for r, _ in two_pin("5V", "GND", kinds="C"))
 if len(sys.argv) > 2:                                                                                    # value and order number as on the small board
     small = {one(c, "ref"): (one(c, "value"), {one(p, "name"): one(p, "value") for p in all_(c, "property")}.get("LCSC"))
              for c in all_(all_(sexp(Path(sys.argv[2]).read_text()), "components")[0], "comp")}
-    for ref in sorted(NEW - {"J3"} | {"T1", "R711", "R712", "R713", "R714", "R737", "C542", "C543", "C544"}):
+    for ref in sorted(NEW - {"J3", "C911", "C912"} | {"T1", "R711", "R712", "R713", "R714", "R737", "C542", "C543", "C544"}):
         check((parts[ref]["value"], parts[ref]["lcsc"]) == small.get(ref), f"{ref}: {parts[ref]['value']} {parts[ref]['lcsc']}, the small board has {small.get(ref)}")
 exec(part("footprints = {}\n", "# the module's pads are where"))                                          # order numbers, footprints, 3D models
 for e in errors:
