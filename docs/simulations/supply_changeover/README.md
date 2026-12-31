@@ -1,6 +1,6 @@
 # What happens when a supply is plugged or unplugged while the board runs?
 
-**Answer: 5 V holds, and nothing flows back into any source. But when the carrier comes or goes, the FPGA loses its core supply, for 6 ms to 0.5 s, and starts again; for 5 to 13 s if the carrier is switched off with its cable in.**
+**Answer: 5 V holds, and nothing flows back into any source. But when the carrier comes or goes, the FPGA loses its core supply, for 6 to 15 ms, and starts again; for 0.13 to 0.31 s if the carrier is switched off with its cable in.**
 
 ![Carrier goes and comes](highlight.png)
 
@@ -24,30 +24,29 @@ At peak load; lowest voltages, and how long the FPGA's core is below the 0.87 V 
 |---|---|---|---|
 | USB plugged or unplugged while the carrier feeds | 4.9 | 3.3 | not at all |
 | Carrier comes, USB plugged | 4.3 | 3.3 | 6 ms |
-| Cable to the carrier pulled, USB plugged | 3.9 (3.6 at worst) | 3.3 | 0.28 s (0.14-0.46); array 0.32 s (0.16-0.53) |
-| Carrier switched off, cable stays, USB plugged | 3.9 | 3.3 | **5 s, 13 at most** |
-| Small board on two USB ports, the higher one pulled | **3.2** | **3.1** | not at all |
+| Cable to the carrier pulled, USB plugged | 4.1; array 3.9 (3.6 at worst) | 3.3 | 9 ms (6-13); array 10 ms (6-15) |
+| Carrier switched off, cable stays, USB plugged | 4.1; array 3.9 | 3.3 | **0.13 s, 0.31 at most** |
+| Small board on two USB ports, the higher one pulled | **4.0** | 3.3 | not at all |
 
-The gap comes from the order of things. At 4.3 V the switches let go of the carrier, but the own converter is held off until the carrier's 5 V has sunk below the transistor's threshold. Only 43 kilohm empty that line.
+The gap comes from the order of things. At 4.3 V the switches let go of the carrier, but the own converter is held off until the carrier's 5 V has sunk below the transistor's threshold. A resistor of 1 kilohm (R915) empties that line. Before it was fitted only 43 kilohm did, and the FPGA stayed off for 5 s, 13 at most.
 
 ![How long](how_long.png)
 
-On two USB ports at different voltages, the higher one feeds and the other's eFuse blocks. It needs typically 50 us to conduct again, and TI gives no maximum. If it took 100 us, the 3.3 V would fall to 2.4 V and the network link would probably drop. The FPGA keeps its core either way.
+On two USB ports at different voltages, the higher one feeds and the other's eFuse blocks. It needs typically 50 us to conduct again, and TI gives no maximum. Four ceramics of 22 uF on the 5 V (C934 to C937) bridge that time: 5 V falls to 4.0 V, and to 3.5 V if it took 100 us; the 3.3 V holds in both cases. Without them 5 V fell to 3.2 and the 3.3 V to 3.1 V.
 
 ![Two USB ports](two_ports.png)
 
 ## What it means for the boards
 
 - The FPGA starts anew whenever the carrier comes or goes: programs on the PC must expect the stream to stop. No damage follows.
-- Without the seconds of waiting: 1 kilohm from the cable's 5 V to ground brings the 5 s to 0.13 s. It is a proposal, not on the boards as simulated.
-- Use one USB port for power, or two at the same hub. 47 uF more at the 5 V would close that hole (lowest 3.8 V at the typical 50 us).
+- **Fitted since the first version of this page**: 1 kilohm from the cable's 5 V to ground on both boards, which costs 5 mA from the carrier, and 4 x 22 uF on the 5 V of the small board. Two USB ports of different voltage are no concern any more.
 - The flat cable itself is not made to be pulled under power; the case is calculated because it will happen.
 
 ## Assumptions
 
 - No maker's model exists for these chips. eFuse (TPS259470A), switch (TPS2116) and converter (TPS62A02A) are small state machines built from their data sheets: resistance, thresholds, delays, current limits. Typical delays.
-- Ceramic capacitors keep 45-70 % of their value at voltage [estimated]. Loads at their peak, 0.12 ohm of cable to a port.
-- For the carrier switched off: its own loads take 0.5 A down to 2.4 V and nothing below. This decides the 5 s, and is a guess.
+- Ceramic capacitors keep 45-70 % of their value at voltage [estimated]; of the 4 x 22 uF 47 uF are counted. Loads at their peak, 0.12 ohm of cable to a port.
+- For the carrier switched off: its own loads take 0.5 A down to 2.4 V and nothing below. This decides the 0.13 s, and is a guess.
 
 ## Not covered
 

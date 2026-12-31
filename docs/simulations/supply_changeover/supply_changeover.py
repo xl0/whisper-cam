@@ -25,14 +25,16 @@ import style as st  # noqa: E402
 
 NODES = ["A", "B", "SW", "C5", "V5", "R22", "C22", "V22", "V33", "V11"]
 IX = {n: i for i, n in enumerate(NODES)}
-REGS = [(IX["V5"], IX["V33"], 3.3), (IX["V22"], IX["V11"], 1.1)]
+REGS = [(IX["V5"], IX["V33"], 3.3, 0.4), (IX["V22"], IX["V11"], 1.1, 0.5)]        # volts; ohm when the input is too low (LD39100, TLV758P)
 POR = 0.77, 0.87          # ECP5: the core below this and the FPGA forgets its program (data sheet, power-on reset, falling)
 U = 1e-6
 # Capacitance left at the working voltage (X5R ceramics lose 20-50 %), F; loads in A, at their peak
-SMALL = dict(cap=dict(A=1.5 * U, B=1.0 * U, SW=2.5 * U, C5=7 * U, V5=37 * U, R22=36 * U, C22=8 * U, V22=19 * U,
+SMALL = dict(cap=dict(A=1.5 * U, B=1.0 * U, SW=2.5 * U, C5=7 * U, V5=84 * U, R22=36 * U, C22=8 * U, V22=19 * U,
                       V33=26 * U, V11=30 * U), i33=0.47, i11=0.40, i18=0.13)
 ARRAY = dict(cap=dict(A=1.5 * U, B=1.0 * U, SW=1.5 * U, C5=8 * U, V5=37 * U, R22=36 * U, C22=9 * U, V22=19 * U,
                       V33=26 * U, V11=30 * U), i33=0.47, i11=0.40, i18=0.52)
+MORE = 47 * U                   # of the 84 uF on 5V: C934 to C937, 4 x 22 uF against the dip between two ports
+BLEED = 1 / (1 / 1e3 + 1 / 43e3)  # empties the carrier's 5 V when it is off: R915, 1 k, beside the divider of 33 k + 10 k
 LIMIT, FAST = 1.34, 2.68        # the eFuse's limit (2.49 k) and the current at which it cuts at once
 
 
@@ -117,9 +119,9 @@ def push(j, a, b, i):
     j[a] -= i; j[b] += i
 
 
-def run(board, plan, times, at=4.3, q902=1.7, wake=50e-6, bleed=43e3, more=0.0, drain=0.0, extra=0.0):
+def run(board, plan, times, at=4.3, q902=1.7, wake=50e-6, bleed=BLEED, more=0.0, drain=0.0, extra=0.0):
     """plan(t) -> dict of voltages of the sources A, B, C5, C22, or None where nothing is plugged.
-    times: [(until, step)]. bleed: what empties the carrier's 5 V when it is off (33 k + 10 k); more: capacitance of the
+    times: [(until, step)]. bleed: ohm that empty the carrier's 5 V when it is off; more: capacitance of the
     carrier still joined to it; drain: amperes the carrier's own loads take from it down to 2.4 V;
     extra: more on 5V. Returns t, volts, and what flowed back into each source (A s)."""
     v = np.zeros(10)
@@ -185,14 +187,14 @@ def run(board, plan, times, at=4.3, q902=1.7, wake=50e-6, bleed=43e3, more=0.0, 
         # the two linear regulators: hold their volts, or are a resistor when their input is too low
         for _ in range(3):
             gg, jj = g.copy(), j - load
-            for k, (x, y, set_) in enumerate(REGS):
+            for k, (x, y, set_, r) in enumerate(REGS):
                 if drop[k]:
-                    link(gg, jj, x, y, 0.5)
+                    link(gg, jj, x, y, r)
                 else:
                     gg[y, y] += 50; jj[y] += 50 * set_; gg[x, y] -= 50; jj[x] -= 50 * set_
             new = np.linalg.solve(gg, jj)
-            now = [new[y] < set_ if d else (new[x] - new[y]) / 0.5 < 50 * (set_ - new[y])
-                   for d, (x, y, set_) in zip(drop, REGS)]
+            now = [new[y] < set_ if d else (new[x] - new[y]) / r < 50 * (set_ - new[y])
+                   for d, (x, y, set_, r) in zip(drop, REGS)]
             if now == drop:
                 break
             drop = now
@@ -237,13 +239,13 @@ CASES = [  # what, plan, keywords of run, steps, boards
     ("carrier leaves, cable pulled, typical", leaves(1e-3), {}, FINE + [(0.7, 50e-6)], 2),
     ("  shortest: switch at 4.0 V, Q902 at 2.5 V", leaves(1e-3), dict(at=4.0, q902=2.5), FINE + [(0.7, 50e-6)], 2),
     ("  longest: switch at 4.6 V, Q902 at 1.0 V", leaves(1e-3), dict(at=4.6, q902=1.0), FINE + [(0.7, 50e-6)], 2),
-    ("carrier switched off, cable stays, typical", leaves(1e-3), dict(more=350 * U, drain=0.5), FINE + [(25, 2e-3)], 2),
-    ("  longest: switch at 4.6 V, Q902 at 1.0 V", leaves(1e-3), dict(more=350 * U, drain=0.5, at=4.6, q902=1.0), FINE + [(25, 2e-3)], 2),
-    ("  typical, 1 k from the cable's 5 V to ground", leaves(1e-3), dict(more=350 * U, drain=0.5, bleed=977), FINE + [(3, 1e-3)], 2),
+    ("carrier switched off, cable stays, typical", leaves(1e-3), dict(more=350 * U, drain=0.5), FINE + [(3, 1e-3)], 2),
+    ("  longest: switch at 4.6 V, Q902 at 1.0 V", leaves(1e-3), dict(more=350 * U, drain=0.5, at=4.6, q902=1.0), FINE + [(3, 1e-3)], 2),
+    ("  typical, without the 1 k", leaves(1e-3), dict(more=350 * U, drain=0.5, bleed=43e3), FINE + [(25, 2e-3)], 2),
     ("carrier comes", comes(1e-3), {}, [(30e-3, 2e-6)], 2),
     ("higher of two USB ports pulled", other_port(1e-3), {}, FINE, 1),
     ("  the other eFuse wakes in 100 us", other_port(1e-3), dict(wake=100e-6), FINE, 1),
-    ("  as the first, 47 uF (30 left) more on 5V", other_port(1e-3), dict(extra=30 * U), FINE, 1),
+    ("  as the first, without the 4 x 22 uF", other_port(1e-3), dict(extra=-MORE), FINE, 1),
     ("carrier feeds, USB plugged in", usb_only(1e-3, True), {}, [(15e-3, 2e-6)], 2),
     ("carrier feeds, USB pulled", usb_only(1e-3, False), {}, [(15e-3, 2e-6)], 2)]
 
@@ -270,7 +272,7 @@ def draw(res):
     key = [(st.FAINT, "5 V of the carrier"), (st.BLUE, "5 V of the board"), (st.ORANGE, "2.2 V"), (st.AQUA, "1.1 V, FPGA core")]
     fig, axes = st.figure("When the carrier comes or goes, the FPGA loses its core supply and starts again; 5 V holds",
                           "Small board, a USB port plugged in all the time, peak load, typical thresholds.", 5.9, cols=2, sharey=True, key=key)
-    for ax, i, title, end, scale in ((axes[0], 0, "The cable to the carrier is pulled", 400, 1), (axes[1], 6, "The carrier comes", 14, 1)):
+    for ax, i, title, end, scale in ((axes[0], 0, "The cable to the carrier is pulled", 20, 1), (axes[1], 6, "The carrier comes", 14, 1)):
         t, v, lost = res["small board", i]
         x = (t - 1e-3) * 1e3
         for n, c in (("C5", st.FAINT), ("V5", st.BLUE), ("V22", st.ORANGE), ("V11", st.AQUA)):
@@ -286,10 +288,10 @@ def draw(res):
     axes[0].set_ylabel("voltage, V")
     st.save(fig, HERE / "highlight.png")
 
-    fig, axes = st.figure("Pulling the higher of two USB ports leaves a hole in the 5 V until the other eFuse conducts",
+    fig, axes = st.figure("Pulling the higher of two USB ports: the ceramics on 5 V bridge the time until the other eFuse conducts",
                           "Small board, ports at 5.2 and 4.8 V, peak load. The eFuse needs typically 50 us to conduct again; no maximum is given.",
                           5.6, cols=2, sharey=True, key=[(st.BLUE, "5 V of the board"), (st.ORANGE, "3.3 V")])
-    for ax, i, title in ((axes[0], 7, "It wakes in 50 us"), (axes[1], 8, "It wakes in 100 us")):
+    for ax, i, title in ((axes[0], 9, "Without the 4 x 22 uF"), (axes[1], 7, "With them, as fitted")):
         t, v, _ = res["small board", i]
         x = (t - 1e-3) * 1e6
         ax.plot(x, v[:, IX["V5"]], color=st.BLUE); ax.plot(x, v[:, IX["V33"]], color=st.ORANGE)
@@ -302,9 +304,9 @@ def draw(res):
     axes[0].set_ylabel("voltage, V")
     st.save(fig, HERE / "two_ports.png")
 
-    fig, ax = st.figure("Switched off with the cable in, the carrier's charged capacitors keep the FPGA off for seconds",
+    fig, ax = st.figure("With 1 kilohm at the carrier's 5 V the FPGA is back in a fraction of a second",
                         "Time without core supply on the small board, a USB port plugged in. Bar: typical; line: longest.", 4.0)
-    rows = [("carrier comes", 6, None), ("cable pulled", 0, 2), ("carrier off, 1 kilohm added", 5, None), ("carrier off, cable stays", 3, 4)]
+    rows = [("carrier comes", 6, None), ("cable pulled", 0, 2), ("carrier off, cable stays", 3, 4), ("the same without the 1 kilohm", 5, None)]
     for y, (name, i, most) in enumerate(rows):
         typ = res["small board", i][2]
         ax.barh(y, typ, 0.55, color=st.BLUE)

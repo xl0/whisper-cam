@@ -1,6 +1,6 @@
 # Where do the volts go on the way through the copper?
 
-**Answer: no path loses more than it may. The tightest are the 2.5 V path of the small board (73 of 75 mV, nearly all of it harmless), the farthest microphones of the array (104 of 120 mV), and the 2.3 V for the array on the carrier (44 of 69 mV).**
+**Answer: no path loses more than it may. The tightest are the 2.5 V path of the small board (74 of 75 mV, nearly all of it harmless), the farthest microphones of the array (105 of 120 mV), and the 2.3 V for the array on the carrier (44 of 69 mV).**
 
 ![All paths](highlight.png)
 

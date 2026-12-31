@@ -5,12 +5,14 @@
 Each part gets a cool and a hot estimate at its peak current. Cool: typical losses, and the thermal resistance the maker
 gives for its own test board (or 0.65 of the standard one, the ratio TI gives for the TLV757P). Hot: losses at the
 maximum of the data sheet, and the thermal resistance of the standard (JEDEC) board.
+For U26 on the small board also a sum with the real board: how its copper spreads the heat, alone and with all other parts at their peak.
 """
 import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import numpy as np  # noqa: E402
 import style as st  # noqa: E402
 
 AIR = 50          # degrees C around the boards in the closed case
@@ -46,7 +48,7 @@ def ratio(jedec):
 #     what, amps, (watts cool, hot), (K/W cool, hot), limit of the junction
 PARTS = {
     "Array and small board": [
-        ("3.3 V regulator (U26, TLV75733P)", 0.47, linear(4.95, 3.3, 0.47), (60.3, 92.5), 125),
+        ("3.3 V regulator (U26, LD39100)", 0.49, linear(4.95, 3.3, 0.49), ratio(55), 125),
         ("2.2 V converter, 208 microphones (U32, TPS62A02A)", 0.92, small_buck(2.28, 0.92), ratio(132.1), 125),
         ("1.1 V regulator, FPGA core (U28, TLV75801P)", 0.40, linear(2.25, 1.1, 0.40), ratio(80.3), 125),
         ("2.5 V regulator (U27, TLV75725P)", 0.15, linear(3.3, 2.5, 0.15), (100.8, 231.1), 125),
@@ -65,8 +67,35 @@ PARTS = {
     ]}
 
 
+# The small board seen from the parts, mm from its upper left corner: (x, y), radius, watts at the peak
+U26 = (51.8, 124.4), 1.5, 0.81
+OTHERS = [((41, 130.5), 3, 1.07), ((33, 100.5), 7, 0.70), ((54.1, 108), 2, 0.47), ((68, 119), 2, 0.21), ((47, 47), 40, 0.20),     # U23, U20, U28, U32, microphones
+          ((51.8, 115.5), 2, 0.12), ((31, 118.7), 2, 0.12), ((16.5, 99.5), 3, 0.10)]                                              # U27, U21, U40
+
+
+def small_board(sources, cover, h, step=2.0):
+    """Rise of the board below U26, K: all copper as one sheet, `cover` of it there, cooled on both sides by h W/m2K."""
+    y, x = np.mgrid[step / 2:155.5:step, step / 2:94:step]
+    disc = np.hypot(x - 47, y - 47)
+    on = ((disc < 47) | ((y > 72) & (abs(x - 47) < 40))) & (disc > 10)
+    n = np.full(on.shape, -1)
+    n[on] = np.arange(on.sum())
+    sheet, air = 390 * 100.4e-6 * cover, 2 * h * (step * 1e-3) ** 2
+    g, q = np.eye(on.sum()) * air, np.zeros(on.sum())
+    for a, b in ((n[:, 1:], n[:, :-1]), (n[1:], n[:-1])):
+        i = (a >= 0) & (b >= 0)
+        for u, v in ((a[i], b[i]), (b[i], a[i])):
+            np.add.at(g, (u, u), sheet)
+            g[u, v] -= sheet
+    for (px, py), radius, watts in sources:
+        near = np.hypot(x - px, y - py)[on] <= max(radius, step * 0.75)
+        q[near] += watts / near.sum()
+    t = np.linalg.solve(g, q)
+    return t[np.hypot(x - U26[0][0], y - U26[0][1])[on].argmin()]
+
+
 def main():
-    fig, axes = st.figure("At peak load in 50 °C air every part stays below its limit; the 3.3 V regulator is the closest",
+    fig, axes = st.figure("At peak load in 50 °C air every part stays 20 K or more below its limit",
                           "Junction temperature: from the cool to the hot estimate. Red marks: the limit of each part.",
                           8.4, rows=2, sharex=True, height_ratios=[len(p) for p in PARTS.values()])
     for ax, (board, parts) in zip(axes, PARTS.items()):
@@ -92,6 +121,11 @@ def main():
     axes[-1].set_xlim(44, 158)
     axes[-1].set_xlabel("junction temperature, °C (grey line: the air)")
     st.save(fig, HERE / "highlight.png")
+
+
+    for words, cover, h in (("much copper, moving air", 0.8, 10), ("little copper, still air", 0.6, 7)):
+        alone, all_ = (small_board(s, cover, h) + U26[2] * 12.5 for s in ([U26], [U26, *OTHERS]))      # 12.5 K/W: chip to board, 10 K/W to its pad
+        print(f"U26 on the small board, {words}: {AIR + alone:.0f} C by its own heat, {AIR + all_:.0f} C with all other parts at their peak")
 
 
 if __name__ == "__main__":
