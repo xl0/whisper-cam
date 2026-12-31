@@ -2822,7 +2822,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "wcam:TLV75733PDYD"
+		(symbol "wcam:LD39100PU33R"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -2839,7 +2839,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "TLV75733PDYDR"
+			(property "Value" "LD39100PU33RY"
 				(at -5.08 -6.35 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2850,7 +2850,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "wcam:Texas_DYD_SOT-23-5-1EP"
+			(property "Footprint" "Package_DFN_QFN:DFN-6-1EP_3x3mm_P0.95mm_EP1.7x2.6mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2861,7 +2861,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv757p.pdf"
+			(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39100.pdf"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2872,7 +2872,7 @@
 					)
 				)
 			)
-			(property "Description" "LDO, 3.3 V, 1 A, SOT-23-5 with thermal pad"
+			(property "Description" "LDO, 3.3 V, 1 A, DFN6 3 x 3 mm with thermal pad"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2883,7 +2883,7 @@
 					)
 				)
 			)
-			(symbol "TLV75733PDYD_1_1"
+			(symbol "LD39100PU33R_1_1"
 				(rectangle
 					(start -5.08 5.08)
 					(end 5.08 -5.08)
@@ -2895,10 +2895,10 @@
 						(type background)
 					)
 				)
-				(pin power_in line
-					(at -7.62 1.27 0)
+				(pin input line
+					(at -7.62 -1.27 0)
 					(length 2.54)
-					(name "IN"
+					(name "EN"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2931,10 +2931,10 @@
 						)
 					)
 				)
-				(pin input line
-					(at -7.62 -1.27 0)
+				(pin open_collector line
+					(at 0 7.62 270)
 					(length 2.54)
-					(name "EN"
+					(name "PG"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2942,24 +2942,6 @@
 						)
 					)
 					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin no_connect line
-					(at 7.62 -1.27 180)
-					(length 2.54)
-					(name "NC"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2977,7 +2959,43 @@
 							)
 						)
 					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 7.62 -1.27 180)
+					(length 2.54)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
 					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -7.62 1.27 0)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2995,7 +3013,7 @@
 							)
 						)
 					)
-					(number "6"
+					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -3417,6 +3435,12 @@
 		(uuid "b31b2f0a-ca46-4bab-8cf4-6ef1eaac5d34")
 	)
 	(junction
+		(at 118.11 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "bd7c1fd8-eb7e-4067-a180-0861a23525da")
+	)
+	(junction
 		(at 218.44 139.7)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3473,8 +3497,8 @@
 		(uuid "8f16e460-eafa-4a57-9578-0d560f8f6f4b")
 	)
 	(no_connect
-		(at 127 142.24)
-		(uuid "df386680-e4ba-5e30-ac0c-15621b4e1a86")
+		(at 119.38 133.35)
+		(uuid "b7a55a34-f6c3-448e-973f-14eee27fe964")
 	)
 	(no_connect
 		(at 124.46 238.76)
@@ -7425,6 +7449,99 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:LD39100PU33R")
+		(at 119.38 140.97 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "7abd27b9-c30f-4127-b968-dbe7e4265200")
+		(property "Reference" "U26"
+			(at 121.5233 130.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "LD39100PU33RY"
+			(at 121.5233 133.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_DFN_QFN:DFN-6-1EP_3x3mm_P0.95mm_EP1.7x2.6mm"
+			(at 119.38 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+		)
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/ld39100.pdf"
+			(at 119.38 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+		)
+		(property "Description" "LDO, 3.3 V, 1 A, DFN6 3 x 3 mm with thermal pad"
+			(at 119.38 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+		)
+		(property "LCSC" "C155574"
+			(at 119.38 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "14ecacb7-cb7d-4f7f-b3a2-37f1a554ee99")
+		)
+		(pin "2"
+			(uuid "4b674a97-d35c-49b7-8e76-023d9cc65ad3")
+		)
+		(pin "3"
+			(uuid "85083f5f-92cb-42b9-bd77-98cde061a49a")
+		)
+		(pin "4"
+			(uuid "21a77f93-3df8-4006-bba4-8ac9305e0623")
+		)
+		(pin "5"
+			(uuid "520e464a-dd82-4901-9725-dbd02b32d0ae")
+		)
+		(pin "6"
+			(uuid "eca3e4b5-4205-49fe-b4d3-e6997676f564")
+		)
+		(pin "7"
+			(uuid "0778a468-5eba-4f25-987f-78246c9fc5ad")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/9121569e-0bee-4cdf-b06b-f281312a41aa"
+					(reference "U26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 190.5 43.18 90)
 		(unit 1)
@@ -9279,110 +9396,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/9121569e-0bee-4cdf-b06b-f281312a41aa"
 					(reference "#PWR0666")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:TLV75733PDYD")
-		(at 119.38 140.97 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "cc7f61a0-7aa4-479f-a64a-d8ba9b2787ea")
-		(property "Reference" "U26"
-			(at 114.3 131.32 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "TLV75733PDYDR"
-			(at 120.65 149.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "wcam:Texas_DYD_SOT-23-5-1EP"
-			(at 119.38 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv757p.pdf"
-			(at 119.38 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "LDO, 3.3 V, 1 A, SOT-23-5 with thermal pad"
-			(at 119.38 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C22399950"
-			(at 119.38 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9657146a-7b0b-42b2-9db8-df13b06aa547")
-		)
-		(pin "2"
-			(uuid "0f0a6390-5250-44c3-ab1c-2a7be6988e96")
-		)
-		(pin "3"
-			(uuid "12974e49-5b5b-4635-b140-c69ca42bdf19")
-		)
-		(pin "4"
-			(uuid "5d42dd00-0831-4445-b631-921a32612b2e")
-		)
-		(pin "5"
-			(uuid "cb61a74f-f056-4034-b251-3deb26699407")
-		)
-		(pin "6"
-			(uuid "58820cc6-419b-4da8-8b9c-fa0a0b32f02c")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/9121569e-0bee-4cdf-b06b-f281312a41aa"
-					(reference "U26")
 					(unit 1)
 				)
 			)

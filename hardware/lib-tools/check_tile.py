@@ -148,7 +148,7 @@ between("H_TCK", "GND", "100k", "host side"), between("H_TMS", "3V3_MCU", "100k"
 for p, name in ((1, "SCL"), (6, "SDA"), (2, "GND"), (4, "GND"), (5, "3V3_MCU")):
     on(f"U30.{p}", name, "thermometer")
 ALLOWED = {"3V3_MCU": {"J5", "U30", "C558", "R772", "R773"}, "nJTAG_EN": {"J5", "Q771"}, "SCL": {"J5", "U30"}, "SDA": {"J5", "U30"}, "H_TDO": {"J5", "R770"},
-           "2V2_CAR": {"J5", "C556", "U39"}, "5V_CAR": {"J5", "C555", "U38", "U39", "Q771", "Q902", "R911"}}
+           "2V2_CAR": {"J5", "C556", "U39"}, "5V_CAR": {"J5", "C555", "U38", "U39", "Q771", "Q902", "R911", "R915"}}
 for name, refs in ALLOWED.items():
     check({r for r, _ in nets[name] if not r.startswith("#")} == refs, f"on {name}: {sorted({r for r, _ in nets[name]})}")
 
@@ -232,6 +232,7 @@ for u, own, out in (("U38", "5V_SW", "5V_MUX"), ("U39", "2V2_REG", "2V2_MUX")): 
 carrier_on = [vref * (1 + ohms(one_r("5V_CAR", "CAR_PR", "divider")) / ohms(one_r("CAR_PR", "GND", "divider"))) for vref in (0.92, 1.08)]
 check(3.8 < carrier_on[0] and carrier_on[1] < 4.75, f"the carrier is taken from {carrier_on[0]:.2f}-{carrier_on[1]:.2f} V")
 on("U38.8", "CAR_ON"), between("CAR_ON", "3V3", "10k", "open drain"), check(net("U39.8") is None, "U39.8 is not open")
+between("5V_CAR", "GND", "1k", "empties the carrier's capacitors")
 on("Q902.1", "5V_CAR"), on("Q902.2", "GND"), on("Q902.3", "EN_2V2"), on("U32.1", "EN_2V2"), between("EN_2V2", "5V", "100k", "own converter")
 for a, b in (("5V_MUX", "5V"), ("2V2_MUX", "2V2"), (net("U3.1"), "VMIC"), ("3V3_REG", "3V3"), ("1V1_REG", "1V1")):
     r = between(a, b, "0", "link for a meter")
@@ -244,7 +245,7 @@ for p in (6, 7, 9, 10):
     on(f"U3.{p}", "VMIC_IN")
 near(divider(0.8, net("U3.1"), net("U3.3")), 1.8, "VMIC")
 near(divider(0.55, "1V1", net("U28.2")), 1.1, "1V1")
-on("U28.6", "2V2"), on("U26.1", "5V"), on("U27.1", "3V3"), between("3V3", net("U28.4"), "10k", "core waits for 3.3 V"), between(net("U28.4"), "GND", "2.2u 16V X5R", "core waits")
+on("U28.6", "2V2"), on("U26.6", "5V"), on("U26.1", "5V"), on("U26.4", "3V3_REG"), on("U26.2", "GND"), on("U26.7", "GND"), on("U27.1", "3V3"), between("3V3", net("U28.4"), "10k", "core waits for 3.3 V"), between(net("U28.4"), "GND", "2.2u 16V X5R", "core waits")
 for rail in ("5V_SW", "5V", "2V2", "VMIC", "1V8_LOG", "1V8_USB", "3V3", "2V5", "1V1", "1V0", *(f"MCLK{i}" for i in range(1, 9)), "CLKB0", "CLKB1", "PDM0", "PDM7", "PDM8", "PDM15"):
     check(any(r.startswith("TP") and net(f"{r}.2") == "GND" for r, _ in nets.get(rail, [])), f"no test point with ground on {rail}")
 
@@ -288,6 +289,7 @@ for case, now in CASES.items():
 check(result["data at a phone"][1]["5V"] < 0.5, "more than 0.5 A at a phone")
 check(1.15 * limit < 1.55, "the eFuse's limit is above what a 1.5 A port gives")
 check(bulk * slew * 1e3 < 0.1, "inrush above 0.1 A")
+check(bulk > 130e-6, "5V: too little against the dip between two USB ports")
 exec(part("# ---------------------------------------------------------------- parts: order number", "# the module's pads are where"))
 for e in errors:
     print("FAIL", e)
