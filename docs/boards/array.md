@@ -5,16 +5,21 @@ them all, a gigabit network chip, and quiet supplies. All parts are on the back;
 each microphone. In the camera it hangs on the carrier by one flat cable. In a second build it runs alone at a PC, with a USB-C port and a
 network jack.
 
-```mermaid
-flowchart LR
-  MIC["208 microphones, 104 lines"] -->|"1.8 V"| FPGA["FPGA, ECP5-25F"]
-  FPGA -->|"13 clocks"| BUF["13 clock buffers"] -->|"52 clock nets"| MIC
-  FPGA <-->|"RGMII"| PHY["network chip"] <--> T["transformer"]
-  T <--> J1["flat cable J1, to the carrier"]
-  T <--> J2["network jack J2, PC build"]
-  J1 -->|"5 V, 2.2 V"| LDO["linear regulators"] --> FPGA
-  J3["USB-C J3 Program, PC build"] -->|"JTAG, 5 V"| FPGA
-```
+**What is on it, and what is plugged where?**
+
+![Microphones, FPGA, network chip, and the plugs of the array with what they lead to](../figures/array-overview.svg)
+
+**What feeds what?** In the camera the carrier, over the flat cable. At a PC the USB port, by way of a converter that rests in the camera (section 11a).
+
+![USB port through an eFuse, two supplies from the carrier, two switches, a converter and the regulators](../figures/array-power.svg)
+
+**How do the signals go?** 104 microphone lines come in, one network link goes out.
+
+![Buses of the array with their wires, speeds and levels](../figures/array-signals.svg)
+
+**Where is it on the board?** The disc belongs to the microphones and their clock buffers, the tab to everything else.
+
+![The array seen from the side with the parts, its blocks named](../figures/array-places.svg)
 
 State: drawn and routed in `hardware/array/`, not ordered, **not built or measured**. The KiCad files are the truth; this document gives the
 reasons and the values that other things rest on. How to order it and switch it on: [ORDER.md](../../hardware/array/ORDER.md). Why the array
