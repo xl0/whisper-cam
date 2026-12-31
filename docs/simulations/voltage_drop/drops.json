@@ -1,0 +1,1702 @@
+{
+ "small board": [
+  {
+   "path": "program_buck",
+   "case": "program",
+   "load": "U32",
+   "volts": 5,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V"
+   ],
+   "mV": 52.3,
+   "error": 4.9,
+   "limit": 150,
+   "nets": {
+    "5V": 10.0,
+    "/Supply/5V_SW": 35.3,
+    "VBUS_P": 2.2,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.1
+   }
+  },
+  {
+   "path": "program_3V3",
+   "case": "program",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 59.8,
+   "error": 5.3,
+   "limit": 99,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 35.3,
+    "3V3": 3.8,
+    "VBUS_P": 2.2,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_2V5",
+   "case": "program",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 59.1,
+   "error": 5.0,
+   "limit": 75,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 35.3,
+    "3V3": 0.3,
+    "2V5": 2.8,
+    "VBUS_P": 2.2,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_1V1",
+   "case": "program",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 17.7,
+   "error": 2.0,
+   "limit": 33,
+   "nets": {
+    "2V2": 3.2,
+    "/Supply/2V2_REG": 6.1,
+    "1V1": 5.3,
+    "/Supply/SW": 0.3,
+    "1V1_REG": 0.7,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_VMIC",
+   "case": "program",
+   "load": "R5",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC"
+   ],
+   "mV": 18.4,
+   "error": 2.8,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "VMIC": 7.3,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_1V8_LOG",
+   "case": "program",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 11.3,
+   "error": 1.9,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "1V8_LOG": 0.1,
+    "VMIC": 0.0,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_1V8_USB",
+   "case": "program",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U41",
+    "1V8_USB"
+   ],
+   "mV": 11.7,
+   "error": 1.8,
+   "limit": 54,
+   "nets": {
+    "1V8_USB": 0.2,
+    "2V2": 3.1,
+    "/Supply/2V2_REG": 6.1,
+    "/Supply/SW": 0.3,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "program_CH347",
+   "case": "program",
+   "load": "U33",
+   "volts": 3.3,
+   "way": [
+    "VBUS_P",
+    "U35",
+    "3V3_CH"
+   ],
+   "mV": 1.6,
+   "error": 0.1,
+   "limit": 99,
+   "nets": {
+    "VBUS_P": 0.7,
+    "3V3_CH": 0.7,
+    "GND": 0.1
+   }
+  },
+  {
+   "path": "data_buck",
+   "case": "data",
+   "load": "U32",
+   "volts": 5,
+   "way": [
+    "VBUS_D",
+    "U36",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V"
+   ],
+   "mV": 66.6,
+   "error": 2.2,
+   "limit": 150,
+   "nets": {
+    "5V": 10.0,
+    "/Supply/5V_SW": 46.1,
+    "VBUS_D": 5.6,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.0
+   }
+  },
+  {
+   "path": "data_3V3",
+   "case": "data",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "VBUS_D",
+    "U36",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 74.1,
+   "error": 2.6,
+   "limit": 99,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 46.1,
+    "3V3": 3.8,
+    "VBUS_D": 5.6,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "data_2V5",
+   "case": "data",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "VBUS_D",
+    "U36",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 73.4,
+   "error": 2.3,
+   "limit": 75,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 46.1,
+    "3V3": 0.3,
+    "2V5": 2.8,
+    "VBUS_D": 5.6,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "data_1V1",
+   "case": "data",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 17.6,
+   "error": 2.0,
+   "limit": 33,
+   "nets": {
+    "2V2": 3.2,
+    "/Supply/2V2_REG": 6.1,
+    "1V1": 5.3,
+    "/Supply/SW": 0.3,
+    "1V1_REG": 0.7,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "data_VMIC",
+   "case": "data",
+   "load": "R5",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC"
+   ],
+   "mV": 18.3,
+   "error": 2.8,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "VMIC": 7.3,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "data_1V8_LOG",
+   "case": "data",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 11.2,
+   "error": 1.9,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "1V8_LOG": 0.1,
+    "VMIC": 0.0,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "data_1V8_USB",
+   "case": "data",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U41",
+    "1V8_USB"
+   ],
+   "mV": 11.6,
+   "error": 1.8,
+   "limit": 54,
+   "nets": {
+    "1V8_USB": 0.2,
+    "2V2": 3.1,
+    "/Supply/2V2_REG": 6.1,
+    "/Supply/SW": 0.3,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "lab_buck",
+   "case": "lab",
+   "load": "U32",
+   "volts": 5,
+   "way": [
+    "/Supply/LAB_IN",
+    "Q901",
+    "/Supply/LAB_5V",
+    "U37",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V"
+   ],
+   "mV": 48.9,
+   "error": 2.9,
+   "limit": 150,
+   "nets": {
+    "5V": 10.0,
+    "/Supply/5V_SW": 10.4,
+    "/Supply/LAB_IN": 11.4,
+    "/Supply/LAB_5V": 12.3,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.1
+   }
+  },
+  {
+   "path": "lab_3V3",
+   "case": "lab",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "/Supply/LAB_IN",
+    "Q901",
+    "/Supply/LAB_5V",
+    "U37",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 56.6,
+   "error": 3.3,
+   "limit": 99,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 10.4,
+    "3V3": 3.8,
+    "/Supply/LAB_IN": 11.4,
+    "/Supply/LAB_5V": 12.3,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "lab_2V5",
+   "case": "lab",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "/Supply/LAB_IN",
+    "Q901",
+    "/Supply/LAB_5V",
+    "U37",
+    "/Supply/5V_SW",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 55.9,
+   "error": 3.0,
+   "limit": 75,
+   "nets": {
+    "5V": 12.6,
+    "/Supply/5V_SW": 10.4,
+    "3V3": 0.3,
+    "2V5": 2.8,
+    "/Supply/LAB_IN": 11.4,
+    "/Supply/LAB_5V": 12.3,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 4.8,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "lab_1V1",
+   "case": "lab",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 17.7,
+   "error": 2.0,
+   "limit": 33,
+   "nets": {
+    "2V2": 3.2,
+    "/Supply/2V2_REG": 6.1,
+    "1V1": 5.3,
+    "/Supply/SW": 0.3,
+    "1V1_REG": 0.7,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "lab_VMIC",
+   "case": "lab",
+   "load": "R5",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC"
+   ],
+   "mV": 18.3,
+   "error": 2.8,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "VMIC": 7.3,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "lab_1V8_LOG",
+   "case": "lab",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 11.3,
+   "error": 1.9,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "/Supply/2V2_REG": 6.1,
+    "1V8_LOG": 0.1,
+    "VMIC": 0.0,
+    "/Supply/SW": 0.3,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "lab_1V8_USB",
+   "case": "lab",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U41",
+    "1V8_USB"
+   ],
+   "mV": 11.8,
+   "error": 1.8,
+   "limit": 54,
+   "nets": {
+    "1V8_USB": 0.2,
+    "2V2": 3.1,
+    "/Supply/2V2_REG": 6.1,
+    "/Supply/SW": 0.3,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "carrier_3V3",
+   "case": "carrier",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "5V_CAR",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 28.2,
+   "error": 1.6,
+   "limit": 99,
+   "nets": {
+    "5V": 9.1,
+    "3V3": 3.8,
+    "5V_CAR": 11.0,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 3.0,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "carrier_2V5",
+   "case": "carrier",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "5V_CAR",
+    "U38",
+    "/Supply/5V_MUX",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 27.6,
+   "error": 1.3,
+   "limit": 75,
+   "nets": {
+    "5V": 9.1,
+    "3V3": 0.3,
+    "5V_CAR": 11.0,
+    "2V5": 2.8,
+    "3V3_REG": 0.8,
+    "/Supply/5V_MUX": 3.0,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "carrier_1V1",
+   "case": "carrier",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 27.2,
+   "error": 2.5,
+   "limit": 33,
+   "nets": {
+    "2V2": 3.2,
+    "1V1": 5.3,
+    "2V2_CAR": 15.6,
+    "1V1_REG": 0.7,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.6
+   }
+  },
+  {
+   "path": "carrier_VMIC",
+   "case": "carrier",
+   "load": "R5",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC"
+   ],
+   "mV": 27.8,
+   "error": 3.3,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "VMIC": 7.3,
+    "2V2_CAR": 15.6,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "carrier_1V8_LOG",
+   "case": "carrier",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "FB2",
+    "VMIC_IN",
+    "U3",
+    "Net-(C36-Pad1)",
+    "R19",
+    "VMIC",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 20.7,
+   "error": 2.4,
+   "limit": 54,
+   "nets": {
+    "2V2": 2.0,
+    "1V8_LOG": 0.1,
+    "VMIC": 0.0,
+    "2V2_CAR": 15.6,
+    "Net-(C36-Pad1)": 0.6,
+    "/Supply/2V2_MUX": 1.8,
+    "VMIC_IN": 0.1,
+    "GND": 0.6
+   }
+  },
+  {
+   "path": "carrier_1V8_USB",
+   "case": "carrier",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "/Supply/2V2_MUX",
+    "R909",
+    "2V2",
+    "U41",
+    "1V8_USB"
+   ],
+   "mV": 21.2,
+   "error": 2.3,
+   "limit": 54,
+   "nets": {
+    "1V8_USB": 0.2,
+    "2V2": 3.1,
+    "2V2_CAR": 15.6,
+    "/Supply/2V2_MUX": 1.8,
+    "GND": 0.6
+   }
+  }
+ ],
+ "array": [
+  {
+   "path": "usb_buck",
+   "case": "usb",
+   "load": "U32",
+   "volts": 5,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "5V"
+   ],
+   "mV": 21.9,
+   "error": 1.4,
+   "limit": 150,
+   "nets": {
+    "/Supply/5V_SW": 11.7,
+    "5V": 7.5,
+    "VBUS_P": 2.7,
+    "GND": 0
+   }
+  },
+  {
+   "path": "usb_CH347",
+   "case": "usb",
+   "load": "U33",
+   "volts": 3.3,
+   "way": [
+    "VBUS_P",
+    "U35",
+    "3V3_CH"
+   ],
+   "mV": 1.6,
+   "error": 0.2,
+   "limit": 99,
+   "nets": {
+    "VBUS_P": 0.7,
+    "3V3_CH": 0.7,
+    "GND": 0.2
+   }
+  },
+  {
+   "path": "usb_3V3",
+   "case": "usb",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 37.8,
+   "error": 2.6,
+   "limit": 99,
+   "nets": {
+    "3V3": 6.5,
+    "/Supply/5V_SW": 11.7,
+    "5V": 2.1,
+    "VBUS_P": 2.7,
+    "3V3_REG": 14.0,
+    "GND": 0.8
+   }
+  },
+  {
+   "path": "usb_2V5",
+   "case": "usb",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "VBUS_P",
+    "U31",
+    "/Supply/5V_SW",
+    "U38",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 59.7,
+   "error": 3.8,
+   "limit": 75,
+   "nets": {
+    "3V3": 0.7,
+    "/Supply/5V_SW": 11.7,
+    "5V": 2.1,
+    "VBUS_P": 2.7,
+    "2V5": 27.7,
+    "3V3_REG": 14.0,
+    "GND": 0.8
+   }
+  },
+  {
+   "path": "usb_1V1",
+   "case": "usb",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 32.6,
+   "error": 3.6,
+   "limit": 90,
+   "nets": {
+    "1V1": 15.5,
+    "/Supply/2V2_REG": 5.4,
+    "2V2": 6.7,
+    "/Supply/SW": 0.5,
+    "1V1_REG": 3.6,
+    "GND": 0.8
+   }
+  },
+  {
+   "path": "usb_1V8_A",
+   "case": "usb",
+   "load": "R120",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A"
+   ],
+   "mV": 50.4,
+   "error": 4.3,
+   "limit": 120,
+   "nets": {
+    "1V8_A": 38.2,
+    "/Supply/2V2_REG": 5.4,
+    "2V2": 3.0,
+    "/Supply/SW": 0.5,
+    "1V8_A_IN": 2.4,
+    "GND": 0.9
+   }
+  },
+  {
+   "path": "usb_1V8_LOG",
+   "case": "usb",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 19.4,
+   "error": 3.6,
+   "limit": 90,
+   "nets": {
+    "1V8_LOG": 0.6,
+    "1V8_A": 6.7,
+    "/Supply/2V2_REG": 5.4,
+    "2V2": 3.0,
+    "/Supply/SW": 0.5,
+    "1V8_A_IN": 2.4,
+    "GND": 0.8
+   }
+  },
+  {
+   "path": "usb_1V8_B",
+   "case": "usb",
+   "load": "R139",
+   "volts": 1.8,
+   "way": [
+    "/Supply/SW",
+    "L1",
+    "/Supply/2V2_REG",
+    "U39",
+    "2V2",
+    "FB3",
+    "1V8_B_IN",
+    "U25",
+    "1V8_B"
+   ],
+   "mV": 70.1,
+   "error": 4.1,
+   "limit": 120,
+   "nets": {
+    "1V8_B": 56.0,
+    "/Supply/2V2_REG": 5.4,
+    "2V2": 4.0,
+    "/Supply/SW": 0.5,
+    "1V8_B_IN": 3.4,
+    "GND": 0.8
+   }
+  },
+  {
+   "path": "bench_3V3",
+   "case": "bench",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "5V_CAR",
+    "U38",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 43.3,
+   "error": 1.5,
+   "limit": 99,
+   "nets": {
+    "3V3": 6.5,
+    "5V_CAR": 21.2,
+    "5V": 1.3,
+    "3V3_REG": 14.0,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "bench_2V5",
+   "case": "bench",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "5V_CAR",
+    "U38",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 65.1,
+   "error": 2.8,
+   "limit": 75,
+   "nets": {
+    "3V3": 0.7,
+    "5V_CAR": 21.2,
+    "5V": 1.3,
+    "2V5": 27.7,
+    "3V3_REG": 14.0,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "bench_1V1",
+   "case": "bench",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 67.1,
+   "error": 2.0,
+   "limit": 90,
+   "nets": {
+    "2V2_CAR": 40.7,
+    "1V1": 15.5,
+    "2V2": 6.7,
+    "1V1_REG": 3.6,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "bench_1V8_A",
+   "case": "bench",
+   "load": "R120",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A"
+   ],
+   "mV": 84.8,
+   "error": 2.7,
+   "limit": 120,
+   "nets": {
+    "2V2_CAR": 40.7,
+    "1V8_A": 38.2,
+    "2V2": 3.0,
+    "1V8_A_IN": 2.4,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "bench_1V8_LOG",
+   "case": "bench",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 54.0,
+   "error": 2.0,
+   "limit": 90,
+   "nets": {
+    "2V2_CAR": 40.7,
+    "1V8_LOG": 0.6,
+    "1V8_A": 6.7,
+    "2V2": 3.0,
+    "1V8_A_IN": 2.4,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "bench_1V8_B",
+   "case": "bench",
+   "load": "R139",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "U39",
+    "2V2",
+    "FB3",
+    "1V8_B_IN",
+    "U25",
+    "1V8_B"
+   ],
+   "mV": 104.6,
+   "error": 2.5,
+   "limit": 120,
+   "nets": {
+    "2V2_CAR": 40.7,
+    "1V8_B": 56.0,
+    "2V2": 4.0,
+    "1V8_B_IN": 3.4,
+    "GND": 0.4
+   }
+  },
+  {
+   "path": "camera_3V3",
+   "case": "camera",
+   "load": "U23",
+   "volts": 3.3,
+   "way": [
+    "5V_CAR",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3"
+   ],
+   "mV": 42.3,
+   "error": 1.5,
+   "limit": 99,
+   "nets": {
+    "3V3": 6.5,
+    "5V_CAR": 20.8,
+    "5V": 0.6,
+    "3V3_REG": 14.0,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "camera_2V5",
+   "case": "camera",
+   "load": "U23",
+   "volts": 2.5,
+   "way": [
+    "5V_CAR",
+    "R906",
+    "5V",
+    "U26",
+    "3V3_REG",
+    "R776",
+    "3V3",
+    "U27",
+    "2V5"
+   ],
+   "mV": 64.1,
+   "error": 2.8,
+   "limit": 75,
+   "nets": {
+    "3V3": 0.7,
+    "5V_CAR": 20.8,
+    "5V": 0.6,
+    "2V5": 27.7,
+    "3V3_REG": 14.0,
+    "GND": 0.3
+   }
+  },
+  {
+   "path": "camera_1V1",
+   "case": "camera",
+   "load": "U20",
+   "volts": 1.1,
+   "way": [
+    "2V2_CAR",
+    "R909,R914",
+    "2V2",
+    "U28",
+    "1V1_REG",
+    "R777",
+    "1V1"
+   ],
+   "mV": 65.6,
+   "error": 1.8,
+   "limit": 90,
+   "nets": {
+    "2V2_CAR": 40.1,
+    "1V1": 15.5,
+    "2V2": 5.8,
+    "1V1_REG": 3.6,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "camera_1V8_A",
+   "case": "camera",
+   "load": "R120",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "R909,R914",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A"
+   ],
+   "mV": 83.0,
+   "error": 2.1,
+   "limit": 120,
+   "nets": {
+    "2V2_CAR": 40.1,
+    "1V8_A": 38.2,
+    "2V2": 1.9,
+    "1V8_A_IN": 2.4,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "camera_1V8_LOG",
+   "case": "camera",
+   "load": "U20",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "R909,R914",
+    "2V2",
+    "FB2",
+    "1V8_A_IN",
+    "U24",
+    "1V8_A",
+    "FB4",
+    "1V8_LOG"
+   ],
+   "mV": 52.2,
+   "error": 1.4,
+   "limit": 90,
+   "nets": {
+    "2V2_CAR": 40.1,
+    "1V8_LOG": 0.6,
+    "1V8_A": 6.7,
+    "2V2": 1.9,
+    "1V8_A_IN": 2.4,
+    "GND": 0.5
+   }
+  },
+  {
+   "path": "camera_1V8_B",
+   "case": "camera",
+   "load": "R139",
+   "volts": 1.8,
+   "way": [
+    "2V2_CAR",
+    "R909,R914",
+    "2V2",
+    "FB3",
+    "1V8_B_IN",
+    "U25",
+    "1V8_B"
+   ],
+   "mV": 103.0,
+   "error": 2.2,
+   "limit": 120,
+   "nets": {
+    "2V2_CAR": 40.1,
+    "1V8_B": 56.0,
+    "2V2": 3.1,
+    "1V8_B_IN": 3.4,
+    "GND": 0.4
+   }
+  }
+ ],
+ "carrier": [
+  {
+   "path": "battery",
+   "case": "battery",
+   "load": "U401",
+   "volts": 6.4,
+   "way": [
+    "BATA",
+    "U11",
+    "BUS"
+   ],
+   "mV": 24.5,
+   "error": 6.0,
+   "limit": 192,
+   "nets": {
+    "BUS": 17.3,
+    "BATA": 5.6,
+    "GND": 1.7
+   }
+  },
+  {
+   "path": "usb",
+   "case": "usb",
+   "load": "U401",
+   "volts": 9,
+   "way": [
+    "VBUS",
+    "U13",
+    "BUS"
+   ],
+   "mV": 81.0,
+   "error": 1.6,
+   "limit": 270,
+   "nets": {
+    "BUS": 9.6,
+    "VBUS": 71.4,
+    "GND": 0
+   }
+  },
+  {
+   "path": "module",
+   "case": "battery",
+   "load": "XA1",
+   "volts": 4.1,
+   "way": [
+    "Net-(C306-Pad2)",
+    "L301",
+    "/Converters/CONVM",
+    "U201",
+    "VM"
+   ],
+   "mV": 44.4,
+   "error": 3.1,
+   "limit": 123,
+   "nets": {
+    "VM": 25.8,
+    "/Converters/CONVM": 10.3,
+    "Net-(C306-Pad2)": 4.4,
+    "GND": 3.9
+   }
+  },
+  {
+   "path": "module",
+   "case": "usb",
+   "load": "XA1",
+   "volts": 4.1,
+   "way": [
+    "Net-(C306-Pad2)",
+    "L301",
+    "/Converters/CONVM",
+    "U201",
+    "VM"
+   ],
+   "mV": 43.6,
+   "error": 3.1,
+   "limit": 123,
+   "nets": {
+    "VM": 25.8,
+    "/Converters/CONVM": 10.3,
+    "Net-(C306-Pad2)": 4.4,
+    "GND": 3.1
+   }
+  },
+  {
+   "path": "5V",
+   "case": "battery",
+   "load": "J8",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V"
+   ],
+   "mV": 47.4,
+   "error": 4.3,
+   "limit": 150,
+   "nets": {
+    "5V": 34.8,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "GND": 3.5
+   }
+  },
+  {
+   "path": "5V",
+   "case": "usb",
+   "load": "J8",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V"
+   ],
+   "mV": 46.1,
+   "error": 4.3,
+   "limit": 150,
+   "nets": {
+    "5V": 34.8,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "GND": 2.2
+   }
+  },
+  {
+   "path": "screen",
+   "case": "battery",
+   "load": "J4",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V",
+    "F802",
+    "5V_J4"
+   ],
+   "mV": 38.8,
+   "error": 4.2,
+   "limit": 150,
+   "nets": {
+    "5V": 25.1,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "/USB_HDMI/5V_J4": 1.9,
+    "GND": 2.7
+   }
+  },
+  {
+   "path": "screen",
+   "case": "usb",
+   "load": "J4",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V",
+    "F802",
+    "5V_J4"
+   ],
+   "mV": 38.5,
+   "error": 4.2,
+   "limit": 150,
+   "nets": {
+    "5V": 25.1,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "/USB_HDMI/5V_J4": 1.9,
+    "GND": 2.4
+   }
+  },
+  {
+   "path": "camera",
+   "case": "battery",
+   "load": "J6",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V",
+    "F803",
+    "5V_J6"
+   ],
+   "mV": 41.9,
+   "error": 4.4,
+   "limit": 150,
+   "nets": {
+    "5V": 28.3,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "/USB_HDMI/5V_J6": 1.5,
+    "GND": 3.1
+   }
+  },
+  {
+   "path": "camera",
+   "case": "usb",
+   "load": "J6",
+   "volts": 5,
+   "way": [
+    "Net-(C406-Pad2)",
+    "L401",
+    "/Converters/CONV5",
+    "U202",
+    "5V",
+    "F803",
+    "5V_J6"
+   ],
+   "mV": 41.3,
+   "error": 4.4,
+   "limit": 150,
+   "nets": {
+    "5V": 28.3,
+    "/Converters/CONV5": 7.0,
+    "Net-(C406-Pad2)": 2.1,
+    "/USB_HDMI/5V_J6": 1.5,
+    "GND": 2.4
+   }
+  },
+  {
+   "path": "2V2",
+   "case": "battery",
+   "load": "J8",
+   "volts": 2.3,
+   "way": [
+    "Net-(U204-SW)",
+    "L201",
+    "2V2"
+   ],
+   "mV": 44.0,
+   "error": 2.4,
+   "limit": 69,
+   "nets": {
+    "2V2": 39.4,
+    "Net-(U204-SW)": 1.2,
+    "GND": 3.5
+   }
+  },
+  {
+   "path": "2V2",
+   "case": "usb",
+   "load": "J8",
+   "volts": 2.3,
+   "way": [
+    "Net-(U204-SW)",
+    "L201",
+    "2V2"
+   ],
+   "mV": 42.3,
+   "error": 2.3,
+   "limit": 69,
+   "nets": {
+    "2V2": 39.4,
+    "Net-(U204-SW)": 1.2,
+    "GND": 1.8
+   }
+  },
+  {
+   "path": "wifi",
+   "case": "battery",
+   "load": "J901",
+   "volts": 3.3,
+   "way": [
+    "Net-(C506-Pad2)",
+    "L501",
+    "3V3W"
+   ],
+   "mV": 4.7,
+   "error": 0.5,
+   "limit": 99,
+   "nets": {
+    "3V3W": 1.8,
+    "Net-(C506-Pad2)": 1.0,
+    "GND": 1.9
+   }
+  },
+  {
+   "path": "wifi",
+   "case": "usb",
+   "load": "J901",
+   "volts": 3.3,
+   "way": [
+    "Net-(C506-Pad2)",
+    "L501",
+    "3V3W"
+   ],
+   "mV": 4.4,
+   "error": 0.5,
+   "limit": 99,
+   "nets": {
+    "3V3W": 1.8,
+    "Net-(C506-Pad2)": 1.0,
+    "GND": 1.5
+   }
+  }
+ ]
+}

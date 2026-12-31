@@ -1,0 +1,60 @@
+# What carries current on the carrier, for `kp power --file`. Amps: all the time, and the peak, estimated: docs/boards/power.md 3,
+# docs/research/device.md 2.1, docs/boards/array.md 6. The converters' own inputs: watts of their loads, 90 %, at 6.4 V on one battery;
+# there the camera is held to 25 W, 4.0 A, so not all three peak at once. From USB (9 V, 3 A at most) 21 W, 2.3 A.
+
+[limits]
+drop = "3 %"
+rise = 10
+
+[path.battery]
+case   = "battery"
+way    = ["BATA", "U11", "BUS"]
+source = "J1"
+volts  = 6.4
+loads  = { U301 = "0.93 A, 1.85 A for 10 s", U401 = "1.4 A, 1.85 A for 10 s", U501 = "0.06 A, 0.30 A for 10 s" }
+
+[path.usb]
+case   = "usb"
+way    = ["VBUS", "U13", "BUS"]
+source = "J2"
+volts  = 9
+loads  = { U301 = "0.66 A, 1.05 A for 10 s", U401 = "1.0 A, 1.05 A for 10 s", U501 = "0.04 A, 0.20 A for 10 s" }
+
+[path.module]
+way    = ["Net-(C306-Pad2)", "L301", "/Converters/CONVM", "U201", "VM"]
+source = "U301"
+volts  = 4.1
+loads  = { XA1 = "1.3 A, 3.0 A for 10 s" }
+
+[path.5V]
+way    = ["Net-(C406-Pad2)", "L401", "/Converters/CONV5", "U202", "5V"]
+source = "U401"
+volts  = 5
+[path.5V.loads]
+J8   = "0.29 A, 0.47 A for 10 s"      # array: 3.3 V regulator
+U204 = "0.38 A, 0.50 A for 10 s"      # 2.2 V converter, 85 %
+U801 = 0.05                           # USB hub
+
+[path.screen]
+way    = ["Net-(C406-Pad2)", "L401", "/Converters/CONV5", "U202", "5V", "F802", "5V_J4"]
+source = "U401"
+volts  = 5
+loads  = { J4 = 0.8 }
+
+[path.camera]
+way    = ["Net-(C406-Pad2)", "L401", "/Converters/CONV5", "U202", "5V", "F803", "5V_J6"]
+source = "U401"
+volts  = 5
+loads  = { J6 = "0.2 A, 0.3 A for 10 s" }
+
+[path.2V2]
+way    = ["Net-(U204-SW)", "L201", "2V2"]
+source = "U204"
+volts  = 2.3
+loads  = { J8 = "0.70 A, 0.92 A for 10 s" }      # array with 208 microphones: core and microphones
+
+[path.wifi]
+way    = ["Net-(C506-Pad2)", "L501", "3V3W"]
+source = "U501"
+volts  = 3.3
+loads  = { J901 = "0.1 A, 1.0 A for 1 s" }
