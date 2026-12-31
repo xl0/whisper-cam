@@ -106,7 +106,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       on the front without a via of their own
 - [x] Carrier: routed, rule check clean. Known and accepted: VBUS 97 mV, 2V2 39 mV (limits 100, 40), SD lines unmatched (SDR50 at most),
       U202 and U204 with few vias, battery sense lines long
-- [x] Carrier: looked over tile by tile and reviewed by two readers, finds mended. Before ordering: numbers once more on the last state, order list,
+- [x] Carrier: looked over tile by tile and reviewed by two readers, finds mended. Before ordering: R262 (C2681604) has no stock on 2026-12-31, choose a like one; numbers once more on the last state, order list,
       beep test of `XJ1` on a real module; case model anew with `boards.py`
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
