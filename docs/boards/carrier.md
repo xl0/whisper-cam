@@ -4,18 +4,21 @@ The carrier is the board behind the screen on which the camera's computer sits. 
 the carrier gives it power from batteries or USB-C, a Wi-Fi card, a memory card, and plugs for screen, video camera, keys, and the flat
 cable to the [array](array.md). A small controller on it is always on: it handles the power key and the batteries.
 
-```mermaid
-flowchart LR
-  IN["batteries J1, USB-C J2"] --> PW["eFuses, converters, controller"] --> M["computer module"]
-  M <-->|"HDMI"| J3["screen J3"]
-  M <-->|"USB"| J6["video camera J6"]
-  M <-->|"USB"| H["hub"]
-  H <--> J4["touch J4, keys J7, spare J9"]
-  H <--> W["Wi-Fi card"]
-  M <-->|"PCIe"| W
-  M <-->|"Ethernet, JTAG"| J8["flat cable J8, to the array"]
-  M <--> SD["microSD, clock chip"]
-```
+**What is on it, and what is plugged where?**
+
+![Plugs on both sides of the carrier, and between them eFuses, converters, controller, computer module, USB hub and Wi-Fi card](../figures/carrier-overview.svg)
+
+**What feeds what?** Every source and both large outputs pass an eFuse. Values and reasons: [power.md](power.md) 3.
+
+![Two batteries and USB-C through eFuses to the bus, three converters, two output eFuses, and the plugs behind them](../figures/carrier-power.svg)
+
+**How do the signals go?** Nearly all of them end at the module; the controller has a few slow lines of its own.
+
+![Buses of the carrier with their wires, speeds and levels](../figures/carrier-signals.svg)
+
+**Where is it on the board?**
+
+![The carrier seen from the side with the parts, its blocks named](../figures/carrier-places.svg)
 
 State: drawn, routed and reviewed in `hardware/carrier/`, **not ordered, not built or measured**. The KiCad files are the truth. Power
 circuits and their values are in [power.md](power.md) 3 and 5 and not repeated here. Every pin of the module, beside those of the Raspberry

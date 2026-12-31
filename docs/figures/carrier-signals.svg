@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="1100" height="780" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>The carrier&#x27;s signals</title>
+<rect width="1100" height="780" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">The carrier&#x27;s signals</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Number of wires, speed, level. All that is 3.3 V, if nothing else is said.</text>
+<rect x="470" y="100" width="130" height="640" rx="8" fill="#c44e52" fill-opacity="0.34" stroke="#c44e52" stroke-width="2"/>
+<text id="t3" x="482" y="416.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Computer</text>
+<text id="t4" x="482" y="435.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">module</text>
+<rect x="20" y="100" width="120" height="230" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t5" x="32" y="202" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J8: flat</text>
+<text id="t6" x="32" y="221" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">cable to the</text>
+<text id="t7" x="32" y="240" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">array</text>
+<rect x="250" y="108" width="110" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t8" x="262" y="133" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Transformer</text>
+<path d="M142,127 L248,127" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t9" x="195" y="119" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4 pairs</text>
+<path d="M362,127 L468,127" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t10" x="415" y="119" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4 pairs</text>
+<text id="t11" x="415" y="146" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">1 Gbit/s</text>
+<path d="M468,206 L142,206" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t12" x="305" y="198" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">JTAG, 5 wires</text>
+<text id="t13" x="305" y="225" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">SPI port and one pin</text>
+<path d="M140,262 L468,262" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t14" x="305" y="254" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">time mark, 1 wire</text>
+<rect x="210" y="380" width="150" height="196" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t15" x="222" y="474.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Controller</text>
+<text id="t16" x="222" y="493.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">STM32G031</text>
+<path d="M80,332 L80,400 L208,400" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t17" x="92" y="392" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">I2C, sensor</text>
+<rect x="20" y="440" width="120" height="57" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t18" x="32" y="465" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J10: key,</text>
+<text id="t19" x="32" y="484" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">light</text>
+<path d="M142,468 L208,468" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t20" x="175" y="460" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">3</text>
+<rect x="20" y="540" width="120" height="200" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
+<text id="t21" x="32" y="636.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J2: port</text>
+<text id="t22" x="32" y="655.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">board</text>
+<path d="M142,562 L208,562" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t23" x="175" y="554" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">I2C</text>
+<path d="M362,408 L468,408" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t24" x="415" y="400" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">serial, 2</text>
+<path d="M360,462 L468,462" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t25" x="415" y="454" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">power key</text>
+<path d="M470,516 L362,516" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t26" x="415" y="508" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">it runs</text>
+<path d="M142,716 L468,716" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t27" x="305" y="707" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB 2.0, 480 Mbit/s: loads the module</text>
+<rect x="210" y="620" width="150" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t28" x="222" y="645" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converters</text>
+<text id="t29" x="222" y="664" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">eFuses</text>
+<path d="M240,576 L240,618" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t30" x="252" y="603" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">on, off</text>
+<path d="M330,576 L330,618" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#ahe6e6e6)"/>
+<rect x="900" y="100" width="180" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t31" x="912" y="125" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J3: screen</text>
+<path d="M600,119 L898,119" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t32" x="750" y="111" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">HDMI, 4 pairs</text>
+<text id="t33" x="750" y="138" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">and 4 wires</text>
+<rect x="900" y="180" width="180" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t34" x="912" y="205" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J6: video camera</text>
+<path d="M602,199 L898,199" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t35" x="750" y="191" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB, 480 Mbit/s</text>
+<text id="t36" x="750" y="218" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">port of its own</text>
+<rect x="730" y="260" width="110" height="230" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t37" x="742" y="371.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB hub</text>
+<text id="t38" x="742" y="390.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">CH334R</text>
+<path d="M602,300 L728,300" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t39" x="665" y="292" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB</text>
+<text id="t40" x="665" y="319" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">480 Mbit/s</text>
+<rect x="900" y="260" width="180" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t41" x="912" y="285" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J4: touch</text>
+<path d="M842,279 L898,279" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<rect x="900" y="322" width="180" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t42" x="912" y="347" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J7: key board</text>
+<path d="M842,341 L898,341" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<rect x="900" y="384" width="180" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t43" x="912" y="409" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J9: spare</text>
+<path d="M842,403 L898,403" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<rect x="900" y="446" width="180" height="110" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t44" x="912" y="497.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
+<text id="t45" x="912" y="516.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Bluetooth by USB</text>
+<path d="M842,470 L898,470" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M602,532 L898,532" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t46" x="750" y="524" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">PCIe, 3 pairs</text>
+<text id="t47" x="750" y="551" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">1 lane, with its clock</text>
+<rect x="900" y="590" width="180" height="38" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t48" x="912" y="615" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">microSD</text>
+<path d="M602,609 L898,609" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t49" x="750" y="601" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">6 wires</text>
+<text id="t50" x="750" y="628" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">3.3 or 1.8 V</text>
+<rect x="900" y="646" width="180" height="38" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t51" x="912" y="671" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Clock chip</text>
+<path d="M602,665 L898,665" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t52" x="750" y="657" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">I2C, 2 wires</text>
+<rect x="900" y="702" width="180" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t53" x="912" y="727" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J12: console</text>
+<path d="M602,721 L898,721" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t54" x="750" y="713" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">serial, 2 wires, 1.5 Mbaud</text>
+<path d="M24,757 L50,757" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1"/>
+<text id="t55" x="58" y="762" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">data</text>
+<path d="M134,757 L160,757" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1" stroke-dasharray="2.5 4"/>
+<text id="t56" x="168" y="762" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">914 kHz, one clock for all converters</text>
+</svg>

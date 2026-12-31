@@ -43,9 +43,11 @@ def draw(name, folder, width, scale, x0, title, sub, blocks, mm):
     for x, y, w, h, drill, _ in (p for ref, q in pads.items() if ref[0] == "H" and ref[1:].isdigit() for p in q[:1]):
         if drill:
             f.raw('<circle cx="{:.1f}" cy="{:.1f}" r="{:.1f}" fill="none" stroke="{}" stroke-width="1.5"/>'.format(*at(x, y), drill[0] * scale / 2, GREY))
-    labels = {"l": [], "r": []}
+    labels, sides = {"l": [], "r": []}, {r: s for _, _, r, s in board.refs}
     for refs, color, side, head, *more in blocks:
-        first, centres = None, []
+        centres = []
+        if "+" in refs:                                          # one thing on several plugs
+            pads[refs] = [q for ref in refs.split("+") for q in pads[ref]]
         for ref in [r for want in refs.split() for r in sorted(pads) if r == want or want[-1] == "*" and r.startswith(want[:-1])]:
             if refs == "MK*":                                    # a microphone: its sound port is the footprint's origin
                 x, y = next(at(a, b) for a, b, r, _ in board.refs if r == ref)
@@ -55,7 +57,8 @@ def draw(name, folder, width, scale, x0, title, sub, blocks, mm):
             q = hull([at(x, y) for x, y, *_ in pads[ref]])
             if len(q) == 2:
                 q = [q[0], q[1], q[1]]
-            f.raw(f'<path d="{path(q)} Z" fill="{color}" stroke="{color}" stroke-width="{1.8 * scale:.1f}" stroke-linejoin="round" opacity="0.75"/>')
+            behind = sides.get(ref) == "B"
+            f.raw(f'<path d="{path(q)} Z" fill="{color}" stroke="{color}" stroke-width="{1.8 * scale:.1f}" stroke-linejoin="round" opacity="{0.3 if behind else 0.75}"/>')
             centres.append((sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q)))
         assert centres, refs
         labels[side].append((min(centres) if side == "l" else max(centres), color, head, more))
@@ -97,3 +100,9 @@ draw("array-places", "array", 1100, 4.0, 260, "Where things are on the array", "
     ("U38 U39", R["5V"], "l", "Switches", "carrier first"), ("U32 L1", R["5V"], "l", "Converter 2.3 V", "for use at a PC"), ("J3", R["USB"], "l", "USB-C, Program"),
     ("U33 U34", R["USB"], "l", "USB chip to program"), ("U20", R["1V1"], "r", "FPGA", "turned by 45 degrees"), ("U23", R["3V3"], "r", "Network chip"), ("T1", GREY, "r", "Transformer"),
     ("J1", R["5V"], "r", "Flat cable", "to the carrier"), ("J2", GREY, "r", "Network jack"), ("U30", R["3V3"], "r", "Temperature sensor")), "Jack, USB-C and converter: only in the build for the PC.")
+draw("carrier-places", "carrier", 1100, 3.7, 232, "Where things are on the carrier", "The module lies over the middle; what switches large currents stands at the right end.", (
+    ("XA1+XB1+XJ1", R["VM"], "l", "Computer module", "on three connectors"), ("J3", GREY, "l", "J3: HDMI", "on the back"), ("U801", R["5V"], "l", "USB hub"), ("U902", R["3V3"], "l", "Clock chip"),
+    ("J902", R["3V3"], "l", "microSD", "on the back"), ("J7", R["5V"], "l", "J7: key board"), ("J10", GREY, "l", "J10: power key"), ("J2", R["USB"], "l", "J2: port board"),
+    ("J8", R["5V"], "l", "J8: flat cable"), ("T1001", GREY, "l", "Transformer"), ("J901", R["3V3"], "r", "Wi-Fi card"), ("U301 U401 U501 L301 L401 L501", R["BUS"], "r", "Three converters", "with their coils"),
+    ("U204 L201", R["5V"], "r", "Converter 2.3 V"), ("U201 U202", R["5V"], "r", "Output eFuses"), ("U11 U12 U13", R["BUS"], "r", "Input eFuses"), ("J1", R["BUS"], "r", "J1: batteries", "on the back"),
+    ("U601", R["3V3"], "r", "Controller"), ("J4 J6 J9", R["5V"], "r", "J4, J6, J9", "screen, camera, spare")), "Faint: on the back.")
