@@ -4,7 +4,7 @@ An open-hardware, handheld acoustic camera: a microphone array and a video camer
 direction of each sound drawn over the picture. Meant for finding gas and air leaks,
 electrical discharge and noisy machinery, from about 2 to 100 kHz.
 
-**State: design. No hardware has been built yet; the microphone array and the carrier board are drawn and routed. The FPGA design and the
+**State: design. No hardware has been built yet; the microphone array, a small 32-microphone board and the carrier board are drawn and routed. The FPGA design and the
 host software run in simulation; nothing has been tested on a real microphone.**
 
 The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones on a disc about
@@ -17,6 +17,10 @@ The reference is a commercial instrument, the CRYSOUND CRY8124: 208 microphones 
 ![The camera taken apart: screen, keys, carrier board, aluminium frame, batteries, microphone array, front plate](docs/img/render-apart.jpg)
 
 *Computer pictures of the first shape. The two boards in it are the real designs:*
+
+| Small board, 32 microphones round a camera hole: runs alone at a PC or phone | Its copper |
+|---|---|
+| ![](docs/img/render-tile.jpg) | ![](docs/img/tile-copper.png) |
 
 | Microphone array, 208 microphones | Its copper: every data line in its own colour | Carrier board with the computer module |
 |---|---|---|
