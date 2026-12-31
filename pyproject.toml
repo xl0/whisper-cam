@@ -6,6 +6,13 @@ requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
+docs = [
+    "ipykernel==7.4.0",
+    "jupyterlab==4.7.0",
+    "matplotlib==3.11.2",
+    "nbconvert==7.18.0",
+    "numpy==2.5.5",
+]
 research = [
     "secretstorage==3.5.0",
     "yt-dlp[default]==2026.12.12",
