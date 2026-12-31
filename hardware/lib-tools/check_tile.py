@@ -257,9 +257,13 @@ for f in all_(board, "footprint"):
 ports = [(150 - float(x), 100 - float(y)) for x, y, *_ in positions]                                                   # seen from the parts' side
 for i, port in enumerate(ports, 1):                                                       # a microphone's origin is its port
     check(math.dist(spot[f"MK{i}"], port) < 0.002, f"MK{i}: port at {spot[f'MK{i}']}, not {port}")
+near_port = lambda ref: min(math.dist(spot[ref], port) for port in ports)
+cell = {r for rail in ("2V2_REG", "5V") for r, _ in two_pin(rail, "GND", kinds="C") if min(math.dist(spot[r], spot[u]) for u in ("U32", "L1")) < 8}       # the converter's own
 for ref, p in parts.items():
-    loud = re.search("X[57]R", p["value"]) or ref in ("U32", "L1")
-    check(not loud or min(math.dist(spot[ref], port) for port in ports) >= 24.7, f"{ref} is nearer than 25 mm to a port")
+    if re.search("X[57]R", p["value"]):                                                   # 1.5: half of the longest of them
+        check(near_port(ref) - 1.5 >= 10, f"{ref}, class 2, is nearer than 10 mm to a port")
+    if ref in {"U32", "L1", "U33", "U40"} | cell:
+        check(near_port(ref) >= 25, f"{ref}, which switches, is nearer than 25 mm to a port: {near_port(ref):.1f}")
 
 # loads, A: typical, peak (`power.md` 2: the array's own numbers, for this board an upper bound; USB3320C table 4-1; CH347F's data sheet;
 # the network chip in power-down: an estimate)
