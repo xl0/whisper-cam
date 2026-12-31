@@ -1,0 +1,398 @@
+# What carries current on this board, for `kp power`, the router and the review. Amps: all the time, and the peak [E], docs/array-board.md 6
+# and docs/power.md 2, for 208 microphones; the CH347F's data sheet. Sums: ../lib-tools/check_array_net.py.
+# A case for each way to feed: "usb" (bench build at a PC), "bench" (bench build at the carrier), "camera" (camera build: links in place
+# of the switches). The eFuse lets 1.14 to 1.54 A through before it cuts: not in the loads.
+
+[limits]
+drop = "3 %"
+rise = 10
+
+# ---- usb
+
+[path.usb_buck]
+case   = "usb"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "5V"]
+source = "J3"
+volts  = 5
+[path.usb_buck.loads]
+U32 = "0.37 A, 0.49 A for 10 s"      # 2V2 below, 87 %
+
+[path.usb_CH347]
+case   = "usb"
+way    = ["VBUS_P", "U35", "3V3_CH"]
+source = "J3"
+volts  = 3.3
+[path.usb_CH347.loads]
+U33 = "0.038 A, 0.05 A for 10 s"
+
+[path.usb_3V3]
+case   = "usb"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J3"
+volts  = 3.3
+[path.usb_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U20 = 0.004      # light
+
+[path.usb_2V5]
+case   = "usb"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J3"
+volts  = 2.5
+[path.usb_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.usb_1V1]
+case   = "usb"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "U32"
+volts  = 1.1
+drop   = "90 mV"      # most of it before U28, which holds the 1.1 V behind R777
+[path.usb_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.usb_1V8_A]
+case   = "usb"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A"]
+source = "U32"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R101 = "MK3", R102 = "MK6", R103 = "MK11", R104 = "MK15", R105 = "MK20", R106 = "MK24", R107 = "MK27", R108 = "MK31", R109 = "MK34", R110 = "MK40", R111 = "MK41", R112 = "MK45", R113 = "MK50", R114 = "MK56", R115 = "MK57", R116 = "MK63", R117 = "MK66", R118 = "MK72", R119 = "MK75", R120 = "MK80", R121 = "MK84", R122 = "MK85", R123 = "MK91", R124 = "MK95" }
+[path.usb_1V8_A.loads]
+R101 = "0.008 A, 0.009 A for 10 s"
+R102 = "0.008 A, 0.009 A for 10 s"
+R103 = "0.008 A, 0.009 A for 10 s"
+R104 = "0.008 A, 0.009 A for 10 s"
+R105 = "0.008 A, 0.009 A for 10 s"
+R106 = "0.008 A, 0.009 A for 10 s"
+R107 = "0.008 A, 0.009 A for 10 s"
+R108 = "0.008 A, 0.009 A for 10 s"
+R109 = "0.008 A, 0.009 A for 10 s"
+R110 = "0.008 A, 0.009 A for 10 s"
+R111 = "0.008 A, 0.009 A for 10 s"
+R112 = "0.008 A, 0.009 A for 10 s"
+R113 = "0.008 A, 0.009 A for 10 s"
+R114 = "0.008 A, 0.009 A for 10 s"
+R115 = "0.008 A, 0.009 A for 10 s"
+R116 = "0.008 A, 0.009 A for 10 s"
+R117 = "0.008 A, 0.009 A for 10 s"
+R118 = "0.008 A, 0.009 A for 10 s"
+R119 = "0.008 A, 0.009 A for 10 s"
+R120 = "0.008 A, 0.009 A for 10 s"
+R121 = "0.008 A, 0.009 A for 10 s"
+R122 = "0.008 A, 0.009 A for 10 s"
+R123 = "0.008 A, 0.009 A for 10 s"
+R124 = "0.008 A, 0.009 A for 10 s"
+U1 = 0.004
+U2 = 0.004
+U3 = 0.004
+U4 = 0.004
+U5 = 0.004
+U6 = 0.004
+
+[path.usb_1V8_LOG]
+case   = "usb"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A", "FB4", "1V8_LOG"]
+source = "U32"
+volts  = 1.8
+drop   = "90 mV"      # most of it before U24
+[path.usb_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1, 6, 7
+
+[path.usb_1V8_B]
+case   = "usb"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "2V2", "FB3", "1V8_B_IN", "U25", "1V8_B"]
+source = "U32"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R125 = "MK100", R126 = "MK104", R127 = "MK106", R128 = "MK110", R129 = "MK114", R130 = "MK118", R131 = "MK122", R132 = "MK126", R133 = "MK129", R134 = "MK133", R135 = "MK137", R136 = "MK141", R137 = "MK148", R138 = "MK149", R139 = "MK155", R140 = "MK157", R141 = "MK162", R142 = "MK168", R143 = "MK172", R144 = "MK175", R145 = "MK178", R146 = "MK182", R147 = "MK186", R148 = "MK189", R149 = "MK193", R150 = "MK198", R151 = "MK202", R152 = "MK205" }
+[path.usb_1V8_B.loads]
+R125 = "0.008 A, 0.009 A for 10 s"
+R126 = "0.008 A, 0.009 A for 10 s"
+R127 = "0.008 A, 0.009 A for 10 s"
+R128 = "0.008 A, 0.009 A for 10 s"
+R129 = "0.008 A, 0.009 A for 10 s"
+R130 = "0.008 A, 0.009 A for 10 s"
+R131 = "0.008 A, 0.009 A for 10 s"
+R132 = "0.008 A, 0.009 A for 10 s"
+R133 = "0.008 A, 0.009 A for 10 s"
+R134 = "0.008 A, 0.009 A for 10 s"
+R135 = "0.008 A, 0.009 A for 10 s"
+R136 = "0.008 A, 0.009 A for 10 s"
+R137 = "0.008 A, 0.009 A for 10 s"
+R138 = "0.008 A, 0.009 A for 10 s"
+R139 = "0.008 A, 0.009 A for 10 s"
+R140 = "0.008 A, 0.009 A for 10 s"
+R141 = "0.008 A, 0.009 A for 10 s"
+R142 = "0.008 A, 0.009 A for 10 s"
+R143 = "0.008 A, 0.009 A for 10 s"
+R144 = "0.008 A, 0.009 A for 10 s"
+R145 = "0.008 A, 0.009 A for 10 s"
+R146 = "0.008 A, 0.009 A for 10 s"
+R147 = "0.008 A, 0.009 A for 10 s"
+R148 = "0.008 A, 0.009 A for 10 s"
+R149 = "0.008 A, 0.009 A for 10 s"
+R150 = "0.008 A, 0.009 A for 10 s"
+R151 = "0.008 A, 0.009 A for 10 s"
+R152 = "0.008 A, 0.009 A for 10 s"
+U7 = 0.004
+U8 = 0.004
+U9 = 0.004
+U10 = 0.004
+U11 = 0.004
+U12 = 0.004
+U13 = 0.004
+
+# ---- bench
+
+[path.bench_3V3]
+case   = "bench"
+way    = ["5V_CAR", "U38", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J1"
+volts  = 3.3
+[path.bench_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U20 = 0.004      # light
+
+[path.bench_2V5]
+case   = "bench"
+way    = ["5V_CAR", "U38", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J1"
+volts  = 2.5
+[path.bench_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.bench_1V1]
+case   = "bench"
+way    = ["2V2_CAR", "U39", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "J1"
+volts  = 1.1
+drop   = "90 mV"      # most of it before U28, which holds the 1.1 V behind R777
+[path.bench_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.bench_1V8_A]
+case   = "bench"
+way    = ["2V2_CAR", "U39", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A"]
+source = "J1"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R101 = "MK3", R102 = "MK6", R103 = "MK11", R104 = "MK15", R105 = "MK20", R106 = "MK24", R107 = "MK27", R108 = "MK31", R109 = "MK34", R110 = "MK40", R111 = "MK41", R112 = "MK45", R113 = "MK50", R114 = "MK56", R115 = "MK57", R116 = "MK63", R117 = "MK66", R118 = "MK72", R119 = "MK75", R120 = "MK80", R121 = "MK84", R122 = "MK85", R123 = "MK91", R124 = "MK95" }
+[path.bench_1V8_A.loads]
+R101 = "0.008 A, 0.009 A for 10 s"
+R102 = "0.008 A, 0.009 A for 10 s"
+R103 = "0.008 A, 0.009 A for 10 s"
+R104 = "0.008 A, 0.009 A for 10 s"
+R105 = "0.008 A, 0.009 A for 10 s"
+R106 = "0.008 A, 0.009 A for 10 s"
+R107 = "0.008 A, 0.009 A for 10 s"
+R108 = "0.008 A, 0.009 A for 10 s"
+R109 = "0.008 A, 0.009 A for 10 s"
+R110 = "0.008 A, 0.009 A for 10 s"
+R111 = "0.008 A, 0.009 A for 10 s"
+R112 = "0.008 A, 0.009 A for 10 s"
+R113 = "0.008 A, 0.009 A for 10 s"
+R114 = "0.008 A, 0.009 A for 10 s"
+R115 = "0.008 A, 0.009 A for 10 s"
+R116 = "0.008 A, 0.009 A for 10 s"
+R117 = "0.008 A, 0.009 A for 10 s"
+R118 = "0.008 A, 0.009 A for 10 s"
+R119 = "0.008 A, 0.009 A for 10 s"
+R120 = "0.008 A, 0.009 A for 10 s"
+R121 = "0.008 A, 0.009 A for 10 s"
+R122 = "0.008 A, 0.009 A for 10 s"
+R123 = "0.008 A, 0.009 A for 10 s"
+R124 = "0.008 A, 0.009 A for 10 s"
+U1 = 0.004
+U2 = 0.004
+U3 = 0.004
+U4 = 0.004
+U5 = 0.004
+U6 = 0.004
+
+[path.bench_1V8_LOG]
+case   = "bench"
+way    = ["2V2_CAR", "U39", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A", "FB4", "1V8_LOG"]
+source = "J1"
+volts  = 1.8
+drop   = "90 mV"      # most of it before U24
+[path.bench_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1, 6, 7
+
+[path.bench_1V8_B]
+case   = "bench"
+way    = ["2V2_CAR", "U39", "2V2", "FB3", "1V8_B_IN", "U25", "1V8_B"]
+source = "J1"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R125 = "MK100", R126 = "MK104", R127 = "MK106", R128 = "MK110", R129 = "MK114", R130 = "MK118", R131 = "MK122", R132 = "MK126", R133 = "MK129", R134 = "MK133", R135 = "MK137", R136 = "MK141", R137 = "MK148", R138 = "MK149", R139 = "MK155", R140 = "MK157", R141 = "MK162", R142 = "MK168", R143 = "MK172", R144 = "MK175", R145 = "MK178", R146 = "MK182", R147 = "MK186", R148 = "MK189", R149 = "MK193", R150 = "MK198", R151 = "MK202", R152 = "MK205" }
+[path.bench_1V8_B.loads]
+R125 = "0.008 A, 0.009 A for 10 s"
+R126 = "0.008 A, 0.009 A for 10 s"
+R127 = "0.008 A, 0.009 A for 10 s"
+R128 = "0.008 A, 0.009 A for 10 s"
+R129 = "0.008 A, 0.009 A for 10 s"
+R130 = "0.008 A, 0.009 A for 10 s"
+R131 = "0.008 A, 0.009 A for 10 s"
+R132 = "0.008 A, 0.009 A for 10 s"
+R133 = "0.008 A, 0.009 A for 10 s"
+R134 = "0.008 A, 0.009 A for 10 s"
+R135 = "0.008 A, 0.009 A for 10 s"
+R136 = "0.008 A, 0.009 A for 10 s"
+R137 = "0.008 A, 0.009 A for 10 s"
+R138 = "0.008 A, 0.009 A for 10 s"
+R139 = "0.008 A, 0.009 A for 10 s"
+R140 = "0.008 A, 0.009 A for 10 s"
+R141 = "0.008 A, 0.009 A for 10 s"
+R142 = "0.008 A, 0.009 A for 10 s"
+R143 = "0.008 A, 0.009 A for 10 s"
+R144 = "0.008 A, 0.009 A for 10 s"
+R145 = "0.008 A, 0.009 A for 10 s"
+R146 = "0.008 A, 0.009 A for 10 s"
+R147 = "0.008 A, 0.009 A for 10 s"
+R148 = "0.008 A, 0.009 A for 10 s"
+R149 = "0.008 A, 0.009 A for 10 s"
+R150 = "0.008 A, 0.009 A for 10 s"
+R151 = "0.008 A, 0.009 A for 10 s"
+R152 = "0.008 A, 0.009 A for 10 s"
+U7 = 0.004
+U8 = 0.004
+U9 = 0.004
+U10 = 0.004
+U11 = 0.004
+U12 = 0.004
+U13 = 0.004
+
+# ---- camera
+
+[path.camera_3V3]
+case   = "camera"
+way    = ["5V_CAR", "R906", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J1"
+volts  = 3.3
+[path.camera_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U20 = 0.004      # light
+
+[path.camera_2V5]
+case   = "camera"
+way    = ["5V_CAR", "R906", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J1"
+volts  = 2.5
+[path.camera_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.camera_1V1]
+case   = "camera"
+way    = ["2V2_CAR", "R909,R914", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "J1"
+volts  = 1.1
+drop   = "90 mV"      # most of it before U28, which holds the 1.1 V behind R777
+[path.camera_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.camera_1V8_A]
+case   = "camera"
+way    = ["2V2_CAR", "R909,R914", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A"]
+source = "J1"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R101 = "MK3", R102 = "MK6", R103 = "MK11", R104 = "MK15", R105 = "MK20", R106 = "MK24", R107 = "MK27", R108 = "MK31", R109 = "MK34", R110 = "MK40", R111 = "MK41", R112 = "MK45", R113 = "MK50", R114 = "MK56", R115 = "MK57", R116 = "MK63", R117 = "MK66", R118 = "MK72", R119 = "MK75", R120 = "MK80", R121 = "MK84", R122 = "MK85", R123 = "MK91", R124 = "MK95" }
+[path.camera_1V8_A.loads]
+R101 = "0.008 A, 0.009 A for 10 s"
+R102 = "0.008 A, 0.009 A for 10 s"
+R103 = "0.008 A, 0.009 A for 10 s"
+R104 = "0.008 A, 0.009 A for 10 s"
+R105 = "0.008 A, 0.009 A for 10 s"
+R106 = "0.008 A, 0.009 A for 10 s"
+R107 = "0.008 A, 0.009 A for 10 s"
+R108 = "0.008 A, 0.009 A for 10 s"
+R109 = "0.008 A, 0.009 A for 10 s"
+R110 = "0.008 A, 0.009 A for 10 s"
+R111 = "0.008 A, 0.009 A for 10 s"
+R112 = "0.008 A, 0.009 A for 10 s"
+R113 = "0.008 A, 0.009 A for 10 s"
+R114 = "0.008 A, 0.009 A for 10 s"
+R115 = "0.008 A, 0.009 A for 10 s"
+R116 = "0.008 A, 0.009 A for 10 s"
+R117 = "0.008 A, 0.009 A for 10 s"
+R118 = "0.008 A, 0.009 A for 10 s"
+R119 = "0.008 A, 0.009 A for 10 s"
+R120 = "0.008 A, 0.009 A for 10 s"
+R121 = "0.008 A, 0.009 A for 10 s"
+R122 = "0.008 A, 0.009 A for 10 s"
+R123 = "0.008 A, 0.009 A for 10 s"
+R124 = "0.008 A, 0.009 A for 10 s"
+U1 = 0.004
+U2 = 0.004
+U3 = 0.004
+U4 = 0.004
+U5 = 0.004
+U6 = 0.004
+
+[path.camera_1V8_LOG]
+case   = "camera"
+way    = ["2V2_CAR", "R909,R914", "2V2", "FB2", "1V8_A_IN", "U24", "1V8_A", "FB4", "1V8_LOG"]
+source = "J1"
+volts  = 1.8
+drop   = "90 mV"      # most of it before U24
+[path.camera_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1, 6, 7
+
+[path.camera_1V8_B]
+case   = "camera"
+way    = ["2V2_CAR", "R909,R914", "2V2", "FB3", "1V8_B_IN", "U25", "1V8_B"]
+source = "J1"
+volts  = 1.8
+drop   = "120 mV"      # the microphones need 1.65 V of 1.8
+returns = { R125 = "MK100", R126 = "MK104", R127 = "MK106", R128 = "MK110", R129 = "MK114", R130 = "MK118", R131 = "MK122", R132 = "MK126", R133 = "MK129", R134 = "MK133", R135 = "MK137", R136 = "MK141", R137 = "MK148", R138 = "MK149", R139 = "MK155", R140 = "MK157", R141 = "MK162", R142 = "MK168", R143 = "MK172", R144 = "MK175", R145 = "MK178", R146 = "MK182", R147 = "MK186", R148 = "MK189", R149 = "MK193", R150 = "MK198", R151 = "MK202", R152 = "MK205" }
+[path.camera_1V8_B.loads]
+R125 = "0.008 A, 0.009 A for 10 s"
+R126 = "0.008 A, 0.009 A for 10 s"
+R127 = "0.008 A, 0.009 A for 10 s"
+R128 = "0.008 A, 0.009 A for 10 s"
+R129 = "0.008 A, 0.009 A for 10 s"
+R130 = "0.008 A, 0.009 A for 10 s"
+R131 = "0.008 A, 0.009 A for 10 s"
+R132 = "0.008 A, 0.009 A for 10 s"
+R133 = "0.008 A, 0.009 A for 10 s"
+R134 = "0.008 A, 0.009 A for 10 s"
+R135 = "0.008 A, 0.009 A for 10 s"
+R136 = "0.008 A, 0.009 A for 10 s"
+R137 = "0.008 A, 0.009 A for 10 s"
+R138 = "0.008 A, 0.009 A for 10 s"
+R139 = "0.008 A, 0.009 A for 10 s"
+R140 = "0.008 A, 0.009 A for 10 s"
+R141 = "0.008 A, 0.009 A for 10 s"
+R142 = "0.008 A, 0.009 A for 10 s"
+R143 = "0.008 A, 0.009 A for 10 s"
+R144 = "0.008 A, 0.009 A for 10 s"
+R145 = "0.008 A, 0.009 A for 10 s"
+R146 = "0.008 A, 0.009 A for 10 s"
+R147 = "0.008 A, 0.009 A for 10 s"
+R148 = "0.008 A, 0.009 A for 10 s"
+R149 = "0.008 A, 0.009 A for 10 s"
+R150 = "0.008 A, 0.009 A for 10 s"
+R151 = "0.008 A, 0.009 A for 10 s"
+R152 = "0.008 A, 0.009 A for 10 s"
+U7 = 0.004
+U8 = 0.004
+U9 = 0.004
+U10 = 0.004
+U11 = 0.004
+U12 = 0.004
+U13 = 0.004
+
+[skip]
+"3V3_PHYA" = "part of U23's 3V3, behind FB5"
+"2V5_AUX" = "part of U20's 2V5, behind FB1"
+"3V3_OSC" = "oscillator, some mA"
+"3V3_MCU" = "thermometer and two pull-ups on the carrier's rail, 0.1 mA"
+"/B*/VM*" = "four microphones each, 9 mA"
+"1V0" = "made and used by U23"

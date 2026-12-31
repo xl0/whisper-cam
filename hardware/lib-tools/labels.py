@@ -19,7 +19,8 @@ BOARDS = {'array': dict(
     value=r'TP\d+', named={'J1', 'TP3'}, noted=r'R78[01]',
     words=[('TO CARRIER', 196, 171.5, 0, 1.3), ('1', 180.3, 162.4, 0, .8), ('40', 204, 162.4, 0, .8),
            ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on the SAME side', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
-           ('whisper-cam', 197, 179.3, 0, 2), ('microphone array, rev A', 199.5, 182, 0, 1)]),
+           ('whisper-cam', 148, 208.3, 0, 2), ('microphone array, rev A', 148, 210.6, 0, 1), ('Program', 129.3, 208.6, 0, 1.2), ('JTAG, UART, 5 V 1.5 A', 132.2, 210.6, 0, .8),
+           ('Network', 205.4, 207, 0, 1.1), ('or cable to', 205.4, 208.7, 0, .8), ('the carrier', 205.4, 210, 0, .8)]),
     'tile': dict(
     hide=r'C([1-9]|[12]\d|3[0-2])|H\d+|FID\d', value=r'TP\d+', named=set(), noted=r'$^',
     edge=lambda x, y: (math.dist((x, y), (150, 100)) < 46.4 or (110.6 < x < 189.4 and 124 < y < 221.4)) and math.dist((x, y), (150, 100)) > 10.6,
@@ -109,7 +110,7 @@ for t, x, y, a, s, poly in words:
         print(f'! "{t}" lies on {" ".join(hit)}')
 fixed = [w[5] for w in words]
 
-edge_ok = cfg.get('edge') or (lambda x, y: (math.dist((x, y), (150, 100)) < 71.9 or (90.6 < x < 209.4 and 138 < y < 199.4)) and math.dist((x, y), (150, 100)) > 8.6)
+edge_ok = cfg.get('edge') or (lambda x, y: (math.dist((x, y), (150, 100)) < 71.9 or (90.6 < x < 209.4 and 138 < y < 211.4)) and math.dist((x, y), (150, 100)) > 8.6)
 
 todo = {}
 for fp in pcb.api.get_footprints():

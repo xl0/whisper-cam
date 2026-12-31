@@ -79,7 +79,7 @@ for p, name in {23: "TCK", 26: "TMS", 25: "TDI", 24: "TDO", 19: "UART_RX", 22: "
         series(f"U33.{p}", "330", f"U34.{20 - b}", f"{name}: weaker than U22")
 on("U34.20", "3V3"), on("U34.10", "GND"), same("U34.19", "Q801.3"), on("Q801.2", "GND"), between(net("Q801.3"), "3V3", "100k", "switch open")
 between("VBUS_P", net("Q801.1"), "10k", "switch"), between(net("Q801.1"), "GND", "100k", "switch")
-for ball, name in {"R12": "UART_TX", "T13": "UART_RX", "R7": "CAR_ON"}.items():                          # the small board's balls
+for ball, name in {"R12": "UART_TX", "T13": "UART_RX", "M16": "CAR_ON"}.items():                         # bank 3; UART as on the small board
     on(f"U20.{ball}", name)
 
 # ---------------------------------------------------------------- supply
