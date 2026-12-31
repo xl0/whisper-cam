@@ -5877,7 +5877,7 @@
 				)
 			)
 		)
-		(property "Value" "TLV75718PDBVR"
+		(property "Value" "TLV75518PDBVR"
 			(at 50.8 153.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5921,7 +5921,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C507270"
+		(property "LCSC" "C2877863"
 			(at 50.8 160.02 0)
 			(hide yes)
 			(show_name no)
@@ -6430,18 +6430,33 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Datasheet" "https://ww1.microchip.com/downloads/en/DeviceDoc/00001792E.pdf"
 			(at 162.56 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Description" ""
 			(at 162.56 109.22 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "LCSC" "C132156"
 			(at 162.56 109.22 0)

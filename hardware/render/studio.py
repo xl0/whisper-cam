@@ -147,11 +147,11 @@ def lamp(at, look, w, h, power, rgb=(1, 1, 1), gloss=True):
 
 
 VIEW = dict(front=((-.62, -1, .28), 50), back=((.5, 1, .30), 50), above=((0, -.4, 1), 60), apart=((-1.0, .62, .30), 75), array=((-.28, -.72, .75), 60), carrier=((.45, -.75, .72), 60))
-way, lens = VIEW[SHOT]
+way, lens = VIEW.get(SHOT, VIEW['array'])
 way = Vector(way).normalized()
 nt = world.node_tree                                    # a plain light ground for the camera
 lp, mx, bg, bk = nt.nodes.new('ShaderNodeLightPath'), nt.nodes.new('ShaderNodeMixShader'), nt.nodes['Background'], nt.nodes.new('ShaderNodeBackground')
-bk.inputs[0].default_value = (*((.86, .87, .885) if SHOT in ('array', 'carrier') else (.62, .65, .69)), 1)
+bk.inputs[0].default_value = (*((.86, .87, .885) if SHOT not in ('front', 'back', 'apart', 'above') else (.62, .65, .69)), 1)
 nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(bk.outputs[0], mx.inputs[2])
 nt.links.new(mx.outputs[0], nt.nodes['World Output'].inputs[0])
 side = way.cross(Vector((0, 0, 1))).normalized()

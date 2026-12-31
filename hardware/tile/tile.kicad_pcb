@@ -15249,7 +15249,7 @@
 			)
 		)
 		(property ki_fp_filters "DIP*W7.62mm*")
-		(path "/0c6e444b-85a1-48e5-8fc8-43339580eb33/d34e825d-bdc0-4f99-8de2-2b07f1155459")
+		(path "/0c6e444b-85a1-48e5-8fc8-43339580eb33/ba64f1e3-ea50-4ab1-b35f-905b1e51ae0b")
 		(sheetname "/Carrier/")
 		(sheetfile "carrier.kicad_sch")
 		(units
@@ -33765,7 +33765,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -47730,7 +47730,7 @@
 				)
 			)
 		)
-		(property "Value" "TLV75718PDBVR"
+		(property "Value" "TLV75518PDBVR"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -47776,7 +47776,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C507270"
+		(property "LCSC" "C2877863"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -64032,7 +64032,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -70814,7 +70814,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -71870,7 +71870,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")

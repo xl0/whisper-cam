@@ -5236,7 +5236,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 134.62 64.77 0)
 			(hide yes)
 			(show_name no)
@@ -5828,7 +5828,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 134.62 105.41 0)
 			(hide yes)
 			(show_name no)
@@ -9851,7 +9851,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 182.88 214.63 0)
 			(hide yes)
 			(show_name no)
@@ -13387,7 +13387,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2681604"
+		(property "LCSC" "C2075580"
 			(at 134.62 146.05 0)
 			(hide yes)
 			(show_name no)

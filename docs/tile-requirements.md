@@ -2,7 +2,7 @@
 
 A camera of its own (at a PC or a phone, with a phone's lens or a USB camera in the middle), the test board of
 [`test-plan.md`](test-plan.md), and the rehearsal for the array: **where nothing is said here, `array-board.md` 3 to 7 holds.**
-Schematic and board: `hardware/tile/`, routed, not ordered; `lib-tools/check_tile.py` checks both, currents in `tile.power.toml`. Places below in KiCad's mm,
+Schematic and board: `hardware/tile/`, routed, reviewed, not ordered (settings, cost, first power: its `ORDER.md`); `lib-tools/check_tile.py` checks both, currents in `tile.power.toml`. Places below in KiCad's mm,
 seen from the parts' side.
 **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 
@@ -25,7 +25,7 @@ seen from the parts' side.
   14.9 mm from the middle, 7.4 mm or more between ports.
 - Positions, data lines, clock nets, SELECT: `array-32.csv`, MK1 to MK32 in its order, seen from the front; KiCad x = 150 - x, y = 100 - y. Lines may
   be exchanged for the routing's sake, positions not.
-- The footprint's origin is the port, so KiCad's own position file is 0.71 mm off for the fab: use `hardware/lib-tools/fab.py`.
+- The footprint's origin is the port, the fab's library counts from elsewhere: use `hardware/lib-tools/fab.py`, not KiCad's position file.
 
 ## Mechanics
 
@@ -62,7 +62,7 @@ seen from the parts' side.
 | Flat cable J5 | the array's J1: same plug, pins, side (`array-link.md`). JTAG by U22 (74LVC125, `Ioff`), on only while the carrier feeds **and** holds `nJTAG_EN` low (Q771): a dead carrier cannot switch it on. Pull-ups of its host side at `3V3_MCU`. TMP102 as on the array. `DBG0`, `DBG1` shared with the pin row |
 | Port "Program" J1 | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. It lives on this port's VBUS alone (HT7533-1). U34 (74CBTLV3245, `Ioff`) parts it from the FPGA when the port is empty or the board off. Its outputs go through 330 ohm: U22, or an adapter at J4, wins |
 | Port "Data" J6 | the same socket and protection; USB3320C-EZK (C132156), ULPI, 60 MHz from it. Ref. clock: the board's 24 MHz (REFSEL 111; up to 3.6 V, 500 ppm, 1 ns allowed [S]) by its own 150 ohm (limits what flows into the chip while its 1.8 V is missing), so that nothing beats with the microphones' clock. `ULPI_RESETB` 4.7 k down: off until the FPGA runs. RBIAS 8.06 k, VBUS 10 k, ID high, CPEN open. The USB device is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): 32 microphones need 123 of some 300 Mbit/s |
-| `1V8_USB` | an own LDO (TLV75718) for the USB3320C's core **and** its ULPI pins, and the FPGA's banks 6 and 7. The chip wants its core before its pins' supply [S]: so one rail for both; neither side can feed the other; no 60 MHz on the microphones' rail |
+| `1V8_USB` | an own LDO (TLV75518; TLV75718 has the same pins) for the USB3320C's core **and** its ULPI pins, and the FPGA's banks 6 and 7. The chip wants its core before its pins' supply [S]: so one rail for both; neither side can feed the other; no 60 MHz on the microphones' rail |
 | Pin row J4 | 2 x 6, 2.54 mm, upright, **SMD** (nothing on the sound side): 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground. Never drive it with the board off |
 | To the FPGA | `USB_VBUS`: "Data" is plugged. `CAR_ON`: the carrier feeds. **Network chip off: over MDIO** (register 0, bit 11: only its management stays alive [S]), so no part for it; the gateware must not live on its 125 MHz then |
 
@@ -93,7 +93,7 @@ Any of the sources, in any combination; none feeds another:
 |---|---|---|---|---|
 | VMIC with `1V8_LOG` | 0.08 / 0.09 | 0.08 / 0.09 | 0.08 / 0.09 | 0.5 |
 | 1V1 | 0.25 / 0.40 | 0.25 / 0.40 | 0.25 / 0.40 | 0.5 |
-| `1V8_USB` | 0 | 0.04 / 0.04 | 0.04 / 0.04 | 1 |
+| `1V8_USB` | 0 | 0.04 / 0.04 | 0.04 / 0.04 | 0.5 |
 | 2V5, from 3V3 | 0.07 / 0.15 | 0.03 / 0.05 | 0.07 / 0.15 | 1 |
 | 3V3, with 2V5 | 0.29 / 0.47 | 0.07 / 0.11 | 0.30 / 0.49 | 1; its LDO burns 0.5 / 0.8 W: copper and vias |
 | 2V2 | 0.33 / 0.49 | 0.37 / 0.53 | 0.37 / 0.53, from the carrier | 2 |
@@ -145,7 +145,6 @@ ports empty. USB's rhythm of 8 kHz lies in the band heard: compare the noise wit
 - Gateware: `USB_VBUS` and `CAR_ON` need `PULLMODE=NONE` (the pull inside would shift their dividers); drive `DBG0`, `DBG1` only while
   `CAR_ON` is high, else they feed a dead carrier.
 - Gateware: a top with these balls (`--board tile`), the USB device, the 2.4 MHz start-up clock that the SPH0641LU4H needs.
-- Cost: list to be made from the finished board.
 
 Left out: battery, screen, analog or reference microphones, IM72D128 or other footprints, translators.
 

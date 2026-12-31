@@ -266,7 +266,7 @@ load = {"mics": (0.072, 0.082), "banks": (0.01, 0.01), "core": (0.25, 0.40), "2V
 quiet = {"2V5": (0.03, 0.05), "phy, flash": (0.03, 0.05), "LEDs": (0, 0)}
 CASES = {"network": load | {"usb 3V3": (0, 0), "usb 1V8": (0, 0)}, "network and data": load, "data at a phone": load | quiet, "carrier": load}
 bulk = sum(farads(r) for r, _ in two_pin("5V", "GND", kinds="C"))
-MAX = {"VMIC": 0.5, "1V1": 0.5, "1V8_USB": 1.0, "2V5": 1.0, "3V3": 1.0, "2V2": 2.0, "5V": 0.85 * limit}      # A; the eFuse's limit is good to 15 %
+MAX = {"VMIC": 0.5, "1V1": 0.5, "1V8_USB": 0.5, "2V5": 1.0, "3V3": 1.0, "2V2": 2.0, "5V": 0.85 * limit}      # A; the eFuse's limit is good to 15 %
 result = {}
 for case, now in CASES.items():
     rows = []

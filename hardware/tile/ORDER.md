@@ -1,6 +1,7 @@
 # Ordering the test board
 
-Nothing is ordered yet; the board is routed (94 x 169 mm). Five boards, 1.0 mm thick.
+Nothing is ordered. The board is routed and reviewed (94 x 169 mm, 4 layers, 1.0 mm, 1074 vias, 46 holes not plated); the files below were made once
+as a trial and looked at. Stock and prices: jlcpcb.com on 2026-12-31, in US dollars. **[E]** estimated.
 
 ## Files
 
@@ -8,36 +9,96 @@ In `hardware/tile`, with the board open or after `kc start`:
 
 ```
 kc export gerbers pos bom -o OUT --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}'
-python3 ../lib-tools/fab.py OUT tile.kicad_pcb        # tile-cpl.csv, tile-jlc-bom.csv
+python3 ../lib-tools/fab.py OUT tile.kicad_pcb
 ```
 
-Not KiCad's own position file: it gives the microphones by their sound hole, 0.71 mm off.
+To the fab: `OUT/tile-gerbers.zip`, `OUT/tile-jlc-bom.csv` (69 numbers), `OUT/tile-cpl.csv` (319 parts, all on top).
+Not KiCad's own position file: the fab lays parts by the middles and angles of its own library. `fab.py` has these where they could be read.
+
+## To decide
+
+- [ ] **The second microphone type.** One order has one parts list, so one board of five with SPH0641LU4H-1 needs an order of its own: the same files, and
+      `sed s/C22376158/C2879853/ tile-jlc-bom.csv`. The fab assembles at least 2 boards: about $480 more [E]. Proposed: first five boards alike, the
+      second type once they work. (32 pieces cost $80, 7554 in stock; its middle and angle in the fab's library were not read.)
+- [ ] **Economic or Standard assembly.** Economic is $25 cheaper and wants no edge rails; Standard wants rails. Whether Economic takes 1.0 mm with ENIG, the
+      order page says. Take it if offered.
 
 ## Before
 
-- [ ] The fab's stack for 4 layers at 1.0 mm: thickness and er of the outer prepreg. Assumed 0.0994 mm,
-      4.1. Another one: `kp calc impedance 50`, width of the class CLOCK, clocks laid again.
-- [ ] Stock: `kb check --boards 5 --live`. **LFE5U-25F-6BG256C (C1521614) had none on 2026-12-31**; the other, C1550762, 665.
-- [ ] One board of the five with SPH0641LU4H-1 (C2879853, field `LCSC_alt`): an order of its own.
+- [ ] **The fab's stack** for 4 layers at 1.0 mm, on the order page: outer prepreg 0.0994 mm (3313), er 4.1; core 0.7 mm; inner copper 0.0152 mm. These
+      are assumed: the public pages list only 1.6 mm. Another prepreg: `kp calc impedance`, and the widths of clocks and pairs again.
+- [ ] Stock again: `kb check --boards 5`, then the thin ones by `kb show NUMBER --live`. The check alone goes by a list months old and missed
+      two parts that had run out (replaced: 35.7 k by C2075580, U41 by C2877863).
 
-## Settings
+| Thin in stock | Needed | There |
+|---|---|---|
+| U27 TLV75725 C2872563 | 5 | 599 |
+| **U20 LFE5U-25F-7BG256I C1550762** ($24; the cheaper -6BG256C, C1521614, has none) | 5 | 665 |
+| Y1 C295524; U41 C2877863; U28 C2876308 | 5 each | 1206; 1226; 1232 |
+| **Microphones C22376158** | 160 | 2253 |
+
+## Settings, board
 
 | | |
 |---|---|
-| Finish | ENIG (tin is uneven, the rings must seal) |
-| Assembly | side with the parts only; **no washing, no ultrasonic cleaning, no compressed air at the holes** |
-| Edge rails | as the finished outline asks for; if any, ask for their removal: it must lie flat |
-| Holes of 0.8 mm in the rings | not plated, on purpose; ring 1.2 mm inside, 0.2 mm of clearance: not to be trimmed |
-| Mask | no ink in the holes |
+| Layers, thickness | 4, **1.0 mm**; order L1 F_Cu, L2 In1_Cu, L3 In2_Cu, L4 B_Cu |
+| Copper | outer 1 oz, inner 0.5 oz |
+| Impedance control | yes, +-10 %, the stack above |
+| Finish | **ENIG** (tin is uneven, the rings must seal) |
+| Vias | **plugged with solder mask** (0.25 mm holes, 0.45 mm pads; closed in the mask on both sides). Filled and capped is not needed: none lies in a small pad |
+| Holes of 0.8 mm in the microphones' rings | not plated, on purpose; ring 1.2 mm inside, 0.2 mm from the hole: not to be trimmed, **no mask ink in the holes** |
+| Outline | routed: disc with a tab, and the camera hole of 20 mm inside |
 | Order number | on the side with the parts, not on the sound side |
-| Outline | disc with a tab, camera hole of 20 mm, routed |
+| Colour | any; one that Economic takes: green, black, blue |
+
+## Settings, assembly
+
+| | |
+|---|---|
+| Side, number | **top only**; all 5 |
+| Not fitted | J2 (jack), J3 (terminal): not in the list, on purpose. J4 is an SMD pin row (C32713286) and is fitted |
+| Remark | "Bottom-port microphones: **no washing, no ultrasonic cleaning, no compressed air at the holes**, at most 3 reflows. J1 and J6 stand over the board's edge." |
+| Edge rails | if asked for: at the round end and beside the tab, clear of J1 and J6; to be removed by the fab, the board must lie flat |
+| Confirm placement | yes: look at the picture before they solder |
 
 ## In the fab's preview
 
-- [ ] Pin 1 of U1, U2, U3 and of all 32 microphones; the ring over the hole at each of them.
-- [ ] The board seen from the parts' side: tab below.
+- [ ] **Every microphone's ring over its hole.** If all are off alike by 0.33 mm, the fab counts from the body's middle: -0.71 in place of -1.037 in `fab.py`.
+- [ ] Pin 1. Compared with the fab's library already: microphones, U1-U3, U20 (A1 top left, towards the
+      microphones), U21-U23, U26, U27, the SOT-23, D801, D802, J1, J4-J6, T1.
+- [ ] Angle **not compared**, most likely a quarter or half turn off: U28, U30, U31, U36, U37, U32, U33, U34, U35, U38, U39, U40, Y1, Y2, Y3. By the names of packages:
+      expect 270 more for U33, U34, U40 and 180 more for U32. (U41 taken as U27: same package.)
+- [ ] D1: cathode towards ground.
+- [ ] J1, J6: contacts on their pads, openings to the outside. J5: opening down.
+- [ ] Seen from the parts' side: disc on top, tab below; 8 mounting and dowel holes free.
 
 ## By hand, afterwards
 
-- What the fab does not solder of J2, J3, J4 (pins through the board, joints on the sound side): cover the holes with tape, iron, no-clean flux,
-  no washing.
+- **J2** HC-RJ45-5JA-1-2 (C3000172) and **J3** 1729128 (C7509570): 5 of each from LCSC. Their joints are on the sound side: cover the microphones' holes
+  with tape, iron, no-clean flux, no washing, no suction or air near the holes.
+- J1, J6: the shells' four pegs get no paste from us; where the fab has not soldered them, do it: they hold the plug.
+
+## First power
+
+Links to put a meter into, 0 ohm 0805: 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777. Never drive J4 with the board off.
+
+1. Without power: ohms from each test point to its ground: `5V_SW`, `5V`, `2V2`, `VMIC`, `1V8_LOG`, `1V8_USB`, `3V3`, `2V5`, `1V1`,
+   `1V0`. Near 0: stop. U20, U23 for bridges.
+2. Laboratory supply at J3, both USB ports empty: 5.0 V, limit 0.2 A. + is the lower clamp, towards the jack. Off again at once if it stays in the limit.
+3. Volts: `5V_SW` and `5V` 5.0; `2V2` 2.28; `VMIC`, `1V8_LOG` and `1V8_USB` 1.8; `3V3`; `2V5`; `1V1`. `1V0` is made by the network chip and may be missing
+   while that is in reset. Then limit 1 A. What gets hot?
+   U26 may be warm (0.5 W with the network).
+4. Supply off. Port "Program" to a PC: a CH347 appears. `openFPGALoader -c ch347f_jtag --detect` shows the LFE5U-25F.
+5. First gateware: light D1, clocks at the test points `MCLK1` to `MCLK8`, `CLKB0`, `CLKB1`; then DATA at `PDM0`, `PDM7`, `PDM8`, `PDM15`; then all 32 by ear or signal.
+6. Network, then port "Data". The flat cable to a carrier last, never together with the jack.
+
+## Cost of 5 boards
+
+| | $ | |
+|---|---|---|
+| Parts | 346 | 69 a board: FPGA 24, microphones 15, the rest 30. The 15 dearest at today's price, the others at prices 1 to 3 months old |
+| Parts lost by the machines | 15 | [E] |
+| Boards | 65 | [E] 50 to 80: ENIG, 1.0 mm, impedance; the order page says |
+| Assembly, Standard | 158 | from the fab's price page: set-up 25.56, stencil 8.21, 69 kinds at 1.53, 6600 joints at 0.0016, X-ray 5 at 1.64 |
+| Shipping | 40 | [E] 30 to 50, with LCSC's parcel for J2, J3 |
+| **Together** | **about 625** | 590 to 660, without customs and tax: **125 a board** |
