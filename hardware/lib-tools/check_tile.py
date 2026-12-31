@@ -193,7 +193,7 @@ for p, name in {20: "3V3", 21: "3V3", 23: "3V3", 28: "1V8_USB", 30: "1V8_USB", 3
 for p in (12, 15, 16, 17, 25):
     check(net(f"U40.{p}") is None, f"USB3320C pin {p} is not open")
 between(net("U40.24"), "GND", "8.06k 1%", "RBIAS"), series("U40.22", "10k", "J6.A4", "VBUS sense, device")
-series("Y1.3", "33", "U40.26", "24 MHz"), series("Y1.3", "33", "U20.P11", "24 MHz")
+series("Y1.3", "150", "U40.26", "24 MHz"), series("Y1.3", "33", "U20.P11", "24 MHz")
 on("U41.1", "2V2"), on("U41.3", "2V2"), on("U41.5", "1V8_USB")
 between("VBUS_D", "USB_VBUS", "100k", "is Data plugged"), between("USB_VBUS", "GND", "100k", "is Data plugged")
 
@@ -210,7 +210,7 @@ for p, name in ((1, "CSSPIN"), (2, "MISO"), (5, "MOSI"), (6, "FLASH_CLK"), (8, "
     on(f"U21.{p}", name, "flash")
 
 # ---------------------------------------------------------------- supply: three eFuses onto 5V_SW, then the carrier before them
-same("J3.1", "Q901.3"), on("J3.2", "GND"), on("Q901.2", "LAB_5V"), between(net("Q901.1"), "GND", "100k", "Q901")
+same("J3.1", "Q901.3"), on("J3.2", "GND"), check(parts["Q901"]["value"] == "AO3407A", "Q901: gate must bear 12 V"), on("Q901.2", "LAB_5V"), between(net("Q901.1"), "GND", "100k", "Q901")
 check({r for r, _ in nets["VBUS_P"] if r[0] != "#"} == {"J1", "R803", "U35", "C806", "C901", "C902", "R901", "R902", "U31"}, f"on VBUS_P: {sorted({r for r, _ in nets['VBUS_P']})}")
 check({r for r, _ in nets["VBUS_D"] if r[0] != "#"} == {"J6", "R823", "R828", "C921", "C922", "R921", "R922", "U36"}, f"on VBUS_D: {sorted({r for r, _ in nets['VBUS_D']})}")
 for u, source in (("U31", "VBUS_P"), ("U36", "VBUS_D"), ("U37", "LAB_5V")):

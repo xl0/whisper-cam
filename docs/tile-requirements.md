@@ -58,7 +58,7 @@ Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`, currents in `
 | Jack J2 | HC-RJ45-5JA-1-2 (C3000172), shielded, green and yellow LED, pins; land of Amphenol's RJHSE-5381 (C599446) and of C386757. SMD ones with LEDs are few and short-lived in stock |
 | Flat cable J5 | the array's J1: same plug, pins, side (`array-link.md`). JTAG by U22 (74LVC125, `Ioff`), on only while the carrier feeds **and** holds `nJTAG_EN` low (Q771): a dead carrier cannot switch it on. Pull-ups of its host side at `3V3_MCU`. TMP102 as on the array. `DBG0`, `DBG1` shared with the pin row |
 | Port "Program" J1 | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. It lives on this port's VBUS alone (HT7533-1). U34 (74CBTLV3245, `Ioff`) parts it from the FPGA when the port is empty or the board off. Its outputs go through 330 ohm: U22, or an adapter at J4, wins |
-| Port "Data" J6 | the same socket and protection; USB3320C-EZK (C132156), ULPI, 60 MHz from it. Ref. clock: the board's 24 MHz (REFSEL 111; up to 3.6 V, 500 ppm, 1 ns allowed [S]) by its own 33 ohm, so that nothing beats with the microphones' clock. `ULPI_RESETB` 4.7 k down: off until the FPGA runs. RBIAS 8.06 k, VBUS 10 k, ID high, CPEN open. The USB device is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): 32 microphones need 123 of some 300 Mbit/s |
+| Port "Data" J6 | the same socket and protection; USB3320C-EZK (C132156), ULPI, 60 MHz from it. Ref. clock: the board's 24 MHz (REFSEL 111; up to 3.6 V, 500 ppm, 1 ns allowed [S]) by its own 150 ohm (limits what flows into the chip while its 1.8 V is missing), so that nothing beats with the microphones' clock. `ULPI_RESETB` 4.7 k down: off until the FPGA runs. RBIAS 8.06 k, VBUS 10 k, ID high, CPEN open. The USB device is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): 32 microphones need 123 of some 300 Mbit/s |
 | `1V8_USB` | an own LDO (TLV75718) for the USB3320C's core **and** its ULPI pins, and the FPGA's banks 6 and 7. The chip wants its core before its pins' supply [S]: so one rail for both; neither side can feed the other; no 60 MHz on the microphones' rail |
 | Pin row J4 | 2 x 6, 2.54 mm: 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground. Never drive it with the board off |
 | To the FPGA | `USB_VBUS`: "Data" is plugged. `CAR_ON`: the carrier feeds. **Network chip off: over MDIO** (register 0, bit 11: only its management stays alive [S]), so no part for it; the gateware must not live on its 125 MHz then |
@@ -77,8 +77,9 @@ is that with the fewest crossings of straight ways from the ring to row A [C]; t
 
 Any of the sources, in any combination; none feeds another:
 
-- **Either USB port, or the laboratory terminal J3** (Q901: reversal), each through its own TPS259470A onto `5V_SW`: blocks backwards, the highest feeds,
+- **Either USB port, or the laboratory terminal J3** (Q901, AO3407A: reversal, and 12 V by mistake: +-20 V at its gate), each through its own TPS259470A onto `5V_SW`: blocks backwards, the highest feeds,
   equal ones share [S]; off above 5.4-5.6 V, limit 1.34 A (1.14-1.54), 0.6 V/ms.
+  So a port that gives more than 5.4 V may be refused; it is taken again once it falls below 5.1 V, after a trip by current only when replugged.
 - **The carrier before them**: two TPS2116 (U38, U39) take its `5V` and `2V2` as soon as its `5V` is above 4.3 V (4.0-4.6) [C], else `5V_SW` and the own
   converter. Both block backwards. The own converter (TPS62A02A, 2.28 V) is off while the carrier feeds; even running it could not sink the
   carrier's rail, U39 lies between. When the carrier comes or goes with a port plugged, the FPGA starts anew.
@@ -118,6 +119,8 @@ ports empty. USB's rhythm of 8 kHz lies in the band heard: compare the noise wit
 ## Open
 
 - The CH347F's port and U34's behaviour while VBUS rises: measure. Whether the network chip's power-down is as low as taken here (0.03 A with the flash [E]).
+- Gateware: `USB_VBUS` and `CAR_ON` need `PULLMODE=NONE` (the pull inside would shift their dividers); drive `DBG0`, `DBG1` only while
+  `CAR_ON` is high, else they feed a dead carrier.
 - Gateware: a top with these balls (`--board tile`), the USB device, the 2.4 MHz start-up clock that the SPH0641LU4H needs.
 - Cost: list to be made from the finished board.
 
