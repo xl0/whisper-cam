@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The camera's user interface without its graphics: keys and service messages in; a description of
 // the screen and messages for the service out. No window library, no clock of its own: every call
-// that needs the time takes it (CLOCK_MONOTONIC, seconds). The controls: ../../docs/app.md.
+// that needs the time takes it (CLOCK_MONOTONIC, seconds). The controls: ../../docs/boards/controls.md 9.
 #pragma once
 #include <cstdint>
 #include <deque>
@@ -12,7 +12,7 @@
 
 namespace ui {
 
-// Physical controls, as ../../docs/controls-board.md has them. L1..L5 and R1..R5 are the soft keys
+// Physical controls, as ../../docs/boards/controls.md has them. L1..L5 and R1..R5 are the soft keys
 // beside the screen, top to bottom, B1..B5 those under it, left to right; KL, KR the knobs at the lower
 // corners; T1, T2 the trigger's stages; TU..TR the thumb stick and TP its select key.
 enum Key {
@@ -56,7 +56,7 @@ constexpr double LONG_PRESS = 0.6, REPEAT_AFTER = 0.5, REPEAT_EVERY = 0.15;
 constexpr double KNOB_BORROWED = 8;          // s of rest after which the value knob is range again
 
 // The layout of the 1280 x 800 screen, for the view and for touch. Each soft label stands where its
-// key is: side keys 20 mm apart, bottom keys 30 mm, on a 172 x 108 mm picture (controls-board.md 2).
+// key is: side keys 20 mm apart, bottom keys 30 mm, on a 172 x 108 mm picture (controls.md 2).
 struct Rect { int x, y, w, h; };
 constexpr int WIDTH = 1280, HEIGHT = 800, SOFT_KEYS = 15;
 constexpr Rect STATUS_BAR{150, 0, 980, 44}, PICTURE{150, 44, 980, 551}, SPECTRUM{150, 600, 980, 92},

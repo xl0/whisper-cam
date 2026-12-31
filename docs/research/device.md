@@ -1,5 +1,11 @@
 # The device around the array: screen, camera, power, noise, case, front, thermal
 
+> **A dated record.** Study of screen, video camera, battery, noise, case, front and cost, 24 to 26 December 2026.
+> **What became of it:** Screen, video camera, front plate and the rules on noise stand. **Replaced**: the tool battery
+> and its dock (2.2 to 2.4) by two camcorder batteries ([power.md](../boards/power.md)); USB-C at 15 V by 9 V; the
+> printed case with a pistol grip (6) by a milled body with two side grips; the costs (8) have to be summed anew. Not
+> kept up.
+
 Checked 2026-12-24, quantity 1, USD. Nothing was built or measured.
 
 Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** estimated, no source.
@@ -11,9 +17,9 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 | Screen | Waveshare **8DP-CAPLCD**: 8 in, 1280 x 800, 400 nit, bonded touch, HDMI [S:ws8w] | $73.99 [S:ws8] | Outdoors: 4D Systems **4DHDMI-80-1280-800-CT-EAR-1000**, 1000 nit [S:4dds] | $124.95 [S:4ddk] |
 | Camera | Arducam **B0201**: IMX291 UVC, 120 deg diagonal, M12 [S:b0201] | EUR 63.90 with VAT, "soon in stock" [S:welec] | Arducam AR0234 USB 3, global shutter, 95 deg (narrower: change lens) [S:ar] | $139.99 [S:ar] |
 | Battery | **18 V tool pack**, **DeWalt 20V MAX / 18V XR** dock first (2.3) | $36 a 2 Ah pack [S:dw2]; dock about $15 [C, E] | **Makita LXT** dock, + and - only | dock about $10 [C, E] |
-| Charger | the pack maker's; none in the camera | with the pack | later, maybe (`power.md`) | |
+| Charger | the pack maker's; none in the camera | with the pack | later, maybe (`../boards/power.md`) | |
 | USB-C PD | **HUSB238**, standalone sink, set to 15 V [S:husb] | $0.59 [S:lc] | CH224K [S:ch224] | not checked |
-| Power | eFuses, mux, bucks on the carrier; LDOs on the array; two cell protectors on the dock (`power.md`) | about $18 of ICs [C] | none picked | |
+| Power | eFuses, mux, bucks on the carrier; LDOs on the array; two cell protectors on the dock (`../boards/power.md`) | about $18 of ICs [C] | none picked | |
 | Case | Printed shell (MJF PA12 or PETG), finned aluminium on the top edge | about $65 with the grip [E] | Off-the-shelf box with a machined face | not checked |
 | Front | 0.5 mm laser-cut steel, 2.5 mm holes, hydrophobic mesh, 0.3 mm gasket sheet | about $30 [E] | Bare board face and mesh only | about $10 [E] |
 | Thermal (option) | TOPDON TC001, 256 x 192, USB [S:therm] | about $180 [S:therm] | FLIR Lepton 3.5 + PureThermal 3, 160 x 120 [S:therm] | about $292 [S:therm] |
@@ -27,10 +33,10 @@ Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** esti
 
 ## 2. Power
 
-The circuit, rails, protection, start-up and shutdown are in **`power.md`**. Here: the summary, the
+The circuit, rails, protection, start-up and shutdown are in **`../boards/power.md`**. Here: the summary, the
 budget and the choice of pack. **[s:x]** below means a search summary; that page was not opened.
 
-**Superseded on 2026-12-26 by two camcorder batteries inside the body (6, `power.md`).** What follows was written for the tool pack; the budget holds.
+**Superseded on 2026-12-26 by two camcorder batteries inside the body (6, `../boards/power.md`).** What follows was written for the tool pack; the budget holds.
 
 - A **5S lithium-ion power tool pack** (15-21 V) in a dock, or USB-C at 15 V, 30 W or more; bucks to
   12 V and 5 V, each behind its own eFuse; linear regulators on the array board. Many people own such
@@ -101,7 +107,7 @@ Chosen for somebody who builds from these files and may own no pack. Accepted; i
 
 - **DeWalt** brings every cell and the thermistor out as plain contacts, so the camera can cut off
   per cell and read temperature, with nothing to negotiate and no electronics that can lock or
-  switch off. The pack itself cuts nothing: C1 rests on a small board in our dock (`power.md` 4).
+  switch off. The pack itself cuts nothing: C1 rests on a small board in our dock (`../boards/power.md` 4).
 - **Makita** is second: genuine packs report cells and temperature over a reverse-engineered data
   line, copies do not; its compact packs are the neatest; its terminals are the easiest to buy.
 
@@ -231,7 +237,7 @@ cells.
 ## 3. Screen
 
 Two 8 in, 1280 x 800 IPS modules with the same 172.2 x 107.6 mm active area: HDMI in, touch over
-USB, optically bonded, powered by 5 V. One case takes either. Extracts in `datasheets/`.
+USB, optically bonded, powered by 5 V. One case takes either. Extracts in `../datasheets/`.
 
 | | **8DP-CAPLCD** (normal) | **4DHDMI-80 ... -1000** (outdoors) | RVT70HSHNWC00-B (former choice) |
 |---|---|---|---|
@@ -326,7 +332,7 @@ modules are.
 | Below the array, 75 mm off | 14 deg | 8.5 | 4.3 | 1.4 | 0.4 |
 
 The beam is 3 deg at 50 kHz. **Keep the camera in the centre.** Off-centre needs the range, which
-the array only measures close up (`array.md` 6).
+the array only measures close up (`array-simulation.md` 6).
 
 ## 5. Switching noise
 
@@ -336,7 +342,7 @@ frequencies is not published.
 | Source | Frequency | In band? | Rule |
 |---|---|---|---|
 | Buck or boost in PWM | 0.3-2 MHz | no | forced PWM everywhere; no part that cannot |
-| 12 V and 5 V bucks, TPS62933F | 920 and 620 kHz, no spread spectrum [S:tpsb]; beats: `power.md` 3 | no, by design | only the F variant: the others skip pulses or go down to 30 kHz |
+| 12 V and 5 V bucks, TPS62933F | 920 and 620 kHz, no spread spectrum [S:tpsb]; beats: `../boards/power.md` 3 | no, by design | only the F variant: the others skip pulses or go down to 30 kHz |
 | 2.2 V buck, TPS62A02A, on the carrier | 2.4 MHz, forced PWM [S:pwr] | no | A version; the plain one skips pulses |
 | Same at light load (PFM, skip, burst) | anywhere down to audio | **yes** | never, on any converter |
 | Q6A's input buck | about 1 MHz forced PWM, MODE 62k (table lists 60.4k) [S:sy] | no, if so | listen to it; its PMIC rails are unknown |
@@ -349,7 +355,7 @@ frequencies is not published.
 
 Rules for the later layout:
 - The array board gets 5 V and 2.2 V and has linear regulators only, 60 dB rejection at 100 kHz on
-  the microphone rail (`power.md` 2). Ferrite and film or C0G/polymer capacitors after them.
+  the microphone rail (`../boards/power.md` 2). Ferrite and film or C0G/polymer capacitors after them.
 - **No Class 2 ceramic within 10 mm of a microphone** (their datasheet warns of it): they are
   loudspeakers. The regulators' and the FPGA's sit on the array board's tab. Molded inductors on the
   carrier, saturation well above peak.
@@ -361,7 +367,7 @@ Rules for the later layout:
 
 ## 6. Case
 
-**Shape, 2026-12-26** (`hardware/case/`; pictures `img/case.jpg`, `img/case-apart.png`): body **232 x 190 x 67 mm**, 307 mm
+**Shape, 2026-12-26** (`hardware/case/`; pictures `../img/case.jpg`, `../img/case-apart.png`): body **232 x 190 x 67 mm**, 307 mm
 high with the grip, **1.5 kg** with the battery, without cables and screws [C, E]. Sizes of camera, screen electronics and
 battery weight are estimates. Keys and knobs are placeholders.
 
@@ -392,7 +398,7 @@ flowchart LR
 - **Room is kept for a Dragon Q6A** (85 x 56 x 17 mm) above the camera, against the same frame, should no module be sold.
 - **Missing in the model**: screw bosses, mounts, seams, seals, cables, the joint from grip to frame (it carries all the weight).
 - **Stiffness** [C]: a 1.0 mm, 140 mm disc held only at the rim sags about 0.7 mm under a 5 N push
-  and rings near 150 Hz. `array.md` allows about 0.5 mm of bow. Hold it at the rim **and** four
+  and rings near 150 Hz. `array-simulation.md` allows about 0.5 mm of bow. Hold it at the rim **and** four
   inner points, as the reference does. Its own weight bends it by microns.
 - **Mounting** [E]: plate, mesh, gasket and array board are **one clamped stack**, **no soft part
   inside it**. Low-head M2 screws from the front at the board's eight disc holes, into nuts behind;
@@ -451,9 +457,9 @@ with two assembled**: the first unit alone costs about $475 more, and leaves a s
 
 | Item | 128 mics | 208 mics | Basis |
 |---|---|---|---|
-| Array board, with its parts (microphones $61 or $99, FPGA $24) | 300 | 347 | [E] `array-board.md` 11 |
-| Carrier, with its parts | 130 | 130 | [E] `carrier-board.md` 9 |
-| Keys: two small boards 60, rubber mat 40, knobs 10 | 110 | 110 | [E] `controls-board.md` 7 |
+| Array board, with its parts (microphones $61 or $99, FPGA $24) | 300 | 347 | [E] `../boards/array.md` 11 |
+| Carrier, with its parts | 130 | 130 | [E] `../boards/carrier.md` 9 |
+| Keys: two small boards 60, rubber mat 40, knobs 10 | 110 | 110 | [E] `../boards/controls.md` 7 |
 | Host: Dragon Q6A 8 GB | 184 | 184 | third party; EUR 121 where out of stock (`host-options.md`) |
 | Storage (SD, UFS or NVMe) | 20 | 20 | [E] |
 | Screen | 74 | 74 | [S:ws8]; outdoor screen +$51 [S:4ddk] |
@@ -490,7 +496,7 @@ Buy TC001 for resolution and price; Lepton for a documented, open module that so
   on Linux, sunlight, AR film. Power at half brightness is estimated. 4D's mini HDMI cabling.
   Shipping and duty from Waveshare. Field monitors' and marketplace kits' pages were not opened.
 - Camera: lens and holder size, horizontal FOV, latency, distortion, stock.
-- Power: nothing built; what only a bench can settle is in `power.md`, "Reviewed".
+- Power: nothing built; what only a bench can settle is in `../boards/power.md`, "Reviewed".
 - Packs: **no pack was opened or measured by us.** Before relying on one: what is on each contact,
   resistance, capacity, what stops at low voltage.
 - Pack facts are teardowns of a few, often old, models. Current DeWalt, Bosch, Einhell and Milwaukee
@@ -505,8 +511,8 @@ Buy TC001 for resolution and price; Lepton for a documented, open module that so
 
 ## Sources
 
-Extracts: `datasheets/8DP-CAPLCD.md`, `4DHDMI-80.md`, `RVT70HSHNWC00.md`, `B0201.md`,
-`HUSB238.md` (the power parts are listed in `power.md` 7; `BQ25756.md`, `BQ25798.md`,
+Extracts: `../datasheets/8DP-CAPLCD.md`, `4DHDMI-80.md`, `RVT70HSHNWC00.md`, `B0201.md`,
+`HUSB238.md` (the power parts are listed in `../boards/power.md` 7; `BQ25756.md`, `BQ25798.md`,
 `RRC2057.md`: reference, not used).
 Listings quoted as "search summary" were not opened.
 
@@ -588,8 +594,8 @@ Listings quoted as "search summary" were not opened.
 | ein23 | https://assortedtechstuff.wordpress.com/2023/12/11/einhell-ozito-power-x-change-battery-pack-teardown/ |
 | ein25 | https://assortedtechstuff.wordpress.com/2025/09/20/einhell-ozito-power-x-change-battery-pack-teardown-2025-update/ |
 | lc | LCSC product data, `https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=C...`, 2026-12-24 |
-| tpsb | `datasheets/TPS62933.md` |
-| pwr | `power.md` |
+| tpsb | `../datasheets/TPS62933.md` |
+| pwr | `../boards/power.md` |
 | dwt | AliExpress, Amazon and Walmart listings of DCB112/115 terminal blocks (search summaries) |
 | pat | https://patents.google.com/patent/US7183745 |
 | kas | scribd.com/document/340420043, Makita v. Kastar complaint |

@@ -1,7 +1,12 @@
 # The camera's app: what it does, how it is worked, what it is built with, how it starts
 
+> **A dated record.** Study of the app: toolkit, processes, start-up, updates, 24 December 2026. **What became of it:**
+> Qt, the separate service and the phone page were built as proposed (`app/`). What the keys do moved to
+> [controls.md](../boards/controls.md) 9. Start-up and updates are still only plans; the closed start-up firmware it
+> describes is that of the QCS6490 board. Not kept up.
+
 Checked 2026-12-24. **Nothing ran on the device.** The logic of the controls, the service and the Qt
-screen exist and run on a PC (`../app/`). Tags: [S:x] sourced
+screen exist and run on a PC (`../../app/`). Tags: [S:x] sourced
 ("Sources"), [C] calculated, [E] estimated, no source.
 
 ## Conclusions
@@ -17,7 +22,7 @@ screen exist and run on a PC (`../app/`). Tags: [S:x] sourced
    laptop core with 128 microphones, the ring 0.6 GB for 10 s.
 5. **Physical controls first, touch extra** (the user's decision): soft keys round the screen with
    labels beside them, two knobs, a trigger and a thumb stick on the grip ("Controls";
-   `controls-board.md`).
+   `../boards/controls.md`).
 6. **A live picture in "a few seconds" is not shown to be possible**: closed Qualcomm firmware runs
    first and no cold-boot time was found. Guess: 6-12 s [E]. Measure on the first board.
 7. **Licence care**: use Qt under LGPLv3 only; no Qt Virtual Keyboard, Wayland Compositor [S:qvk]
@@ -31,7 +36,7 @@ Use: hold by the grip, sweep, narrow the band, walk closer, confirm, record. So:
 the middle, labels at the edges beside their keys, dark high-contrast theme, no information by sound
 alone. Pages: **Live** (default), **Gallery**, **Setup**.
 
-| Version 1 | From the engine | State in `../app/` |
+| Version 1 | From the engine | State in `../../app/` |
 |---|---|---|
 | Picture with map; range and threshold | `levels`, `functional`, `threshold`, `host_time` | done; lens model and camera alignment are a placeholder |
 | Band: knob, stick, presets, full | `spectrum`, `configure` | done; peak hold, auto band later |
@@ -46,7 +51,7 @@ alone. Pages: **Live** (default), **Gallery**, **Setup**.
 | Gallery: view, play, delete, export to USB | none | done; a clip also leaves as an ordinary video (AVI, drawn in) |
 | Listen to a source, shifted to audible; its spectrum | `listen`, `audio`, `heard` | done; never heard on a sound card |
 | Settings | `configure` | done; brightness does nothing yet (DDC, untested) |
-| Battery, temperature, shutdown | none | done with the MCU simulated (`power.md` 5, `../firmware/power/`): files are finished before the power goes |
+| Battery, temperature, shutdown | none | done with the MCU simulated (`../boards/power.md` 5, `../../firmware/power/`): files are finished before the power goes |
 | Self-check, bad channels | `check`, `agreement`, `Status.bad` | bad count shown; no guided screen or history |
 | Health line | `lost`, `skipped`, `error` | done; engine restarted after an error |
 | Phone page: view, capture, download | none | done, on a PC with a headless Chrome; no real phone, and the hotspot script never ran |
@@ -59,169 +64,7 @@ of now plays on a PC), Bluetooth audio, GPS, languages.
 
 ## Controls
 
-The person walks round a noisy, badly lit plant in gloves, holds the camera by its grip in one hand
-and looks at the screen. Hands: [`controls-board.md`](controls-board.md). Logic: `../app/ui-core/`,
-whose tables of keys and pages are the authoritative list.
-
-![live screen, made-up content](../app/mockup.svg)
-
-(Made from the interface's own code by `app/mockup.sh BUILD_DIR`.)
-
-### What comes from cockpits
-
-| Rule | Here | Source |
-|---|---|---|
-| Soft keys at the bezel, their words on the screen beside them | 5 left, 5 right, 5 below | [ac175] 2-3.d |
-| A key keeps its place and meaning | B3 is the one way back everywhere; the trigger always goes live; bottom = pages and band | [ac175] 3-2.b, 3-6.d |
-| Few pages, shallow | Live, Setup, Gallery; "delete?" and the note are short dialogues that B3 leaves | [ac175] 3-6.a |
-| Frequent things without the eyes or the other hand | the main loop is on the grip | [ac175] 2-3.b, 2-3.f |
-| Dark cockpit: nothing shown that needs no attention | a key with nothing to do has no label; no health line while all is well | [ac25] 2.2.1 |
-| Red = warning, act now; amber = caution, soon; always with text | alerts below; red and amber used for nothing else | [1322] b, e; [ac25] 5.8.1-2 |
-| Declutter | OVERLAY: all, markers only, picture only; alerts stay | [ac25] 5.10.3 |
-| Knobs: clockwise is more, push confirms or resets | range, focus, level, volume, band; rows and lists | [ac175] 2-4; [nasa] |
-| No accidents | delete takes two different keys; holding a key is only ever a second way | [ac175] 2-10, 3-2.c, 2-8.g |
-| Gloves | keys 12 mm, 20 mm apart, 2-4 mm proud; no chords, no double press | [ac175] 2-2.e; [nasa] |
-| Always in sight | mode, band, focus, range, recording (when on), battery | |
-
-These are aircraft documents used as advice; nothing here is certified or claims to comply.
-MIL-STD-1472 was not read.
-
-**Does not carry over**: sound alerts (noise, ear protection: everything is on the screen); two
-pilots; guarded and latching switches (keys are momentary, the label shows the state); flashing;
-a cockpit's fixed seat and free hands (one hand is the mount); line keys pointing into data fields;
-a keypad for data entry; red for "recording", as video cameras have it (red means warning; REC is
-cyan).
-
-### Keys
-
-"L" is the free hand's column when the right hand holds the grip. KL, KR: knobs at the lower
-corners. Stick: up, down, left, right; SELECT: the second thumb key.
-
-| Control | Live | Setup | Gallery | Note |
-|---|---|---|---|---|
-| L1 | FREEZE | | PLAY / PAUSE (a clip) | SPELL / PHRASES |
-| L2 | CAPTURE | | | DELETE CHAR (repeats) |
-| L3 | NOTE (on the last capture) | | NOTE | DONE |
-| L4 | REC | | | SPACE |
-| L5 | LISTEN | | | |
-| R1 | SCENE: full, leak, discharge, machine | | EXPORT / STOP EXPORT (a clip on its way) | |
-| R2 | FOCUS (takes KR) | | | |
-| R3 | MIN LEVEL (takes KR) | | ("delete?": YES, DELETE) | |
-| R4 | VOLUME (takes KR) | | DELETE | |
-| R5 | OVERLAY | | | |
-| B1 | GALLERY | | | |
-| B2 | NARROW | | | |
-| B3 | LIVE, only while frozen | LIVE | LIVE ("delete?": KEEP) | CANCEL |
-| B4 | WIDEN | | | |
-| B5 | SETUP | | | |
-| KL turn / push | band centre / width instead; hold: full band | row / next value | older, newer / note | letter or phrase / add |
-| KR turn / push | range, or what a key lent it / reset | value / default | map range / reset | - / done |
-| trigger half | freeze, again: live | go live | go live | done, go live |
-| trigger full (or half held 0.6 s) | capture | | | |
-| stick left, right | source to the left, right | value | a clip: 1 s back, on (repeats) | delete, space |
-| stick up, down | band wider, narrower | row | older, newer | letter or phrase |
-| SELECT | listen on, off | next value | note; a clip: play, pause | add |
-
-- **Knob lent**: after FOCUS, MIN LEVEL or VOLUME the right knob sets that; the key lights. Push,
-  the key again, or 8 s of rest give it back to the range.
-- **Source**: the loudest is selected until the user picks one; it keeps its number while heard, and
-  1.5 s after. Listening, the spectrum and NARROW follow the selection.
-- **NARROW / WIDEN**: widths 2, 5, 10, 20, 40 kHz, full. Narrowing centres on what is strongest in
-  the selected source's spectrum: no knob needed to get onto a leak.
-- **Freeze** keeps the moment the trigger was pressed (from the engine's history): the frozen scene
-  can be looked at in another band or focus. Listening stays live.
-- **One-stage trigger**, if two stages do not work out: press = freeze, hold = capture. Same code.
-- **Scene bands are placeholders**: leak 20-30, discharge 30-50, machine 5-20 kHz.
-
-**Alerts**, most urgent first, over the picture's lower edge:
-
-| Level | Texts |
-|---|---|
-| Warning (red) | no service; engine stopped; no sound (and why: no link, a slow link, no data from the array); battery 5 %; storage full; phone access failed, or not switched off |
-| Caution (amber) | battery 15 %; storage low; no camera; sound data lost; N microphones off; settings not saved; phrase file not used (and why); nothing to freeze or capture yet |
-| Advisory (cyan) | saved N; possible reflection; source out of view |
-
-### The picture, 1280 x 800
-
-Labels stand level with their keys (side keys 20 mm = 149 px apart, bottom keys 30 mm = 223 px;
-screen 7.43 px/mm, assumed centred between them).
-
-```
-x: 0        150                                                  1130      1280
-   +---------+----------------------------------------------------+---------+  y 0
-   |         | LIVE  BAND 20-30 kHz  FOCUS AUTO  RANGE 10 dB  BATT|         |    44
-   |[L1]     |                                                    |     [R1]|   103
-   |         |                                                    |         |
-   |[L2]     |       camera picture 980 x 551, map, markers       |     [R2]|   251
-   |         |       source list in its corner                    |         |
-   |[L3]     |                                                    |     [R3]|   400
-   |         |                                                    |         |
-   |[L4]     |                  [ CAUTION TEXT ]                  |     [R4]|   549
-   |         +----------------------------------------------------+         |   595
-   |         | spectrum 0-100 kHz with the band                   |         | 600-692
-   |[L5]     | what the grip does (two lines)                     |     [R5]|   697
-   +------+--+----------------------------------------------------+--+------+
-   |KL:   |     [B1]      [B2]       [B3]       [B4]      [B5]       |   KR:| 750-800
-   |value |  x=  194       417        640        863      1086       | value|
-   +------+----------------------------------------------------------+------+
-```
-
-As built (`../app/qt/`), differing from the drawing above:
-
-- The status bar uses the whole width (the corners are free), battery at its right end; text is
-  24 px (cap height about 2.4 mm), labels up to two lines.
-- A held key's label fills at once; what is switched on keeps a frame.
-- Sources are listed and marked by their lasting numbers, the number beside the ring so that the
-  hot spot stays visible; a square marks one outside the picture.
-- A warning is a filled red bar, a caution an amber frame: told apart without colour too.
-- What the service no longer vouches for is taken away (picture, map, markers), not left standing.
-
-In Setup the middle is a list; in Gallery the chosen capture (a picture as it is exported, drawn in;
-turning RANGE shows the map itself, its push goes back), a clip's position bar and three list lines
-below; in the note, the text and the wheel.
-
-### Tasks, in key presses
-
-| Task | Presses | How |
-|---|---|---|
-| Find a leak | 1 + 1 to 3, on the grip after SCENE | SCENE once (kept over power-off); stick to the leak if it is not the loudest; stick down until only it is left |
-| Listen to it | 1 | SELECT; again to stop |
-| Freeze | 1 | trigger half |
-| Capture | 1 | trigger full |
-| Capture with a note of one phrase | 4 | trigger full, NOTE, SELECT, trigger |
-| ... of two phrases, "leak at flange" | 6 | trigger full, NOTE, SELECT, stick down, SELECT, trigger |
-| Review | 2 + 1 per step | GALLERY, stick, LIVE |
-| Change the range | 0 presses | turn KR |
-| Delete | 3 from Live | GALLERY, DELETE, YES |
-| Back to the live picture from anywhere | 1 | B3 or trigger |
-| Show it on a phone | 3 | SETUP, stick held down to PHONE ACCESS, stick right; scan the two codes |
-
-### Left-handed, touch, text
-
-- The grip is central and the stick under either thumb. SETUP, "hand on the grip: left" exchanges
-  the side columns and the two knobs, so that FREEZE and CAPTURE stay under the free hand. The stick
-  and the bottom row stay.
-- **Touch is an extra**, and each use has keys: tap a marker (stick left, right); drag on the
-  spectrum (band knob, NARROW, WIDEN, SCENE); tap a label (its key); tap a line of a list, which in
-  a note adds that phrase or letter. A USB keyboard can type notes too.
-- **Text**: a list of phrases, and a wheel of letters and digits, turned by knob or stick. Free
-  text this way is slow (about 2-6 steps a letter [E]): meant for a tag number. The phrases are the
-  owner's: a text file on the camera, nine built in without one (`../app/README.md` "Files").
-
-### Keys click in ultrasound
-
-The key board uses silicone keys, a Hall trigger and knobs without detents to make as little noise
-as possible; how much is left is unmeasured (`controls-board.md` 3). The software does not rely on
-it:
-
-- The interface sends the service the time of every key going down and up.
-- A map whose sound overlaps 20 ms before to 30 ms after is not shown, listed or recorded: the one
-  before stays. With automatic focus a map is made of five, so the hold is about a quarter second.
-  Never more than 0.5 s in a row, so that a turning knob cannot stop the picture.
-- Listening is muted over the same moment; a clip's log marks each press; raw audio keeps it.
-- Freeze and capture use what ended 30 ms before the trigger's half stage.
-- Not covered: noise that starts before the key code (trigger travel, a hand rubbing the case).
-  Measure, then widen the margins.
+Moved to [controls.md](../boards/controls.md) 9: what each key does, alerts, the picture, tasks.
 
 ## 2. Toolkits
 
@@ -283,7 +126,7 @@ wcamd <-- the same socket --> wcam-web <-- HTTP on the camera's Wi-Fi --> phone 
 - **ui-core** (C++17, no Qt): pages, keys, state, limits, labels. In: key events and service
   messages. Out: a description of the screen and messages. The Qt view draws it; `wcamctl` draws
   it as SVG, so everything but Qt is tested without a screen.
-- **Protocol**: lines of words with binary payloads: `../app/README.md`.
+- **Protocol**: lines of words with binary payloads: `../../app/README.md`.
 - **Frames**: the camera gives 1080p30 only as MJPEG or H.264 (`device.md` 4). The service passes the
   MJPEG on as received, and the UI decodes it (about a quarter of a core [E]) and converts in a
   shader. Sharing decoded YUV in a memfd, or dma-buf, only if measured to matter.
@@ -299,7 +142,7 @@ wcamd <-- the same socket --> wcam-web <-- HTTP on the camera's Wi-Fi --> phone 
 **Phone page.** `wcam-web` serves it on the camera's own hotspot (Wi-Fi driver out of tree today
 [S:host]), off until switched on at SETUP, which shows QR codes to join and to open it: a web page,
 no app, and no joining of other networks. Live picture with map and sources, capture, the captures
-and their files. How, and what protects it: `../app/README.md`.
+and their files. How, and what protects it: `../../app/README.md`.
 
 | Way | Camera CPU | Bandwidth, delay [E] | Verdict |
 |---|---|---|---|
@@ -349,8 +192,8 @@ On a PC, in a `debian:trixie` image under podman (pull included), versions pinne
 and `qml6-module-` + `qtquick qtquick-controls qtquick-templates qtquick-layouts qtquick-window`
 `qtqml-workerscript qtmultimedia qttest`.
 
-Order: (1) `wcamd` from a recording and a fake camera (done, `../app/`); (2) QML view over
-`ui-core`, headless (done, `../app/qt/`); (3) on a Q6A with screen and camera: fps, CPU, GPU with beamforming, touch,
+Order: (1) `wcamd` from a recording and a fake camera (done, `../../app/`); (2) QML view over
+`ui-core`, headless (done, `../../app/qt/`); (3) on a Q6A with screen and camera: fps, CPU, GPU with beamforming, touch,
 power-on to picture, H.264 encode, pull the power 100 times.
 
 ## Not checked
@@ -364,10 +207,6 @@ power-on to picture, H.264 encode, pull the power 100 times.
 
 ## Sources
 
-- ac175: FAA AC 20-175, Controls for Flight Deck Systems: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-175.pdf
-- ac25: FAA AC 25-11B, Electronic Flight Displays: https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25-11B.pdf
-- 1322: 14 CFR 25.1322, Flightcrew alerting: https://www.law.cornell.edu/cfr/text/14/25.1322
-- nasa: NASA-STD-3001 Technical Brief OCHMO-TB-052, Crew Controls: https://www.nasa.gov/wp-content/uploads/2026/10/ochmo-tb-052-crew-controls.pdf
 - qvb: https://doc.qt.io/qt-6/qabstractvideobuffer.html
 - qvk, qwc: https://doc.qt.io/qt-6/qtvirtualkeyboard-index.html , https://doc.qt.io/qt-6/qtwaylandcompositor-index.html
 - lgpl: https://www.qt.io/licensing/open-source-lgpl-obligations; deb: https://sources.debian.org/api/src/qt6-declarative/

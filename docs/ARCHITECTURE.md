@@ -1,179 +1,503 @@
-# Design: what the camera must do and how it is built
+# How the camera works, and why it is built so
 
-State on 2026-12-24. **No hardware exists and nothing is measured**; gateware and host software run
-in simulation. This file holds the current state; where an older study disagrees, this wins.
-"Proposed" = our working choice, not yet in `PLAN.md` "Decided".
+Start here. This document explains the whole design in the order in which one understands it, and links to the depth. What the camera must
+do is in [REQUIREMENTS.md](REQUIREMENTS.md). You need to know electronics; you need to know nothing about acoustics. Words of the trade are
+explained where they first come, and again in the [glossary](#glossary).
 
-Sources as [file §section]: **ref** = `CRY8124.md`, **arr** = `array.md`, **mic** =
-`microphones.md`, **dev** = `device.md`, **host** = `host-options.md`, **fit** = `fpga-fit.md`,
-**tile** = `tile-requirements.md`, **test** = `test-plan.md`, **gw** = `../gateware/README.md`,
-**sw** = `../host/README.md`, **csv** = `array-208.csv`. "here" = computed for this file.
+**State on 2026-12-31: no hardware has been built, and nothing has been measured.** The microphone array, a small test board and the carrier
+board are drawn and routed. Gateware and software run in simulation, on a PC. So every number below was calculated, simulated, estimated, or
+taken from a data sheet, and the text says which. Where a number comes from is listed at the end of each section.
 
-## Conclusions
+1. [The camera in one picture](#1-the-camera-in-one-picture)
+2. [The ideas the design rests on](#2-the-ideas-the-design-rests-on)
+3. [From sound to picture](#3-from-sound-to-picture)
+4. [Microphones and their boards](#4-microphones-and-their-boards)
+5. [FPGA and gateware](#5-fpga-and-gateware)
+6. [The link to the computer, and use without the camera](#6-the-link-to-the-computer-and-use-without-the-camera)
+7. [Computer and software](#7-computer-and-software)
+8. [Power](#8-power)
+9. [Noise: why a camera for ultrasound needs quiet electronics](#9-noise-why-a-camera-for-ultrasound-needs-quiet-electronics)
+10. [Heat](#10-heat)
+11. [Case and controls](#11-case-and-controls)
+12. [What simulation has shown, and what only hardware will show](#12-what-simulation-has-shown-and-what-only-hardware-will-show)
+13. [Rejected alternatives](#13-rejected-alternatives)
+14. [Risks and open decisions](#14-risks-and-open-decisions)
 
-- A handheld acoustic camera: 2-100 kHz array, video camera, sources drawn over the picture.
-- One array board, 208 PDM microphone positions in a 132 mm disc, 128 fitted first. An ECP5-25F on
-  it sends 16-bit 240 kS/s audio over gigabit Ethernet to a computer module running Linux (RK3588 first), which
-  beamforms on its GPU. Power: two camcorder batteries NP-F550, or USB-C; no charging in it.
-- **Unknown until a microphone is measured: how weak a sound or leak it finds**, and whether
-  anything above 80 kHz is usable.
-- Short of the CRY8124 (on paper): 128 microphones not 208, smaller dimmer screen, shorter run
-  time, no IP rating, several functions not designed.
+## 1. The camera in one picture
 
-## 1. Target specification
+*What are the parts, and what does each do?*
 
-Status: **decided** (`PLAN.md`), **simulated**, **calculated**, **estimated**, **open**. The
-CRY8124 column is its maker's claims; none is checked by us [ref].
+![Sound and light enter at the front; the FPGA passes the sound to the computer module, which draws the map over the video on the screen](figures/overview.svg)
 
-| Item | Ours | CRY8124 | Reason for ours | Status |
+A gas leak hisses mostly in ultrasound, above the 20 kHz that people can hear. The camera has a disc full of microphones at its front. From
+the tiny differences in the time at which a sound reaches each of them it works out the direction the sound came from. It does so for every
+direction in view, 25 times a second, and draws the result as a coloured map over the picture of an ordinary video camera in the middle of
+the disc.
+
+Three boards do the work:
+
+- The **array** carries the microphones and an FPGA that reads them all at once, filters the signals and sends them on as network packets.
+- The **carrier** carries a computer module that turns the packets into maps, and everything around it: power, connectors, Wi-Fi.
+- The **key board** has the keys and knobs round the screen, and looks like a USB keyboard to the computer.
+
+A fourth one, the **small board**, has 32 microphones, its own FPGA and its own USB ports. It is the first to be built: a test bed for the
+array, and a small camera of its own.
+
+The project measures itself against a commercial instrument, the CRYSOUND CRY8124. It has 208 microphones on a disc of about 132 mm and
+costs, by one reseller, USD 17,500. What is known about its inside comes from a [published teardown](research/teardown/README.md) and
+[public filings](research/fcc/README.md).
+
+## 2. The ideas the design rests on
+
+*Which few facts decide nearly everything else?*
+
+**Time differences give the direction.** Sound travels 343 m/s, 34 mm in 0.1 ms. A sound from the left reaches the left edge of a disc of
+132 mm up to 0.38 ms before the right edge. Delay the signal of each microphone by just the amount that belongs to one direction, add all
+signals up, and a sound from that direction adds in step while all others mostly cancel. This is called **beamforming**: one listens along a
+beam. Repeat it for some thousand directions, and there is the map.
+
+**The size of the disc sets the sharpness.** The beam is as wide as the wavelength divided by the diameter allows. At 40 kHz the wavelength
+is 8.6 mm, and 132 mm give a beam of 4 degrees. At 5 kHz it is 30 degrees, and at 2 kHz there is hardly a picture. High frequencies are
+therefore not only where leaks are loud, but also where the camera sees sharply.
+
+**The number of microphones sets how clean the map is.** Between the directions the cancelling is not perfect: the map of one source shows
+weak false sources elsewhere, called *sidelobes* or, in this project, **ghosts**. Twice the microphones push them 3 to 4 dB lower and lower
+the noise by 3 dB. More microphones do not make the beam narrower.
+
+**The places must be irregular.** Microphones on a regular grid that stand more than half a wavelength apart show each source several times
+at full strength. Half a wavelength at 100 kHz is 1.7 mm, and no microphone is that small. On an irregular layout the false copies are
+spread over all directions and stay weak. The places on the array were found by a program that moves microphones until the strongest ghost
+is as low as possible.
+
+**The data rate is modest, the arithmetic is not.** All 208 microphones together give 0.8 Gbit/s, which one network cable carries. The beams
+for the full band take about 70 billion multiplications a second. So the work is parted: a small FPGA does what must happen at the same
+instant for all microphones, and the graphics processor of an ordinary computer does the arithmetic, in a program that is easy to change.
+
+**A network cable is the seam.** The microphones talk to the computer by plain UDP packets over gigabit Ethernet. No driver is needed; the
+array can be tried at any laptop, and the computer can be exchanged as prices and stock change.
+
+**A camera that hears ultrasound hears itself.** Voltage converters, screens, USB and chargers all make noise between 2 and 100 kHz,
+electrically and as sound. That rules much of the power design ([section 9](#9-noise-why-a-camera-for-ultrasound-needs-quiet-electronics)).
+
+## 3. From sound to picture
+
+*What happens to the sound on its way, how much data is it, and how long does it take?*
+
+![Seven steps from the microphones to the list of sources, with data rates for 128 and 208 microphones](figures/signal-chain.svg)
+
+1. **Microphones.** Each gives a stream of single bits at 4.8 MHz, whose density follows the sound pressure (PDM, *pulse density
+   modulation*). Two microphones share a wire: one speaks while the clock is high, the other while it is low.
+2. **Filters in the FPGA.** Two filters turn each bit stream into 16-bit samples, 240,000 a second. The result is flat within 0.01 dB up to
+   100 kHz, and what lies above and folds back into the band is 72 dB down.
+3. **Network.** Samples of all microphones, taken at the same time, travel together in one packet with a time stamp and a counter, so that a
+   lost packet is noticed.
+4. **Spectra.** The computer cuts the signal into pieces of 512 samples and splits each into frequencies 469 Hz apart. In a spectrum a delay
+   is just a turn of phase, so that the delays of beamforming become multiplications.
+5. **Beams.** For each frequency and each direction the graphics processor turns and adds the microphones. A short cut makes this
+   affordable: 16 groups of neighbouring microphones are added first, for every third direction only, and the groups are combined after that
+   ("two-stage"). It needs a fifth of the arithmetic and costs about 0.4 dB of accuracy.
+6. **Two maps** come from the same beams. The *level map* is the plain sum of power; every level in dB is read off it. The *sharpened map*
+   favours directions from which the sound is coherent over the whole disc (*functional beamforming*). It has practically no ghosts and
+   tells sources apart, but its values are no levels.
+7. **List of sources.** Peaks of the sharpened map are candidates. For each the program finds the distance at which the beam is strongest,
+   works out the levels of all of them together, and drops what does not stand out from the noise. Reflections of a listed source and
+   sources outside the picture are marked as such.
+
+**Focus.** A near source sends out curved waves, and a beam made for flat ones misses it: at 0.5 m and 40 kHz it loses 5 dB. So the maps are
+made in turn for five distances, from 0.33 m to 3 m; the last also serves everything beyond. Each direction shows the best of the five. The
+curvature also tells the distance, but only near by: to within a third up to 6 m at 40 kHz.
+
+**What the camera should see**, simulated for ideal microphones in free air:
+
+| | 10 kHz | 40 kHz | 100 kHz | |
 |---|---|---|---|---|
-| Microphones fitted | 128 first; 96 minimum, 64 bring-up | "200" (marketing; 208 seen) | beats its layout on tones to 60 kHz [arr §4] | decided |
-| Microphone positions | 208, 132 mm, spacing >= 6.05 mm | 208, about 132 mm (our measure) | one board for all builds [arr §1] | layout simulated, proposed |
-| Part | SPH0655LM4H-1, PDM | not published | 80 kHz curve, price [mic] | open: tile |
-| Band | sampled flat to 100 kHz; map usable from about 5 kHz (81 deg beam at 2) | 2-100 kHz (setting range) | [arr §1] [fit "Filters"] | filters simulated; acoustics open above 20 |
-| Live map bandwidth | about 10 kHz is enough; full band if the GPU allows | at most 20 kHz (teardown) | `PLAN.md`; [sw "Measured"] | decided / open |
-| Field of view | map 94 x 76 deg; camera about 105-113 x 60-70 | camera 94 x 76; map not published | camera is 16:9, shorter than the map [dev §4] | estimated |
-| Angular resolution, on axis | 15.9 / 4.0 / 1.6 deg at 10 / 40 / 100 kHz; 1.4 x wider at 45 deg | not published | 132 mm aperture [arr §4] | simulated |
-| Dynamic range, plain map | strongest ghost at 45 deg: -17 dB at 10 kHz, -14.6 at 20-60, -11 at 80-100 | not published (slider 0.5-40 dB) | 128 of 208 [arr §4]; wide noise band -18.7 | simulated |
-| Dynamic range, sharpened map | source 25 dB under another at >= 6 deg: level within 1.1 dB; none listed below -35 dB | not published | nu = 4 [sw "Sources"], 208 mics, no echoes | simulated |
-| Weakest sound (B 2 kHz, 0.1 s) | -5.5 / -2.5 / 9.5 / 17 dB SPL at 20-35 / 50 / 80 / 100 kHz | "28-132 dB SPL", no frequency (marketing) | formula sound, **noise density assumed** [arr §8] | **open**: tile noise, reference mic |
-| Weakest leak | open | 0.0022 L/min, 5.6 bar, 10 m; no orifice or band (marketing) | test with 10 and 5 um orifices [test "System"] | **open** |
-| Loudest | about 115 dB SPL at 36 kHz; 132.5 at 1 kHz | 132 dB SPL | port resonance eats headroom [mic] | estimated |
-| Direction accuracy | 0.5 deg rms or better (pass mark) | not published; sibling +-3 mm at 1 m | [test "System"] | open |
-| Distance | focus auto 0.33 m to far; 50 dB SPL source at 1 m, 35 kHz, heard at about 25 m | 0.2-240 m (marketing) | [sw "Focus"] [arr §8] | focus simulated; range estimated |
-| Frame rate | 25 maps/s; each focus distance 5 /s | not published (sibling: 25) | [sw "Focus"] | open: ARM CPU and GPU time |
-| Latency, sound to screen | open; map window 40 ms, camera 80-130 ms glass to glass | not published | [dev §4] | open: host board |
-| Video | 1080p30 USB camera, 120 deg diagonal (IMX291) | 13 MP, 120 deg diagonal | UVC needs no ISP driver [dev §4] | estimated, proposed |
-| Screen | 8 in, 1280 x 800, 400 nit, touch; 1000 nit option | 8 in, 1920 x 1200, 600 nit | price, documented [dev §3] | estimated, proposed |
-| Run time | about 2.4 h on two NP-F550, 37 Wh (13.0 W) | up to 5 h | camcorder batteries, sold everywhere [dev §6] | estimated; optimistic, see risk 4 |
-| Weight | 1.5 kg and cables | 1.5 kg | [dev §6] | estimated |
-| Size | 232 x 190 x 67 mm plus grip | 270 x 190 x 51 mm | screen and array set it [dev §6] | estimated |
-| Dust, water, drop | splash and dust resistant; **no IP or drop claim** | IP54, 1.2 m drop | mesh, no membrane, printed case [dev §7] | open |
-| Temperature | limited by the screen: 0-60 C (outdoor screen -20..70) | -20..+50 C | [dev §3]; host and pack not checked | open |
-| Cost, one unit, no pack | $1,050 (128), $1,100 (208) | USD 17,500 (reseller snippet) | [dev §8] | estimated |
+| Width of the beam, straight ahead | 15.9° | 4.0° | 1.6° | 1.4 times as wide at 45° |
+| Strongest ghost of a tone at 45°, 128 microphones | -17 dB | -15 dB | -11 dB | in the plain level map |
+| The same, 208 microphones | -21 dB | -18 dB | -14 dB | |
+| The same, layout of the reference | -17 dB | -14 dB | -13 dB | our simulation of its hole pattern |
 
-The reference also has, and we have **not designed**: leak-rate estimate, PRPD, audio monitoring,
-off-screen source marks, 4-channel analog input, fill lights, GPS and mobile data; thermal is an
-optional USB module [dev §9]. Software still missing: touch app, video recording, phone web page.
+A real leak is a broad hiss and not a tone, and then ghosts blur away: from 20 to 50 kHz they are 19 dB down with 128 microphones.
 
-## 2. Block diagram
+**How weak a sound it finds is not known.** The formula is: noise of one microphone, plus 10 log of the bandwidth, less 10 log of the number
+of microphones, less 5 log of bandwidth times duration, plus 7 dB. With 128 microphones, a band of 2 kHz and 0.1 s that is the noise density
+plus 7.4 dB. But no maker publishes the noise of a microphone above 20 kHz. With an assumed one the limit is -5.5 dB SPL at 20 to 35 kHz,
+-2.5 at 50 and 17 at 100.
+
+**How long it takes.** One map needs 40 ms of sound. The rest was timed on a laptop only.
+
+![Time from a sound to its mark on the screen, step by step](figures/time-budget.svg)
+
+*Sources: beams, ghosts, noise limit, two-stage method: [array simulation](research/array-simulation.md) 1, 4, 6 to 9. Focus, distance,
+maps, list, times: [host/README.md](../host/README.md). Filters: [gateware/FIT.md](../gateware/FIT.md).*
+
+## 4. Microphones and their boards
+
+*Which microphone, how many, where, and what is special about the board under it?*
+
+**The microphone** is the Knowles SPH0655LM4H-1, a phone microphone of 3.5 x 2.65 mm for about half a dollar. It was chosen because its
+maker publishes a curve up to 80 kHz, because it takes a clock of 4.8 MHz, and because it stands 132 dB SPL. Its weak side is a sharp
+resonance at 36 kHz, in the middle of the band where leaks are loud: there it is 17 dB more sensitive, and small differences between two
+microphones turn into differences of phase. Nobody publishes how much they differ. The software can correct each microphone, but only after
+it has been measured. A second type (SPH0641LU4H-1) fits the same pads, costs four to five times as much and is flatter; it is the way out.
+
+**Sound comes through the board.** The microphone's opening is on its underside. It is soldered to the back of the board and listens through
+a hole of 0.8 mm. The front of the board stays bare and flat, which is what the sound wants. The hole is part of the instrument: with the
+air in it the microphone resonates lower. A model says that a board of 1 mm moves the resonance from 36 to about 31 kHz, or not at all,
+depending on how the maker measured; the model could not settle it. This is why the board is only 1.0 mm thick, and why the steel plate in
+front of it is only 0.5 mm.
+
+**The clock.** All microphones must sample at the same instant. At 100 kHz one degree of phase is 28 ns, and the clock reaches them within
+some 3 ns; so no length of track needs matching. (The two microphones of one wire sample half a clock apart, 104 ns. That is known exactly,
+and the software corrects it.) What is tight is the reading of the bit: at 4.8 MHz the data sheet promises a valid bit for only 5 to 9 ns of
+each half period. The FPGA can shift the instant of reading in steps of 5.2 ns for each group of lines, and the best setting is searched on
+the finished board. If 4.8 MHz does not work, 3.84 MHz does, with 25 ns more room and more noise.
+
+**The boards**
+
+| | Array | Small board |
+|---|---|---|
+| Purpose | the camera | test bed; small camera at PC or phone |
+| Microphones | 208 places; 64, 96, 128 or 208 fitted | 32 |
+| Where | irregular, disc of 132 mm | irregular, round a hole of 20 mm, 80 mm across |
+| Size | 145 x 184.5 mm, 4 layers, 1.0 mm | 94 x 169 mm, 4 layers, 1.0 mm |
+| Beam at 40 kHz | 4° | 6° |
+| Strongest ghost up to 60 kHz | -15 dB (128) | -10 dB |
+| Ports | flat cable; network and USB-C in the build for the PC | flat cable, network, two USB-C |
+| State | drawn, routed; to be ordered after the small board has run | drawn, routed, reviewed, ready to order |
+| Depth | [boards/array.md](boards/array.md) | [boards/small-board.md](boards/small-board.md) |
+
+**Why 128 of 208?** 128 microphones on the places of the large layout already have weaker ghosts for tones than the reference with all its
+208, and nearly the same beam. They cost less, and fewer of them can fail. One board design serves all builds.
+
+*Sources: [microphone survey](research/microphones.md); [array simulation](research/array-simulation.md) 1 to 5; timing:
+[gateware/FIT.md](../gateware/FIT.md), "The array board's traces and the PDM timing".*
+
+## 5. FPGA and gateware
+
+*Why is there an FPGA at all, what does it do, and does it fit?*
+
+No processor has 104 inputs that it can read at the same instant 9.6 million times a second. An FPGA has. It is a Lattice ECP5 (LFE5U-25F),
+chosen because it has enough pins, costs USD 24, and is served by open tools. It holds no beamforming: only what must be done in step for
+all microphones.
+
+```mermaid
+flowchart LR
+  C["clock 4.8 MHz"] --> M["microphones"] --> R["read at a set instant"] --> F1["filter to 480 kS/s"] --> F2["filter to 240 kS/s"] --> P["packets"] --> E["Ethernet"]
+  X["commands from the computer"] --> R
+```
+
+| | 208 microphones | 128 | 32 (small board) | of the chip |
+|---|---|---|---|---|
+| Logic | 23 % | 18 % | 15 % | 24,288 LUT |
+| Block memory | 28 | 22 | 16 | 56 |
+| Multipliers | 14 | 8 | 2 | 28 |
+
+It also finds microphones that are stuck or silent, reports the state of the network link, and can stream the raw bits for tests. **Below a
+gigabit link it sends nothing**; the light on the board shows this. The same core serves both boards; only the frame around it differs. The
+array's gateware does not read lines on which no microphone is fitted.
+
+The data path was simulated from the pins of the microphones to the network packets, for all builds, and every sample equals that of a
+separate model. It has never run in a chip.
+
+**The computer can rewrite the FPGA's memory over JTAG**, through the flat cable, in the closed camera. JTAG works whatever the memory
+holds, so a bad file cannot lock the board.
+
+*Depth: [gateware/README.md](../gateware/README.md) for packets, registers and pins; [gateware/FIT.md](../gateware/FIT.md) for size, timing
+and filters.*
+
+## 6. The link to the computer, and use without the camera
+
+*How do the boards talk, and what can each do alone?*
+
+![Array and small board join the carrier by the same flat cable; screen, camera, keys, batteries and USB-C join it by their own](figures/boards.svg)
+
+Inside the camera one flat cable of 40 ways joins array and carrier. It carries gigabit Ethernet, two supplies, JTAG and the wires of a
+temperature sensor. Array and small board have the same plug with the same pins, so either fits the camera. Both have a USB-C port and a
+network jack too, and then need nothing but a PC:
+
+| Use | Supply | Sound | Programming |
+|---|---|---|---|
+| In the camera | flat cable, 5 V and 2.2 V | flat cable, Ethernet | flat cable, JTAG |
+| At a PC | USB-C port "Program" | network cable | the same USB-C port |
+| Small board at a PC or a phone | USB-C port "Data" | the same port, 123 Mbit/s; **not written yet** | port "Program" |
+
+Three rules hold between the boards. *Only one network way is used at a time*: jack and flat cable hang on the same transformer. *The
+carrier goes first*: when it feeds, the board's own supply steps back. *Nobody feeds backwards*: every supply enters through a switch that
+blocks the other way, and lines to a chip that may be off pass a buffer that stays open without supply.
+
+**Interfaces that are fixed**, and where they are written down:
+
+| Interface | Where |
+|---|---|
+| Packets of the stream, control packets, address 192.168.77.2, UDP port 5000 | [gateware/README.md](../gateware/README.md) |
+| Places of the microphones, which are fitted in which build, and which line and clock each has | `array-208.csv`, `array-208-wiring.csv`, `array-32.csv` in this folder |
+| Pins of the flat cable | [boards/array-link.md](boards/array-link.md) |
+| Directions: x to the right, y up, as the video camera sees. The tables show the board from the front, so there x is mirrored | [host/README.md](../host/README.md), "Conventions" |
+| The engine as a library; recordings; calibration tables | `host/src/engine/engine.h`; [host/README.md](../host/README.md), "Formats" |
+| Messages between service and screen | [app/README.md](../app/README.md), "Protocol" |
+
+## 7. Computer and software
+
+*Which computer, what runs on it, and is it fast enough?*
+
+**The computer** is a module in a socket on the carrier: first a Radxa CM5 with the RK3588S2 chip, which can be bought, and later one of our
+own around the bare RK3588. A module is cheaper than its own parts at present, because of the price of memory. A second board, the Dragon
+Q6A with Qualcomm's QCS6490, serves for development and as a fallback.
+
+**Is its graphics processor fast enough?** Two drivers exist for the RK3588, and they differ by a factor of 6. The table compares what the
+maps need with the peak speed others have measured. A real program reaches only a part of the peak; ours reached 21 % on a laptop. **So a
+share above some 20 % of the peak does not fit.**
+
+| Maps, 25 a second, two-stage | Needs, GMAC/s | Arm's closed driver, 490 peak | Open driver, 75 peak | QCS6490, open driver, 790 peak |
+|---|---|---|---|---|
+| 20 to 50 kHz, 208 microphones | 9 | 2 % | 12 % | 1 % |
+| 2 to 100 kHz, 128 microphones | 52 | 11 % | 69 %: no | 7 % |
+| 2 to 100 kHz, 208 microphones | 67 | 14 % | 89 %: no | 8 % |
+
+GMAC/s is a billion multiplications with addition a second, here with 16-bit numbers. The open driver is preferred, and its one measurement
+is of 2025. The decided 10 kHz band should fit with either. **None of this has run on the RK3588**, and the work of the CPU (spectra and the
+list of sources, 20 to 50 ms a map on a loaded laptop) may be the harder half there.
+
+**The software** consists of separate programs, so that a fault in one does not end a recording:
 
 ```mermaid
 flowchart TD
-  MIC["128 x SPH0655 (208 positions), 1.8 V"]
-  BUF["13 x LMK1C1104 1:4 buffers, 1.8 V"]
-  FPGA["ECP5 LFE5U-25F<br/>24 MHz osc, 96 MHz inside"]
-  PHY["GbE PHY RTL8211FD (proposed)"]
-  HOST["computer module in the carrier&#39;s socket:<br/>Radxa CM5, RK3588S2"]
-  CAM["B0201 UVC camera"]
-  LCD["8DP-CAPLCD screen"]
-  PWR["carrier: protection, bucks, MCU"]
-  SRC["two NP-F550, or USB-C PD 9 V"]
-  FPGA -->|"13 clocks, 4.8 MHz, 1.8 V"| BUF
-  BUF -->|"52 nets of 4 mics"| MIC
-  MIC -->|"PDM, 2 per line, 9.6 Mbit/s, 1.8 V"| FPGA
-  FPGA <-->|"RGMII 125 MHz DDR, 2.5 V"| PHY
-  PHY <-->|"GbE UDP, 527 Mbit/s at 128 mics"| HOST
-  KEYS["key board and grip controls"]
-  CAM <-->|"USB and its 5 V, MJPEG 1080p30"| HOST
-  KEYS <-->|"USB keyboard"| HOST
-  HOST -->|"HDMI 1280x800 60 Hz"| LCD
-  LCD -->|"USB touch"| HOST
-  SRC -->|"6-9.5 V"| PWR
-  PWR -->|"4.1 V, 1.3 A typ, 3 A peak"| HOST
-  PWR <-->|"UART, host on, JTAG"| HOST
-  PWR -->|"5 V"| LCD
-  PWR -->|"5 V, 2.2 V; LDOs on the array board"| FPGA
+  A["array, Ethernet"] --> S
+  V["video camera, USB"] --> S
+  K["key board, USB"] --> U
+  P["power controller, serial line"] --> S
+  S["service: engine, video, files, sound"] <-->|"socket"| U["screen"]
+  S <-->|"socket"| W["web page for phones"]
 ```
 
-PDM falls back to 3.84 MHz (a gateware setting, same board). Samples are 240 kS/s x 16 bit per microphone: 492 Mbit/s
-at 128 (527 on the wire, 48,000 packets/s), 799 at 208 (858, 80,000) [gw; 128 here].
+- The **engine** (`host/`, C++ with Vulkan) does everything of section 3 from the packets to the list. It knows nothing of screens.
+- The **service** (`app/service/`) owns the engine, the video camera and the files.
+- The **screen** (`app/qt/`) is a thin layer in Qt 6. What keys do and what is shown is decided in a part without any window system,
+  `app/ui-core/`, which the phone page uses too.
+- The **web page** (`app/web/`) shows a phone the live picture and the captures, over the camera's own Wi-Fi.
+- The **power controller** has its own [firmware](../firmware/power/README.md). It asks the service to shut down before it cuts the power.
 
-## 3. Boards
+The past ten seconds of raw sound are kept in memory. A freeze or a capture can therefore use sound from before the key was pressed, without
+the click of the key in it.
 
-| Board | On it | Notes |
+The system is plain Linux. Planned, and not built: a file system that is only read, with a separate part for recordings, so that a pulled
+battery does no harm, and two copies of the system, so that a failed update falls back to the old one.
+
+*Sources: [host options](research/host-options.md) 2, 4, 6a; loads: [array simulation](research/array-simulation.md) 9 and
+[host/README.md](../host/README.md), "Measured"; the shares are calculated here. Toolkit, start-up and updates: [study of the
+app](research/app.md).*
+
+## 8. Power
+
+*Where does the energy come from, how far does it reach, and what protects what?*
+
+![Two batteries and USB-C meet on one bus through electronic fuses; three converters make 4.1, 5 and 3.3 V](figures/power-tree.svg)
+
+The camera runs on **two camcorder batteries of the type NP-F550**, or on USB-C at 9 V. All three sources are joined on one bus by *eFuses*,
+chips that switch, limit the current and block it backwards. The source with the highest voltage feeds. So one battery can be changed while
+the other carries the camera.
+
+| Load | Typical, W (128 microphones) | Peak, W |
 |---|---|---|
-| **Array** | 208 mic footprints, port holes; ECP5-25F (caBGA256), flash, 24 MHz; 13 clock buffers; 1.8 V LDO; PHY and jack | front face bare and flat, all parts behind; FPGA outside the disc; camera hole 15-16 mm |
-| **Carrier** | computer module's socket, input and rail protection, all bucks, STM32G031, Wi-Fi card, USB hub, HDMI | behind the aluminium frame; sound by a USB stick |
-| **Keys** | 15 soft keys round the screen, 2 knobs, STM32F072 as a USB keyboard; trigger and stick on a small grip board | quiet switches: clicks are ultrasound |
-| **Host** | Radxa CM5 (RK3588S2) in the carrier's socket; later our own RK3588 module; Dragon Q6A as fallback, by cable | mainline Linux [host §6a] |
-| **Port, contacts** | two small boards: USB-C socket with HUSB238; battery contacts with fuses | not drawn |
+| Computer module | 5.0 | 12 |
+| Screen, half brightness / full | 3.0 | 4.0 |
+| Microphones, clocks, FPGA, network chip | 1.5 | 2.1 |
+| Video camera | 1.0 | 1.5 |
+| Wi-Fi, sensors, sound | 0.3 | 1.0 |
+| Thermal camera, an option | - | 0.5 |
+| Lost in conversion and protection | 2.1 | 3.9 |
+| **Together** | **13** | **25** |
 
-What to draw: [`array-board.md`](array-board.md), [`carrier-board.md`](carrier-board.md),
-[`controls-board.md`](controls-board.md), [`power.md`](power.md).
+Two batteries hold about 37 Wh, by their print: **2.4 hours** (estimated; less with cheap copies). The budget was made for an earlier
+battery and another computer module; both halves need a measurement.
 
-- **Array, mechanics** (proposed): 1.0 mm board, 0.8 mm non-plated hole per microphone, ground ring
-  opened to 1.2 mm [mic "Choice"]; 145 mm disc with the FPGA on a tab below, 172.5 mm tall; held at
-  the rim and four inner points [dev §6].
-  Front: 0.5 mm steel, 2.5 mm holes, 32 rayl mesh, 0.3 mm gasket [dev §7].
-- **128 build**: rows of csv with `fit` <= 128: 64 data lines, 46 of the 52 clock nets, all 13
-  buffers. The gateware does not read unfitted data lines; give each line a pull footprint. Per four microphones: a
-  clock resistor and a removable supply link [`architecture-options.md` §7.3].
-- **Connectors**: array to carrier: power, JTAG and the temperature sensor on one ribbon. The PHY
-  sits next to the FPGA on the array board, so its 125 MHz bus crosses no connector; Ethernet goes to
-  the carrier by a short cable. Camera, touch, keys and the screen's HDMI plug into the carrier too.
+- **Batteries are taken to protect nothing.** Cheap copies may have no circuit inside. The camera limits each to 5 A, cuts it off below
+  about 5.9 V, and has a melting fuse right at the contacts.
+- **A converter that fails must not take the computer with it.** An eFuse behind each large converter cuts off within microseconds; the
+  simulated worst case at the module is 4.5 V, where it stands 5.2.
+- **The camera does not charge batteries**, which keeps a whole subject out of it.
+- A **small controller** that is always on handles the power key, measures the currents, tells the computer how much it may draw, and asks
+  it to shut down in time.
 
-| Supply | From | Load, typical / peak | Basis |
-|---|---|---|---|
-| Batteries 6-8.4 V, USB 9 V | 7 A fuse, TPS259470A each (5 A; USB 3 A) | 1.8 A / 4 A | 13.0 / 25 W [dev §2] |
-| 4.1 V, module | TPS54620, 6 A | 1.3 / 3 A | host 5 / 12 W |
-| 5 V | TPS54620, 6 A | 1.6 / 2.5 A | screen, array, camera, USB |
-| 3.3 V, Wi-Fi | TPS54620, 6 A | 0.1 / 1 A | |
-| 1.8 V mics, clocks | LDO from 2.2 V, on the array | 128: 0.24 / 0.26 A; 208: 0.39 / 0.42 A, plus buffers | 1.85 typ, 2 max mA each |
-| 2.5 V, FPGA aux, RGMII | LDO on the array | 0.07 / 0.15 A | `power.md` 2 |
-| 1.1 V core, 3.3 V | LDOs on the array, from 2.2 V and 5 V (`power.md` 2) | FPGA + PHY 1.0 / 1.3 W in all | [dev §2.1]; split open |
+*Depth: [boards/power.md](boards/power.md). Budget: [study of the device](research/device.md) 2.1.*
 
-Noise rules: forced PWM everywhere, no Class 2 ceramic near microphones, no fan or buzzer, clean
-power into the array, no USB on the array board [dev §5].
+## 9. Noise: why a camera for ultrasound needs quiet electronics
 
-## 4. Interfaces
+*What in the camera itself would the microphones hear?*
 
-| Fixed now | Where |
+For ordinary audio, noise above 20 kHz does not matter, and designers push it there. Here it is the signal. Electronics disturb in two ways:
+as ripple on the supply of the microphones, whose rejection at these frequencies is not published, and as real sound. Ceramic capacitors
+with high permittivity (class 2, X5R or X7R) bend with the voltage on them and sing; coils hum.
+
+![Frequencies made inside the camera, against the band the microphones hear](figures/noise-map.svg)
+
+From this follow rules that hold for all boards:
+
+1. **Converters run far above the band, always, and never skip pulses.** Many converters save energy at low load by leaving pulses out, and
+   then their rhythm falls into the band. Only types that can be forced to run steadily are used.
+2. **The three large converters share one clock.** Two free ones at 900 and 920 kHz would mix to a tone of 20 kHz.
+3. **Only linear regulators stand near the microphones.** In the camera nothing switches on the array board. When it runs at a PC its own
+   small converter is 49 mm or more from the nearest microphone.
+4. **No class 2 capacitor within 10 mm of a microphone.** The capacitor at each microphone is of class 1 (C0G), and therefore large.
+5. **Packets are a rhythm too**: 48,000 a second with 128 microphones. The FPGA sends them evenly, and its supply is separate from that of
+   the microphones.
+6. **No fan, no vibration, no beeper**; keys of silicone, knobs without clicks.
+7. What cannot be avoided is known: USB beats at 8 kHz, the screen's lines at about 51 kHz, chargers were seen at 22 to 36 kHz in the
+   reference. The brightness control of the screen is not documented and has to be measured first.
+
+The final judge is the array itself. Every noisy part can be switched off in turn while the microphones listen; that test is part of
+[bringing up](TEST_PLAN.md) each board.
+
+*Sources: [study of the device](research/device.md) 5; beats: [boards/power.md](boards/power.md) 3. Packets a second:
+[gateware/README.md](../gateware/README.md). Further simulations of circuits: [simulations/README.md](simulations/README.md).*
+
+## 10. Heat
+
+*Where do 13 W go without a fan?*
+
+Most of the heat is made by the computer module, 5 W typically and 12 W for short times. Its chip presses through a soft pad of 1 mm on a
+raised spot of the front half of the body, a wall of aluminium between array and carrier. The body spreads it and gives it to the air and
+the hands. There are no fins, no vents and no fan, and no more is spent on it than this.
+
+For the case before the present one, with one aluminium frame of 250 cm² in the air, about 3.5 K/W were calculated: 18 degrees above the air
+at 5 W and 42 at a steady 12 W. The milled body has more surface; **its value has not been calculated.** Warm air in front of the
+microphones would bend the sound, one more reason to give the heat off at the rim and the back.
+
+The hottest single part on the array board is its 3.3 V regulator, 0.5 W typically: it needs copper around it
+([boards/array.md](boards/array.md) 6).
+
+## 11. Case and controls
+
+*How is it held, and what is inside where?*
+
+![Section through the case: plate, array board, video camera, aluminium floor with the computer's chip on it, carrier, screen](figures/case-stack.svg)
+
+**The case** is a flat body of milled aluminium, 232 x 180 x 49 mm, in two halves, with a printed nylon grip on each side. Each grip holds
+one battery in its foot, a trigger, and the way out for the radio, which does not pass through aluminium. The first model
+(`hardware/case/body.py`) measures 270 x 56 x 190 mm over all and weighs 1.85 kg by calculation: the front half 371 g, the screen 405 with
+its electronics, the back half 182, the batteries 200. It stands on its feet and tips at 11 degrees backwards and 15 forwards; laid on its
+back it rests on rubber corners.
+
+In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
+each microphone, so that no shared cavity forms. They are clamped together with the board: a board that bows by 0.5 mm acts like a wrong
+focus. No membrane against water is used, because none with a published loss at ultrasound was found. So splashes are fine, and no IP class
+is claimed.
+
+**The video camera** is a USB module with a view of 120 degrees over the diagonal. It looks through the middle of the disc, because from
+beside it the picture would not match the sound at short distance: 75 mm beside the middle are 4 degrees of error at 1 m, more than the
+width of the beam.
+
+**The screen** is an 8-inch HDMI module of 1280 x 800 with 400 nit, enough under a cloudy sky. In the sun a brighter one with the same
+picture area fits.
+
+**The controls** follow the cockpit of an aircraft: 15 keys round the screen whose meaning stands beside them on the screen, two knobs, a
+trigger with two stages (freeze, capture) and a thumb stick. The hand at the grip can find, choose, freeze and capture without letting go.
+The reason is use with gloves and in bad light. The keys were laid out for the earlier case with one grip in the middle; how they are shared
+between two grips is open.
+
+Pictures of the first shape, with that one grip, are in the [README](../README.md).
+
+*Depth: [boards/controls.md](boards/controls.md). Screen, camera, front plate: [study of the device](research/device.md) 3, 4, 7. The
+model's numbers: printed by `hardware/case/body.py`.*
+
+## 12. What simulation has shown, and what only hardware will show
+
+*How far can one trust all this?*
+
+| Shown, by calculation or simulation | How |
 |---|---|
-| Stream and control packets, FPGA address `192.168.77.2`, UDP 5000 | [gw "Control packet", "Stream packets"]; `packet.h` |
-| Microphone positions, builds, pairs (changes only for camera fit or tile results) | csv |
-| **Channel table**: line, SELECT, clock net per position; ball, buffer and output per line | csv and `array-208-wiring.csv`, both made by `gateware/scripts/wiring.py` |
-| Directions: +x right, +y up as the camera sees; csv is the front view, so x is mirrored | [sw "Conventions"] |
-| Engine library: capture and beamforming, no screen code | `../host/src/engine/engine.h` |
-| Recording `.wcr`, calibration CSV | [sw "Formats"] |
-| Line = 8 x buffer + 2 x output + 0/1; csv `clock` = line // 2 = 4 x buffer + output. 13 buffers of 1:4, each over a patch at most 26 mm in radius | [gw "Board interface, array"] |
-| A build of N reads the fitted lines in line order, port `i` = i-th of them, all 13 clocks driven: channel `2i` is its SELECT = VDD mic, `2i+1` the GND one. Same rule in constraints, `array.cpp`, `sim.py`; `run.py channels` compares them | [gw] |
+| Layout of the microphones, beam, ghosts, partial builds | simulator checked against closed formulas and a second method |
+| The gateware, from pins to packets, on models of microphones, network chip and USB chip | every sample compared with a separate model |
+| It fits the FPGA and meets its clocks | place and route on the pins of the boards as drawn |
+| Maps, list of sources, distance, reflections | simulated scenes, compared with a slow exact program |
+| The app, from keys to files; phone page | driven by scripts on a PC |
+| Power: behaviour of the controller, stability of the converters, a converter failing short | models of the circuit |
+| Schematics and layouts agree with the documents, the data sheets and each other | scripts and separate readers |
 
-**Not fixed:**
-- PDM balls are a starting point (FPGA below the disc, banks 0, 1, 6, 7 at 1.8 V; all supplies:
-  [gw "Banks and their supplies"]): layout may move them, in `wiring.py`, then rerun it and the tests.
-- Part placement on the array (`array-208-placement.csv`, a proposal: `array-board.md` 2).
+| Only hardware will show | What answers it |
+|---|---|
+| Response, spread and noise of the microphones above 20 kHz | small board |
+| Effect of hole, plate, gasket and mesh | small board and samples |
+| The instant at which bits can be read safely | small board at 1.8 V, then the array |
+| How many microphones fail in assembly | small board, then the array |
+| Noise of screen, converters, USB and network in the band | any microphone board beside them |
+| Speed, power and heat of the computer | any board with an RK3588 |
+| Delay from sound to screen; time to start | screen, camera and computer |
+| Wind, handling noise, the case's own shadow and echoes | the finished camera |
 
-## 5. Risks, in order of what they would cost us
+The tests are in [TEST_PLAN.md](TEST_PLAN.md).
 
-| # | Risk, and cost if true | Test that settles it | When |
+## 13. Rejected alternatives
+
+| Alternative | Why not |
+|---|---|
+| Beamforming in the FPGA | A far larger FPGA, and every change of method becomes a change of logic. The host has the speed |
+| One FPGA board for all microphone boards | 104 data lines would have to cross connectors, or converter chips stand on every microphone board; no board could be tried alone |
+| Converter chips between microphones and FPGA, as in the reference | 26 more chips, and at a clock of 4.8 MHz they reach only 150,000 samples a second, too few for 100 kHz |
+| PCI Express, USB 3 or a camera link from FPGA to computer | A larger FPGA or a driver of our own, for speed that is not needed below 240 microphones |
+| Analog microphones | About 50 converter chips, ten times the price, no better curve |
+| Microphones with other digital outputs (I2S, TDM) | None reaches 100 kHz |
+| A separate array with 64 microphones on 73 mm | The same sensitivity, a beam 1.6 times as wide; the large board with 64 fitted does better |
+| Tool batteries (18 V) under the grip | The camera nearly stood on them, and fell; a protected dock for each maker |
+| A battery built in, with charger | None suitable to be bought in ones, and no change in the field |
+| 12 V on the boards | Not needed since the batteries give 6 to 8.4 V; no voltage above 9.5 V is easier to protect |
+| x86 board, Raspberry Pi CM5, Jetson | Price and power; too slow a graphics processor; closed software and price |
+| Android | The engine would stay the same, but upkeep and control over the hardware are harder |
+| Case printed, with a pistol grip | Replaced by the milled body: flatter, stiffer, and it carries the heat away |
+| Waterproof membrane over the microphones | The losses found are 5 to 12 dB for a film of 5 g/m² (calculated), and no maker publishes better |
+
+*Reasons at length: [architecture options](research/architecture-options.md), [host options](research/host-options.md),
+[microphones](research/microphones.md), [device](research/device.md).*
+
+## 14. Risks and open decisions
+
+In the order of what they would cost.
+
+| No. | Risk | If it comes true | What settles it |
 |---|---|---|---|
-| 1 | Port resonance, spread, noise above 20 kHz: model says 36 kHz can land at 19-33 with board and plate [mic]. Array respin, narrower band, another mic | tile questions 1-3, 5, 6, 8 [test] | tile |
-| 2 | PDM timing: 0 ns at the next edge, 5 ns window with a worst-case mic at 4.8 MHz [mic]. Then 3.84 MHz (noisier) or one mic per line (new array) | scan the sample point; pass: 15 ns common window. **The tile runs at 3.3 V over a ribbon, the camera at 1.8 V**: repeat on the array | tile, then first array |
-| 3 | Assembly yield of 208 bottom-port mics; 8 % faults seen elsewhere. Spares, rework, split boards | tile: 224 mics, pass 0-1 fault [test 7]; then 128-array | tile |
-| 4 | QCS6490 GPU: full band needs 40-60 % **if** as efficient as a laptop GPU [sw]; CPU side unmeasured; the 5 W host budget assumed 10-20 % busy [host §6] [dev §2.1]. Narrower band, shorter run time, hotter case, or another host | `host/bench.py` on a Q6A with camera, screen, Ethernet: GPU share, CPU ms, wall power, 30 min | host board, now |
-| 5 | Echoes: simulated (`../host/README.md` "Echoes"): fine for noise, ghosts for tones, merged with the source below about 4 deg. Not simulated: scattering, diffraction round the case, sound from behind | recordings near walls | tile |
-| 6 | Screen backlight, LCD lines (51 kHz), UDP packets (70 kHz at 208; 48 at 128, here), USB charger in the band | screen and bucks next to a microphone board; switch each off [dev §5] | tile + bought screen |
-| 7 | Front plate and mesh: no published loss at ultrasound; water in a port. Weaker protection than planned | tile stacks [dev §7] [test 6]. **The plates listed in [tile] omit the proposed 0.5 mm stack and mesh: add** | tile |
-| 8 | Camera fit: hole 16 mm, first mics at radius 10; lens and holder sizes unpublished. Layout change | buy the camera, measure | now |
-| 9 | No calibrated reference: no dB SPL, leak limit or rate | used 1/4 in mic, about $1500-1900 setup [test] | with tile |
-| 10 | Q6A: DSI not needed, but Wi-Fi needed out-of-tree drivers [host §3]; phones need it | on the board | host board |
+| 1 | Resonance, spread or noise of the microphones above 20 kHz are worse than assumed | narrower band, other microphone, or a new array board | small board |
+| 2 | Bits cannot be read safely at 4.8 MHz | 3.84 MHz with more noise, or one microphone a line and a new board | scan on the small board, again on the array |
+| 3 | Too many of 208 microphones fail in assembly | repair, spare boards, an array in parts | small board: 160 microphones |
+| 4 | The computer is too slow or too hungry | narrower band, shorter run time, other module | our software timed on an RK3588 |
+| 5 | Screen, USB or packets are heard | filters, other brightness control, other packet rhythm | small board beside them |
+| 6 | Plate and mesh cost more than calculated | weaker protection | samples on the small board |
+| 7 | The video camera does not fit the hole of 16 mm; its lens holder is not documented | change of the layout | buy one and measure it |
+| 8 | Hard walls: a tone can show ghosts 10 to 16 dB down | a note to the user | recordings near walls |
+| 9 | No calibrated microphone at hand | levels stay relative | buy or borrow one |
 
-## 6. Order of work
+Open decisions of the owner are listed in [REQUIREMENTS.md](REQUIREMENTS.md#14-open-questions). Open points of the design itself:
 
-**Neither board (now):**
-- The channel table (section 4); unfitted-line handling; pinout checked by place and route.
-- Echoes in the simulator; CPU time of the source list; video recording, app toolkit, web page.
-- Buy a Colorlight i5 and Ethernet adapter: run the gateware on silicon without microphones.
-- Buy camera and screen: measure lens, brightness, backlight PWM, touch.
-- Power (`power.md`): NP-F550 on the bench: contacts, capacity, 4 A from one.
+- The sound over USB at the small board needs a USB device in the FPGA. The open library LUNA is recommended and waits for a yes, because it
+  brings new packages.
+- The case was modelled for an array board 12 mm shorter than the present one, which leaves 1.5 mm below it.
+- The board for the battery contacts becomes two, one in each grip. It, the port board and the key board are not drawn.
+- What is still open on the carrier is in [boards/carrier.md](boards/carrier.md) 9.
 
-**Host board (any RK3588, or a Dragon Q6A), no KiCad needed:** risks 4 and 10; 799 Mbit/s for an hour from a second
-machine; latency; DDC brightness. First of all: our beamforming timed on an RK3588 [host §6a].
+**Order of work**: the small board is ordered and measured first; beside it our software is timed on an RK3588. The array follows when the
+small board has answered questions 1 to 3, then the carrier and the case.
 
-**32-microphone tile** (schematic complete in [tile]; drawing waits for KiCad work to resume): risks
-1, 2, 3, 6, 7; microphone part, hole, board thickness, front, clock rate, band and sensitivity rows
-of section 1, and 128 against 208. **The array board is not ordered before these.**
+## Glossary
 
-**After the array:** self-calibration with an air jet (0.11 rad rms simulated [test]), camera
-alignment, system tests, then carrier integration and case. Charging in the camera: not now.
+| Word | Meaning here |
+|---|---|
+| Array | the board with 208 places for microphones, with its FPGA; also called microphone array |
+| Small board | the board with 32 microphones (folder `hardware/tile`; "tile" and "test board" in older texts) |
+| Carrier | the board with the socket for the computer module, power and connectors |
+| Key board | the board with keys and knobs round the screen; two words, unlike the USB keyboard it pretends to be |
+| Grip board | the little board in a grip with trigger, stick and select key |
+| Computer module | the plug-in computer on the carrier, first a Radxa CM5; "host" in the software |
+| Port board, contact board | the small boards for the USB-C socket and for the battery contacts |
+| Beam, beamforming | listening in one direction by delaying and adding microphones |
+| Ghost (sidelobe) | a false, weaker source that a map shows beside a true one |
+| Level map, sharpened map | the two maps made from the same beams: one for levels, one for telling sources apart |
+| dB SPL | loudness of a sound against 20 micropascal; speech is about 60 |
+| dBFS | level against the largest number the digital signal can hold |
+| Noise density | noise in a band of 1 Hz |
+| Snapshot | one spectrum of 512 samples; 20 of them make a map |
+| PDM | pulse density modulation: sound as a fast stream of single bits |
+| FPGA, gateware | a chip whose logic is loaded at start; what is loaded |
+| eFuse | a chip that switches a supply, limits its current and blocks it backwards |
+| JTAG | the wires by which the FPGA is programmed |
+| Class 1, class 2 ceramic | capacitors that do not, or do, change and sing with voltage (C0G; X5R, X7R) |
+| Build | which of the 208 places are fitted: 64, 96, 128 or 208 |
+| [S], [C], [E] | in tables of the board documents: from a source, calculated, estimated or our choice |

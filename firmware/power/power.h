@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* The power microcontroller's behaviour (docs/power.md 5), without a register in it: inputs and the
+/* The power microcontroller's behaviour (docs/boards/power.md 5), without a register in it: inputs and the
  * time in, outputs out. Call pw_step() every millisecond; feed received bytes to pw_rx(); send what
  * pw_tx() returns. Voltages are at the eFuses' IN, in mV; currents in mA. */
 #ifndef POWER_H

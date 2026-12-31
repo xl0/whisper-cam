@@ -1,5 +1,9 @@
 # Microphone array: how many, how big, where, and what it costs to use
 
+> **A dated record.** Simulation of the microphone layout, 24 December 2026. **What became of it:** The layout, the
+> build with 128 and the method of beamforming come from here, and they stand. It will be replaced step by step by the
+> [notebooks on acoustics](../acoustics/README.md). `agent-loop/array/study.py` makes its tables and plots again.
+
 Simulated 2026-12-24 with `agent-loop/array/` (far and near field, ideal omnidirectional microphones, free
 air). Nothing here is measured. Checks against closed forms and an independent time-domain beamformer
 pass (`check.py`). **(assumed)** marks what the result leans on.
@@ -7,7 +11,7 @@ pass (`check.py`). **(assumed)** marks what the result leans on.
 ## Conclusions
 
 1. **Lay out one 208-position board, 132 mm across, with the positions in
-   [`array-208.csv`](array-208.csv).** Spacing at least 6.05 mm, 20 mm clear in the middle for the
+   [`../array-208.csv`](../array-208.csv).** Spacing at least 6.05 mm, 20 mm clear in the middle for the
    camera. Same beam as the CRY8124 within 4 % (3.1 deg at 50 kHz, 1.5 deg at 100), but its strongest
    ghost of a tone is **-18.2 dB against -13.7**. For 20-50 kHz noise the gain is only 1 dB.
 2. **Fit 128 of the 208 first; 96 is the least I would fit, 64 is a bring-up build.** 128 beats the
@@ -31,7 +35,7 @@ sees every sidelobe up to **F = f (1 + sin th)**, and one curve covers all frequ
 50 kHz at 45 deg is F = 85; 100 kHz at 45 deg is F = 171. "Worst sidelobe" below is the highest ghost
 anywhere in the front half space, relative to the source; "mean" is the average over it.
 
-![worst sidelobe](img/array/sidelobes.png)
+![worst sidelobe](../img/array/sidelobes.png)
 
 ## 1. The reference layout
 
@@ -58,7 +62,7 @@ Source at 45 deg (beam width: on axis; at 45 deg it is 1.4 times wider, at 60 de
   up 5 % in frequency, levels unchanged. No conclusion changes.
 - White-noise gain is 10 log N for every layout with equal weights: 23.2 dB at 208.
 
-![maps](img/array/maps.png)
+![maps](../img/array/maps.png)
 
 ## 2. Count and diameter
 
@@ -74,7 +78,7 @@ Each point is its own optimised layout (spacing 5 mm or more). Worst sidelobe up
 | 256 | -18.1 | -19.2 | -19.6 | -19.5 | -19.5 | -22.5 | 24.1 |
 | Beam at 40 kHz, deg | 5.1 | 4.4 | 3.9 | 3.4 | 2.9 | | |
 
-![count](img/array/count.png)
+![count](../img/array/count.png)
 
 - **Count buys ghosts, diameter buys beam, and they hardly interact.** Doubling the count gives 3-4 dB
   of ghosts and 3 dB of noise. No knee; from 208 to 256 is 0.6 dB, the first step not worth its cost.
@@ -117,7 +121,7 @@ shared data line, `clock` the group of four.
 | 64, own layout | 15.6 / 3.9 / 1.6 | -12.6 / -11.7 / -8.4 | -18.4 | -15.3 | 18.1 |
 | 64 on 73 mm | 26.7 / 6.6 / 2.6 | -14.6 / -13.1 / -8.6 | -19.0 | -15.7 | 18.1 |
 
-![builds](img/array/builds.png)
+![builds](../img/array/builds.png)
 
 - The expectation holds: same beam, mean floor 5-6 dB up at 64, no grating lobes. But at 80-100 kHz and
   45 deg a 64-build shows ghosts at -7.5 dB.
@@ -128,7 +132,7 @@ shared data line, `clock` the group of four.
   final weighting). I used pairs. A clock group may be half fitted: that only lightens its load.
 - Pairs are up to 13 mm apart, clock groups up to 23 mm.
 
-![positions](img/array/fit.png)
+![positions](../img/array/fit.png)
 
 ## 5. Tolerances
 
@@ -165,7 +169,7 @@ Level lost on axis, dB:
 - By the same token the array can measure distance only close up. That fits the CRY8124's automatic
   distance working below 3 m.
 
-![focus](img/array/focus.png)
+![focus](../img/array/focus.png)
 
 ## 7. Noise bands against tones
 
@@ -182,7 +186,7 @@ Ghosts move with frequency, so a wide band blurs them towards the mean floor, an
 almost stops mattering. The optimised positions pay off for tones and narrow filters (5 kHz or less).
 **For leaks, map a wide band.**
 
-![band](img/array/band.png)
+![band](../img/array/band.png)
 
 ## 8. Faintest sound
 

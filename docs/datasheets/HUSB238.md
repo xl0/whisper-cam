@@ -29,7 +29,7 @@ sha256 7fbef8cb3b31e5372d69c5a0724644a1c322d0612140b39108cd3e8594854c65.
 - VIN and GATE -0.3 to 30 V; other listed pins 6 V.
 
 - **Ours: VSET 14k (15 V), ISET 10.5k (2 A).** A source without 15 V at 2 A (under 30 W) ends at
-  9 V or less, which the mux ignores (`power.md` 3).
+  9 V or less, which the mux ignores (`../boards/power.md` 3).
 
 ## Easy to get wrong
 

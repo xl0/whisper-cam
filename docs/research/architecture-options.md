@@ -1,13 +1,11 @@
 # Electronics architecture: options for a 200-microphone handheld acoustic camera
 
-> **Current state: [`design.md`](design.md).** This study is kept for its reasoning. Superseded
-> here: the host (1, 5, 9), beamforming method and load (3.2-3.4, "What would change my mind"),
-> decimation and fit (3.1: `fpga-fit.md`), the direct RGMII wiring to the module (6), power,
-> display and battery (7.5, 8), cost and comparison (9), and the first experiment (10:
-> `tile-requirements.md`, `test-plan.md`).
+> **A dated record.** Comparison of ways to build the electronics, 23 and 24 December 2026. **What became of it:** Its
+> choice of one FPGA, gigabit Ethernet and a graphics processor stands ([ARCHITECTURE.md](../ARCHITECTURE.md)). Its
+> method of beamforming, its battery, screen, costs and first experiment were replaced. Not kept up.
 
-Written 2026-12-23/24 without reading the teardown, then reconciled with `docs/teardown/`,
-`docs/fcc/`, `docs/microphones.md` and `docs/datasheets/`. Section 11 compares.
+Written 2026-12-23/24 without reading the teardown, then reconciled with `docs/research/teardown/`,
+`docs/research/fcc/`, `docs/research/microphones.md` and `docs/datasheets/`. Section 11 compares.
 
 Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** estimated, no source.
 Prices: quantity 1 unless stated, USD, JLCPCB assembly parts service, 2026-12-23 **[S:jlc]**.
@@ -16,7 +14,7 @@ Prices: quantity 1 unless stated, USD, JLCPCB assembly parts service, 2026-12-23
 > appear to need Arm's closed driver; the one run found on the open driver gave 85. The capture
 > side and the Ethernet link are not affected.
 >
-> **The eigenvector method advised below is superseded** by `array.md`: a matched grid with
+> **The eigenvector method advised below is superseded** by `array-simulation.md`: a matched grid with
 > two-stage beams covers 2-100 kHz for 67 GMAC/s and keeps faint leaks; low rank costs as much and
 > loses 2.6 dB on them.
 
@@ -89,7 +87,7 @@ arithmetic.
 | Routing | 104 slow lines to one edge | shorter lines, serial links |
 | Verdict | **take this** | only above about 240 mics (GbE limit), or if the array is split into boards |
 
-**Placement trap:** the mics sit 7 mm apart over a 132 mm disc (docs/CRY8124.md). A 14 x 14 mm BGA
+**Placement trap:** the mics sit 7 mm apart over a 132 mm disc (docs/research/CRY8124.md). A 14 x 14 mm BGA
 covers about four of them. The FPGA goes **outside the disc on the same board**, not behind its
 centre.
 
@@ -322,7 +320,7 @@ SPH0655, 48 % duty, before skew and receiver setup [C]:
   oversampling), and scan it at bring-up.
 - 75 pF = 55 (other mic) + 20 (trace, FPGA pin). The 26 ns scales the last 65 ns by load; not a
   guarantee.
-- Noise: the rough scaling in `docs/microphones.md`, unmeasured. It is why 4.8 MHz is the target.
+- Noise: the rough scaling in `docs/research/microphones.md`, unmeasured. It is why 4.8 MHz is the target.
 - **3.84 MHz is the fallback**: 4.8 / 20 and 3.84 / 16 both give 240 kS/s, so only gateware
   changes. Infineon's mics do not allow it.
 
@@ -349,7 +347,7 @@ SPH0655, 48 % duty, before skew and receiver setup [C]:
 | Data valid | 100 ns | not published | 100 ns |
 | 208 pieces; stock | **$99**; 2,605 | $455; 2,133 | $120; 4,043 |
 
-Curves and noise read off plots; details in `docs/microphones.md`.
+Curves and noise read off plots; details in `docs/research/microphones.md`.
 
 **Decision: SPH0655.** My first choice was LU4H, for 7 dB more output at 60-80 kHz. That is not 7
 dB more *sensitivity*: what counts is output over noise, and nobody publishes noise above 20 kHz.
@@ -553,7 +551,7 @@ centre.
 - CM5 stock: one US reseller. CM3588 price: shop page; whether it stays is anyone's guess.
 - ECP5 as a CSI-2 transmitter: Lattice lists it, no working open example found.
 - Knowles LU4H "data valid" time: ask Knowles.
-- Mic acoustics (port, board thickness, mesh): see `docs/prior-art.md` and `docs/microphones.md`.
+- Mic acoustics (port, board thickness, mesh): see `docs/research/prior-art.md` and `docs/research/microphones.md`.
 
 ## Sources
 
@@ -612,8 +610,8 @@ PDFs marked * are in `.local/datasheets/` with the prefix `arch-`.
 | cosys | https://arxiv.org/html/2511.09165v2 |
 | encl | https://www.enclustra.com/en/projects/real-time-acoustic-imaging-for-industrial-gas-leak-detection/ |
 | m3ac | https://www.mdpi.com/2079-9292/10/3/317 |
-| prior | `docs/prior-art.md` |
-| teardown, fcc | `docs/teardown/README.md`, `docs/fcc/README.md`; converter limits `docs/datasheets/ADAU7118.md` |
+| prior | `docs/research/prior-art.md` |
+| teardown, fcc | `docs/research/teardown/README.md`, `docs/research/fcc/README.md`; converter limits `docs/datasheets/ADAU7118.md` |
 | sph0655 | `docs/datasheets/SPH0655LM4H-1.md` |
 | clblast | https://ar5iv.labs.arxiv.org/html/1705.05249 , table 2 |
 | rovder | https://www.dcs.gla.ac.uk/~josecr/pub/2019_multiprog.pdf |

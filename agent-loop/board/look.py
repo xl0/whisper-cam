@@ -7,10 +7,9 @@
   --zone 0.18 --track 0.7: how solid areas and tracks are   --net 'MDI*' ...: the others go grey   --names: net names on tracks
   a ground pad joined by its area only?  --zone 0.5 --net GND --sets F
 
-Reads the saved file only. Needs python3-cairo.
+Reads the saved file only. Drawing needs python3-cairo; `Board` alone nothing.
 """
 import argparse, fnmatch, math, os, re, sys
-import cairo
 
 RGB = {'F.Cu': (.85, .1, .1), 'In1.Cu': (.1, .6, .2), 'In2.Cu': (.9, .5, 0), 'B.Cu': (.1, .3, .9)}
 TOKEN = re.compile(r'"((?:[^"\\]|\\.)*)"|([()])|([^\s()"]+)')
@@ -142,6 +141,7 @@ def arc(a, m, b, steps=180):
 
 
 def draw(b, area, layers, out, o):
+    import cairo
     x0, y0, x1, y1 = area
     k, m = min(o.pixels / (x1 - x0), o.pixels / (y1 - y0)), 34
     W, H = int((x1 - x0) * k) + 2 * m, int((y1 - y0) * k) + 2 * m

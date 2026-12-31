@@ -8,7 +8,7 @@ namespace ui {
 
 namespace {
 
-// The codes of docs/controls-board.md 4: side keys F13..F22, bottom Shift+F13..F17, knobs
+// The codes of docs/boards/controls.md 4: side keys F13..F22, bottom Shift+F13..F17, knobs
 // Ctrl+F13..F18, trigger Ctrl+F19, F20; the stick is the arrows, its select key Enter.
 struct KeyInfo { const char* name; Code code; };
 constexpr int F13 = 183;             // KEY_F13; F14.. follow

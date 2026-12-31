@@ -1,6 +1,6 @@
 # TLV757P (1 A, fixed) and TLV758P (500 mA, adjustable) LDOs
 
-The array board's 3.3, 2.5 and 1.1 V (`power.md` 2). Not for the microphones.
+The array board's 3.3, 2.5 and 1.1 V (`../boards/power.md` 2). Not for the microphones.
 
 Sources: `TLV757P.pdf`, TI SBVS322C (rev. Mar 2024),
 https://www.ti.com/lit/ds/symlink/tlv757p.pdf

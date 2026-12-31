@@ -1,22 +1,34 @@
 # Code
 
-Research stage: no boards yet. Gateware and host software run in simulation.
-Start with `docs/design.md`: spec, block diagram, boards, risks.
+Design stage: no boards built. Gateware and host software run in simulation.
 
-- `docs/CRY8124.md`: published specs of the reference camera, its siblings and peers.
-  `docs/cry8124-array-from-render.csv`: its 208 microphone holes, measured by us off a render
-  in the manual (mm, about 3 %).
-- `docs/datasheets/`: an extract (`<PART>.md`) per part: source URL, sha256 of the PDF, pinout,
-  limits, what the design relies on, what is easy to get wrong, what was not checked.
-- `docs/teardown/`: report on the CRY8124 teardown video.
-- `docs/teardown/img/`, `docs/fcc/img/`: the pictures, other people's work. Ignored by git, so new
-  ones need `git add -f`.
-- `docs/microphones.md`: comparison of ultrasonic MEMS microphones, the effect of the hole through
-  the board, and what to measure on samples.
+## Documents, for people (plain English; keep them so)
+
+- `README.md`: what it is, where to find what.
+- `docs/ARCHITECTURE.md`: how it works and why; start here. Glossary at its end: one name for one thing.
+- `docs/REQUIREMENTS.md`: what it must do, each item decided / proposed / open; open questions; decisions with dates.
+- `docs/boards/`: `array`, `small-board` (= `hardware/tile`), `carrier`, `array-link` (flat cable), `controls`, `power`: circuits, values, pins,
+  layout rules. Code and checks cite their section numbers: keep them. **Read by checks**: the pin table in `array-link.md`
+  (`check_array.py`, `check_tile.py`), the table of balls in `small-board.md` (`check_tile.py`).
+- `docs/TEST_PLAN.md`: bring-up, measuring, calibration.
+- `docs/research/`: dated records, not kept up; each head says what became of it. `array-simulation.md` stands until the
+  notebooks of `docs/acoustics/` replace it.
+- `docs/simulations/`: simulations of circuits, with their figures.
+- `docs/figures/`: SVG, each drawn by a script in `src/`: `python3 docs/figures/src/all.py [--png DIR]`. Look at the PNG after a change.
+- `docs/datasheets/`: an extract (`<PART>.md`) for each part: source URL, sha256 of the PDF, limits, what is easy to get wrong.
+- After moving or renaming anything: `python3 agent-loop/docs/check_links.py`.
+
+## Data files in `docs/`, read by code by path
+
+- `array-208.csv`: positions, build each belongs to, line, clock, SELECT. `array-208-wiring.csv` is made by `gateware/scripts/wiring.py`
+  from it and `array-208-balls.csv` (balls as routed). `array-208-placement.csv`: parts among the microphones.
+- `array-32.csv`: the small board. `radxa-cm5-pins.csv`, `radxa-cm5-footprint.csv`: the module's pins and pads.
+- `cry8124-array-from-render.csv`: the reference's 208 holes, measured off a render (mm, about 3 %).
+- `docs/research/teardown/img/`, `docs/research/fcc/img/`: other people's pictures. Ignored by git, so new ones need `git add -f`.
+
+## Code
+
 - `agent-loop/`: scripts that check the work; its `README.md` says how to run each.
-- `docs/array.md`: array layout, partial builds, tolerances, beamforming method, all simulated.
-  `docs/array-208.csv`: the proposed positions, with the build each belongs to, and which
-  microphones share data and clock.
 - `host/`: the host software (C++17, Vulkan compute): engine library behind `src/engine/engine.h`, no
   window system in it; viewer and headless clients; `sim.py` makes scenes as recordings in the
   gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`.
@@ -26,7 +38,6 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
   registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so. Below a
   gigabit link nothing is streamed: only the LED and the host's own network card can tell.
-- `docs/device.md`: the parts around the array, power budget, cost of one unit.
 - `app/`: the camera's app. `ui-core/`: keys, pages and state, keys in, a description of the screen
   out, no Qt. `service/`: `wcamd` owns engine, camera and files, talks over a Unix socket (protocol:
   `app/README.md`). `qt/`: `wcam-ui`, a thin QML view over `ui-core`; `qt/try.sh --bezel` shows it on
@@ -38,25 +49,11 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `ui-core` as the screen does and sends the result; the page's script only draws, it knows no colours
   of levels and no geometry. `web/hotspot.sh` has never run on a real Wi-Fi.
 - `agent-loop/qt/`: Debian tree with Qt 6 under `.local/qt/`, to build and run the view without root.
-- `docs/app.md`: functions of the app, its controls, toolkit comparison, processes, boot.
-- `docs/power.md`: the power design to schematic level, on paper.
 - `firmware/power/`: the power microcontroller. `power.c` is all behaviour, no registers; `test.c` runs
   it in a model of the circuit, `live.c` in real time on a pty against `wcamd --mcu`. The register
   layer `stm32g031.c` has never run. Pitfalls: its millisecond clock wraps after 49.7 days, so old
   times are dragged along; asleep it cannot see a battery changed; the converter clock must run before
   their first EN, and EN fall before it stops.
-- `docs/array-board.md`, `docs/carrier-board.md`, `docs/controls-board.md`: what to draw for each board:
-  circuits, values, connectors with pin tables, layout rules, test points. Rails stay in `power.md`.
-  `docs/array-208-placement.csv`: parts among the microphones, found and checked by
-  `agent-loop/array/place.py`; a proposal that the layout may change.
-- `docs/first-order.md`: shopping list, each item with the question it settles; what to do first.
-- `hardware/tile/`: KiCad 11 project of the 32-microphone test board, routed and
-  reviewed, not ordered; `ORDER.md` is its checklist. Microphones and capacitors stand as in `docs/array-208-placement.csv`; the microphones' 3.3 V is
-  a copper area under the patch, ground on both inner layers. In KiCad the front is the side with the
-  parts, so the array's coordinates (seen from the sound side) are mirrored: x = 150 - x, y = 100 - y. Its library `wcam` is made
-  by `hardware/lib-tools/wcam_lib.py`, the microphone's 3D model by `mic_model.py` (KiCad ships none);
-  `fab.py` turns KiCad's export into the fab's files (part middles, order numbers); the footprints' origin is the sound port, so a microphone is
-  placed at its coordinate in the array.
 - `hardware/array/`: the 208-microphone board, routed, not ordered; runs alone at a PC (USB-C for supply and programming, network jack) or at the carrier
   (variant `camera` without those parts); netlist check `lib-tools/check_array_net.py`; `ORDER.md` is its checklist, `lib-tools/fab.py`
   makes the lists for each build. `lib-tools/labels.py` places the names on the silkscreen, all together: run it again
@@ -71,7 +68,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `hardware/carrier/`: schematic of the carrier board (computer module's socket, power, Wi-Fi, USB, HDMI; 11 sheets, `buck.kicad_sch` used three
   times), routed, reviewed, its finds mended. The KiCad files are the truth; `lib-tools/carrier_lib.py`, `carrier_models.py` made its library.
   After every change, in its folder: `kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net` (pins, voltages,
-  thresholds, order numbers against `docs/carrier-board.md`, `docs/power.md`), and `check_carrier_place.py` on the board
+  thresholds, order numbers against `docs/boards/carrier.md`, `docs/boards/power.md`), and `check_carrier_place.py` on the board
   (module's pads, heights, distances to pins, screws). `place_carrier.py`, `setup_carrier_board.py` made the first placement: running them
   again undoes what was moved by hand.
 - `hardware/case/`: the whole camera as a FreeCAD model. `freecadcmd case.py` builds it from numbers at its head, says
@@ -87,18 +84,11 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
 - `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
   jack, the array's flat cable plug. Routed (94 x 169 mm), reviewed, ready to order (`ORDER.md`). Check: `lib-tools/check_tile.py`.
   `tile.power.toml`: supplies and loads, read by router, power check and review.
+  In KiCad the front is the side with the parts, so coordinates seen from the sound side are mirrored: x = 150 - x, y = 100 - y (array too).
+  Library `wcam` comes from `lib-tools/wcam_lib.py`, the microphone's 3D model from `mic_model.py`; `fab.py` turns KiCad's export into the fab's
+  files. The microphone footprint's origin is the sound port, so it is placed at its coordinate.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
   array, carrier; its head tells the input files).
-- `docs/array-link.md`: the flat cable that joins array and carrier (on both boards), and the bench board, not
-  drawn.
-- `docs/test-plan.md`, `docs/tile-requirements.md`: tests and calibration; the 32-microphone tile,
-  complete enough to draw its schematic from.
-- `docs/host-options.md`: processor modules by mainline kernel and open GPU driver; 6a: module or bare chip on our own
-  board, with `docs/radxa-cm5-pins.csv` (every pin of the Radxa CM5 beside the Raspberry Pi CM5's).
-- `docs/soniccam-review.md`: SonicCam-64 rechecked from its source and the datasheets.
-- `docs/architecture-options.md`: data rates, compute, FPGA, host and link options, three candidates.
-- `docs/fcc/`: what the FCC photos show of the CRY8120 series and the 64-microphone CRY8024.
-- `docs/prior-art.md`: open builds, algorithms, patents to read, and what we should reuse.
 - `.local/` (not in git): datasheet PDFs in `datasheets/`, the video and all its frames in
   `teardown/`. PDFs stay out because their redistribution terms vary; the extracts say
   where to fetch them.

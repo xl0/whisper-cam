@@ -1,6 +1,6 @@
 # TPS7B8133: 40 V, 150 mA, 2.7 uA LDO, 3.3 V, WSON-6 2 x 2
 
-Always-on supply of the microcontroller, from the pack or USB through diodes (`power.md` 5).
+Always-on supply of the microcontroller, from the pack or USB through diodes (`../boards/power.md` 5).
 
 Source: `TPS7B81-ind.pdf`, TI SBVS402 (Apr 2020), https://www.ti.com/lit/ds/symlink/tps7b81.pdf
 sha256 1b9ed5ea20bcd6ea7b3cad05db6a8231a8a0589d4d74aa1e7e3954b94acf672f.

@@ -1,34 +1,45 @@
-# One flat cable between array and carrier, and the bench board
+# The flat cable between a microphone board and the carrier
 
-2026-12-26. Decided: the array's RJ45 jack (13.3 mm high) and its 2 x 10 box header (15 mm with plug) go; one **40-way FFC, 0.5 mm
-pitch**, takes their place. **Array drawn and routed; not reviewed, not built.** Replaces `carrier-board.md` J5 and J8.
-**[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
+One flat cable joins the array to the carrier: 40 ways, half a millimetre apart, off the shelf. It carries the sound as gigabit Ethernet,
+two supplies, the wires to program the FPGA, and a temperature sensor. The [small board](small-board.md) has the same plug with the same
+pins, so either board fits the camera. The same plug can serve a bench board that stands in for the carrier.
 
-## 1. Why
+```mermaid
+flowchart LR
+  A["array J1, or small board J5"] <-->|"Ethernet, 4 pairs"| C["carrier J8"]
+  C -->|"5 V, 2.2 V, 3.3 V always on"| A
+  C <-->|"JTAG, temperature sensor"| A
+  A -->|"2 spare lines, DBG"| C
+```
 
-- Those two plugs are what pushes the batteries back: without them the camera may lose about 8 mm of depth (67 to 59) [C from
-  `hardware/case/`, to be tried]. One plug instead of two, nothing to crimp.
-- **Ethernet stays**: no driver to write, the array works with any computer, the computer can be exchanged. The FPGA (ECP5 without
-  SERDES) has no PCIe and no USB 3; a camera link (CSI) would need a kernel driver of our own.
+State: drawn and routed on all three boards, **not built**. Marks: **[S]** from a source, **[C]** calculated, **[E]** estimated or our
+choice.
+
+## 1. Why one flat cable
+
+A network jack is 13 mm high and a box header with its plug 15; one flat plug of 2 mm lets the camera be flatter, and there is nothing to
+crimp. Ethernet is kept as the way for the sound because it needs no driver and lets any computer take the carrier's place
+([ARCHITECTURE.md](../ARCHITECTURE.md) 13).
 
 ## 2. The cable
 
-A plain **FFC** (flexible flat cable; white, blue tabs) off the shelf, not a made-to-order FPC: 40 ways, 0.5 mm, 0.3 mm thick, 15 cm, 0.5 A a
-way; **contacts on the same side** (type A, LCSC C2857536; price and stock not looked up). Not matched to 100 Ohm, but short against
-the wave of 1000BASE-T [E]; shielded ones exist, should the first board show errors. **Both ends the same part**: JUSHUO
-AFC01-S40FCA-00 (C262674, $0.23, 57000), 2 mm high, flip lock, bottom contact; footprint `wcam:FFC_40P_0.5mm_AFC01-S40FCA-00` from
-the maker's drawing, the same in both boards' libraries.
+Which cable, how does it lie, and what is on each way?
 
-**How it runs** (x_user = seen by the user, from the array's middle): both connectors on parts' sides facing each other's way, at
-x_user +42, **both mouths down**. The cable leaves the array's connector downwards, runs straight for 12 mm or more, makes a
-**U-turn** away from the board and enters the carrier's from below. So array pin n joins **carrier pin 41 - n**: the table below
-is by the array's pins. On the array **pin 1 is at the user's left** (x_user +32.25), pin 40 at +51.75; on the carrier pin 1 is at
-the user's right. 20.5 mm wide, so x_user +31.75 to +52.25.
+- **Cable**: plain FFC with contacts on the **same side** at both ends (type A), 40 ways, 0.5 mm, 0.3 mm thick, 15 cm, 0.5 A a way: LCSC
+  C2857536 (price and stock not looked up). It is not made for 100 ohm, but short against the waves of gigabit Ethernet [E]. Shielded ones
+  exist, should the first boards show errors.
+- **Plug**, the same on all boards: JUSHUO AFC01-S40FCA-00 (C262674), 2 mm high, flip lock, contacts below; footprint
+  `wcam:FFC_40P_0.5mm_AFC01-S40FCA-00`, from the maker's drawing.
+- **How it lies** (x as the user sees it, from the array's middle): both plugs sit at x +42 on the sides that face each other, **both mouths
+  down**. The cable leaves the array's plug downwards, runs straight for 12 mm or more, makes a **U-turn** away from the board and enters
+  the carrier's plug from below. It is 20.5 mm wide, x +31.75 to +52.25.
+- So **array pin n meets carrier pin 41 - n**. The table counts by the array's pins. On the array pin 1 is at the user's left (x +32.25),
+  pin 40 at +51.75; on the carrier pin 1 is at the user's right.
+- The mouths point down because upwards a capacitor and a microphone are 3 mm away. Before the array's mouth nothing is higher than 0.6 mm
+  for 12 mm (`check_array.py`), and there is room for a finger at the lock.
+- **Do not plug it while a board has power**: JTAG and supplies have no protection against it.
 
-- Why the mouth is down: turned up, it faced a 1206 capacitor and a microphone 3 mm away, and the cable could not go in.
-- In front of the array's mouth (KiCad x 181 to 203, 12 mm) nothing is higher than 0.6 mm (`check_array.py`), and there is room
-  for a finger at the flip lock.
-- The MDI ways are in the order the PHY's pins need with the pads turned away from the mouth: MDI3 first, - before +.
+This table is read by `check_array.py` and `check_tile.py`.
 
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
@@ -47,27 +58,31 @@ the user's right. 20.5 mm wide, so x_user +31.75 to +52.25.
 | | | 38, 39 | `DBG0`, `DBG1` (FPGA, 3.3 V; 33 Ohm at the array) |
 | | | 40 | GND |
 
-- **The wrong cable (type B) joins pin n to the carrier's pin n**, the row turned round: the supplies lie in the middle and meet
-  themselves. Nothing gets a supply but `MDI2`, 3.3 V through 100 Ohm.
-- Current [C]: `2V2` 0.92 A peak in 4 ways, `5V` 0.47 A in 4, back through 14 grounds.
-- `DBG0`, `DBG1`: spare FPGA pins; to the carrier for a time mark (camera frame, clock), to the bench board for a logic analyser.
+- `3V3_MCU` is the carrier's always-on supply. `DBG0` and `DBG1` are spare pins of the FPGA: a time mark for the computer, or a scope on the
+  bench.
+- **The wrong cable** (type B, contacts on opposite sides) joins pin n to pin n. The supplies lie in the middle of the row and then meet
+  themselves; only `MDI2` gets a supply, 3.3 V through 100 ohm.
+- Current at the peak with 208 microphones [C]: 2.2 V 0.92 A in 4 ways, 5 V 0.47 A in 4 ways, back through 14 grounds.
 
 ## 3. Ethernet
 
-PHY of the microphone board - its transformer - cable - **transformer on the carrier** - PHY of the computer module: one at each end, the usual
-case. On the microphone board the network jack hangs on the same pairs behind the transformer: only one of the two is ever plugged. Both boards
-have the same plug, pins and circuit (`hardware/array/`, `hardware/tile/`).
+Chip on the microphone board, its transformer, the cable, a transformer on the carrier, chip on the computer module: one transformer at each
+end, as in every network. On the microphone board the jack hangs on the same pairs behind the transformer. **Only one of the two, cable or
+jack, is ever plugged.**
 
-## 4. Changes to the boards
+## 4. Where it is on each board
 
-- **Array** (done): J1 (box header), J2 (bench JTAG: the bench board has it; pads `TCK`-`TDO` stay), J3 and the jack's parts out; the
-  FFC on the parts' side of the tab; outline unchanged. Microphones, FPGA, PHY, RGMII stay as they lie.
-- **Carrier** (placed): J5 with its eight 0 Ohm places and J8 out; FFC and transformer in.
-- **Case**: cable's way through the frame; then thinner.
+| Board | Plug | Circuit |
+|---|---|---|
+| Array | J1, KiCad (192, 167) | [array.md](array.md) 5 and 6 |
+| Small board | J5 | [small-board.md](small-board.md) |
+| Carrier | J8, with transformer T1001 | [carrier.md](carrier.md) 4 |
 
 ## 5. Bench board
 
-For testing the array without the camera, on any PC. Small, 2 or 4 layers, screw feet.
+How is an array tested without the camera, before it goes into one? The array in its build for the PC and the small board need nothing: they
+have their own USB-C and jack. For an array in the **camera build**, which has neither, a small bench board is proposed. It would also be
+the test fixture for each array. **It is not drawn**, and whether it is still wanted is open.
 
 | Block | What |
 |---|---|
@@ -79,6 +94,5 @@ For testing the array without the camera, on any PC. Small, 2 or 4 layers, screw
 | USB to the PC | on the same USB-C: CH347F (C18221627): JTAG (programs the FPGA and its flash with openFPGALoader), UART, I2C for INA3221 and the array's TMP102 |
 | Debug | `DBG0`, `DBG1`: 2.54 mm pins, and one SMA to put in a trigger or take out a clock; JTAG pins for another adapter; loops for a probe at every rail and four grounds; a light per rail |
 
-- **Noise**: a PC's 5 V and the CH347 are loud next to microphones: for measurements the laboratory supply, and the USB unplugged or its part of the board
-  switched off.
-- It is also the test fixture for every array board before it goes into a camera.
+A PC's 5 V and the USB chip are loud beside microphones: for measurements take the laboratory supply, with USB unplugged or its part of the
+board switched off.

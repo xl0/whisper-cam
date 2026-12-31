@@ -2,7 +2,7 @@
 
 Written 2026-12-24. Synthesis, place and route with the open tools (OSS CAD Suite 2026-12-23:
 Yosys, nextpnr) for the LFE5U-25F, and simulation in Verilator. **Nothing has run on hardware.**
-Gateware and its interfaces: `../gateware/README.md`. Tag **[C]**: calculated.
+Gateware and its interfaces: `README.md`. Tag **[C]**: calculated.
 
 ## Result
 
@@ -202,5 +202,5 @@ the default is also the last setting allowed, and it leaves about 5 ns beyond a 
   RXC, so it streams on a gigabit link only; with no link there is no clock there.
 - A full link (packets dropped, the counter and its clear register), gains other than 0, 1 and 4.
 - A receiver at 80,000 packets/s from a real network card (loopback only:
-  `../gateware/README.md`).
+  `README.md`).
 - Power; a build with Lattice's own tool; the LFE5U-45F.

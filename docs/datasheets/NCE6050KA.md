@@ -1,6 +1,6 @@
 # NCE6050KA: 60 V N-channel MOSFET, and BZT52C15, its gate clamp
 
-Used in the DeWalt dock's cell guard (`../power.md` 4). LCSC C96013 and C19077412.
+Used in the DeWalt dock's cell guard (`../boards/power.md` 4). LCSC C96013 and C19077412.
 Sources, from LCSC's datasheet links, 2026-12-24: `NCE6050KA.pdf`, sha256
 b529cfff3ca175a0451ee3571f681ce3eadb6bac2369305f8b9660b50b31a778; `BZT52C15.pdf`, sha256
 6c66d1a4354d67a86200f0764e0b71641731b67985e0618cf7cd05147392799a.

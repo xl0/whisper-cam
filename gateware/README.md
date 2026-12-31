@@ -7,7 +7,7 @@ RGMII gigabit Ethernet, on an ECP5 LFE5U-25F. Three tops with the same core:
 - `top_tile`: the small board, 32 microphones (`../hardware/tile`), caBGA256 speed 7 or 6.
 - `top_i5`: Colorlight i5 v7.0 with an earlier 32-microphone board, never made.
 
-Does it fit, and what is not tested: `../docs/fpga-fit.md`. It has run in simulation only.
+Does it fit, and what is not tested: `FIT.md`. It has run in simulation only.
 
 Gateware (`rtl/`, `coef/`, `sim/ecp5_sim.v`): CERN-OHL-S-2.0. Scripts, host and testbench: MIT.
 No code taken from other projects.
@@ -149,7 +149,7 @@ its bank's voltage (nextpnr and ecppack do not check), and `run.py channels` com
   the I/O registers need 3.0 ns of hold, and the PHY gives 1.2. Neither simulation nor place and route
   would notice. `PHYRSTB` is a 3.3 V input of the PHY and reads 2.5 V.
 - MDC C14, MDIO B15 (the board's 1.5 k pull-up): see "The PHY and the LED".
-- No I2C or host SPI. Trace lengths and what they do to the timing: `../docs/fpga-fit.md`.
+- No I2C or host SPI. Trace lengths and what they do to the timing: `FIT.md`.
 
 ## The PHY and the LED
 

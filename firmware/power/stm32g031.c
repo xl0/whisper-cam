@@ -86,7 +86,7 @@
 #define SCB_AIRCR REG(0xE000ED0Cu)
 #define SCB_SCR REG(0xE000ED10u)        /* 2 SLEEPDEEP */
 
-/* pins (docs/power.md 5) */
+/* pins (docs/boards/power.md 5) */
 #define BUTTON 0        /* PA0 */
 #define HOST_ON 7       /* PA7 */
 #define OFF_B 8         /* PA8, open drain: low = input eFuse off */

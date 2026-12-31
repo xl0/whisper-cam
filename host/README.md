@@ -79,7 +79,7 @@ appear in `status().error`.
 
 ### Method
 
-As in `docs/array.md`, "wide-band": per 40 ms map and per 469 Hz bin (FFT 512 at 240 kS/s, Hann, 20
+As in `docs/research/array-simulation.md`, "wide-band": per 40 ms map and per 469 Hz bin (FFT 512 at 240 kS/s, Hann, 20
 snapshots spread over the window), the CPU rotates the snapshots by the eigenvectors of their Gram
 matrix. The GPU forms one set of beams from them: the plain sum of powers is the level map (diagonal
 removed), the sum weighted by lambda^(1/4) and raised to the 4th the functional ("sharpened") map.
@@ -435,7 +435,7 @@ cable and network card are untested; on the device also raise `net.core.rmem_max
 
 2026-12-24, RTX 3080 laptop GPU shared with other work and thermally throttled, Ryzen 9 5900HX at
 load 17-28. GPU: fastest map of 20-40; "share" is of 2 x 6144 cores x clock, taken at the highest
-clock seen in the run, so a lower bound. GMAC = complex MACs x 4, beams only, as in `docs/array.md`.
+clock seen in the run, so a lower bound. GMAC = complex MACs x 4, beams only, as in `docs/research/array-simulation.md`.
 
 Full band, 2.3-99.8 kHz:
 

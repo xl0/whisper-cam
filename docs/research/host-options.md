@@ -1,5 +1,9 @@
 # Host processor: what runs on mainline Linux and still does the job
 
+> **A dated record.** Comparison of computers by their Linux support, 24 December 2026, section 6a of 26 December.
+> **What became of it:** It recommended the QCS6490. Since then the RK3588 on a module has been chosen for the carrier,
+> and the QCS6490 board serves for development and as fallback ([ARCHITECTURE.md](../ARCHITECTURE.md) 7). Not kept up.
+
 Checked 2026-12-24. Current mainline: Linux 7.4 [S:linux]. Nothing here was run on hardware.
 
 Tags: **[S:x]** sourced, key in "Sources". **[C]** calculated here. **[E]** estimated, no source.
@@ -175,7 +179,7 @@ Prices and stock seen that day. "Built" adds a guess for board and assembly ($60
 - **The GPU is the open question for the RK3588**, module or chip: the one open-driver run is from September 2025, 151
   GFLOPS FP16 = 75 GMAC/s. Of that the matched grid needs 8-16 % at 20-30 kHz, 39-76 % at 30-50 kHz [C]; the fixed
   grid 55 %. No run with a 2026 Mesa was found.
-- **The Radxa CM5's socket** (its schematic V2.21; every pin beside the Pi CM5's in `radxa-cm5-pins.csv`): three 100-pin
+- **The Radxa CM5's socket** (its schematic V2.21; every pin beside the Pi CM5's in `../radxa-cm5-pins.csv`): three 100-pin
   Hirose DF40C-100DP, the Pi's two and `J1`. Of the 200 shared places 114 are the same, 36 partly, 50 not.
   - Supply 3.6-5.2 V, best 4 V, 3 A: Radxa warns of audible hum at 5 V. For us that is a reason, not a remark.
   - Both USB host ports and USB 3 are on `J1` only; the other two connectors have one USB 2, also used for flashing.
@@ -229,7 +233,7 @@ current mainline and Mesa. No array needed.
 
 | Key | Source |
 |---|---|
-| arch | `docs/architecture-options.md` |
+| arch | `docs/research/architecture-options.md` |
 | ds | `docs/datasheets/RK3588.md` |
 | linux | https://raw.githubusercontent.com/torvalds/linux/master/Makefile |
 | rkst | https://gitlab.collabora.com/hardware-enablement/rockchip-3588/notes-for-rockchip-3588/-/blob/main/mainline-status.md |

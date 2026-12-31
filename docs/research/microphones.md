@@ -1,5 +1,10 @@
 # Microphone choice: ~200 MEMS mics, 2-100 kHz, mainly 20-50 kHz
 
+> **A dated record.** Survey of microphones for ultrasound, and a model of the hole under them, 24 December 2026. **What
+> became of it:** Its first choice, its board of 1.0 mm and its hole of 0.8 mm were taken over. The comparison of holes
+> and thicknesses that it asks for is not possible with the small board as drawn ([TEST_PLAN.md](../TEST_PLAN.md) 5).
+> Not kept up.
+
 State on 2026-12-24. Extracts: `docs/datasheets/` (five shortlisted parts, plus SPH6855).
 "plot" = read off an enlarged datasheet curve (typical, about +-1 dB, +-1 kHz).
 **(inferred)** = our arithmetic or reading, not published.
@@ -73,7 +78,7 @@ time, clock skew and receiver setup.
 - **Edge sampling** (latch at the next clock edge, as in Figure 1): margin = 0.48 T - valid.
 - **Delayed sampling** (FPGA picks the instant with a PLL phase or oversampling): the window is
   0.48 T + hold - valid. Fixed flight delay only moves it.
-- SonicCam's "~4 ns at 4.8 MHz" (`docs/prior-art.md`) is this at exactly 50 % duty: confirmed.
+- SonicCam's "~4 ns at 4.8 MHz" (`docs/research/prior-art.md`) is this at exactly 50 % duty: confirmed.
   It is 0 at 48 %, and negative at the 40 % the Knowles mics tolerate.
 
 Highest safe clock, allowing 5 ns for setup, flight and skew **(our budget, assumed)**:
@@ -117,7 +122,7 @@ dB relative to 1 kHz, all from plots. SNR, sensitivity, AOP are at 1 kHz.
 - **SPH6855** (a teardown narrator's guess for the CRY8124 mic, marking not legible; not evidence):
   +19 dB at 24 kHz, then 15 dB below SPH0655 at 40 kHz and -8.5 dB at 55. Full scale at resonance
   about 110 dB SPL **(inferred)**. Same footprint and pinout as SPH0655, so easy to sample.
-- **Used by open ultrasonic arrays** (`docs/prior-art.md`): SonicCam-64 SPH0641LM4H; Sesenta,
+- **Used by open ultrasonic arrays** (`docs/research/prior-art.md`): SonicCam-64 SPH0641LM4H; Sesenta,
   hanappu3, HiRIS, eRTIS SPH0641LU4H; one unbuilt design IM72D128.
 - **Specified vs plotted**: no datasheet puts a limit on anything above 15 kHz. Above 20 kHz there
   are typical curves only; the resonance figure is "typ", with no tolerance. SPH0655's mask ends at
@@ -131,7 +136,7 @@ dB relative to 1 kHz, all from plots. SNR, sensitivity, AOP are at 1 kHz.
   mics as the likely cause of its gap to simulation. A forum-type report (seen only as a search
   summary, **unverified**) has IM73D122 oscillating at 4.8 MHz and behaving at 5.04.
   A spread study of 8384 SPH0641LM4H at 1 kHz (95 % within about +-0.39 dB, +-0.82 deg; seen as a
-  search result, **unverified**, cited in `docs/prior-art.md`) says nothing above 20 kHz.
+  search result, **unverified**, cited in `docs/research/prior-art.md`) says nothing above 20 kHz.
 
 ## The port through the board
 SPH0655LM4H-1 (36 kHz typ), sound entering through a hole in the PCB. **(inferred)** throughout:

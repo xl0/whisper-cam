@@ -13,7 +13,7 @@ mirror=https://deb.debian.org/debian
 # Debian 13/trixie archive signing key, as published on https://ftp-master.debian.org/keys.html
 key_url=https://ftp-master.debian.org/keys/archive-key-13.asc
 key_fpr=04B54C3CDCA79751B16BC6B5225629DF75B188BD
-# The approved list (docs/app.md). "?essential" is what every Debian system and image has.
+# The approved list (docs/research/app.md). "?essential" is what every Debian system and image has.
 wanted=(g++ cmake ninja-build libturbojpeg0-dev libcivetweb-dev libvulkan-dev glslang-tools
     mesa-vulkan-drivers qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools qt6-multimedia-dev
     qml6-module-{qtquick,qtquick-controls,qtquick-templates,qtquick-layouts,qtquick-window}

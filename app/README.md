@@ -3,7 +3,7 @@
 
 The logic of the controls, the service that owns engine, camera and files, the screen (Qt 6 QML, a
 thin layer over `ui-core`), a client that stands in for it and the phone page. What the controls do:
-[`../docs/app.md`](../docs/app.md) "Controls". MIT licence.
+[`../docs/boards/controls.md`](../docs/boards/controls.md) 9. MIT licence.
 
 ![live screen, made-up content](mockup.svg)
 
@@ -298,7 +298,7 @@ an error is started again every 2 s.
 - The screen on the device: EGLFS, its GPU, the touch panel. Its brightness setting (nothing acts on
   it).
 - Clips recorded before sources were logged have no rings, on playback and exported.
-- Key backlight level (`../docs/controls-board.md` 4). The array's temperature, which the
+- Key backlight level (`../docs/boards/controls.md` 4). The array's temperature, which the
   microcontroller reports (`array=`), is not used.
 - Levels in dB SPL. Camera lens model and alignment (a pinhole, `HFOV_DEG`, in `ui.h`).
 - The phone page on a real phone, in Safari or over Wi-Fi; `hotspot.sh`; a unit file for `wcam-web`.

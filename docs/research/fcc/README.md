@@ -1,10 +1,13 @@
 # FCC filings of CRY8120 series (208 mics) and CRY8024 (64 mics): what is inside
 
+> **A dated record.** What the public filings of the reference and of its small sister show, 23 and 24 December 2026.
+> **What became of it:** Background; it confirmed the 208 microphones. Not kept up.
+
 > Pictures (`img/`) are the applicant's photographs, from the public filing. Where they do not
 > show, the source table says where to find them.
 
 - CRY8120: digital (PDM) MEMS mics (see Array), 26 peripheral QFNs, Pango PG2L50H on its own card, an SoM
-  on a carrier. 208 mic packages counted, matching the render (`../cry8124-array-from-render.csv`).
+  on a carrier. 208 mic packages counted, matching the render (`../../cry8124-array-from-render.csv`).
 - CRY8024: newer 64-channel phone-sized sibling, Pango PG2L25H, MYiR RK3576 SoM.
 - **read** = legible in the photo or report; **inferred** = our deduction. Markings are never
   completed from expectation. Photos are the applicant's, cropped; a few are upscaled.

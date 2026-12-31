@@ -1,5 +1,8 @@
 # Prior art: what to reuse
 
+> **A dated record.** Search for open projects, methods and patents, 23 December 2026. **What became of it:** The choice
+> of method and many lessons came from here. The patents were listed, not judged. Not kept up.
+
 Searched 2026-12-23. Not exhaustive: web search (US index) plus shallow clones; no code was run.
 
 Tags: **[repo]** read in the cloned repository; **[doc]** read in the page or PDF; **[search]** seen
@@ -103,7 +106,7 @@ version (`android/jni/soniccam_native.c`, read for its structure only).
 | Level depends on orifice size and shape, pressure, gas, angle, distance; no unique flow-to-SPL law | [wn] [frq] |
 | Symmetric leaks: little variation around them; level varies strongly with angle for others. Includes distance and length correction factors | [wn] [doc] |
 | Fluke method: classify leak type (hose, open end, quick connect, thread), one regression per type from semi-anechoic lab data, output a 0-10 index. No accuracy stated | [frq] [doc] |
-| Inputs on CRY8124: gas, pressure, fitting type, distance (auto below 3 m) | [docs/CRY8124.md](CRY8124.md) |
+| Inputs on CRY8124: gas, pressure, fitting type, distance (auto below 3 m) | [docs/research/CRY8124.md](CRY8124.md) |
 | Lab studies: uncertainty above +-50 %, order of magnitude only | [search], [pmc-q] |
 | A Fluke ii900 read far below a 36 CFM reference leak in one test | [aeer] [doc], single weak study |
 | No vendor read publishes an error bound; no standard for imager quantification found | [search] |
@@ -114,7 +117,7 @@ and larger flows add energy above 50 kHz [frq].
 ### PRPD and mains phase
 | Fact | Source |
 |---|---|
-| CRY8124: user types 50/60 Hz; no phase input mentioned | [docs/CRY8124.md](CRY8124.md) |
+| CRY8124: user types 50/60 Hz; no phase input mentioned | [docs/research/CRY8124.md](CRY8124.md) |
 | Acoustic-only PRPD has no absolute phase or polarity; positive and negative corona cannot be told apart. Hertzinno: fold at the typed frequency, then shift phase to best match a reference distribution (or use a shift-invariant classifier) | [hz] [doc], vendor blog |
 | A paper reconstructs PRPD from airborne ultrasound alone and checks it against charge-calibrated HFCT | [ieee-pd] [search]; paywalled |
 | Contact PD instruments sell a wireless mains phase reference | [ea] [search] |

@@ -1,6 +1,6 @@
 # ECP5 LFE5U-25F: balls, decoupling, configuration pins
 
-For the array board (`../array-board.md` 3, 4). Read on 2026-12-24 from Lattice's public copies
+For the array board (`../boards/array.md` 3, 4). Read on 2026-12-24 from Lattice's public copies
 (`https://www.latticesemi.com/api/document/download?id=N`):
 
 | Document | id | Local file | sha256 |

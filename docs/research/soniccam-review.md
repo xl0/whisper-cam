@@ -1,5 +1,9 @@
 # SonicCam-64: technical review
 
+> **A dated record.** Review of SonicCam-64, an open camera with 64 microphones, 24 December 2026. **What became of
+> it:** It gave us the test for exchanged channels ([TEST_PLAN.md](../TEST_PLAN.md) 4), the adjustable instant of
+> reading, and a proper filter. Not kept up.
+
 Written 2026-12-24 from https://github.com/jlcjak/sonic_camera at `ad686fb` (2026-12-21): README,
 guide, KiCad board and netlist, BOM, Verilog, constraints, host and Android DSP, published images
 and video. Nothing of theirs was run, no hardware was tested, and the prebuilt bitstream was not
@@ -110,7 +114,7 @@ about 1 ns, which is harmless. No series resistors on the 32 data lines (the dat
 circuit shows them); at these lengths probably harmless.
 
 For us: **constrain the PDM pins, or make the sample point adjustable**, and scope near and far
-mics. Count one more item in `docs/microphones.md`'s budget: clock edge time at the mic.
+mics. Count one more item in `docs/research/microphones.md`'s budget: clock edge time at the mic.
 
 ## 3. Decimation
 

@@ -11,7 +11,7 @@ check this, and the left and right banks (2, 3, 6, 7) conduct when an input is a
   pins.py --table [--board tile]   the board's banks and signals, as in ../README.md
 
 tile: the small board (hardware/tile), 32 microphones, the array's PHY, oscillator, flash and LED on the
-array's balls. Its own balls are those of docs/tile-requirements.md.
+array's balls. Its own balls are those of docs/boards/small-board.md.
 
 check_board.py compares both with the boards as drawn.
 

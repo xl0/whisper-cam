@@ -1,6 +1,6 @@
 # Radxa Dragon Q6A: 40-pin header, J21, audio
 
-What the carrier connects to (`../carrier-board.md` 2).
+What the carrier connects to (`../boards/carrier.md` 2).
 
 Source: Radxa schematic v1.21,
 https://dl.radxa.com/dragon/q6a/hw/radxa_dragon_q6a_schematic_v1.21.pdf, local

@@ -1,6 +1,6 @@
-"""The studies behind docs/array.md: python3 study.py NAME [NAME...] prints the tables and writes
+"""The studies behind docs/research/array-simulation.md: python3 study.py NAME [NAME...] prints the tables and writes
 its plots to docs/img/array/. Names: see README. Each docstring says what was expected beforehand and
-what would refute it; docs/array.md says how it came out."""
+what would refute it; docs/research/array-simulation.md says how it came out."""
 import glob
 import pathlib
 import re

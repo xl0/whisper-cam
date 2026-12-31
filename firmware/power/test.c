@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* power.c against a model of the circuit around it (docs/power.md 3-5), 1 ms a step: scripted
+/* power.c against a model of the circuit around it (docs/boards/power.md 3-5), 1 ms a step: scripted
  * stories, then random ones with invariants checked at every step.
  *   test [runs [first]]: the stories only if first is 0 (test.sh runs parts side by side) */
 #include <math.h>

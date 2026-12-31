@@ -1,6 +1,6 @@
 # TPS7A2018: 300 mA low-noise LDO, 1.8 V, SOT23-5
 
-The microphone rail on the array board, two of them, half the array each (`power.md` 2).
+The microphone rail on the array board, two of them, half the array each (`../boards/power.md` 2).
 
 Source: `TPS7A20.pdf`, TI SBVS338H (Mar 2020, rev. Jul 2024),
 https://www.ti.com/lit/ds/symlink/tps7a20.pdf

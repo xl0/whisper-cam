@@ -1,5 +1,9 @@
 # CRY8124: what is inside, from a teardown video
 
+> **A dated record.** Notes from a teardown video of the reference, 23 and 24 December 2026. **What became of it:** It
+> showed four microphones to a clock, a bare front and an RK3588, which we also have; its converter chips and its
+> separate FPGA card we did not take over. Not kept up.
+
 > Pictures (`img/`) are cropped frames of the video, which belongs to The Signal Path. Where they
 > do not show, the timestamps lead to the same views.
 
@@ -179,14 +183,14 @@ Conf is for the part identity. The marking column is what we could actually read
 | not legible, gold can, x208 | Syntiant (ex-Knowles) SPH6855LM4H-1 | PDM mic, bottom port | said, a guess [2] | [9:36][t576] | [mics][i-mic] |
 | `ESS` logo, number not legible, x2 | ESS 32-bit stereo ADC | analog channels | said (ESS logo read) [3] | [7:39][t459], [8:19][t499] | [analog][i-ana] |
 | `LM334 M` (National), x4 | LM334M | current source, likely IEPE bias | read; use inferred | [9:25][t565] | [analog][i-ana] |
-| `KY5150 TI52M A70F/G`, SOIC-8, x4 | TI LP2951-50, 5 V LDO, by its [marking](../datasheets/unknown-markings.md) | analog supplies (inferred) | read | [8:19][t499] | [analog][i-ana] |
+| `KY5150 TI52M A70F/G`, SOIC-8, x4 | TI LP2951-50, 5 V LDO, by its [marking](../../datasheets/unknown-markings.md) | analog supplies (inferred) | read | [8:19][t499] | [analog][i-ana] |
 | `2197 TI 46K` | TI OPA2197 | dual op amp | inferred [4] | [8:19][t499] | [analog][i-ana] |
 | `CN5711 1933S` | Consonance CN5711 | LED current driver | read; use inferred [5] | [8:19][t499] | [analog][i-ana] |
 | `100` inductor, SOT-23s, tantalums | 10 uH + regulators | analog supplies | inferred | [8:19][t499] | [analog][i-ana] |
 
 1. The narrator names it and shows its datasheet ([10:53][t653]). Fits what is on the board: 16 pads, 4
    data lines and 2 clocks per chip, 26 x 8 = 208. `Y70` is its marking code in the
-   datasheet's ordering guide (`../datasheets/ADAU7118.md`).
+   datasheet's ordering guide (`../../datasheets/ADAU7118.md`).
 2. The can measures about 3.5 x 2.7 mm on the frames, matching that part's 3.50 x 2.65 [6]. Many
    mics share this size.
 3. 40-pin class QFN. ES9822PRO or ES9842PRO would fit [7]: weak.
@@ -200,7 +204,7 @@ The narrator guessed some converters serve only 6 mics ([6:31][t391]). Not so: 2
 | `PANGO PG2L50H 6IFBG484 UNSC2506` | Pango PG2L50H (Logos2), 23 mm BGA | FPGA | read | [13:28][t808] | [board][i-fpga] |
 | `winbond 25Q256JVEQ 2546` | W25Q256JVEQ, 256 Mbit | SPI NOR, FPGA image. Narrator says EEPROM | read | [13:22][t802] | [board][i-fpga] |
 | `54620 TI` | TI TPS54620, 6 A buck | core or I/O rail | inferred | [13:28][t808] | [board][i-fpga] |
-| MPS logo, `3820` (U2, U4) | MPM3820 2 A buck module, by its [marking](../datasheets/unknown-markings.md) | rails | read | [13:28][t808] | [board][i-fpga] |
+| MPS logo, `3820` (U2, U4) | MPM3820 2 A buck module, by its [marking](../../datasheets/unknown-markings.md) | rails | read | [13:28][t808] | [board][i-fpga] |
 | SOT23-5 (U32, U33) | LDOs | rails | inferred | [13:28][t808] | [board][i-fpga] |
 | Y1, Y2 unmarked | oscillators | clocks | inferred | [13:28][t808] | [board][i-fpga] |
 | `T300` | fuse | input protection | inferred | [13:28][t808] | [board][i-fpga] |
@@ -224,8 +228,8 @@ The narrator guessed some converters serve only 6 mics ([6:31][t391]). Not so: 2
 | `DTM4420` x4 + `2R2` | dual MOSFETs + inductor | charger power stage | inferred | [14:39][t879] | [power][i-pwr] |
 | `311 BLA` small QFN (U34) | Hynetek HUSB311BLA | USB-C PD port control | inferred [10] | [14:39][t879] | [power][i-pwr] |
 | `RT6365 GSP` x2 | Richtek RT6365GSP, 5 A buck | main rails | read [11] | [15:01][t901] | [main][i-main] |
-| `82053 D31B4P` (U1) | Powlicon PL82053 buck, by its [marking](../datasheets/unknown-markings.md) | rail | read [12] | [15:01][t901] | [main][i-main] |
-| `4302` or `1302`, soft, SOT23-6 (U30, U35) | TI TPS54302 buck, by its [marking](../datasheets/unknown-markings.md) | rails | inferred | [14:39][t879] | [power][i-pwr] |
+| `82053 D31B4P` (U1) | Powlicon PL82053 buck, by its [marking](../../datasheets/unknown-markings.md) | rail | read [12] | [15:01][t901] | [main][i-main] |
+| `4302` or `1302`, soft, SOT23-6 (U30, U35) | TI TPS54302 buck, by its [marking](../../datasheets/unknown-markings.md) | rails | inferred | [14:39][t879] | [power][i-pwr] |
 | `ES 8388` | Everest ES8388 | audio codec, headphone | read | [14:39][t879] | [power][i-pwr] |
 | `L233K.. GD ARM` (U33) | GigaDevice GD32L233 | housekeeping MCU | inferred | [15:01][t901] | [main][i-main] |
 | `SD2058` | SD2058 | RTC | inferred | [16:00][t960] | [boards][i-all] |
@@ -267,7 +271,7 @@ Camera module: on a black flex [3:58][t238]; no marking visible.
 - The built-in mic self test draws 208 dots, "Number of anomalies: 0" [18:43][t1123]. 205 are detected
   on one frame, the other 3 sit under the mouse cursor and show on another [18:47][t1127].
 - Board designators: UL1-104 plus UR1-104 [7:31][t451]; 26 converters x 8 channels [6:08][t368].
-- Geometry against [`cry8124-array-from-render.csv`](../cry8124-array-from-render.csv):
+- Geometry against [`cry8124-array-from-render.csv`](../../cry8124-array-from-render.csv):
   - GUI dots: all 208 match one-to-one, rms 0.07 mm, max 0.16 mm after scaling. The GUI view is
     mirrored in x (seen from behind) [18:43][t1123].
   - Board photo: 207 of 208 matched by a perspective fit, rms about 0.15 mm [3:58][t238].
@@ -360,7 +364,7 @@ Judgement, not observation.
   decimation logic in it. Decide after checking FPGA I/O and cost.
 - **Check the converter clock limits first**: 100 kHz needs about 192 kS/s, which pins PDM rate,
   decimation and TDM slot width. 8 slots x 32 bit at 192 kHz is 49 MHz; a search result gives the
-  ADAU7118 a 24.576 MHz BCLK maximum (confirmed: `../datasheets/ADAU7118.md`), so 16-bit slots.
+  ADAU7118 a 24.576 MHz BCLK maximum (confirmed: `../../datasheets/ADAU7118.md`), so 16-bit slots.
 - **Mic choice is open.** Pick on measured response to 100 kHz, matching and phase, not on
   their guess.
 - **Decide where to beamform before picking the FPGA.** Option A: FPGA only captures and streams

@@ -1,6 +1,6 @@
 # Power microcontroller
 
-STM32G031G8U6. What it does: [`docs/power.md`](../../docs/power.md) 5 (inputs and rails: 3, 4). MIT.
+STM32G031G8U6. What it does: [`docs/boards/power.md`](../../docs/boards/power.md) 5 (inputs and rails: 3, 4). MIT.
 
 | File | What |
 |---|---|

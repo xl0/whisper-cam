@@ -1,13 +1,18 @@
 # agent-loop: tools for checking the work
 
+## docs/
+`python3 agent-loop/docs/check_links.py` (a second): links, headings, file names in backticks, and `docs/` paths in scripts and code that lead
+nowhere. **Run after moving or renaming a file.** References inside KiCad files are listed but do not fail: change them in KiCad.
+The figures of the documents: `python3 docs/figures/src/all.py --png DIR`, then look at the PNG.
+
 ## port/
 `OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B port/port.py` (numpy, under a minute). Acoustic model of
 the path through plate, gasket, PCB hole and mic port: resonance and response change, with ranges.
 Self-checks against a closed tube and ST's AN4427 table. Behind "The port through the board" in
-`docs/microphones.md`; refit to the tile's measurements.
+`docs/research/microphones.md`; refit to the tile's measurements.
 
 ## array/
-Simulator for planar microphone arrays, behind `docs/array.md`. Run from `agent-loop/array/`, with
+Simulator for planar microphone arrays, behind `docs/research/array-simulation.md`. Run from `agent-loop/array/`, with
 `OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4`. The first three need numpy and matplotlib; the last three torch
 and a GPU.
 
@@ -15,7 +20,7 @@ and a GPU.
 |---|---|
 | `sim.py` | the library: layouts, `profile()` (worst and mean sidelobe, beam width), `wave()`, beamformers |
 | `check.py` | closed-form and time-domain checks, 25 s. **Run after any change to `sim.py`** |
-| `study.py NAME...` | tables and plots of `docs/array.md`: `ref layouts count builds errors focus band noise methods` (a minute at most each) |
+| `study.py NAME...` | tables and plots of `docs/research/array-simulation.md`: `ref layouts count builds errors focus band noise methods` (a minute at most each) |
 | `optimise.py N D_mm out.csv` | new layout: moves microphones to push the worst sidelobe down |
 | `subsets.py in.csv out.csv` | which positions to fit first (64, 96, 128), pairs and clock groups |
 | `wideband.py mixed\|faint\|fp16` | cheaper wide-band maps against the dense one, 3-10 minutes |
@@ -43,7 +48,7 @@ Its loop lives with it, in `gateware/`; no hardware needed. Once: `sh gateware/s
 - Timing failures: `critical_paths` in `gateware/build/<board>-<mics>-25k/seed<N>.json`.
 - Receiver over loopback: `wcam play FILE --wait --dest 127.0.0.1:1` in the background, then
   `python3 gateware/host/whisper_rx.py --fpga 127.0.0.1`. Port 5000 must be free.
-- Results and what is untested: `docs/fpga-fit.md`.
+- Results and what is untested: `gateware/FIT.md`.
 
 ## board/
 `python3 agent-loop/board/look.py BOARD.kicad_pcb OUT [--tile 25] [--area X0,Y0,X1,Y1] [--sets all F B F+In2] [--names] [--net 'MDI*']`:
@@ -64,7 +69,7 @@ longest first; pads on a piece of pour without any via too. **Run after routing*
 `/usr/bin/python3 -B agent-loop/calibration/selfcal.py` (numpy, 35 s, 3 threads). Self-calibration of
 the 208 array from a broadband source at roughly known places: phase error against places, echoes,
 signal-to-noise, resonance spread, temperature, exchanged channels. Imports `array/sim.py`. Behind
-"Array calibration" in `docs/test-plan.md`. A new case: a keyword of `World`, a `row()` in `main()`.
+"Array calibration" in `docs/TEST_PLAN.md`. A new case: a keyword of `World`, a `row()` in `main()`.
 
 ## host/
 The host software's checks live with it, in `host/` (build and use: `host/README.md`).
@@ -91,7 +96,7 @@ The host software's checks live with it, in `host/` (build and use: `host/README
   reporting lost packets.
 
 ## power/
-Checks behind `docs/power.md`; numpy only, run from the repository root.
+Checks behind `docs/boards/power.md`; numpy only, run from the repository root.
 
 - `python3 agent-loop/power/buck_short.py`: a converter's high side fails short while running; peaks
   at the eFuse's input and output over 128 corners per rail, with and without the TVS (5 s). Its

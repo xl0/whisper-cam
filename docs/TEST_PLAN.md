@@ -1,30 +1,49 @@
-# Test and calibration plan: the 32-microphone tile, then the camera
+# Test plan: from the first board to the finished camera
 
-State on 2026-12-24. Nothing here is measured. **[S]** sourced (link), **[C]** calculated,
-**[E]** estimated. What the tile must carry: [`tile-requirements.md`](tile-requirements.md).
+How do we find out whether the design holds? This plan says in which order the hardware is switched on, what is measured, with what, and
+which result would confirm or refute an assumption. Nothing here has been done yet. What the camera must reach is in
+[REQUIREMENTS.md](REQUIREMENTS.md); what is assumed and why is in [ARCHITECTURE.md](ARCHITECTURE.md) 12.
 
-## Conclusions
+Marks: **[S]** from a source, **[C]** calculated, **[E]** estimated.
 
-1. **Most tile questions need no calibrated microphone.** Order five identical boards: the mean over
-   boards at each position takes out the source, the room and the board's diffraction, and what is
-   left is the spread between microphones. Which of SPH0655 and LU4H hears better is a ratio of two
-   signal-to-noise ratios on the same board. About **$130** of equipment [E].
-2. **Anything in dB SPL needs a reference**: response curve, noise floor, leak limit. A used 1/4 in
-   microphone brings the setup to about **$1500-1900** [E]. Above 80 kHz even that is extrapolation
-   (+-4 dB [E]).
-3. **Relative calibration is enough for beamforming.** A response common to all microphones does not
-   move a source. It only leaves levels, spectra and leak-rate figures unknown.
-4. **The finished array can calibrate itself** from a broadband source at 12 roughly known places:
-   0.11 rad rms at 100 kHz in simulation, against 0.2 wanted. No anechoic room.
-5. **Temperature needs no recalibration** if the table is read at f x c0/c: 0.016 rad over 20 K,
-   assuming the resonance follows the speed of sound [C]. The tile must check that.
-6. **An exchanged channel shows at once** as a residual of 1.4 rad against 0.2 for good ones.
-7. The gateware does not yet do what some tests need: see "Gateware" in the requirements.
+1. [Order of work](#1-order-of-work)
+2. [What is needed](#2-what-is-needed)
+3. [The room](#3-the-room)
+4. [Which channel is which](#4-which-channel-is-which)
+5. [Questions the small board answers](#5-questions-the-small-board-answers)
+6. [Does the camera hear itself](#6-does-the-camera-hear-itself)
+7. [Array calibration](#7-array-calibration)
+8. [Carrier, computer, app](#8-carrier-computer-app)
+9. [System tests](#9-system-tests)
 
-## Equipment
+Three things make the tests cheap:
 
-Not counted: computer, multimeter, the tile and its FPGA board (`first-order.md`). A 100 MHz
-oscilloscope is needed only for the scope check of bit timing; the scan in gateware works without.
+- **Most questions need no calibrated microphone.** With five equal boards the mean over the boards at each place takes out the source, the
+  room and the bending of sound at the board's edge. What is left is the difference between microphones. This takes about USD 130 of
+  equipment [E].
+- **To point at a source, the microphones need only match each other.** A response that all share does not move a source. It only leaves
+  levels in dB SPL unknown. Those need a reference microphone, about USD 1,500 to 1,900 with its supply and converter [E].
+- **The finished array can calibrate itself** with a hissing needle at a dozen places.
+
+## 1. Order of work
+
+| Step | What | Where it is written |
+|---|---|---|
+| 1 | Small board: first power, FPGA, light, clocks, data | [ORDER.md of the small board](../hardware/tile/ORDER.md), "First power" |
+| 2 | Its gateware: network, then the instant of reading, then which channel is which | sections 4 and 5; [gateware/README.md](../gateware/README.md) |
+| 3 | The questions of section 5, bare first, then with plates and mesh | section 5 |
+| 4 | Screen, chargers, network, keys beside the small board, each switched on and off | section 6 |
+| 5 | Beside it, without microphones: our software on a computer with an RK3588 | section 8 |
+| 6 | Array: first power in the build for the PC, then steps 2 and 4 again | [ORDER.md of the array](../hardware/array/ORDER.md) |
+| 7 | Carrier: supplies without module, then the module, then array and screen | [boards/power.md](boards/power.md) 6; section 8 |
+| 8 | Calibration of the finished array; system tests | sections 7 and 9 |
+
+**The array is not ordered before step 3 is done.**
+
+## 2. What is needed
+
+Not counted: a computer, a multimeter, the boards. An oscilloscope of 100 MHz is needed only to look at the timing of the bits; the search
+for the right instant in the gateware works without.
 
 | Item | Used for | Minimal | Better | Mark |
 |---|---|---|---|---|
@@ -42,7 +61,7 @@ oscilloscope is needed only for the scope check of bit timing; the scan in gatew
 | Laser-drilled orifices 5, 10, 25 um, fittings | leak limit (system tests) | - | $150-350 | E, no price found |
 | **Total** | | **about $130** | **about $1800-2200** | |
 
-Reference options looked at:
+**Reference microphones looked at**
 
 | Microphone | Band | Price | Verdict |
 |---|---|---|---|
@@ -52,111 +71,146 @@ Reference options looked at:
 | Earthworks M50 | 50 kHz | $1299 [S][m50] | stops too low |
 | Spark N-wave against theory | 10 kHz-1 MHz | $5 | a published method, [with optics][spark]; not for us yet |
 
-Cheap alternatives and what they leave unknown:
-- **None (relative only)**: the common response of the whole chain, +-10 dB at worst [E], because the
-  source spectrum is unknown. So no noise figure in dB SPL, and the resonance frequency only to about
-  +-1 kHz (its peak, 5 kHz wide, stands out of a smooth jet spectrum).
-- **Datasheet curve as reference** (mean of 40 SPH0655 = the typical curve): +-3 dB [E], and circular
-  for the question whether the hole changes that curve.
+Without a reference the common response of the whole chain stays unknown, ±10 dB at worst [E]: no noise in dB SPL, and the resonance only to
+about ±1 kHz. Taking the data sheet's typical curve as reference gives ±3 dB [E], but it cannot answer whether the hole changes that curve.
 
-A 40-50 kHz AMT or piezo tweeter adds little: the jet covers its band.
+## 3. The room
 
-## The room
+What has to be kept in mind when one measures ultrasound on a table?
 
-- **No anechoic room.** For phase between microphones, put source and tile 0.3-0.5 m apart, inside
-  the foam box. An echo at -20 dB is 0.1 rad of error on one placement and averages down over
-  placements [C].
-- **Gating** works with a sweep or a tone burst (deconvolve, window the direct sound): source and tile
-  0.5 m apart and 0.6 m above the table give 2.3 ms free of echoes, so 430 Hz of resolution [C],
-  enough for a resonance 5 kHz wide. With the jet, cross-correlate with the reference and window that.
-- **Near field**: at 100 kHz the 46 mm patch is in its far field only beyond 1.2 m [C]. Use spherical
-  waves and fit the source position (3 numbers against 32 phases); do not measure it with a ruler.
-- A 2 mm sideways error of the source at 0.5 m is 34 deg across 80 mm at 100 kHz [C]. Hence the fit.
-- **Air absorption**, 20 C, 50 %: 0.5 / 1.3 / 2.6 / 3.3 dB/m at 20 / 40 / 80 / 100 kHz [C]. It
-  matters for leak tests at 10 m, not on the bench.
-- **Speed of sound**: +0.18 %/K. Between microphones at normal incidence it is negligible; at 45 deg
-  across the full array, 1 K is about 10 deg of phase at 100 kHz [C]. Log temperature; fit c.
-- **Board diffraction**: the tile's own edges give ripples of about +-1 dB and +-6 deg that differ
-  from position to position [E]. Gating cannot remove them. The mean over five boards does.
+- **No special room.** For phase, put source and board 0.3 to 0.5 m apart into a box lined with foam. An echo 20 dB down is 0.1 rad of error
+  for one placement and averages out over several [C].
+- **Cutting echoes off** works with a sweep or a short tone: source and board 0.5 m apart and 0.6 m above the table give 2.3 ms free of
+  echoes, which resolves 430 Hz [C]. A resonance is 5 kHz wide. With the hissing needle, correlate with the reference and cut that.
+- **Everything is near.** At 100 kHz the ring of 75 mm sees flat waves only beyond some 3 m [C]. So calculate with curved waves, and find
+  the place of the source by fitting it (3 numbers against 32 phases), not with a ruler: 2 mm sideways at 0.5 m are 34 degrees across 80 mm
+  at 100 kHz [C].
+- **Air** swallows 0.5, 1.3, 2.6 and 3.3 dB a metre at 20, 40, 80 and 100 kHz (20 °C, 50 % humidity) [C]. This matters for leaks at 10 m,
+  not on the bench.
+- **Temperature** changes the speed of sound by 0.18 % a degree. Straight ahead it hardly matters; at 45 degrees across the whole array 1
+  degree is about 10 degrees of phase at 100 kHz [C]. Write it down, and fit the speed.
+- **The board's own edges** bend the sound: about ±1 dB and ±6 degrees, different from place to place [E]. The mean over five boards takes
+  it out.
 
-## Questions the tile must answer
+## 4. Which channel is which
 
-In the order of what they decide. Samples: five boards at 1.0 mm and two at 1.6 mm, each with 8
-microphones in each of the four cells (SPH0655 or LU4H, 0.6 or 0.8 mm hole): 40 per cell at 1.0 mm.
-Uncertainties are [E] unless marked.
+An open camera that we studied had exchanged the two microphones of every pair and did not notice ([review](research/soniccam-review.md)): a
+source straight ahead looks right even then. So this test comes first, on every board, and after every change to pins or wiring.
 
-### 1. Response and resonance through the hole
-- **Method**: jet or sweep, 10-100 kHz; reference microphone put where the tile's centre was; fit
-  f0 and Q per microphone. Holes on one board; thickness between boards.
-- **Uncertainty**: f0 +-0.3 kHz, between holes +-0.2; level +-2.5 dB to 80 kHz, +-4 above. Without
-  reference f0 +-1 kHz.
-- **Confirms**: SPH0655 at 1.0 / 0.8 mm resonates at 30-36 kHz, the hole sizes differ by 2-4 kHz,
-  no dip from 20 to 80 kHz more than 6 dB below the 1 kHz level.
-- **Refutes**: f0 below 26 kHz, or further resonances. Then: refit `agent-loop/port/`, and take a
-  thinner board, wider ring and hole, or a countersink.
+1. Needle 0.3 m away, placed to 5 mm: **straight ahead**, then **30 degrees towards +x**, then **30 degrees towards +y**.
+2. For each channel and placement, take the delay against channel 0 by correlation from 10 to 20 kHz.
+3. Subtract the result of straight ahead from the other two. The response of each channel drops out, and only geometry is left.
+4. Compare with the geometry, for the order of the table and with the two channels of each line exchanged. **Pass**: every channel within 15
+   degrees of phase at 15 kHz of its own place. On the small board an exchanged pair is off by 48 degrees or more in one of the two
+   placements [C, from `array-32.csv`].
+5. Once for each board type: hold the needle 5 mm over each hole in turn. The loudest channel must be that hole's.
 
-### 2. Spread of gain and phase
-- **Method**: relative response of all microphones; subtract the mean per position over five boards
-  after fitting each board's source position. Repeat after a week, after a second reflow of one
-  board, and at about 0 and 40 C.
-- **Uncertainty**: +-3 deg at 40 kHz, +-6 deg at 80; the spread itself to +-11 % with 40 samples [C].
-- **Confirms**: f0 spread 3 % rms or less; a stored per-microphone table still holds to 10 deg after
-  time and temperature.
-- **Refutes**: the table does not hold (that, not the raw spread, breaks calibration). Then: LU4H if it
-  is flatter and steadier, a lower band limit, or recalibration as a routine of the device.
+## 5. Questions the small board answers
 
-### 3. Noise above 20 kHz
-- **Method**: tile in the closed box, nothing on, long average; remove outside noise by what
-  neighbours share. Also at 3.84 MHz. dB SPL through the response of question 1.
-- **Uncertainty**: +-0.5 dB in dBFS; +-3 dB in dB SPL.
-- **Confirms** the guess of `array.md`: at or below -10 / 2 / 9 dB SPL/sqrt Hz at 50 / 80 / 100 kHz.
-- **Refutes**: 10 dB worse. Then: LU4H if better, 208 instead of 128, or a narrower specified band.
+**Clock edges, on the first small board**: probe `MCLK6` at MK22 and MK23, then `MCLK1` at MK3, for a step in the rising edge between 0.6 and 1.2 V.
 
-### 4. Bit timing
-- **Method**: raw data, all 16 lines; step the sample point (5.2 ns steps) at 4.8 and 3.84 MHz and
-  watch the decimated noise floor and pair crosstalk. Scope time-to-valid at the test points.
-- **Uncertainty**: one step, 5 ns; scope 1 ns. The ribbon to an FPGA off the board makes it
-  pessimistic.
-- **Confirms**: a window of 15 ns or more, common to all lines and boards, at 4.8 MHz.
-- **Refutes**: run at 3.84; if still under 15 ns, one microphone per line on the array.
+The small board as drawn has 32 microphones of one type, holes of 0.8 mm and a thickness of 1.0 mm. Five boards give 160 microphones. **It
+therefore cannot compare** holes of 0.6 mm, boards of 1.6 mm or the second type of microphone. For the second type an order of its own with
+the same files is prepared; the others would need another board. Whether that is needed is an open question
+([REQUIREMENTS.md](REQUIREMENTS.md) 14).
 
-### 5. Anything usable at 80-100 kHz
-- **Method**: tones at 80, 90, 100 kHz from the electrostatic transducer (minimal: jet and spark).
-  It counts only if the phase across the tile fits a source in the air, not crosstalk.
-- **Uncertainty**: detection is certain; level +-4 dB.
-- **Confirms**: all 40 SPH0655 see it, within 10 dB of each other; noise below 20 dB SPL/sqrt Hz.
-- **Refutes**: specify 80 kHz, or 50. No hardware change.
+### 5.1 Response, and resonance through the hole
 
-### 6. Front plate and gasket
-- **Method**: same microphones: bare; 0.5 mm gasket alone; 1 mm plate with 2 mm holes; 2 mm plate,
-  countersunk. Three reassemblies each.
-- **Uncertainty**: differences to +-0.5 dB and +-5 deg.
-- **Confirms**: the thin plate moves f0 under 3 kHz, adds no dip over 6 dB below 80 kHz, and does not
-  widen the spread.
-- **Refutes**: no plate over the ports; gasket and mesh only, or deeper countersinks.
+- *Measure*: needle or sweep, 10 to 100 kHz, the reference where the board's middle was; fit frequency and sharpness of the resonance for
+  each microphone.
+- *Uncertainty* [E]: resonance ±0.3 kHz, level ±2.5 dB up to 80 kHz and ±4 above. Without reference ±1 kHz.
+- *Confirms*: resonance at 30 to 36 kHz, and no dip of more than 6 dB below the level at 1 kHz from 20 to 80 kHz. 30 or 36 also tells how
+  the maker measured its curve.
+- *Refutes*: resonance below 26 kHz, or further ones. Then the model (`agent-loop/port/`) is fitted again, and the array gets a thinner
+  board, a wider hole and ring, or a countersink.
 
-### 7. Assembly yield
-- **Method**: stuck-line flags, then every microphone against the jet; a fault is silent, or 6 dB
-  from its cell's median. 224 microphones.
-- **Uncertainty**: with no fault, the rate is under 1.3 % per microphone at 95 % [C].
-- **Confirms**: 0 or 1 fault. **Refutes**: over 2 %: find the cause (ring, stencil), split the array
-  into boards, or order spares.
+### 5.2 How alike are the microphones
 
-### 8. SPH0655 or LU4H
-- **Method**: signal-to-noise of the same source on alternating positions, per band. No reference.
-- **Uncertainty**: +-1.5 dB between the types, 40 of each.
-- **Confirms SPH0655**: LU4H is less than 6 dB better at 60 and 80 kHz, and SPH0655 passes question 2.
-- **Refutes**: fit LU4H (about +$350 on 208 [S] LCSC prices in `microphones.md`).
+- *Measure*: response of all against each other, the mean for each place over the five boards taken off. Again after a week, after a second
+  soldering of one board, and at about 0 and 40 °C.
+- *Uncertainty* [E]: ±3 degrees at 40 kHz, ±6 at 80.
+- *Confirms*: the resonances spread by 3 % rms or less, and a stored table for each microphone still holds to 10 degrees after time and
+  temperature.
+- *Refutes*: the table does not hold; that, and not the spread itself, breaks calibration. Then the second type of microphone, a lower limit
+  of the band, or calibration as a routine.
 
-## Array calibration of the finished device
+### 5.3 Noise above 20 kHz
 
-Script: `agent-loop/calibration/selfcal.py` (35 s). Unknown: complex gain per microphone per 1 kHz
-bin from 10 to 100 kHz, the source places (known to 3 cm) and c. Truth in the simulation: 208
-microphones with 0.1 mm position error and a 0.3 mm bow, resonance 36 kHz +-3 % with Q 7, gain
-+-1 dB, three echoes at -30 dB per place, places 0.6-1.2 m and up to 45 deg off axis.
+- *Measure*: board in the closed box, nothing on, long average; take off what neighbours share. Also at a clock of 3.84 MHz.
+- *Uncertainty* [E]: ±0.5 dB against full scale, ±3 dB in dB SPL.
+- *Confirms* the assumption: at or below -10, 2 and 9 dB SPL in 1 Hz at 50, 80 and 100 kHz.
+- *Refutes*: 10 dB worse. Then the second type if it is better, 208 instead of 128, or a narrower band.
 
-Worst bin over 10-100 kHz, rad rms, error in the steered response over five directions to 40 deg,
-pointing removed:
+### 5.4 Reading the bits
+
+- *Measure*: raw data of all 16 lines; step the instant of reading by 5.2 ns at 4.8 and at 3.84 MHz, and watch the noise and what one
+  microphone of a pair shows of the other. Look at the test points with a scope.
+- *Confirms*: at 4.8 MHz a window of 15 ns or more that all lines and boards share.
+- *Refutes*: run at 3.84 MHz; if that too has less than 15 ns, one microphone a line on the array. **Repeat it on the array**, where the
+  tracks are longer.
+
+### 5.5 Is there anything at 80 to 100 kHz
+
+- *Measure*: tones at 80, 90 and 100 kHz from an electrostatic source; at least needle and spark. It counts only if the phase across the
+  board fits a source in the air.
+- *Confirms*: all microphones hear it, within 10 dB of each other; noise below 20 dB SPL in 1 Hz.
+- *Refutes*: the camera is specified to 80 kHz, or 50. The hardware stays.
+
+### 5.6 Plate, mesh and gasket
+
+- *Measure*: the same microphones with each stack, put together three times each, against bare.
+
+| # | Stack | Question |
+|---|---|---|
+| 1 | bare | reference |
+| 2 | mesh 32 rayl flush; spaced 0.3 and 1 mm | is the loss under 1 dB; what the gap does |
+| 3 | mesh about 90-160 rayl | does more resistance damp the 36 kHz peak (a gain, if so) |
+| 4 | 0.5 mm plate, 2.5 mm holes, mesh, gasket | the proposed stack |
+| 5 | same without the gasket | crosstalk and cavity modes |
+| 6 | countersunk 1 mm plate | if stiffness needs more |
+| 7 | one ePTFE vent sample | confirm that it is unusable |
+| 8 | each, wetted and dried | recovery |
+
+- *Uncertainty* [E]: differences to ±0.5 dB and ±5 degrees.
+- *Confirms*: the proposed stack moves the resonance by less than 3 kHz, adds no dip over 6 dB below 80 kHz, and the microphones stay as
+  alike as before.
+- *Refutes*: no plate over the holes; gasket and mesh only, or deeper countersinks.
+
+### 5.7 How many fail in assembly
+
+- *Measure*: the gateware's flags for stuck lines, then every microphone with the needle. Faulty is what is silent or 6 dB off the median.
+- *Confirms*: 0 or 1 of 160. No fault means a rate under 1.9 % at 95 % certainty [C].
+- *Refutes*: over 2 %. Find the cause (ring, stencil), make the array in parts, or order spares.
+
+### 5.8 The second type of microphone, if it is ordered
+
+- *Measure*: signal against noise of the same source on boards with either type, for each band. No reference is needed.
+- *Confirms the present choice*: the SPH0641LU4H-1 is less than 6 dB better at 60 and 80 kHz, and question 5.2 passed. *Refutes*: fit it on
+  the array, about USD 350 more for 208.
+
+## 6. Does the camera hear itself
+
+Every source of the [noise map](ARCHITECTURE.md#9-noise-why-a-camera-for-ultrasound-needs-quiet-electronics) is switched on and off while a
+microphone board listens in the closed box, first on a laboratory supply with both USB ports empty.
+
+| Switch | Look at |
+|---|---|
+| Network against USB as way for the data; number of microphones sent | the rate of packets and its multiples; 8 kHz |
+| Screen beside the board; brightness from 0 to 100 % | 51 kHz; an unknown frequency of the backlight. A photodiode finds it |
+| Several USB-C chargers | 20 to 40 kHz |
+| Each converter of the carrier, at light and full load | anything that moves with the load |
+| Load of the graphics processor on and off | 25 Hz and its multiples |
+| Candidates for keys, stick and knobs, worked at 0.3 m | pass: no band rises by more than 3 dB [E] |
+| Hands rubbing and tapping the case | whether the stack of plate and board needs a soft mount |
+
+## 7. Array calibration
+
+How are 208 slightly different microphones made alike? A hissing needle is held at some places in front of the finished camera. From all
+recordings together a program finds the gain and phase of every microphone, the places of the needle, and the speed of sound. It has been
+simulated (`agent-loop/calibration/selfcal.py`, 35 s) with places known to 3 cm, 0.1 mm of error in the microphones' positions, a bow of 0.3
+mm, a resonance at 36 kHz spread by 3 %, gains spread by 1 dB, and three echoes 30 dB down.
+
+Worst case from 10 to 100 kHz, error of phase in rad rms, wanted 0.2 or less:
 
 | Case | Phase, rad | Pointing, deg |
 |---|---|---|
@@ -166,45 +220,41 @@ pointing removed:
 | Signal-to-noise per microphone and bin 0 / 10 / 30 dB | **0.82** / 0.134 / 0.111 | 1.24 / 0.35 / 0.28 |
 | Resonance spread 1 / 6 / 10 % | 0.113 / 0.113 / 0.114 | 0.30 |
 
-- **Procedure**: jet (or any broadband source) at 12 places, 10 s each, camera held still; note the
-  temperature. Store the table and the temperature.
-- **Signal**: 10 dB per microphone and bin after averaging is enough, 0 dB is not. Cross-spectra over
-  208 microphones and 10 s reach that with a weak source [C]. The jet's level at 100 kHz is unknown.
-- **What remains**: 0.11 rad at 100 kHz is the 0.1 mm position error, which one table cannot hold for
-  all directions. A uniform tilt of the phases cannot be told from moved sources: it is a pointing
-  error of 0.3 deg, which the camera alignment removes with one known source.
-- **Bins**: linear interpolation of the table is good to 0.004 / 0.017 / 0.055 / 0.21 rad at 0.5 / 1 /
-  2 / 4 kHz spacing. Use 1 kHz.
-- **Temperature**, resonance following c: stored table off by 0.02 / 0.05 / 0.09 rad after 5 / 10 /
-  20 K; read at f x c0/c, under 0.016. Do that; no repeat calibration. The membrane's own part need
-  not follow c: question 2 measures it. Repeat after a knock, a plate change, or once a year [E].
-- **Exchanged channels** do not fit any places: residual 1.4-1.7 rad above 40 kHz against 0.21 at most
-  for good channels, for one pair near or far and for every pair. The table itself then stays wrong
-  (0.3 rad for one pair, 1.8 for all), so calibration must **stop** on a residual over 0.6 rad.
-- **Not simulated**: each microphone's own change with angle (edge and case diffraction), air motion,
-  the 128-microphone build. The first is the likely floor on a real device; check by holding the
-  source at a place left out of the fit.
+- **Procedure**: needle at 12 places, 0.6 to 1.2 m away and up to 45 degrees off the axis, 10 s each, camera held still. Store the table
+  with the temperature.
+- **Signal**: 10 dB over the noise for each microphone and step of frequency, after averaging. How loud the needle is at 100 kHz is not
+  known.
+- **What remains**, 0.11 rad at 100 kHz, comes from the 0.1 mm of position, which one table cannot hold for all directions. A tilt over all
+  microphones cannot be told from a moved source: an error of 0.3 degrees in pointing, which the alignment with the video takes out with one
+  known source.
+- **Steps of 1 kHz** in the table are enough: 0.017 rad.
+- **Temperature**: read the table at f x c0/c, and 20 degrees cost under 0.016 rad, if the resonance follows the speed of sound. Question
+  5.2 checks this. Calibrate again after a knock, after a change of the plate, or once a year [E].
+- **Exchanged channels** fit no place: they leave 1.4 rad or more where good ones leave 0.21 at most. The whole table is then wrong, so the
+  program must **stop** when more than 0.6 rad are left.
+- **Not simulated**: that each microphone changes with the angle, by the bending of sound at edge and case; moving air; the build with 128.
+  Check by holding the needle at a place that was left out of the fit.
 
-## Channel identity
+## 8. Carrier, computer, app
 
-What would have caught SonicCam's exchanged pairs (`soniccam-review.md`). Run after every change to
-pins, capture or wiring, on the tile and on every built camera. A digital pattern cannot do it.
+| What | How | Good, or else |
+|---|---|---|
+| Supplies without module | [boards/power.md](boards/power.md) 6 | **a supply that does not cut off is not used** |
+| Load steps on VM and 5 V, release and step within a few ms | scope | under 5 %, no ringing |
+| The controller's part that touches the chip; current asleep | ammeter | 30 uA for each battery |
+| Maps on an RK3588: open driver and Arm's | `host/bench.py`, 30 min, camera and screen running | 25 maps a second in the 10 kHz band; share of the graphics processor, ms of CPU, W, °C |
+| 799 Mbit/s for one hour | `wcam play` from a second machine | no packet lost |
+| Network link of the array through both transformers | errors counted by the gateware | none; errors on receive only point at the delay strap |
+| Programming the FPGA by the module | openFPGALoader | works with the flash blank and with a bad file |
+| Power key to live picture | a phone films key and screen | set the requirement from the result |
+| Sound to mark on the screen | spark and light in one picture | set the requirement |
+| Battery pulled 100 times while recording | | clips play up to the cut |
+| Phone page on real phones; the hotspot script | | |
+| Video camera: lens, holder, delay, distortion | calipers, flashing light, checkerboard | must fit the hole of 16 mm |
 
-1. Jet 0.3 m away, placed to 5 mm: **straight ahead**, then **30 deg towards +x**, then **+y**.
-2. Per channel and placement, the delay against channel 0 by cross-correlation in 10-20 kHz (no
-   wraps).
-3. Subtract the straight-ahead result from the other two. Each channel's own response drops out
-   (SPH0655 and LU4H differ by tens of degrees there [E]); only geometry is left.
-4. Compare with the geometry, for the listed order and with each line's two channels exchanged.
-   **Pass**: every channel within 15 deg of phase at 15 kHz of its own position. A pair exchange on
-   the tile is 36 deg or more in one of the two placements [C].
-5. Bring-up only: the jet needle 5 mm over each hole in turn; the loudest channel must be that hole's.
+## 9. System tests
 
-A source on the axis alone passes with everything exchanged. Never test with only that.
-
-## System tests, later
-
-Published CRY8124 figures: [`CRY8124.md`](CRY8124.md). Each test states the background noise per band.
+Each test notes the noise of the surroundings in each band.
 
 | Test | Method | Pass | CRY8124 publishes |
 |---|---|---|---|

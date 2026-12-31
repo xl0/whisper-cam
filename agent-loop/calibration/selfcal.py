@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-calibration of the finished array, simulated: complex gain per microphone and frequency,
 with a broadband source at K places known only roughly. Behind "Array calibration" in
-docs/test-plan.md. numpy only, about 40 s:  python3 agent-loop/calibration/selfcal.py
+docs/TEST_PLAN.md. numpy only, about 40 s:  python3 agent-loop/calibration/selfcal.py
 
 Model, per frequency bin:  y[i,k] = g[i] s[k] exp(-j w r[i,k]/c) / r[i,k]  + echoes + noise.
 y is what the principal eigenvector of the cross-spectral matrix gives at source place k.

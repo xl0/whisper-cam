@@ -57,15 +57,19 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 
 ## TODO
 
-- [x] Target spec, block diagram, boards, risks and order of work: `docs/design.md`
+- [x] Documents for people: `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/boards/`, `docs/TEST_PLAN.md`; old notes in `docs/research/`
+- [ ] The owner's answers to `docs/REQUIREMENTS.md` 14, "Open questions"
+- [ ] Eight notebooks on the acoustics: `docs/acoustics/README.md`; they replace `docs/research/array-simulation.md`
+- [ ] `check_tile.py`: its expectations of the array are older than the array's USB-C and debug lines (21 of 3764 checks fail)
+- [x] Target spec, block diagram, boards, risks and order of work: `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`
 - [x] Echoes: simulated; reflections of noise are placed right and marked. Tones near a wall can still
       give ghosts 10-16 dB down
 - [x] Loud sources outside the view: found, listed as such, marked at the edge of the picture
-- [ ] First order, one round, when the design is complete: `docs/first-order.md`, about $1,460, of
+- [ ] First order, one round, when the design is complete: `docs/research/first-order.md`, about $1,460, of
       which $125 could be left out. The tile must be drawn first. Was not to be had on 2026-12-24: the
       Dragon Q6A 8 GB. The array board is ordered only after the tile is measured
-- [x] Power design to schematic level: rails, protection, start-up, cell guard: `docs/power.md`
-- [x] `docs/power.md` reviewed three times by a separate reader; the schematic can be drawn from it
+- [x] Power design to schematic level: rails, protection, start-up, cell guard: `docs/boards/power.md`
+- [x] `docs/boards/power.md` reviewed three times by a separate reader; the schematic can be drawn from it
 - [x] Firmware of the power microcontroller and its link to the app: `firmware/power/`. Behaviour
       tested in a model of the circuit; the register layer has never run
 - [ ] With the first carrier board: that register layer, sleep current, pull-ups on the rail signals
@@ -80,18 +84,18 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       `docs/array-208-wiring.csv`, made by `gateware/scripts/wiring.py`, used by gateware and host.
       The layout may exchange lines: change the script's assignments, then run its test
 - [x] Test and calibration plan, and what the 32-microphone tile must carry:
-      `docs/test-plan.md`, `docs/tile-requirements.md`
-- [x] Screen, camera, battery, enclosure, front: `docs/device.md`
-- [x] Power for the 18 V tool battery: `docs/device.md` 2. The camera assumes that the pack protects
+      `docs/TEST_PLAN.md`, `docs/boards/small-board.md`
+- [x] Screen, camera, battery, enclosure, front: `docs/research/device.md`
+- [x] Power for the 18 V tool battery: `docs/research/device.md` 2. The camera assumes that the pack protects
       nothing
-- [x] New power design for two NP-F550 and USB-C 9 V: `docs/power.md`; simulated and reviewed
-- [x] `docs/carrier-board.md`: with the module's socket; reviewed on paper
+- [x] New power design for two NP-F550 and USB-C 9 V: `docs/boards/power.md`; simulated and reviewed
+- [x] `docs/boards/carrier.md`: with the module's socket; reviewed on paper
 - [ ] Draw the carrier (`hardware/carrier/`): schematic drawn, checked by script and by a second reader; placed, routed but for one line; then its two small boards (USB-C port, battery contacts)
 - [x] `firmware/power/` to the new design, with the service's side of `--mcu`; nothing limits the
       host's load to its `pmax` yet
-- [ ] Computer on the carrier (`docs/host-options.md` 6a). before drawing: our processing timed on an RK3588
+- [ ] Computer on the carrier (`docs/research/host-options.md` 6a). before drawing: our processing timed on an RK3588
       with the open driver and, as fallback, Arm's closed one on Rockchip's kernel (nobody has the board yet), and `J1` of the Radxa CM5 or a USB hub decided
-- [x] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/array-link.md`: array routed, carrier placed
+- [x] One flat cable (FFC) from array to carrier in place of jack and ribbon, `docs/boards/array-link.md`: array routed, carrier placed
 - [x] Array: connector's mouth away from the microphones, slow signals out of inner layer 2
 - [x] Array: second reader for the changed tab: nothing to mend
 - [x] Array: what looking at the copper found is mended (PHY capacitors at their pins, ground vias, supply vias doubled).
@@ -103,13 +107,13 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       beep test of `XJ1` on a real module; case model anew with `boards.py`
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
-- [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
-- [x] Teardown report from the video: `docs/teardown/`
-- [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
-- [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
-- [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
+- [x] Published specs of the CRY8124 and its peers: `docs/research/CRY8124.md`
+- [x] Teardown report from the video: `docs/research/teardown/`
+- [x] Prior art, algorithms, patents to read, name check: `docs/research/prior-art.md`
+- [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/research/fcc/`
+- [x] Microphone survey: `docs/research/microphones.md`. First choice SPH0655LM4H-1 (PDM)
 - [ ] **Decided 2026-12-30: the FPGA stays on each microphone board**, and each runs alone at a PC: USB-C for supply and programming, network jack.
-      - [ ] 32-microphone board, first (`docs/tile-requirements.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
+      - [ ] 32-microphone board, first (`docs/boards/small-board.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
             phone), a power switch between them, no hub; **and the array's flat cable plug**, so that it runs at the carrier too;
             camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Done and reviewed; **ready to order, waits for the owner's word**, about $625 for five
       - [x] Array: USB-C, jack and transformer beside the flat cable, reviewed, 145 x 184.5 mm; gateware knows it. Order it only after the small board has run
@@ -126,23 +130,23 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - [x] First review, its findings mended
       - [x] Four reviews, their findings mended
       - [ ] To order: `hardware/tile/ORDER.md`. The printed jig with a frame flush round the disc
-- [x] Array simulator and geometry study: `agent-loop/array/`, `docs/array.md`
-- [x] Capture and compute options: `docs/architecture-options.md`. Proposed: one ECP5-25F on the
+- [x] Array simulator and geometry study: `agent-loop/array/`, `docs/research/array-simulation.md`
+- [x] Capture and compute options: `docs/research/architecture-options.md`. Proposed: one ECP5-25F on the
       array board, gigabit Ethernet, beamforming on the host's GPU
 - [x] One array board with 208 positions, 132 mm across: `docs/array-208.csv`, which also says which
       positions to fit for 64, 96 and 128. First build: 128
 - [x] Wider band: 2-100 kHz live should take 40-60 % of the QCS6490's GPU, if it is as efficient as
       the laptop GPU measured
-- [x] Survey hosts for mainline support: `docs/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
+- [x] Survey hosts for mainline support: `docs/research/host-options.md`. Proposed: Qualcomm QCS6490 (Radxa
       Dragon Q6A), RK3588 as runner-up. Both run on mainline; the RK3588's open GPU driver is slow
 - [ ] When a Dragon Q6A is at hand, measure: a real matrix product on the open driver, power over 30 minutes,
       screen, USB camera and Ethernet at once
 - [x] Capture gateware, simulated: 208 channels take 23 % of the ECP5-25F's logic and half its memory
       and multipliers. Also builds for a Colorlight i5 with the 32-microphone tile: `gateware/`,
-      `docs/fpga-fit.md`
+      `gateware/FIT.md`
 - [x] Datasheets of the parts identified there: `docs/datasheets/`. Charger: BQ25798
-- [x] App: functions, toolkit, structure, start-up: `docs/app.md`
-- [x] Controls: `docs/app.md` "Controls"; the key board: `docs/controls-board.md`
+- [x] App: toolkit, structure, start-up: `docs/research/app.md`
+- [x] Controls and key board: `docs/boards/controls.md`
 - [ ] Measure the ultrasound of the key board's switches before choosing them
 - [x] App: `app/`: controls, service, screen in Qt 6, report pictures and clips with the map drawn in,
       sound, the owner's note phrases, why no sound comes. On a PC only, with software rendering
@@ -161,7 +165,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Key layout, second round, after more use of `app/qt/try.sh --bezel`. Then the key board's firmware
 - [x] Engine, what the app needs: sound of a chosen direction, host time on maps, a ring of the last
       seconds for freeze and pre-trigger, saving without stopping reception. In simulation only
-- [x] What to draw for the array board and the carrier: `docs/array-board.md`, `docs/carrier-board.md`
+- [x] What to draw for the array board and the carrier: `docs/boards/array.md`, `docs/boards/carrier.md`
 - [x] Both read twice by a separate reader against the datasheets, findings worked in: may be drawn.
       A placement of the parts among the microphones fits (`docs/array-208-placement.csv`); traces
       not tried
@@ -174,6 +178,6 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] With a Colorlight i5 in hand: at which addresses its PHYs answer, blink rates, a 100 Mbit/s link
 - [ ] With a Dragon Q6A in hand: `J21`'s mate, is the 40-pin header shrouded, UART6, GPIO57 at boot,
       JTAG over GPIO
-- [x] Check the math and conclusions of SonicCam-64: `docs/soniccam-review.md`. Lessons for us:
+- [x] Check the math and conclusions of SonicCam-64: `docs/research/soniccam-review.md`. Lessons for us:
       verify which channel is which with an off-axis source; an adjustable PDM sample point;
       a decimator with a proper FIR; the port through the board shifts the resonance

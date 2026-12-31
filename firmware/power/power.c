@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* See power.h. Decisions where docs/power.md says nothing are in README.md, "Behaviour". */
+/* See power.h. Decisions where docs/boards/power.md says nothing are in README.md, "Behaviour". */
 #include "power.h"
 
 /* a battery of two Li-ion cells at rest: mV, percent */

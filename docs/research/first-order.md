@@ -1,4 +1,10 @@
 # First order: everything that settles an open question before the main boards
+
+> **A dated record.** Shopping list as it was on 24 to 26 December 2026. **Nothing was ordered.** **What became of it:**
+> It is for a test board on a bought FPGA module, a tool battery and the QCS6490 board. The small board now has its own
+> FPGA and its own [order list](../../hardware/tile/ORDER.md), and the batteries changed. Test equipment, screen, camera
+> and controls in it are still what one would buy. Not kept up.
+
 Checked 2026-12-24. **Nothing is ordered.** USD unless marked, without shipping and tax. Tags: **[P]**
 price or stock read on the shop's page, **[s]** search summary only (page not opened), **[L]** LCSC
 product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes into the camera.
@@ -72,23 +78,23 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | Terminal block for DCB112/115 chargers | 2 packs, 2 sellers | $25 [s] | [eBay][tb] $12.69 for 2 | dock choice |
 | 5 A fuse and holder, 1 k resistors, fine probes | 1 set | $12 [E] | LCSC C151093 | safe probing |
 | Printed copy of the pack rails | 1 | $10 [E] | own printer or service | fit, latch |
-| Open-tap bench: BQ7791500 (C2876946) on adapters | 3 chips | $20 [E] | LCSC 229 (`power.md`) | open tap |
+| Open-tap bench: BQ7791500 (C2876946) on adapters | 3 chips | $20 [E] | LCSC 229 (`../boards/power.md`) | open tap |
 
 - Pack: Burns $169 for **two** DCB203, in stock [P]; PTW DCB183 GBP 29.95 with tax [s]. Far cheaper
   offers may be copies. Second choice if the contacts fail: Makita LXT.
 - Block also on Amazon, AliExpress (refused: not checked); or take it out of a genuine charger.
-  Open-tap parts: also TSSOP-24 adapters and the values of [`power.md`](power.md) 4.
+  Open-tap parts: also TSSOP-24 adapters and the values of [`../boards/power.md`](../boards/power.md) 4.
 
 ## 5. Power: $6
 | Item | Qty, why | Sum | Shop, stock | Settles |
 |---|---|---|---|---|
 | Adafruit HUSB238 breakout 5807 | 1 | $6 [P] | [Adafruit][pd], in stock | PD chargers |
 
-- **No converter evaluation boards**: the loop was computed instead ([`power.md`](power.md) 3). Load
+- **No converter evaluation boards**: the loop was computed instead ([`../boards/power.md`](../boards/power.md) 3). Load
   steps, converter noise and eFuse delay are measured on the first carrier board, before the Q6A is
   plugged into it.
 - Optional, not counted: TI TPS25947EVM, $140 [P], [DigiKey][e25] 64. It measures the eFuse's
-  overvoltage delay before layout: 1.2 us typical, no maximum given; `power.md` survives 3 us. Its
+  overvoltage delay before layout: 1.2 us typical, no maximum given; `../boards/power.md` survives 3 us. Its
   variant was not checked: may need TPS259470A C3662799.
 
 ## 6. Controls (measured with the tile's microphones): $70
@@ -111,7 +117,7 @@ product data, **[C]** calculated here, **[E]** estimate. **Final** = also goes i
 | Digitiser for it | - | [Cosmos ADC][cos] EUR 299 with tax, "discontinued" [P] |
 | SensComp 604142, 20-100 kHz | - | **10 minimum**, $366 [P] ([SensComp][sc]) |
 | Scope | Rigol DS1102Z-E $314 [s] | Rigol DHO914S $769 [s]: Bode, generator |
-| Bench supplies, **two** (`power.md` 6) | 2 x Korad KA3005P $320 [s] | Siglent SPD3303X-E $459 [s] |
+| Bench supplies, **two** (`../boards/power.md` 6) | 2 x Korad KA3005P $320 [s] | Siglent SPD3303X-E $459 [s] |
 | **Total** | **about $770** | **about $2,800-3,100** |
 
 **Sums:** tile $752, host $273, screen and camera $191, battery $162, power $6, controls $70.
