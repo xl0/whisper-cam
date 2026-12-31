@@ -114,7 +114,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
             camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Schematic done; its review, layout, look, order
       - [ ] Array (`docs/array-board.md` 11a): USB-C, jack and transformer beside the flat cable; schematic, tab, look, review
       - [ ] Gateware: a top for the small board, USB device (LUNA), network chip off while USB streams; host: receiver over USB (libusb), Android later
-- [ ] Case: first FreeCAD model of the milled body with side grips (after the small board's schematic); battery contact board becomes two small ones
+- [ ] Case: first model of the milled body with side grips is there (`hardware/case/body.py`), waits for the owner's judgement: 1.85 kg, batteries in the grips' feet; battery contact board becomes two small ones
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
   rest (holder and calibration per phone; hole 18-20 mm)
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above

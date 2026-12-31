@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Pictures of the camera in Blender (Cycles, graphics card):
 
-    blender -b --factory-startup -P studio.py -- DIR OUT.png SHOT [--samples 200] [--width 2400] [--fast]
+    blender -b --factory-startup -P studio.py -- DIR OUT.png SHOT [--model body] [--samples 200] [--width 2400] [--fast]
 
-DIR: case/*.stl and case/parts.json (meshes.py, from case.FCStd), array.glb, carrier.glb (kicad-cli pcb export glb), screen.png.
-SHOT: front, back, apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
+DIR: case/*.stl and case/parts.json (meshes.py, from case.FCStd; body/ with --model body), array.glb, carrier.glb (kicad-cli pcb export glb), screen.png.
+SHOT: front, back, above, apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
 import json
 import math
 import sys
@@ -14,7 +14,8 @@ from mathutils import Matrix, Vector
 
 A = sys.argv[sys.argv.index('--') + 1:]
 DIR, OUT, SHOT = A[:3]
-opt = lambda n, d: int(A[A.index(n) + 1]) if n in A else d
+opt = lambda n, d: type(d)(A[A.index(n) + 1]) if n in A else d
+MODEL = opt('--model', 'case')
 S = .01
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -48,8 +49,11 @@ OF = dict(front_shell='shell', back_shell='shell', battery_door='dark', frame='a
           screws='steel', array_board='pcb', microphones='steel', array_connectors='chip', array_chips='chip', camera='dark', lens='lens', heat_pad='pad', screen='glass',
           screen_electronics='chip', keys='key', key_board='pcb', knobs='dark', trigger='orange', stick='rubber', select_key='orange', power_button='steel', lights='led',
           batteries='dark', battery_contacts='gold', tripod_thread='gold', USB_C='chip', strap_ring_left='steel', strap_ring_right='steel', carrier_board='pcb',
-          computer_module='blue', carrier_parts='chip')
-PARTS = {p['name']: p for p in json.load(open(f'{DIR}/case/parts.json'))}
+          computer_module='blue', carrier_parts='chip',
+          front_half='alu', back_half='alu', grip='dark', rubber_corners='rubber', battery='chip', antenna='gold', strap_ring='steel', camera_holder='dark', flat_cable='shell',
+          cable_plugs='chip', tripod_block='steel', feet='rubber')
+material = lambda n: M[OF.get(n) or OF[n.rsplit('_', 1)[0]]]       # grip_left is a grip
+PARTS = {p['name']: p for p in json.load(open(f'{DIR}/{MODEL}/parts.json'))}
 APART = SHOT == 'apart'
 REAL = APART                                             # the real boards in place of the model's blocks
 
@@ -101,12 +105,12 @@ def extent(objs):
     return Vector([min(q[i] for q in p) for i in range(3)]), Vector([max(q[i] for q in p) for i in range(3)])
 
 
-if SHOT in ('front', 'back', 'apart'):
+if SHOT in ('front', 'back', 'above', 'apart'):
     for n, p in PARTS.items():
         if n == 'screen_picture' or REAL and n in ('array_board', 'microphones', 'array_connectors', 'array_chips', 'carrier_board', 'carrier_parts', 'computer_module'):
             continue
-        bpy.ops.wm.stl_import(filepath=f'{DIR}/case/{n}.stl', global_scale=S)
-        o = bpy.context.object; o.name = n; o.data.materials.append(M[OF[n]]); o.location = far(n)
+        bpy.ops.wm.stl_import(filepath=f'{DIR}/{MODEL}/{n}.stl', global_scale=S)
+        o = bpy.context.object; o.name = n; o.data.materials.append(material(n)); o.location = far(n)
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(28))
     screen_picture()
     if REAL:
@@ -142,7 +146,7 @@ def lamp(at, look, w, h, power, rgb=(1, 1, 1), gloss=True):
     o.location = mid + Vector(at) * size; o.rotation_euler = (look - o.location).to_track_quat('-Z', 'Y').to_euler()
 
 
-VIEW = dict(front=((-.62, -1, .28), 50), back=((.5, 1, .30), 50), apart=((-1.0, .62, .30), 75), array=((-.28, -.72, .75), 60), carrier=((.45, -.75, .72), 60))
+VIEW = dict(front=((-.62, -1, .28), 50), back=((.5, 1, .30), 50), above=((0, -.4, 1), 60), apart=((-1.0, .62, .30), 75), array=((-.28, -.72, .75), 60), carrier=((.45, -.75, .72), 60))
 way, lens = VIEW[SHOT]
 way = Vector(way).normalized()
 nt = world.node_tree                                    # a plain light ground for the camera

@@ -2,7 +2,7 @@
 """Shows case.FCStd and follows it: when case.py has written a new state, the shapes change and the view stays. In the bar at
 the top: "Exploded view" pulls the camera apart and puts it together, the slider beside it stops anywhere between.
 
-    freecad live.py             once; it then stays open. A changed live.py is taken over in the open window, never restart for it
+    freecad live.py             (MODEL=body: body.FCStd, by body.py) once; it then stays open. A changed live.py is taken over in the open window, never restart for it
     echo 100 > out/apart        presses the button from outside, 0 to 100
     cp SCRIPT out/do.py         runs a script in the open window; what it prints or breaks on: out/do.log
     kill PID                    closes it properly, as its own X would
@@ -18,7 +18,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtGui
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SELF, PATH, TOLD, DO = (os.path.join(HERE, *p) for p in (['live.py'], ['case.FCStd'], ['out', 'apart'], ['out', 'do.py']))
+SELF, PATH, TOLD, DO = (os.path.join(HERE, *p) for p in (['live.py'], [os.environ.get('MODEL', 'case') + '.FCStd'], ['out', 'apart'], ['out', 'do.py']))
 NAME = 'whisper_cam_live'
 stamp = lambda path: os.path.getmtime(path) if os.path.exists(path) else 0
 

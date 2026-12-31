@@ -79,6 +79,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
+- `hardware/case/body.py`: the newer case, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared
+  helpers in `shapes.py`; `section.py` cuts it open; `apart.py`, `live.py`, `../render/meshes.py` take `MODEL=body`, `studio.py --model body`.
 - `hardware/lib-tools/colours.py`: KiCad's colours as in `docs/img/*-copper.png` (theme `whisper`, faint areas, a colour per data line); for closed projects.
 - `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
   jack, the array's flat cable plug. Schematic final (10 sheets); **the board file is still an earlier one**. Check: `lib-tools/check_tile.py`.

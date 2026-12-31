@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""The camera's parts as meshes for studio.py: OUT=DIR/case freecadcmd meshes.py"""
+"""The camera's parts as meshes for studio.py: OUT=DIR/case freecadcmd meshes.py; for the milled body MODEL=body OUT=DIR/body"""
 import json,os,FreeCAD as App, MeshPart, sys
 R=os.environ['OUT']                                    # a folder; gets a mesh per part and parts.json
-doc=App.openDocument(os.path.join(os.path.dirname(os.path.abspath(sys.argv[-1])),'../case/case.FCStd')); out=[]
+doc=App.openDocument(os.path.join(os.path.dirname(os.path.abspath(sys.argv[-1])),'../case/'+os.environ.get('MODEL','case')+'.FCStd')); out=[]
 for o in doc.Objects:
     if not hasattr(o,'Shape') or o.Shape.isNull(): continue
     m=MeshPart.meshFromShape(Shape=o.Shape,LinearDeflection=.05,AngularDeflection=.2,Relative=False); m.write(f'{R}/{o.Name}.stl')

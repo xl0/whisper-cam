@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """A picture of the camera pulled apart, with names: case.FCStd -> docs/img/case-apart.png. Off the screen:
 
-    xvfb-run -a -s "-screen 0 1600x1000x24" freecad apart.py"""
+    xvfb-run -a -s "-screen 0 1600x1000x24" freecad apart.py          MODEL=body: body.FCStd -> body-apart.png"""
 import os
 import traceback
 
@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 from PySide import QtCore
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '../../docs/img/case-apart.png')
+MODEL = os.environ.get('MODEL', 'case')
+OUT = os.environ.get('OUT') or os.path.join(HERE, f'../../docs/img/{MODEL}-apart.png')
 W, H, TOP, LOW, SS = 2700, 1350, 130, 130, 2         # picture, room for names above and below, drawn at twice the size
 WIDER = 1.45                                         # along the camera's axis, against live.py's slider
 ABOVE = {'front_plate': 'front plate', 'front_shell': 'front shell', 'array_board': 'microphone array', 'camera': 'camera', 'frame': 'aluminium frame',
@@ -20,10 +21,15 @@ ABOVE = {'front_plate': 'front plate', 'front_shell': 'front shell', 'array_boar
 BELOW = {'screws': 'screws', 'USB_C': 'USB-C', 'tripod_thread': 'tripod thread', 'array_connectors': 'array connectors', 'trigger': 'trigger',
          'battery_contacts': 'battery contacts', 'batteries': 'two batteries', 'battery_door': 'battery door', 'handle': 'grip', 'stick': 'stick and select key',
          'strap_ring_right': 'strap ring', 'power_button': 'power button', 'knobs': 'knobs'}
+if MODEL == 'body':
+    ABOVE = {'front_plate': 'front plate', 'array_board': 'microphone array', 'camera': 'camera', 'front_half': 'body, front half', 'computer_module': 'computer module',
+             'carrier_board': 'carrier board', 'key_board': 'key board', 'back_half': 'body, back half', 'screen_electronics': 'screen electronics', 'screen': '8 in screen'}
+    BELOW = {'screws': 'screws', 'grip_left': 'side grip', 'battery_left': 'battery', 'battery_door_left': 'battery door', 'trigger_left': 'trigger', 'tripod_block': 'tripod block',
+             'flat_cable': 'flat cable', 'cable_plugs': 'room for plugs', 'rubber_corners_right': 'rubber corners', 'knobs': 'knobs', 'stick': 'stick and select key'}
 
 
 def picture():
-    doc = App.openDocument(os.path.join(HERE, 'case.FCStd'))
+    doc = App.openDocument(os.path.join(HERE, f'{MODEL}.FCStd'))
     for o in doc.Objects:
         o.ViewObject.Visibility = True               # written without a window, they come hidden
         o.ViewObject.ShapeColor = o.Paint
