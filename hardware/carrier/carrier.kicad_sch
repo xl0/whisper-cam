@@ -45,7 +45,7 @@
 		)
 		(uuid "7e63612d-bebb-4b9b-9177-2f44150a2e61")
 	)
-	(text "Schematic of docs/carrier-board.md and docs/power.md 3, 5. Not built, nothing measured."
+	(text "Schematic of docs/boards/carrier.md and docs/boards/power.md 3, 5. Not built, nothing measured."
 		(exclude_from_sim no)
 		(at 38.1 22.86 0)
 		(effects

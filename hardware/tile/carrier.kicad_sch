@@ -3191,7 +3191,7 @@
 		)
 		(uuid "7ff97b39-a56a-4f69-85c4-ccf142acb47d")
 	)
-	(text "The array's plug J1: same part, pins and side (docs/array-link.md), so that this board can stand in for the array in the camera.\nIts rails go to U38 and U39 on the sheet Supply; nothing on this sheet feeds the carrier when it is off."
+	(text "The array's plug J1: same part, pins and side (docs/boards/array-link.md), so that this board can stand in for the array in the camera.\nIts rails go to U38 and U39 on the sheet Supply; nothing on this sheet feeds the carrier when it is off."
 		(exclude_from_sim no)
 		(at 152.4 20.32 0)
 		(effects

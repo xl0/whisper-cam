@@ -3159,7 +3159,7 @@
 		)
 		(uuid "85bcdc8b-4362-421b-a28e-bf90f4cf01f1")
 	)
-	(text "Array connector J8: flat cable to the array, Ethernet transformer (docs/array-link.md)"
+	(text "Array connector J8: flat cable to the array, Ethernet transformer (docs/boards/array-link.md)"
 		(exclude_from_sim no)
 		(at 20.32 17.78 0)
 		(effects
@@ -7626,29 +7626,54 @@
 			(at 182.88 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Value" "G2406S"
 			(at 182.88 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Footprint" "wcam:Transformer_CND_G2406S"
 			(at 182.88 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Datasheet" "https://www.lcsc.com/datasheet/C507595.pdf"
 			(at 182.88 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Description" "Gigabit Ethernet transformer, four 1CT:1CT channels with common mode chokes on the MX side"
 			(at 182.88 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "LCSC" "C507595"
 			(at 182.88 72.39 0)

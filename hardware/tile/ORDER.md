@@ -12,7 +12,7 @@ kc export gerbers pos bom -o OUT --fields 'Reference,Value,Footprint,LCSC,${QUAN
 python3 ../lib-tools/fab.py OUT tile.kicad_pcb
 ```
 
-To the fab: `OUT/tile-gerbers.zip`, `OUT/tile-jlc-bom.csv` (69 numbers), `OUT/tile-cpl.csv` (319 parts, all on top).
+To the fab: `OUT/tile-gerbers.zip`, `OUT/tile-jlc-bom.csv` (70 numbers), `OUT/tile-cpl.csv` (319 parts, all on top).
 Not KiCad's own position file: the fab lays parts by the middles and angles of its own library. `fab.py` has these where they could be read.
 
 ## To decide
@@ -81,6 +81,8 @@ Not KiCad's own position file: the fab lays parts by the middles and angles of i
 ## First power
 
 Links to put a meter into, 0 ohm 0805: 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777. Never drive J4 with the board off.
+The clock outputs of the buffers carry 47 nH coils (R9 to R16, C27151), not 0 ohm: with 0 ohm the simulation shows double clock edges. Try
+0 ohm if the measured edges are clean ([small board](../../docs/boards/small-board.md)).
 
 1. Without power: ohms from each test point to its ground: `5V_SW`, `5V`, `2V2`, `VMIC`, `1V8_LOG`, `1V8_USB`, `3V3`, `2V5`, `1V1`,
    `1V0`. Near 0: stop. U20, U23 for bridges.
@@ -99,6 +101,6 @@ Links to put a meter into, 0 ohm 0805: 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V
 | Parts | 346 | 69 a board: FPGA 24, microphones 15, the rest 30. The 15 dearest at today's price, the others at prices 1 to 3 months old |
 | Parts lost by the machines | 15 | [E] |
 | Boards | 65 | [E] 50 to 80: ENIG, 1.0 mm, impedance; the order page says |
-| Assembly, Standard | 158 | from the fab's price page: set-up 25.56, stencil 8.21, 69 kinds at 1.53, 6600 joints at 0.0016, X-ray 5 at 1.64 |
+| Assembly, Standard | 160 | from the fab's price page: set-up 25.56, stencil 8.21, 70 kinds at 1.53, 6600 joints at 0.0016, X-ray 5 at 1.64 |
 | Shipping | 40 | [E] 30 to 50, with LCSC's parcel for J2, J3 |
 | **Together** | **about 625** | 590 to 660, without customs and tax: **125 a board** |

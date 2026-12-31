@@ -1114,7 +1114,17 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Positions: docs/array-32.csv (MK1.. in its order), KiCad x = 150 - x, y = 100 - y.\nCamera hole 20 mm in the middle, screw and dowel holes: docs/tile-requirements.md, \"Mechanics\".\nOne of the five boards gets SPH0641LU4H-1 (LCSC_alt) on all places."
+	(text "47 nH, not 0 ohm: see docs/simulations/clock_lines"
+		(exclude_from_sim no)
+		(at 121.92 287.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "170b1445-7699-4941-aa54-5119c8785af1")
+	)
+	(text "Positions: docs/array-32.csv (MK1.. in its order), KiCad x = 150 - x, y = 100 - y.\nCamera hole 20 mm in the middle, screw and dowel holes: docs/boards/small-board.md, \"Mechanics\".\nOne of the five boards gets SPH0641LU4H-1 (LCSC_alt) on all places."
 		(exclude_from_sim no)
 		(at 396.24 20.32 0)
 		(effects
@@ -7154,7 +7164,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 121.92 262.89 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7197,7 +7207,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 121.92 266.7 0)
 			(hide yes)
 			(show_name no)
@@ -9870,7 +9880,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 121.92 242.57 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9913,7 +9923,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 121.92 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -11150,7 +11160,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 261.62 242.57 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11193,7 +11203,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 261.62 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -18102,7 +18112,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 121.92 252.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18145,7 +18155,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 121.92 256.54 0)
 			(hide yes)
 			(show_name no)
@@ -20982,7 +20992,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 261.62 273.05 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21025,7 +21035,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 261.62 276.86 0)
 			(hide yes)
 			(show_name no)
@@ -21358,7 +21368,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 261.62 262.89 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21401,7 +21411,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 261.62 266.7 0)
 			(hide yes)
 			(show_name no)
@@ -22155,7 +22165,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 121.92 273.05 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22198,7 +22208,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 121.92 276.86 0)
 			(hide yes)
 			(show_name no)
@@ -22326,7 +22336,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 261.62 252.73 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22369,7 +22379,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 261.62 256.54 0)
 			(hide yes)
 			(show_name no)

@@ -1,5 +1,5 @@
-# What carries current on this board, for `kp power`, the router and the review. Amps: all the time, and the peak [E], docs/array-board.md 6
-# and docs/power.md 2, for 208 microphones; the CH347F's data sheet. Sums: ../lib-tools/check_array_net.py.
+# What carries current on this board, for `kp power`, the router and the review. Amps: all the time, and the peak [E], docs/boards/array.md 6
+# and docs/boards/power.md 2, for 208 microphones; the CH347F's data sheet. Sums: ../lib-tools/check_array_net.py.
 # A case for each way to feed: "usb" (bench build at a PC), "bench" (bench build at the carrier), "camera" (camera build: links in place
 # of the switches). The eFuse lets 1.14 to 1.54 A through before it cuts: not in the loads.
 

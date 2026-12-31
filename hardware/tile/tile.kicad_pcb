@@ -2439,7 +2439,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -2485,7 +2485,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -6688,7 +6688,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -6734,7 +6734,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -9293,7 +9293,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -9339,7 +9339,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -16548,7 +16548,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -16594,7 +16594,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -31946,7 +31946,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -31992,7 +31992,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -52517,7 +52517,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -52563,7 +52563,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -73051,7 +73051,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -73097,7 +73097,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -73579,7 +73579,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -73625,7 +73625,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 0 0 0)
 			(unlocked yes)
 			(layer "F.Fab")

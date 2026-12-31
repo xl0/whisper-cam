@@ -1,5 +1,5 @@
 # What carries current on this board, for `kp power`, the router and the review. Amps: all the time, and the peak [E]: the array's numbers
-# (docs/power.md 2), too high for 32 microphones; USB3320C table 4-1; CH347F's data sheet. Sums: lib-tools/check_tile.py.
+# (docs/boards/power.md 2), too high for 32 microphones; USB3320C table 4-1; CH347F's data sheet. Sums: lib-tools/check_tile.py.
 # A case for each way to feed, each with network and USB data both running: the worst. At a phone, with the network chip off,
 # "data" is 0.26 A, 0.40 A at the 5 V instead of 0.50 A, 0.77 A; without USB data (network alone) 0.47 A, 0.74 A.
 # The eFuses let 1.14 to 1.54 A through before they cut: not in the loads.

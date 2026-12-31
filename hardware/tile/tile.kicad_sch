@@ -173,7 +173,7 @@
 		)
 		(uuid "1c120848-76b1-4a1d-97f2-f7e7e5fa6baa")
 	)
-	(text "whisper-cam tile: 32 microphones round a camera hole, an FPGA, gigabit Ethernet, two USB-C ports (programming; data), the array's flat cable. Supplies are power symbols;\nevery other net is local to its sheet and leaves it by a sheet pin, wired here. Holes and fiducials are on the board only: docs/tile-requirements.md, \"Mechanics\"."
+	(text "whisper-cam tile: 32 microphones round a camera hole, an FPGA, gigabit Ethernet, two USB-C ports (programming; data), the array's flat cable. Supplies are power symbols;\nevery other net is local to its sheet and leaves it by a sheet pin, wired here. Holes and fiducials are on the board only: docs/boards/small-board.md, \"Mechanics\"."
 		(exclude_from_sim no)
 		(at 30.48 30.48 0)
 		(effects

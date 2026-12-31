@@ -1,6 +1,6 @@
 # Ordering the array board
 
-Nothing is ordered yet. First the test board (`../tile`) is measured: port, thickness, microphone (`docs/device.md`).
+Nothing is ordered yet. First the test board (`../tile`) is measured: port, thickness, microphone (`docs/TEST_PLAN.md` 5).
 Five boards 1.0 mm thick (145 x 184.5 mm), two of them fitted. One board, two builds: **PC** (USB-C, network jack, own 2.2 V) and **camera** (variant
 `camera`, without them, fed over the flat cable). The first ones as PC builds: they run at the carrier too.
 
@@ -57,10 +57,13 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 ## First power
 
+The clock outputs of the buffers carry 47 nH coils (R1 to R52, C27151), not 0 ohm: with 0 ohm the simulation shows double clock edges. Try
+0 ohm if the measured edges are clean ([array](../../docs/boards/array.md)).
+
 1. Ohms from every named test point to ground first: none near a short.
 2. PC build: a port of 1.5 A, or 5 V with a limit of 0.3 A at the USB-C. `5V_SW`, `5V`, `3V3`, `2V5`, `1V0`; `2V2` 2.22-2.34 V, `1V8_A`, `1V8_B`, `1V8_LOG`, `1V1`. Pads
    `5V_CAR` of C555 and `2V2_CAR` of C556: below 0.1 V. The CH347F answers without the board, then the FPGA (`openFPGALoader -c ch347f_jtag`). Go on with 5.
-   Camera build: bench supply through J1 (bench board, `../../docs/array-link.md` 5) or, without that board, on TP1 (`5V`) and TP2 (`2V2`) and a ground, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
+   Camera build: bench supply through J1 (bench board, `../../docs/boards/array-link.md` 5) or, without that board, on TP1 (`5V`) and TP2 (`2V2`) and a ground, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
 3. **2.2 V** as well, limit 0.5 A. Meter `1V8_A`, `1V8_B`, `1V8_LOG`, then `1V1` (1.05 to 1.15 V).
 4. Both off, JTAG from the bench board (or at TP34-TP37), on again: the FPGA must answer with its IDCODE. Then the
    carrier's cable.

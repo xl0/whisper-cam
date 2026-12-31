@@ -966,7 +966,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Clock buffer and its 16 microphones. CLK in, four copies (MCLK0-3) through 0R links to four microphones each; two microphones\nshare a data line (SEL high and low), D0-D7 out. Each four have their own supply (VM0-3) from 1.8 V through a 0R link."
+	(text "Clock buffer and its 16 microphones. CLK in, four copies (MCLK0-3) through 47 nH coils to four microphones each; two microphones\nshare a data line (SEL high and low), D0-D7 out. Each four have their own supply (VM0-3) from 1.8 V through a 0R link."
 		(exclude_from_sim no)
 		(at 30.48 17.78 0)
 		(effects
@@ -976,6 +976,16 @@
 			(justify left bottom)
 		)
 		(uuid "00319d4f-e2ed-5fd0-8acf-c71395973c7a")
+	)
+	(text "47 nH, not 0 ohm: see docs/simulations/clock_lines"
+		(exclude_from_sim no)
+		(at 96.52 232.41 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "16d2cb0e-9c81-4bf3-8454-e09f268342ef")
 	)
 	(junction
 		(at 210.82 35.56)
@@ -5501,7 +5511,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 104.14 170.18 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5544,7 +5554,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 104.14 167.64 0)
 			(hide yes)
 			(show_name no)
@@ -5639,7 +5649,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 104.14 223.52 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5682,7 +5692,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 104.14 220.98 0)
 			(hide yes)
 			(show_name no)
@@ -11482,7 +11492,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 104.14 63.5 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11525,7 +11535,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 104.14 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -15215,7 +15225,7 @@
 				)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "47nH"
 			(at 104.14 116.84 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15258,7 +15268,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C27151"
 			(at 104.14 114.3 0)
 			(hide yes)
 			(show_name no)
