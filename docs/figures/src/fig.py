@@ -2,8 +2,8 @@
 """Drawing tool for the figures of the documentation: dark SVG, written by plain Python, measured by inkscape.
 
 How to draw a figure
-  1. One script beside this file: make a Fig (or a Sch of sym.py, if it shows a circuit), draw on it, `save("name")`. That writes
-     docs/figures/name.svg. `python3 docs/figures/src/all.py` draws all; `all.py name --png DIR` one, with a PNG to look at.
+  1. One script beside this file: make a Fig (or a Sch of sym.py, if it shows a circuit), draw on it, `save("NAME")`. That writes
+     NAME.svg into docs/figures/. `python3 docs/figures/src/all.py` draws all; `all.py name --png DIR` one, with a PNG to look at.
   2. One figure answers one question. Two calm figures are better than a full one.
   3. Make it about 1100 px wide with text of 15 px or more: GitHub shows it 900 px wide or less.
   4. Every supply rail has one colour, the same in all figures (RAIL). A block has the colour of the rail that feeds it. Power is a

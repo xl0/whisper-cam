@@ -5,18 +5,21 @@ network jack and two USB-C ports it is a small acoustic camera that needs only a
 the first board to be built: it tests the microphones, the hole under them and the circuits that the [array](array.md) uses too. It has the
 array's flat cable plug, so it can take the array's place in the camera.
 
-```mermaid
-flowchart LR
-  MIC["32 microphones, 16 lines"] -->|"1.8 V"| FPGA["FPGA, ECP5-25F"]
-  FPGA --> BUF["2 clock buffers"] --> MIC
-  FPGA <-->|"RGMII"| PHY["network chip"] <--> T["transformer"] <--> J5["flat cable J5"] <--> J2["network jack J2"]
-  FPGA <-->|"ULPI"| U["USB chip"] <--> J6["USB-C J6 Data"]
-  J1["USB-C J1 Program"] -->|"JTAG, serial line"| FPGA
-  J1 --> S["supply switches"]
-  J6 --> S
-  J3["laboratory supply J3"] --> S
-  J5 --> S --> FPGA
-```
+**What is on it, and what is plugged where?**
+
+![Microphones, FPGA, network and USB chips, and the five plugs of the small board with what they lead to](../figures/small-board-overview.svg)
+
+**What feeds what?** The carrier goes first; without it, whichever port has the highest voltage. Values and limits: "Supply" below.
+
+![Three ports through eFuses, two supplies from the carrier, two switches, a converter and the regulators](../figures/small-board-power.svg)
+
+**How do the signals go?** Everything meets in the FPGA. The sound leaves by the network, later by USB too.
+
+![Buses of the small board with their wires, speeds and levels](../figures/small-board-signals.svg)
+
+**Where is it on the board?** The microphones stand round the hole, all that is loud at the other end.
+
+![The small board seen from the side with the parts, its blocks named](../figures/small-board-places.svg)
 
 State: drawn, routed and reviewed in `hardware/tile/`; ready to order, not ordered, **not built or measured**. How to order it, what it
 costs and how to switch it on: [ORDER.md](../../hardware/tile/ORDER.md). What it is to find out: [TEST_PLAN.md](../TEST_PLAN.md). **Where
