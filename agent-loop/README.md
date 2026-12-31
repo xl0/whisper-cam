@@ -55,6 +55,9 @@ tracks, vias, zones, pads); whole tiles alone show little. A ground pad's way to
 `python3 agent-loop/board/pieces.py BOARD.kicad_pcb VM=3@U201 'Net-(C?06-Pad2)=3'` (net = amperes @ feeding part; a second or two a net): supply areas that a track has
 cut, or that hang on thin copper or one via, and the parts behind them. **Run after routing, over every net above 1 A**; `!` on a part that draws little is no fault.
 
+`python3 agent-loop/board/grounds.py BOARD.kicad_pcb [--over 1.5] [--refs 'C*']` (4 s): every ground pad's way along the copper to its next ground via,
+longest first; pads on a piece of pour without any via too. **Run after routing**; also for another net, `--net 3V3`.
+
 `art.py BOARD.kicad_pcb OUT.png --hue 'PDM*' --centre 150,100`: the copper as a show picture, on dark ground (`docs/img/*-copper.png`).
 
 ## calibration/

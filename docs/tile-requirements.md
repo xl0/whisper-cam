@@ -13,7 +13,7 @@ seen from the parts' side.
 - **Tab below** (array -y), as on the array. The balls below are chosen for that.
 - **A phone may lie on the parts' side**, its camera over the hole: above y = 168 nothing is higher than 3 mm. Jack, terminal, transformer, coil, USB sockets
   and pin row lie below that line.
-- **Sound side bare and flat**: no parts; only the pins of jack, terminal and pin row stand out, at the tab's far end. Everything else SMT on the
+- **Sound side bare and flat**: no parts; only the pins of jack and terminal and the pegs of the USB sockets stand out, at the tab's far end. Everything else SMT on the
   other side, which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: 5, all assembled. No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
 
@@ -63,7 +63,7 @@ seen from the parts' side.
 | Port "Program" J1 | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. It lives on this port's VBUS alone (HT7533-1). U34 (74CBTLV3245, `Ioff`) parts it from the FPGA when the port is empty or the board off. Its outputs go through 330 ohm: U22, or an adapter at J4, wins |
 | Port "Data" J6 | the same socket and protection; USB3320C-EZK (C132156), ULPI, 60 MHz from it. Ref. clock: the board's 24 MHz (REFSEL 111; up to 3.6 V, 500 ppm, 1 ns allowed [S]) by its own 150 ohm (limits what flows into the chip while its 1.8 V is missing), so that nothing beats with the microphones' clock. `ULPI_RESETB` 4.7 k down: off until the FPGA runs. RBIAS 8.06 k, VBUS 10 k, ID high, CPEN open. The USB device is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): 32 microphones need 123 of some 300 Mbit/s |
 | `1V8_USB` | an own LDO (TLV75718) for the USB3320C's core **and** its ULPI pins, and the FPGA's banks 6 and 7. The chip wants its core before its pins' supply [S]: so one rail for both; neither side can feed the other; no 60 MHz on the microphones' rail |
-| Pin row J4 | 2 x 6, 2.54 mm: 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground. Never drive it with the board off |
+| Pin row J4 | 2 x 6, 2.54 mm, upright, **SMD** (nothing on the sound side): 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground. Never drive it with the board off |
 | To the FPGA | `USB_VBUS`: "Data" is plugged. `CAR_ON`: the carrier feeds. **Network chip off: over MDIO** (register 0, bit 11: only its management stays alive [S]), so no part for it; the gateware must not live on its 125 MHz then |
 
 **Balls** that the array has not, or has for other lines; all others are the array's. The FPGA lies with row A towards the microphones, corner A1
@@ -113,7 +113,15 @@ ports empty. USB's rhythm of 8 kHz lies in the band heard: compare the noise wit
 - **By hand, keep**: both USB pairs; MDI; LINE (transformer, under the plug's body into its pads, out behind them, one via a line, on B.Cu to the jack: the plug's
   and the jack's order are opposite); RGMII, nested on F.Cu without a via; the converter's cell, with a rule area against foreign tracks; the eFuses' and switches' copper.
 - The oscillator's 150 ohm for the USB3320C stands at the oscillator, so that the long line is not a stub on the FPGA's clock.
-- No via lies under the solder paste of U3 and U28; U28's heat goes by vias at both ends of its pad.
+- No via lies under the solder paste of U3 and U28; their vias stand at the ends of the pad (U3 burns only 0.05 W).
+- **Ground**: every capacitor's and chip's ground pad has a via within 1.5 mm of copper (`agent-loop/board/grounds.py`), but U20 T16 (2.6) and the
+  microphones (up to 2.9 mm, through their ring: 2 mA).
+- **Line side of the network: no isolation distance.** Ground lies 0.2 mm from the pairs, the taps and the shield's copper, on all layers, and under
+  T1. Accepted for this board: indoor use, no surge test, no cable that leaves the building. T1 and the 2 kV capacitors still part the chip from
+  the cable's common mode. The green LED's line (`CFG_LDO1`) goes round the line side, past C544's shield pad. Logic lines still there: `H_TMS` on the parts' side
+  at the jack's pins (x = 178.2, no room elsewhere); TMS, `H_TCK` and `CFG_LDO0` (yellow LED) on B.Cu. A product needs the whole strip bare.
+- No track on B.Cu comes nearer than 0.9 mm to a port's middle: the gasket lies there.
+- C802, U33's second 100 nF, stands 6 mm from pin 21, at the end of a 0.4 mm track: no room nearer beside J4.
 
 | Solved on the board (assumed stack) | |
 |---|---|
