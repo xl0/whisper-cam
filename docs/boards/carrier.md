@@ -178,10 +178,11 @@ How is it built, and what may stand where?
 - **172 x 82 mm, 4 layers, 1.6 mm.** In KiCad x 64 to 236, y 59 to 141, seen from the front of the camera. The module lies on the front
   side, its chip towards the aluminium, a pad between. The middle of the module is 19 mm above the board's middle. The chip's top is 4.57 mm
   above the carrier.
-- **Front side** (towards the array): module and all chips; **5 mm high at most**; no part under the module; no bare points, for the wall
+- **Front side** (towards the array): module and all chips but the microSD card's switch; **5 mm high at most**; no part under the module; no bare points, for the wall
   before it is metal.
 - **Back side** (towards the screen): between x -55 and 55 from the middle no part above 1 mm, for the screen's electronics [E]; outside it
-  up to 9.5 mm: J1, J3, the bus capacitors (7.7 mm) and the coin cell. Free: the strip at board x 217 to 234, y 85 to 127. GH plugs are 4.25
+  up to 9.5 mm: J1, J3, the bus capacitors (7.7 mm) and the coin cell. Also there: the microSD holder J902 with its switch U901 and ESD parts, the service
+  plugs J11 and J12, the button SW701 and the test pads. Free: the strip at board x 217 to 234, y 85 to 127. GH plugs are 4.25
   mm high and may go on either side.
 - **Screws** M2.5: four through the module's own holes, six more at the rim. **Six heads lie behind the screen's electronics, where 1 mm is
   free**: flat heads. The metal is ground, joined at the screws.

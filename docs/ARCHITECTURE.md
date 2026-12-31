@@ -488,6 +488,7 @@ small board has answered questions 1 to 3, then the carrier and the case.
 | Key board | the board with keys and knobs round the screen; two words, unlike the USB keyboard it pretends to be |
 | Grip board | the little board in a grip with trigger, stick and select key |
 | Computer module | the plug-in computer on the carrier, first a Radxa CM5; "host" in the software |
+| 2.3 V, `2V2` | one and the same supply: set to 2.32 V on the carrier and 2.28 V on the microphone boards; `2V2` is its name in the schematics, and some plots say 2.2 V |
 | Port board, contact board | the small boards for the USB-C socket and for the battery contacts |
 | Beam, beamforming | listening in one direction by delaying and adding microphones |
 | Ghost (sidelobe) | a false, weaker source that a map shows beside a true one |
