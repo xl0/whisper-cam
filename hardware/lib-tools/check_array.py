@@ -81,12 +81,12 @@ for n, name in want.items():
         r = next((r for r in parts if r.startswith('R') and have in ends(r)), None)
         ok(r and parts[r][0].value == '33' and ends(r) == {have, f'/{name}'}, f'J1.{n} {name}: not through 33 ohm')
         continue
-    full = f'/{name}' if name.startswith('MDI') else f'/Config/H_{name}' if name in ('TCK', 'TMS', 'TDI', 'TDO') else \
-        f'/Config/{name}' if name in ('nJTAG_EN', 'SCL', 'SDA') else name
+    full = f'/{name.replace("MDI", "LINE")}' if name.startswith('MDI') else f'/Config/H_{name}' if name in ('TCK', 'TMS', 'TDI', 'TDO') else \
+        f'/Config/{name}' if name in ('nJTAG_EN', 'SCL', 'SDA') else f'{name}_CAR' if name in ('5V', '2V2') else name
     ok(have == full, f'J1.{n} is on {have}, the table says {name}')
 ok(net('J1', 'MP') == 'GND', 'J1 fitting nails')
 for pin, name in (('1', '0_P'), ('2', '0_N'), ('4', '1_P'), ('5', '1_N'), ('6', '2_P'), ('7', '2_N'), ('9', '3_P'), ('10', '3_N')):
-    ok(net('U23', pin) == f'/MDI{name}', f'PHY pair pin {pin}')
+    ok(net('U23', pin) == f'/Ethernet/MDI{name}', f'PHY pair pin {pin}')
 # JTAG: the carrier through the '125 to the FPGA, test pads on the FPGA's side
 for pad, name, inp, out in (('TP34', 'TCK', '2', '3'), ('TP35', 'TMS', '5', '6'), ('TP36', 'TDI', '9', '8'), ('TP37', 'TDO', '11', '12')):
     ok(net(pad, '1') == net('U22', out) == f'/{name}', f'{pad} {name}')
@@ -95,7 +95,7 @@ for pad, name, inp, out in (('TP34', 'TCK', '2', '3'), ('TP35', 'TMS', '5', '6')
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
 NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
          'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
-SPARE = {f'DBG{i}' for i in range(4)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3'}      # test pads; flash
+SPARE = {f'DBG{i}' for i in range(4)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3', 'UART_TX', 'UART_RX', 'CAR_ON'}      # test pads; flash; `check_array_net.py`
 used = set()
 for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     m = re.fullmatch(r'(\w+)\[(\d+)\]', port)

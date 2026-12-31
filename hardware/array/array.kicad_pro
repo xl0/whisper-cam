@@ -1084,7 +1084,12 @@
       }
     ],
     "used_designators": "",
-    "variants": []
+    "variants": [
+      {
+        "description": "in the camera: no USB, no jack; links in place of the switches",
+        "name": "camera"
+      }
+    ]
   },
   "sheets": [
     [
@@ -1166,6 +1171,14 @@
     [
       "524ae8fe-05a2-451c-a988-ce3fb5a01071",
       "Mechanics"
+    ],
+    [
+      "62900f38-4e33-4da4-8417-d2a56fd4adf2",
+      "Supply"
+    ],
+    [
+      "faec4403-ba4b-4a95-9df6-99482200fb41",
+      "Program"
     ]
   ],
   "text_variables": {},

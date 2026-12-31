@@ -6439,10 +6439,6 @@
 		(uuid "11655625-08d3-5f05-818f-cf250c46b0f3")
 	)
 	(no_connect
-		(at 452.12 101.6)
-		(uuid "127178be-e14f-53b8-8c52-dbb2a882b824")
-	)
-	(no_connect
 		(at 360.68 119.38)
 		(uuid "1c44f392-aa4a-5e1d-8653-edb7845f4c70")
 	)
@@ -6531,10 +6527,6 @@
 		(uuid "90ab10a6-5c33-50b2-89d2-1e2bd2ce975a")
 	)
 	(no_connect
-		(at 360.68 190.5)
-		(uuid "9108d5fd-9ae4-565f-9162-dc333a36c625")
-	)
-	(no_connect
 		(at 452.12 91.44)
 		(uuid "9320a09b-91a4-59f1-96c1-36f716782fb6")
 	)
@@ -6577,10 +6569,6 @@
 	(no_connect
 		(at 360.68 114.3)
 		(uuid "caf9d04a-7376-58e7-aea0-ec6e76f5969c")
-	)
-	(no_connect
-		(at 452.12 104.14)
-		(uuid "cc0ce4b3-5ae9-50b4-b30f-b0cf66e62388")
 	)
 	(no_connect
 		(at 360.68 88.9)
@@ -8491,6 +8479,16 @@
 	)
 	(wire
 		(pts
+			(xy 452.12 101.6) (xy 459.74 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "33bfaeb7-5148-4a2f-a72c-76638a0fb6a8")
+	)
+	(wire
+		(pts
 			(xy 210.82 208.28) (xy 215.9 208.28)
 		)
 		(stroke
@@ -10038,6 +10036,16 @@
 			(type default)
 		)
 		(uuid "9e023431-d37e-5b3e-975a-1e6dac897450")
+	)
+	(wire
+		(pts
+			(xy 360.68 190.5) (xy 368.3 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e38c533-dc1f-40e6-ad04-d9bac2176d89")
 	)
 	(wire
 		(pts
@@ -11938,6 +11946,16 @@
 			(type default)
 		)
 		(uuid "fc9dc44f-2879-55cf-8878-dbcdd2a530a3")
+	)
+	(wire
+		(pts
+			(xy 452.12 104.14) (xy 459.74 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fcd90661-5c0e-47bf-8d79-32eb5e4640f4")
 	)
 	(wire
 		(pts
@@ -14631,6 +14649,17 @@
 		)
 		(uuid "7680db9e-dd2f-5df3-99c9-668de5553c99")
 	)
+	(hierarchical_label "UART_TX"
+		(shape passive)
+		(at 459.74 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "774f1471-fda3-49d0-b1f2-0b0e19814e04")
+	)
 	(hierarchical_label "TMS"
 		(shape input)
 		(at 314.96 213.36 180)
@@ -14696,6 +14725,17 @@
 			(justify left)
 		)
 		(uuid "9bf9f36d-b5a1-5808-a4eb-843320a7d8cc")
+	)
+	(hierarchical_label "UART_RX"
+		(shape passive)
+		(at 459.74 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a444ec09-2600-4f2b-9404-c79d9fb1b21d")
 	)
 	(hierarchical_label "RXC"
 		(shape input)
@@ -14817,6 +14857,17 @@
 			(justify right)
 		)
 		(uuid "c9ecd88d-7123-50f5-ab05-38821b9be65e")
+	)
+	(hierarchical_label "CAR_ON"
+		(shape passive)
+		(at 368.3 190.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d27b1df2-3347-41f5-948f-f75a8c1cc095")
 	)
 	(hierarchical_label "TDI"
 		(shape input)

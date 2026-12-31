@@ -6,7 +6,7 @@
 		(thickness 1.0192)
 		(legacy_teardrops no)
 	)
-	(paper "A4")
+	(paper "A3")
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" signal)
@@ -156,6 +156,12 @@
 			(drillshape 1)
 			(scaleselection 1)
 			(outputdirectory "")
+		)
+	)
+	(variants
+		(variant
+			(name "camera")
+			(description "in the camera: no USB, no jack; links in place of the switches")
 		)
 	)
 	(footprint "Capacitor_SMD:C_1206_3216Metric"
@@ -830,10 +836,6 @@
 			(uuid "a888ca03-85aa-4ed2-be31-927bbe6222d4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -844,11 +846,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -1193,10 +1190,6 @@
 			(uuid "ddad23c0-ec20-4f25-a34a-dc5d862f8010")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -1207,11 +1200,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -2439,10 +2427,6 @@
 			(uuid "81c89ee9-f15b-4753-8851-641c57c4cfa9")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -2453,11 +2437,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -2802,10 +2781,6 @@
 			(uuid "f0ce495a-0e60-47ee-b11f-063f480681c1")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -2816,11 +2791,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -3342,10 +3312,6 @@
 			(uuid "ad60ea42-9580-48a4-b0d6-d3b5c9d61b91")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -3356,11 +3322,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -4281,10 +4242,6 @@
 			(uuid "66d09ff0-81c0-48c9-b1d0-ff84594d934d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -4295,11 +4252,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -4644,10 +4596,6 @@
 			(uuid "c98604b1-5fc7-4646-bc9a-887f31f70e9a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -4658,11 +4606,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -6114,10 +6057,6 @@
 			(uuid "965dc97a-66b4-4c75-8797-55eb3bd4ad43")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -6128,11 +6067,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -7538,10 +7472,6 @@
 			(uuid "ab50161e-0c3d-4b5e-8a2e-1d429964ad9d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -7552,11 +7482,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -7901,10 +7826,6 @@
 			(uuid "781c5464-4a83-4463-bb71-2fec450e6dec")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -7915,11 +7836,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -8618,10 +8534,6 @@
 			(uuid "9aec8021-b1fc-4e3e-989f-1a3a955c6442")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -8632,11 +8544,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -8981,10 +8888,6 @@
 			(uuid "97a6c944-a05b-4b00-ab15-bb8895e63d0e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -8995,11 +8898,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -12065,10 +11963,6 @@
 			(uuid "b3155e58-6039-4204-8fd1-76c14138d936")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -12079,11 +11973,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -13084,10 +12973,6 @@
 			(uuid "ecbc94fb-3ac4-431e-b207-dfe8a885401b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -13098,11 +12983,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -13447,10 +13327,6 @@
 			(uuid "323a6e21-586a-4fad-a650-d7b6670f5966")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -13461,11 +13337,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -14340,10 +14211,6 @@
 			(uuid "d4a884c1-6716-4008-bf05-001d2a336fab")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -14354,11 +14221,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -15057,10 +14919,6 @@
 			(uuid "b1d0a39d-f476-40a7-a74a-db8049349855")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -15071,11 +14929,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -15597,10 +15450,6 @@
 			(uuid "f32edf13-5351-47bc-b080-fa1cd8052e31")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -15611,11 +15460,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -15960,10 +15804,6 @@
 			(uuid "c5911a98-bb1e-4339-b0b9-53df547ee3aa")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -15974,11 +15814,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -16323,10 +16158,6 @@
 			(uuid "3f24c915-ee1d-4f60-b1f5-d63221f5ccfb")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -16337,11 +16168,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -16863,10 +16689,6 @@
 			(uuid "1a837d0e-49d5-41d0-ab62-73ca997c4ad5")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -16877,11 +16699,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -17705,10 +17522,6 @@
 			(uuid "ea605725-d781-4772-917d-24d7ec34da5a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -17719,11 +17532,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -18244,10 +18052,6 @@
 			(uuid "297a58a6-4841-4619-b704-9ab44afe8b87")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -18258,11 +18062,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -19106,10 +18905,6 @@
 			(uuid "290339bc-0bd9-470a-8d15-4a181edcb478")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -19120,11 +18915,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -19999,10 +19789,6 @@
 			(uuid "4874b1c3-3625-4e29-8c72-0a7888099506")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -20013,11 +19799,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -20362,10 +20143,6 @@
 			(uuid "da507802-2da4-41ff-a155-e2c6160951e3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -20376,11 +20153,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -22138,10 +21910,6 @@
 			(uuid "4d377638-a5bc-4aab-99e4-d75ef7b8fa7b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -22152,11 +21920,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -22978,10 +22741,6 @@
 			(uuid "2af981a4-416f-4ca5-99be-df8a6b9a6169")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -22992,11 +22751,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -23517,10 +23271,6 @@
 			(uuid "152425e5-b209-4d56-b5e4-232a0f7ab04b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -23531,11 +23281,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -23880,10 +23625,6 @@
 			(uuid "16157740-2512-41c4-9b5e-a35aa10e4646")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -23894,11 +23635,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -24774,10 +24510,6 @@
 			(uuid "537e23da-b788-483f-bf81-85a4c71473df")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -24788,11 +24520,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -28078,10 +27805,6 @@
 			(uuid "65375f93-2ecb-428c-b8aa-cbd7c7f6f3df")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -28092,11 +27815,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -28441,10 +28159,6 @@
 			(uuid "71dc7905-f340-417d-8f5a-cef8d833bb83")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -28455,11 +28169,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -28981,10 +28690,6 @@
 			(uuid "a22694f0-345d-4d90-893f-19183f58bdbf")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -28995,11 +28700,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -29344,10 +29044,6 @@
 			(uuid "a8a09445-4be3-4bec-8e39-68fbbb78439d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -29358,11 +29054,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -29884,10 +29575,6 @@
 			(uuid "3c499435-657e-467d-b5e2-6fb002af1040")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -29898,11 +29585,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -32433,10 +32115,6 @@
 			(uuid "8a6f81ec-b5de-4012-ba2c-6393637411d6")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -32447,11 +32125,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -33680,10 +33353,6 @@
 			(uuid "3b6e40ea-3fdb-42df-95a8-df4c26d47d88")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -33694,11 +33363,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -35504,10 +35168,6 @@
 			(uuid "05df9804-7994-472b-8783-8a91b622dec4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -35518,11 +35178,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -36661,10 +36316,6 @@
 			(uuid "7509c5e8-8fb2-482f-b424-98e2dcee8bb9")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -36675,11 +36326,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -37378,10 +37024,6 @@
 			(uuid "28e5172b-f30b-4556-905e-1843133f959f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -37392,11 +37034,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -37741,10 +37378,6 @@
 			(uuid "cbe856c5-2f00-4edb-bda6-b6cde8cb87df")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -37755,11 +37388,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -38634,10 +38262,6 @@
 			(uuid "d40d03e9-8bf4-4c71-bac9-4fcafaee07b4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -38648,11 +38272,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -39174,10 +38793,6 @@
 			(uuid "50c383ee-ed81-4ab5-8fe6-3150c36c6fbf")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -39188,11 +38803,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -39714,10 +39324,6 @@
 			(uuid "a68e36c8-75fc-46b6-be43-4e962eaf2727")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -39728,11 +39334,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -40253,10 +39854,6 @@
 			(uuid "2db28539-19d2-489e-8d55-ee09649abe77")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -40267,11 +39864,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -41724,10 +41316,6 @@
 			(uuid "6073a1d3-b5b0-44c5-81a8-08e97dc9d6ec")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -41738,11 +41326,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -42618,10 +42201,6 @@
 			(uuid "abf97bfa-9919-4ed6-832e-3bd3990336f5")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -42632,11 +42211,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -43157,10 +42731,6 @@
 			(uuid "884af8e6-5e5a-4909-a789-2c9aa6135d89")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -43171,11 +42741,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -45061,10 +44626,6 @@
 			(uuid "117a26bf-dca3-4209-a951-7241ab88e14c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -45075,11 +44636,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -45954,10 +45510,6 @@
 			(uuid "5ceabe56-1ac5-4705-a165-ed4901198e93")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -45968,11 +45520,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -47907,10 +47454,6 @@
 			(uuid "c9ba05a2-42f4-476c-859e-e333e9890199")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -47921,11 +47464,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -48669,10 +48207,6 @@
 			(uuid "3ac30479-c0eb-42c5-b582-2834735c93fb")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -48683,11 +48217,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -49209,10 +48738,6 @@
 			(uuid "ded3a818-ee48-458b-a66e-558c83bbf3f3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -49223,11 +48748,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -49926,10 +49446,6 @@
 			(uuid "e7a934e3-783c-4ed8-860c-e1292b27b3ae")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -49940,11 +49456,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -50466,10 +49977,6 @@
 			(uuid "4778cd44-6d82-4dd3-9fa8-eff6472cc46f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -50480,11 +49987,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -52995,10 +52497,6 @@
 			(uuid "3b4e4d53-f701-4cb1-8f23-93ce5e7ca727")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -53009,11 +52507,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -53933,10 +53426,6 @@
 			(uuid "2635d6f8-7fd4-48fc-b7a8-e031e93f3e0a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -53947,11 +53436,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -54296,10 +53780,6 @@
 			(uuid "1a203c4b-270b-486e-84e3-440ae636d6ac")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -54310,11 +53790,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -55489,10 +54964,6 @@
 			(uuid "8b78a489-9dfb-4c00-9082-e65095a4df0e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -55503,11 +54974,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -56029,10 +55495,6 @@
 			(uuid "26786fe0-f3d1-4be7-bd0e-9ff68eb90337")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -56043,11 +55505,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -56569,10 +56026,6 @@
 			(uuid "54131245-50ed-4fa1-9eaa-de42e1177681")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -56583,11 +56036,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -57109,10 +56557,6 @@
 			(uuid "aeafed27-f987-4a84-b6f2-49654d8c6077")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -57123,11 +56567,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -57649,10 +57088,6 @@
 			(uuid "d9c7f8ff-4f65-42b1-97ec-67895eaa8e67")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -57663,11 +57098,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -58189,10 +57619,6 @@
 			(uuid "f958d594-def0-467a-bf74-3c145869b6aa")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -58203,11 +57629,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -58552,10 +57973,6 @@
 			(uuid "7e7aa70b-e267-44a6-8eff-001e5420b32f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -58566,11 +57983,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -58915,10 +58327,6 @@
 			(uuid "29edecbe-60be-4f0c-822b-0e14f6a9f13d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -58929,11 +58337,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -60690,10 +60093,6 @@
 			(uuid "2ba02d9e-66da-4740-8f35-59b627e64598")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -60704,11 +60103,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -61230,10 +60624,6 @@
 			(uuid "e661e14c-676a-4898-8ee7-3147b2a41a53")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -61244,11 +60634,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -61719,10 +61104,6 @@
 			(uuid "d1920aad-fd9f-440d-92cb-54c97678b78b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -61733,11 +61114,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -63498,10 +62874,6 @@
 			(uuid "5d56180f-b669-4a35-aad7-0c6dedc8815d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -63512,11 +62884,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -64693,10 +64060,6 @@
 			(uuid "62f93b8c-899c-4708-96e2-4f6132d07454")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -64707,11 +64070,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -65410,10 +64768,6 @@
 			(uuid "039ff99b-b51f-4542-b962-0a297434b2d6")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -65424,11 +64778,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -65949,10 +65298,6 @@
 			(uuid "ccfcbb9f-ef54-48ae-8b9f-4d76f6ecdaa4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -65963,11 +65308,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -67371,10 +66711,6 @@
 			(uuid "246817f1-fa43-4f1f-86fd-9407e8f65304")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -67385,11 +66721,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -67734,10 +67065,6 @@
 			(uuid "7359e026-2330-4ad1-a673-3a4c6ac7e506")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -67748,11 +67075,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -68982,10 +68304,6 @@
 			(uuid "8a783699-fdfb-4b4d-84ee-38756c09a074")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -68996,11 +68314,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -69876,10 +69189,6 @@
 			(uuid "e9900b9f-846f-4211-84bf-886d4354b34d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -69890,11 +69199,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -70239,10 +69543,6 @@
 			(uuid "99d7c3b8-2036-4f1e-ad56-da1a2408026c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -70253,11 +69553,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -70724,10 +70019,6 @@
 			(uuid "26f03a80-d2ea-4f02-a965-904f4d446959")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -70738,11 +70029,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -71441,10 +70727,6 @@
 			(uuid "10575f35-d03b-4129-8b25-7afa29e1dd60")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -71455,11 +70737,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -71804,10 +71081,6 @@
 			(uuid "cae9276c-a0e7-41d0-b022-2e8409b8182c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -71818,11 +71091,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -72343,10 +71611,6 @@
 			(uuid "6ee6c0fe-eeb6-40c6-9c85-9465ab7fbb0c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -72357,11 +71621,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -73059,10 +72318,6 @@
 			(uuid "5bab7dcf-ddbd-4c61-a861-ea6d08e51ae3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -73073,11 +72328,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -74659,10 +73909,6 @@
 			(uuid "a9eb2e68-19b7-4d48-b1f2-cef44061738e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -74673,11 +73919,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -75728,10 +74969,6 @@
 			(uuid "777ea502-1364-4ec4-8cb5-3a16ddd70c4a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -75742,11 +74979,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -76091,10 +75323,6 @@
 			(uuid "60855825-ee4f-45d5-9679-70ce535de304")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -76105,11 +75333,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -76631,10 +75854,6 @@
 			(uuid "d8618297-e7be-41e1-913d-f9a2d7d2468f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -76645,11 +75864,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -77469,10 +76683,6 @@
 			(uuid "2a2d7a73-ccae-4dee-8ce0-292e3ea2198f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -77483,11 +76693,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -77832,10 +77037,6 @@
 			(uuid "d21fbe02-827b-44ef-9614-42a60f2039ef")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -77846,11 +77047,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -78771,10 +77967,6 @@
 			(uuid "2ab9811f-422d-42ea-9247-c8257ea33393")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -78785,11 +77977,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -80191,10 +79378,6 @@
 			(uuid "628fbe47-722f-4432-92a4-c1f8a6ba54a8")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -80205,11 +79388,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -80554,10 +79732,6 @@
 			(uuid "86736882-f761-41c1-8053-03d20a8c3fc0")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -80568,11 +79742,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -80917,10 +80086,6 @@
 			(uuid "88ef02bc-dfc3-45fd-ad66-661c5adcb980")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -80931,11 +80096,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -81634,10 +80794,6 @@
 			(uuid "15d5df8a-2022-4536-b645-e72cc708e290")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -81648,11 +80804,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -81997,10 +81148,6 @@
 			(uuid "394543af-76b4-4478-a2b2-ae36856700a5")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -82011,11 +81158,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -82714,10 +81856,6 @@
 			(uuid "fa62a415-6494-4c37-bcae-f30e7805ee4b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -82728,11 +81866,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -83077,10 +82210,6 @@
 			(uuid "2792ae64-5954-456f-920a-6fefb175568c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -83091,11 +82220,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -83793,10 +82917,6 @@
 			(uuid "5895fa51-d9c6-4874-a268-3f36de62bdda")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -83807,11 +82927,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -84156,10 +83271,6 @@
 			(uuid "ab760433-22b5-4287-866d-d7e0c608daa2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -84170,11 +83281,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -84519,10 +83625,6 @@
 			(uuid "7d8cf85b-dfba-41b3-9936-39c4106e7e0e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -84533,11 +83635,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -84882,10 +83979,6 @@
 			(uuid "d65b8aac-d141-4bb5-ae76-ce49629b2537")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -84896,11 +83989,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -85422,10 +84510,6 @@
 			(uuid "1f8c5e66-54fb-4003-95d0-a34eb69e2192")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -85436,11 +84520,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -85962,10 +85041,6 @@
 			(uuid "dcd0eeca-cd3f-4a2c-888b-021bd51dec8f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -85976,11 +85051,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -86325,10 +85395,6 @@
 			(uuid "890c7432-3a3f-41c7-83dd-ca1d24757c76")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -86339,11 +85405,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -87042,10 +86103,6 @@
 			(uuid "e69d255b-9cd2-4032-a6ca-24f6f69b4d37")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -87056,11 +86113,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -88239,10 +87291,6 @@
 			(uuid "0c296ae1-1a0b-4b44-a2e2-8491755f857c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -88253,11 +87301,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -88602,10 +87645,6 @@
 			(uuid "be81249f-7cac-47ed-8eca-4930c373abe8")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -88616,11 +87655,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -89849,10 +88883,6 @@
 			(uuid "3365a361-c8a1-4415-a0be-adc17c63eaa3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -89863,11 +88893,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -90743,10 +89768,6 @@
 			(uuid "7f64846a-91ec-459a-a828-dd3331471771")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -90757,11 +89778,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -91106,10 +90122,6 @@
 			(uuid "b41cd493-fc1d-4935-a335-9c9e89ce711c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -91120,11 +90132,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -92752,10 +91759,6 @@
 			(uuid "96ada164-0258-4d89-9cf5-a2142a7367b3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -92766,11 +91769,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -93514,10 +92512,6 @@
 			(uuid "82193745-3b06-4893-a8d6-95e948c8eefc")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -93528,11 +92522,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -94230,10 +93219,6 @@
 			(uuid "18319373-81a4-4515-9565-22cba0dffec4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -94244,11 +93229,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -94769,10 +93749,6 @@
 			(uuid "bd9c99f9-d6fe-4f71-b25a-47aa7aa656c6")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -94783,11 +93759,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -96725,10 +95696,6 @@
 			(uuid "65d4715c-b86c-42fd-b706-3897c1c83846")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -96739,11 +95706,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -97265,10 +96227,6 @@
 			(uuid "2aefc8eb-081d-493d-b762-93d36102aafc")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -97279,11 +96237,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -97628,10 +96581,6 @@
 			(uuid "b1ea792e-916e-4d48-97f8-76c625aae41c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -97642,11 +96591,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -101151,10 +100095,6 @@
 			(uuid "14919ff6-2818-47ba-b35f-ae72f289dc92")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -101165,11 +100105,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -101514,10 +100449,6 @@
 			(uuid "4cc2e597-a5d8-4a10-84b0-cc5903fcd3fd")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -101528,11 +100459,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -102053,10 +100979,6 @@
 			(uuid "0d54cbd2-8903-4bf6-b53a-eb95e00786cf")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -102067,11 +100989,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -103174,10 +102091,6 @@
 			(uuid "963a1e9a-6a45-4d80-9db3-e1ea1af3d54a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -103188,11 +102101,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -104901,10 +103809,6 @@
 			(uuid "c60c6aa4-c8b8-4afd-bf37-0f3cc7eabb7d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -104915,11 +103819,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -105264,10 +104163,6 @@
 			(uuid "bb97dacc-1c91-4455-a831-4074ef284f70")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -105278,11 +104173,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -106512,10 +105402,6 @@
 			(uuid "5d62f84d-ec63-491b-8781-8fec87c15f47")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -106526,11 +105412,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -108290,10 +107171,6 @@
 			(uuid "9fd05137-cd63-4494-b2fd-3fbac7b2bc4f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -108304,11 +107181,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -108653,10 +107525,6 @@
 			(uuid "57c16c81-80ee-41c9-a3c0-0296d8a46f52")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -108667,11 +107535,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -109193,10 +108056,6 @@
 			(uuid "186bf67e-5fbe-4302-b02b-8f4852531714")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -109207,11 +108066,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -110440,10 +109294,6 @@
 			(uuid "269db86b-f6c4-4154-ba4f-d954ef9955b5")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -110454,11 +109304,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -111687,10 +110532,6 @@
 			(uuid "70017e17-37dd-40d3-8534-95cf7419d08b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -111701,11 +110542,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -112050,10 +110886,6 @@
 			(uuid "3b346343-e6e2-4dab-bcaa-6cc495fce572")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -112064,11 +110896,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -113231,10 +112058,6 @@
 			(uuid "f37f98a5-14fe-4cf2-9d33-6e2cf2d96b83")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -113245,11 +112068,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -113594,10 +112412,6 @@
 			(uuid "81574bfd-7391-4df4-b2da-6492d19b9a7f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -113608,11 +112422,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -116135,10 +114944,6 @@
 			(uuid "3cee7c5e-cd17-4dc0-aff0-659cd5ed23c2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -116149,11 +114954,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -117519,10 +116319,6 @@
 			(uuid "1c05cd55-fc0b-4444-96cf-9f7fd1856f80")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -117533,11 +116329,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -117882,10 +116673,6 @@
 			(uuid "60270d29-d163-4773-ad5f-2fc54d6a3ef3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -117896,11 +116683,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -119254,10 +118036,6 @@
 			(uuid "11b9b503-cc2d-4053-b68a-3fea978307ff")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -119268,11 +118046,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -119794,10 +118567,6 @@
 			(uuid "12fb0b57-463c-4477-8626-f25a8ac37ae6")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -119808,11 +118577,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -120334,10 +119098,6 @@
 			(uuid "71be5eb2-4f67-45de-8baa-3a09e1777cce")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -120348,11 +119108,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -121404,10 +120159,6 @@
 			(uuid "698456f9-3deb-4c4e-8dfb-8f41b6ea6972")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -121418,11 +120169,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -122828,10 +121574,6 @@
 			(uuid "31b5c439-c992-487d-8ebd-e0e7cd84a82d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -122842,11 +121584,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -123191,10 +121928,6 @@
 			(uuid "a430bc5e-47e5-42e9-9b96-4bccc5375eb2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -123205,11 +121938,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -123908,10 +122636,6 @@
 			(uuid "9fa73e0a-f34f-4d4d-b4cc-6b6c022af9c1")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -123922,11 +122646,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -124395,10 +123114,6 @@
 			(uuid "f3c51a07-2dcb-4b1b-b658-cf9ca0f6855e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -124409,11 +123124,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -124934,10 +123644,6 @@
 			(uuid "ffcf4d93-439d-4ccf-876a-765b87005aba")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -124948,11 +123654,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -125474,10 +124175,6 @@
 			(uuid "14910f50-a929-466a-9db8-ef0bc43c2293")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -125488,11 +124185,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -125837,10 +124529,6 @@
 			(uuid "4f74fff1-66fe-4b60-8659-f40d7b7c35f5")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -125851,11 +124539,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -126200,10 +124883,6 @@
 			(uuid "56f7fa25-1417-492f-b79b-ad7b13513a83")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -126214,11 +124893,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -126862,10 +125536,6 @@
 			(uuid "fc54c9d2-59bc-473a-9b1c-401521ccf738")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -126876,11 +125546,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -127225,10 +125890,6 @@
 			(uuid "015a90dd-6943-4be3-abc5-12046e9347be")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -127239,11 +125900,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -127764,10 +126420,6 @@
 			(uuid "1ff6bfe2-8d37-4325-9c2c-c30e13d7d339")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -127778,11 +126430,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -128127,10 +126774,6 @@
 			(uuid "d3be2f6d-355f-4b0d-ba35-3e0b3fabd6a0")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -128141,11 +126784,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -128793,10 +127431,6 @@
 			(uuid "976cf3e5-0178-4b2d-9614-0a85204dc25b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -128807,11 +127441,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -129156,10 +127785,6 @@
 			(uuid "fc82eeaa-57fe-4b00-a662-5649a936f27a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -129170,11 +127795,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -129873,10 +128493,6 @@
 			(uuid "061b3921-50ab-49c8-a553-01ab726786c3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -129887,11 +128503,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -130413,10 +129024,6 @@
 			(uuid "cd63625f-0275-40a6-9e1f-9c8ca307a5f0")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -130427,11 +129034,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -131306,10 +129908,6 @@
 			(uuid "a57473c1-51ed-4869-9419-744bf5d520aa")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -131320,11 +129918,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -132022,10 +130615,6 @@
 			(uuid "acf970d4-eb50-4a87-ad5a-ef55fe9a9b2f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -132036,11 +130625,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -132739,10 +131323,6 @@
 			(uuid "df715b5f-3cf4-4005-958c-1d88552b0330")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -132753,11 +131333,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -133102,10 +131677,6 @@
 			(uuid "74a67b7f-d0a1-4847-adaa-5a062ade514e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -133116,11 +131687,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -133996,10 +132562,6 @@
 			(uuid "a0522cf6-c8cc-4d0e-aa54-262c1b438f69")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -134010,11 +132572,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -134711,10 +133268,6 @@
 			(uuid "ca6422e1-688f-44ef-aa5f-55891775dc73")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -134725,11 +133278,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -135251,10 +133799,6 @@
 			(uuid "3423377f-2d8a-4831-a654-a87f754cc67f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -135265,11 +133809,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -136668,10 +135207,6 @@
 			(uuid "bafac449-f3f5-49f3-8308-554d27bde5af")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -136682,11 +135217,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -138269,10 +136799,6 @@
 			(uuid "77d8710f-5f3a-432e-bd5a-24943fc7cb59")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -138283,11 +136809,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -138632,10 +137153,6 @@
 			(uuid "a22b91fa-546e-43f1-8f75-6289083bcef6")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -138646,11 +137163,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -138995,10 +137507,6 @@
 			(uuid "9405901a-c984-43c2-9f30-64d1ac7ad052")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -139009,11 +137517,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -139358,10 +137861,6 @@
 			(uuid "b24a0aaf-db14-419f-9a64-03e41521eedb")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -139372,11 +137871,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -140075,10 +138569,6 @@
 			(uuid "32b0b08f-2ec5-4efa-992b-23ad8a1e25d1")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -140089,11 +138579,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -140614,10 +139099,6 @@
 			(uuid "1adfa73a-fa54-4c34-86a5-3d483adc1564")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -140628,11 +139109,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -141364,10 +139840,6 @@
 			(uuid "7f0bc2a6-ed80-407e-ba99-7226d2402bc2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -141378,11 +139850,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -141904,10 +140371,6 @@
 			(uuid "99acfe81-8a89-4252-9b79-0cb526fe580b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -141918,11 +140381,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -142443,10 +140901,6 @@
 			(uuid "eddc9cb3-e909-48ec-b4d6-137407a1ce08")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -142457,11 +140911,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -143105,10 +141554,6 @@
 			(uuid "9cd3c012-1379-4313-8720-40823cc5bdc2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -143119,11 +141564,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -143468,10 +141908,6 @@
 			(uuid "0e8ee2d2-1ed6-48ec-8c04-0e077265244d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -143482,11 +141918,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -144008,10 +142439,6 @@
 			(uuid "3145f383-a763-4385-bda0-7538c6c73757")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -144022,11 +142449,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -144849,10 +143271,6 @@
 			(uuid "5c505648-9a77-4eab-82c9-fe09b97a1726")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -144863,11 +143281,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -145389,10 +143802,6 @@
 			(uuid "5a9b8a16-ba1c-4730-b1eb-48df5ea129c8")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -145403,11 +143812,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -145929,10 +144333,6 @@
 			(uuid "6502cfd9-55e6-427f-b505-b3531a0785a7")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -145943,11 +144343,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -146823,10 +145218,6 @@
 			(uuid "dfcd6b9b-4a89-461f-a9f6-24899f83633e")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -146837,11 +145228,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -148999,10 +147385,6 @@
 			(uuid "86e171c0-0eeb-41b9-bbf8-565d3be71032")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -149013,11 +147395,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -150577,10 +148954,6 @@
 			(uuid "5008ca63-8447-4eb0-ac15-659789c361b2")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -150591,11 +148964,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -151470,10 +149838,6 @@
 			(uuid "63d08120-3196-4e34-bf84-58f3ebbaac1f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -151484,11 +149848,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -152009,10 +150368,6 @@
 			(uuid "185fd079-2bf4-47fc-b2ef-a1f392c5b7d4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -152023,11 +150378,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -152372,10 +150722,6 @@
 			(uuid "e653de22-9371-4aef-a827-47bef2c35ec7")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -152386,11 +150732,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -152912,10 +151253,6 @@
 			(uuid "8650e361-6b31-4107-8cbf-7aef112903e4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -152926,11 +151263,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -153806,10 +152138,6 @@
 			(uuid "d0685456-67a7-4154-96e6-d18fe68238bc")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -153820,11 +152148,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -154169,10 +152492,6 @@
 			(uuid "fb9b9a18-35de-4c64-8d71-fca53d32dfdd")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -154183,11 +152502,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -155660,10 +153974,6 @@
 			(uuid "1f5f586c-0732-493b-8f08-6638ba1dfcdf")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -155674,11 +153984,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -156023,10 +154328,6 @@
 			(uuid "4a190e81-5000-454c-ab67-3c975e47f0c4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -156037,11 +154338,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -157517,10 +155813,6 @@
 			(uuid "f8196a0c-f50f-4cb0-a24c-f37a5a1df105")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -157531,11 +155823,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -158411,10 +156698,6 @@
 			(uuid "f1f13dc8-b85d-44f7-b901-cba00f49596a")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -158425,11 +156708,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -158774,10 +157052,6 @@
 			(uuid "59e3a31d-0e53-4329-82ba-5ab523c3c7ed")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -158788,11 +157062,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -159137,10 +157406,6 @@
 			(uuid "fb845aa3-3d27-409d-8b1d-884f3c019212")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -159151,11 +157416,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -159500,10 +157760,6 @@
 			(uuid "30ffe293-a087-484b-a929-a4619b60abc3")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -159514,11 +157770,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -160394,10 +158645,6 @@
 			(uuid "dbf69847-e922-4c9f-9748-5eea0cebbbd0")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -160408,11 +158655,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -161465,10 +159707,6 @@
 			(uuid "df534d52-2c87-4068-9d92-cf575072c7e0")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -161479,11 +159717,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -161828,10 +160061,6 @@
 			(uuid "07d458a1-5c0c-4656-9aa0-09d84d16268d")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -161842,11 +160071,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -162579,7 +160803,7 @@
 		)
 		(fp_poly
 			(pts
-				(xy -7.1 -7.1) (xy -7.6 -7.1) (xy -7.1 -7.6) (xy -7.1 -7.1)
+				(xy -7.1 -7.1) (xy -7.6 -7.1) (xy -7.1 -7.6)
 			)
 			(stroke
 				(width 0.12)
@@ -167881,10 +166105,6 @@
 			(uuid "ec5ae478-af56-453e-ac53-de5231201e17")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -167895,11 +166115,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -168421,10 +166636,6 @@
 			(uuid "4ddf7743-8331-456c-af80-e2ce000ab318")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -168435,11 +166646,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -168961,10 +167167,6 @@
 			(uuid "85380ec3-4ec9-48b9-95b7-2e3d62a28278")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -168975,11 +167177,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -169324,10 +167521,6 @@
 			(uuid "02c5aa9c-474e-4b17-bbed-86025c1ef70f")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -169338,11 +167531,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -169864,10 +168052,6 @@
 			(uuid "c240f928-6ca7-4122-bfe5-c3b1f32741c4")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -169878,11 +168062,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -170349,10 +168528,6 @@
 			(uuid "77ace96f-8b4a-4039-814a-f56c80723ced")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -170363,11 +168538,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -171241,10 +169411,6 @@
 			(uuid "6c33c8a2-595d-4c4a-96d3-acd771ffbfa7")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -171255,11 +169421,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -171604,10 +169765,6 @@
 			(uuid "c7877004-ed7a-45aa-90c2-567c5af6035b")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -171618,11 +169775,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -172673,10 +170825,6 @@
 			(uuid "1cc6ff4d-767a-4476-ad58-07d9801d103c")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -172687,11 +170835,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -173036,10 +171179,6 @@
 			(uuid "a1cdc1e4-262a-4272-bf71-a3787861a1e9")
 			(name "no vias at the ring")
 			(hatch edge 0.5)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.25)
 			(keepout
 				(tracks allowed)
 				(vias not_allowed)
@@ -173050,11 +171189,6 @@
 			(placement
 				(enabled no)
 				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.5)
-				(thermal_bridge_width 0.5)
-				(island_removal_mode 0)
 			)
 			(polygon
 				(pts
@@ -173521,10 +171655,10 @@
 			)
 		)
 	)
-	(gr_text "3V3"
-		(at 106.51 168.9 90)
+	(gr_text "1V8_B"
+		(at 91.8 174.77 90)
 		(layer "F.SilkS")
-		(uuid "8f7ab1ed-9c22-49cf-a445-fd5914a51746")
+		(uuid "45483961-b600-4d8a-b5d8-b565ffd9be81")
 		(effects
 			(font
 				(size 0.88 0.88)
@@ -173532,10 +171666,10 @@
 			)
 		)
 	)
-	(gr_text "1V8_B"
-		(at 91.8 174.77 90)
+	(gr_text "3V3"
+		(at 106.51 168.9 90)
 		(layer "F.SilkS")
-		(uuid "45483961-b600-4d8a-b5d8-b565ffd9be81")
+		(uuid "8f7ab1ed-9c22-49cf-a445-fd5914a51746")
 		(effects
 			(font
 				(size 0.88 0.88)
@@ -294932,10 +293066,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "b1741b90-2216-4efd-bbdd-047ff4b59caf")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -294946,11 +293076,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -294967,10 +293092,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "c12a12a2-09b6-4222-880f-7c655343a882")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -294981,11 +293102,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295001,10 +293117,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "2c1fec61-554d-4475-ad0e-9f8c7ee70876")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295015,11 +293127,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295036,10 +293143,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "574643c5-90ac-4673-a356-12cc30f495b0")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295050,11 +293153,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295071,10 +293169,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "d80a91df-a686-43a4-b0a7-096736492e48")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295085,11 +293179,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295106,10 +293195,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "7423a4aa-36aa-45e0-b226-bf66646b3bbe")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295120,11 +293205,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295141,10 +293221,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "e006fb91-82e7-410e-b150-6877e1197ce3")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295155,11 +293231,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295176,10 +293247,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "5fa4dcd8-e66c-4acd-b54e-6e346f7738b8")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295190,11 +293257,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295211,10 +293273,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "2a6df2e1-31a2-4ce3-8dcb-1012680c82d6")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295225,11 +293283,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
@@ -295246,10 +293299,6 @@
 		(layers "F.Cu" "B.Cu")
 		(uuid "42c5d8a7-b229-443e-a40c-07d4c6c5980e")
 		(hatch edge 0.5)
-		(connect_pads
-			(clearance 0)
-		)
-		(min_thickness 0.25)
 		(keepout
 			(tracks not_allowed)
 			(vias not_allowed)
@@ -295260,11 +293309,6 @@
 		(placement
 			(enabled no)
 			(sheetname "")
-		)
-		(fill
-			(thermal_gap 0.5)
-			(thermal_bridge_width 0.5)
-			(island_removal_mode 0)
 		)
 		(polygon
 			(pts
