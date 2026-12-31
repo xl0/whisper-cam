@@ -4,6 +4,16 @@ Why each is here: [`test-plan.md`](test-plan.md). Schematic: `hardware/tile/`, c
 the board there is still the older one, without FPGA. **[S]**
 sourced, **[C]** calculated, **[E]** estimated or our choice.
 
+## Changed on 2026-12-31: goes before what is said below, which is to be brought in line when the board is drawn
+- **It is a small camera now, not only a test board.** A hole of 20 mm in the middle for a camera (a phone's lens or the USB camera), no part or track
+  within 1 mm of it, nothing higher than 2 mm within 5 mm.
+- **Microphones on a circle of 80 mm** round it, nearest port 14.5 mm from the centre, 6.5 mm or more apart: spot 13 / 7 degrees at 20 / 40 kHz, worst ghost -9 to -10
+  dB [C, random search]. New positions by `agent-loop/array/optimise.py`, in pairs that can share a data line; written to `docs/array-32.csv`.
+- **All 32 of one type, SPH0655LM4H-1, holes 0.8 mm** as on the array: two types or holes on one board would blur the picture. The other type
+  (SPH0641LU4H-1, same footprint) goes on one of the five boards, for comparison.
+- FPGA: LFE5U-25F-**6**BG256C (C1521614, about $15, 153 in stock) if the timing holds at speed 6 with 32 microphones, network and USB; else the array's -7.
+- Screw places so that a plate, a phone holder or the camera's front fits; the sound side stays flat.
+
 ## Board
 
 - A disc of 66 mm round the patch with a tab for the electronics; 4 layers, solid ground plane, 1.0 mm.
