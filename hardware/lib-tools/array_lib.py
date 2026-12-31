@@ -81,7 +81,7 @@ for field, text, visible in ((s.reference_field, 'U', True), (s.value_field, 'LF
     field.text.attributes.horizontal_alignment, field.text.attributes.vertical_alignment = enums.HA_CENTER, enums.VA_CENTER
 client.save_library_symbol(s)
 
-# --- FPGA land: KiCad's, with pads of 0.4 mm (JLCPCB wants 0.25 or more, `docs/array-board.md` 1) for its 0.32
+# --- FPGA land: KiCad's, with pads of 0.4 mm (JLCPCB wants 0.25 or more, `docs/boards/array.md` 1) for its 0.32
 fp = client.get_library_footprint('Package_BGA:BGA-256_14.0x14.0mm_Layout16x16_P0.8mm_Ball0.45mm_Pad0.32mm_NSMD', pcb.api.document)
 fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'Lattice_caBGA-256_14x14mm_Layout16x16_P0.8mm'
 for p in fp.pads:

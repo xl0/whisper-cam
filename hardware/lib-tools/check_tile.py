@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Checks the 32-microphone board's schematic, and the ports on the saved board, against `docs/tile-requirements.md`, the data sheets, and the FPGA's balls against those
+"""Checks the 32-microphone board's schematic, and the ports on the saved board, against `docs/boards/small-board.md`, the data sheets, and the FPGA's balls against those
 of the array (`gateware/scripts/pins.py`). The expectations are written here from the documents. In hardware/tile:
 
     kc export netlist -o OUT && python3 ../lib-tools/check_tile.py OUT/tile.net [ARRAY.net CARRIER.net]
 
-With the netlists of the array and the carrier the flat cable's plug is compared with theirs too, else with `docs/array-link.md` only.
+With the netlists of the array and the carrier the flat cable's plug is compared with theirs too, else with `docs/boards/array-link.md` only.
 The netlist's reader and the helpers (`net`, `on`, `between`, `near`, ...) are those of `check_carrier.py`: its head up to the first
 check, and its last part on order numbers, footprints and 3D models, are run from its source."""
 import math
@@ -26,12 +26,12 @@ array = dict(re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf))
 NAMES = {"rgmii_txc": "TXC", "rgmii_tx_ctl": "TXCTL", "rgmii_rxc": "RXC", "rgmii_rx_ctl": "RXCTL", "phy_rst_n": "PHYRSTB", "phy_mdc": "MDC",
          "phy_mdio": "MDIO", "led": "LED", "clk_osc": "CLK24", "clk125": "CLK125"}
 want = {ball: NAMES.get(port) or port.replace("rgmii_txd[", "TXD").replace("rgmii_rxd[", "RXD").rstrip("]")
-        for port, ball in array.items() if not port.startswith("pdm")}
+        for port, ball in array.items() if not port.startswith(("pdm", "uart", "dbg", "car_on"))}      # those the small board has on its own balls
 check(len(want) == 18, f"{len(want)} balls from the array beside the microphones', not 18")
 want |= {"N8": "CSSPIN", "R8": "SN", "T8": "MOSI", "T7": "MISO", "N9": "MCLK", "R9": "PROGRAMN", "T9": "INITN", "P9": "DONE", "P10": "CFG1",
          "N10": "GND", "R10": "GND", "T10": "TCK", "R11": "TDI", "T11": "TMS", "M10": "TDO", "P7": "DBG0", "R6": "DBG1"}
 # the table in the specification: `| `PDM0` A14 | ...`, this board's own balls
-spec = (DOCS / "tile-requirements.md").read_text()
+spec = (DOCS / "boards/small-board.md").read_text()
 table = dict(re.findall(r"`(PDM\d+|FCLK[01]|UART_[TR]X|ULPI_\w+|USB_VBUS|CAR_ON)` ([A-T]\d+)", spec))
 check(len(table) == 35, f"the specification gives {len(table)} balls of its own, not 35")
 iodb = (HW.parent / ".local/tools/oss-cad-suite/share/trellis/database/ECP5/LFE5U-25F/iodb.json")
@@ -70,7 +70,9 @@ for line in range(16):
         check({net(f"C{ref[2:]}.1"), net(f"C{ref[2:]}.2")} == {f"VMIC_{group}", "GND"}, f"C{ref[2:]}")
 for group in range(1, 9):
     between("VMIC", f"VMIC_{group}", "0", "feed of a clock net's microphones")
-    series(f"U{1 + (group > 4)}.{OUTPUT[group % 8]}", "0", f"MK{4 * group}.4", f"clock net {group}")
+    out, mic = f"U{1 + (group > 4)}.{OUTPUT[group % 8]}", f"MK{4 * group}.4"
+    series(out, "47nH", mic, f"clock net {group}")
+    check([parts[r]["lcsc"] for r, _ in two_pin(net(out), net(mic))] == ["C27151"], f"clock net {group}: the coil is not C27151")
 for i, u in enumerate(("U1", "U2")):
     on(f"{u}.1", f"CLKB{i}"), on(f"{u}.2", "VMIC"), on(f"{u}.6", "VMIC"), on(f"{u}.4", "GND")
     between(f"FCLK{i}", f"CLKB{i}", "33", "clock to a buffer")
@@ -100,7 +102,7 @@ for pins_, name in (((3, 8, 38, 21, 30), "1V0"), ((11, 40), "3V3_PHYA"), ((29,),
 
 # ---------------------------------------------------------------- the flat cable's plug: the table of array-link.md, and the other boards'
 want = {}
-for line in (DOCS / "array-link.md").read_text().splitlines():
+for line in (DOCS / "boards/array-link.md").read_text().splitlines():
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
     for numbers, signal in zip(cells[::2], cells[1::2]):
         if re.fullmatch(r"\d+(-\d+|(, \d+)*)", numbers):
@@ -132,9 +134,9 @@ if len(sys.argv) > 3:
         for n, name in want.items():
             have = theirs.get(str(turn(n)), "")
             power = name in ("GND", "5V", "2V2")
-            check(have == name if power else have not in ("", "GND", "5V", "2V2"), f"{ref} of the other board, way {n} ({name}): {have}")
+            check(have in (name, f"{name}_CAR") if power else have not in ("", "GND", "5V", "2V2"), f"{ref} of the other board, way {n} ({name}): {have}")
             if not power and name[:3] in ("MDI", "SCL", "SDA", "nJT") and ref == "J1":
-                check(have == name, f"array J1.{n} is {have}, not {name}")
+                check(have == name.replace("MDI", "LINE"), f"array J1.{n} is {have}, not {name.replace("MDI", "LINE")}")
 # JTAG from there: 74LVC125, on only while the carrier feeds and holds nJTAG_EN low
 for a, y, oe, ina, outa in (("2", "3", "1", "H_TCK", "TCK"), ("5", "6", "4", "H_TMS", "TMS"), ("9", "8", "10", "H_TDI", "TDI"), ("12", "11", "13", "TDO", None)):
     on(f"U22.{a}", ina), on(f"U22.{oe}", "JTAG_OE")

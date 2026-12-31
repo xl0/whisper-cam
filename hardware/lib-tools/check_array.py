@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Compares the array board's schematic with the tables it must follow, not with the script that drew it:
-docs/array-208.csv, docs/array-208-wiring.csv, the flat cable's connector J1 with the pin table of docs/array-link.md, and the FPGA with what gateware/scripts/pins.py gives the
+docs/array-208.csv, docs/array-208-wiring.csv, the flat cable's connector J1 with the pin table of docs/boards/array-link.md, and the FPGA with what gateware/scripts/pins.py gives the
 gateware. On the board: the room in front of J1 for the cable. A supply's net is called as the supply; a signal between sheets has a leading slash (`/PDM0`). In hardware/array: `kc py ../lib-tools/check_array.py`."""
 import os
 import re
@@ -58,7 +58,7 @@ for b in range(13):
 
 # J1, the flat cable: the pin table as the document has it
 want = {}
-for line in open(f'{repo}/docs/array-link.md'):
+for line in open(f'{repo}/docs/boards/array-link.md'):
     cells = [c.strip() for c in line.split('|')[1:-1]]
     if len(cells) != 4:
         continue
@@ -118,6 +118,13 @@ for u in parts['U20']:
             ok(q.net.startswith('unconnected'), f'ball {q.number} {q.name} is on {q.net}, the gateware does not use it')
 for b in range(13):
     ok(ends(f'R{601 + b}') == {f'/FCLK{b}', f'/CLKB{b}'}, f'clock {b}')
+
+# each clock buffer output through 47 nH to its net (docs/simulations/clock_lines): U1 has R1-R4, U2 R5-R8, ...
+for b in range(13):
+    for i, pin in enumerate(('3', '8', '5', '7')):
+        r = f'R{4 * b + i + 1}'
+        ok(ends(r) == {net(f'U{b + 1}', pin), f'/B{b}/MCLK{i}'} and (parts[r][0].value, parts[r][0].fields().get('LCSC')) == ('47nH', 'C27151'),
+           f'{r}: not a 47 nH (C27151) between U{b + 1}.{pin} and /B{b}/MCLK{i}')
 
 # the flat cable runs out of J1's mouth and lies over the board for 12 mm: nothing under it above 0.6 mm
 FLAT = {'R_0402_1005Metric': 0.4, 'C_0402_1005Metric': 0.55, 'TestPoint_2Pads_SMD_P2.54mm': 0, 'Fiducial_1mm_Mask2mm': 0}     # mm; any other is higher

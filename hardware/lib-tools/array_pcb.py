@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """The array board's start: layers, rules, outline, holes, and what stands at given places (docs/array-208.csv, docs/array-208-placement.csv,
-docs/array-board.md 1). In hardware/array: `kc sync`, then `kc py ../lib-tools/array_pcb.py`. Run once, on an empty board: it moves parts.
+docs/boards/array.md 1). In hardware/array: `kc sync`, then `kc py ../lib-tools/array_pcb.py`. Run once, on an empty board: it moves parts.
 
 KiCad's front is the side with the parts; the tables are seen from the sound side: x = X0 - x, y = Y0 - y, angles negative."""
 import math

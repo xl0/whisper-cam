@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """Checks what lets the array run alone at a PC: transformer and jack, the port "Program", the supply with its switches, and both builds, against
-`docs/array-board.md`, the data sheets and the small board, whose circuits these are. Microphones, clocks, balls: `check_array.py`. In hardware/array:
+`docs/boards/array.md`, the data sheets and the small board, whose circuits these are. Microphones, clocks, balls: `check_array.py`. In hardware/array:
 
     kc export netlist -o OUT --variant default && python3 ../lib-tools/check_array_net.py OUT/array.net [TILE.net]
 
@@ -107,6 +107,10 @@ links = {"R906": ("5V_CAR", "5V"), "R909": ("2V2_CAR", "2V2"), "R914": ("2V2_CAR
 for r, ends in links.items():
     check({net(f"{r}.1"), net(f"{r}.2")} == set(ends) and parts[r]["value"] == "0", f"link {r}")
 
+# the coils at the clock buffers' outputs; which nets they join: `check_array.py` (here the 13 sheets' MCLK nets share their names)
+for n in range(1, 53):
+    check((parts[f"R{n}"]["value"], parts[f"R{n}"]["lcsc"]) == ("47nH", "C27151"), f"R{n}: not 47 nH, C27151")
+
 # ---------------------------------------------------------------- the two builds: default = at a PC, `camera` = in the camera
 fitted = {"default": set(), "camera": set()}
 for c in all_(all_(sexp(Path(sys.argv[1]).read_text()), "components")[0], "comp"):
@@ -125,7 +129,7 @@ NEW = {"J2", "J3", "L1", "D801", "U31", "U32", "U33", "U34", "U35", "U38", "U39"
        *(f"C{n}" for n in (901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 914, 917, 918))}
 check(gone == NEW, f"left out in the camera: {sorted(gone ^ NEW)} differ")
 
-# loads, A: typical, peak (`docs/array-board.md` 6)
+# loads, A: typical, peak (`docs/boards/array.md` 6)
 rails = {"2V2": (0.70, 0.92), "3V3": (0.29, 0.47)}
 total = [rails["3V3"][i] + rails["2V2"][i] * v22 / 5 / 0.87 for i in (0, 1)]
 check(total[1] < 0.85 * limit, f"{total[1]:.2f} A at USB, the eFuse may cut at {0.85 * limit:.2f}")

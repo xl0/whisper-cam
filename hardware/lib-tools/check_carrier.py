@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Checks the carrier's schematic against its specification: `docs/carrier-board.md`, `docs/power.md` 3 and 5,
-`docs/array-link.md`, `docs/radxa-cm5-pins.csv`, `docs/radxa-cm5-footprint.csv`. The expectations are written here
+"""Checks the carrier's schematic against its specification: `docs/boards/carrier.md`, `docs/boards/power.md` 3 and 5,
+`docs/boards/array-link.md`, `docs/radxa-cm5-pins.csv`, `docs/radxa-cm5-footprint.csv`. The expectations are written here
 from the documents, not taken from the script that drew the schematic. In hardware/carrier:
 
     kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net"""
@@ -176,7 +176,7 @@ for pin in ("2", "5", "8", "11", "17", "SH"):
     on(f"J3.{pin}", "GND", "HDMI shield")
 series(XB(106), "0", "TP8.1", "HDMI 5 V from 5V")
 # Ethernet: module - transformer - flat cable, pin by pin. A winding's end at TD pin t is MX pin 25 - t (dot to dot: 2-23, 5-20, ...)
-# The array's connector is turned: pin n of the array (docs/array-link.md) arrives at J8 pin 41 - n (type A cable, U-turn).
+# The array's connector is turned: pin n of the array (docs/boards/array-link.md) arrives at J8 pin 41 - n (type A cable, U-turn).
 J = lambda n: f"J8.{41 - n}"
 channels = []
 for mdi, (xa_p, xa_n, a_p, a_n) in enumerate(((12, 10, 12, 11), (4, 6, 9, 8), (11, 9, 6, 5), (3, 5, 3, 2))):
@@ -240,7 +240,7 @@ series(XA(31), "47", J(29), "TMS")
 between(net(XA(21)), "3V3_HOST", "10k", "nJTAG_EN pull-up, unfitted: the array has 100k", fitted=False)
 for j8 in (27, 29):
     between(net(J(j8)), "GND", "22p C0G", "JTAG capacitor place", fitted=False)
-# docs/array-link.md, the pin table: by the array's numbers
+# docs/boards/array-link.md, the pin table: by the array's numbers
 supplies = {"GND": (1, 4, 7, 10, 13, 14, 15, 16, 25, 26, 28, 33, 37, 40), "5V": (17, 18, 23, 24), "2V2": (19, 20, 21, 22)}
 for name, pins_ in supplies.items():
     for k in pins_:
@@ -483,7 +483,7 @@ on("BT901.2", "GND")
 for n in ("U902.7", "J901.50"):
     check(net(n) is None, f"{n}: the 32 kHz option is dropped, the pin stays open")
 
-# test points of carrier-board.md 8
+# test points of carrier.md 8
 for name in "BATA BATB VBUS BUS CONVM CONV5 VM 5V 2V2 3V3_MCU".split():
     check(any(r.startswith("TP") and parts[r]["bom"] for r, _ in nets[name]), f"no clip on {name}")
 check(sum(1 for r, _ in nets["GND"] if r.startswith("TP")) == 3, "three ground clips")

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Draws the array board's schematic, sheet by sheet, from `docs/array-board.md` and the csv files beside it.
+"""Draws the array board's schematic, sheet by sheet, from `docs/boards/array.md` and `docs/array-208*.csv`.
 In hardware/array: `kc py ../lib-tools/array_sch.py` (skill `kicad`). Each sheet is drawn once, when it is not there yet:
 to draw one anew, remove its sheet symbol first. **The design in hardware/array has gone on since**: parts left out, straps,
 balls; it is the truth, this is how it began.
@@ -198,7 +198,7 @@ if 'FPGA' not in have:
                 else:
                     e.no_connect(pin)
     assert not ball, ball
-    # decoupling: (rail, how many 10 uF, 1 uF, 100 nF), docs/array-board.md 3
+    # decoupling: (rail, how many 10 uF, 1 uF, 100 nF), docs/boards/array.md 3
     k, x, y = 401, 40.64, 292.1
     for rail, tens, ones, hundreds in (('1V1', 3, 0, 6), ('2V5_AUX', 1, 0, 2), ('1V8_LOG', 4, 0, 8), ('2V5', 1, 0, 2), ('3V3', 1, 0, 2), ('3V3', 0, 1, 1)):
         with sch.edit(f'Decoupling of the FPGA, {rail}', sheet=n) as e:
