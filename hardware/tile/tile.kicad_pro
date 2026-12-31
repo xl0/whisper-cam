@@ -364,7 +364,7 @@
       "mpn": "",
       "net_names": "",
       "ref_des": "",
-      "sch_revision": "",
+      "sch_revision": "A",
       "sections": ""
     },
     "layer_pairs": [],
@@ -913,6 +913,42 @@
     [
       "cccffe59-6a2c-42c8-861b-44d20fc7b7c8",
       ""
+    ],
+    [
+      "83e1ad16-d41c-4970-b492-6025d5dfbbf8",
+      "Microphones"
+    ],
+    [
+      "d81317b2-41f0-4312-862e-f863521e6387",
+      "FPGA"
+    ],
+    [
+      "1c477c01-d867-4457-977d-ac85a0c15540",
+      "Ethernet"
+    ],
+    [
+      "cd9b30d1-e22c-4028-adfe-3cf8283ebfb0",
+      "Config"
+    ],
+    [
+      "0b8b90d8-1fed-448d-9895-a48fb8dc761c",
+      "Program"
+    ],
+    [
+      "1659fe65-24da-4fe7-8b9b-6beefc73aa8c",
+      "Supply"
+    ],
+    [
+      "9121569e-0bee-4cdf-b06b-f281312a41aa",
+      "Power"
+    ],
+    [
+      "0c12d765-7220-4dac-99da-6e0b11671438",
+      "Data"
+    ],
+    [
+      "0c6e444b-85a1-48e5-8fc8-43339580eb33",
+      "Carrier"
     ]
   ],
   "text_variables": {},

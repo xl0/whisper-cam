@@ -80,8 +80,9 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
 - `hardware/lib-tools/colours.py`: KiCad's colours as in `docs/img/*-copper.png` (theme `whisper`, faint areas, a colour per data line); for closed projects.
-- `hardware/tile/`: 32-microphone board. Schematic with its own FPGA, network jack and USB-C (sheets from the array); **the board file is still the
-  earlier one, bare with a header**. Check: `lib-tools/check_tile.py`. Only 16 data lines, 2 clocks and 1V8 cross the border of the sheet Microphones.
+- `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
+  jack, the array's flat cable plug. Schematic final (10 sheets); **the board file is still an earlier one**. Check: `lib-tools/check_tile.py`.
+  `tile.power.toml`: supplies and loads, read by router, power check and review.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
   array, carrier; its head tells the input files).
 - `docs/array-link.md`: the flat cable that joins array and carrier (on both boards), and the bench board, not

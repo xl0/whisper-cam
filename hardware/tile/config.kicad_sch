@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "whisper-cam tile: Config")
-		(date "2026-12-27")
+		(date "2026-12-31")
 		(rev "A")
 		(comment 1 "CERN-OHL-S-2.0")
 	)
@@ -1656,7 +1656,7 @@
 		)
 		(uuid "b5ce717c-9ad2-51a6-8aea-418140774497")
 	)
-	(text "To the FPGA on the left. JTAG with its pulls: sheet USB."
+	(text "To the FPGA on the left. JTAG with its pulls: sheet Program."
 		(exclude_from_sim no)
 		(at 40.64 17.78 0)
 		(effects
@@ -1758,6 +1758,12 @@
 		(uuid "ceb7cf94-cf99-5c08-bd5d-05e19263273e")
 	)
 	(junction
+		(at 107.95 175.26)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d6f7bd36-1605-4dcc-8696-7d90356bc89b")
+	)
+	(junction
 		(at 86.36 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1791,7 +1797,7 @@
 	)
 	(wire
 		(pts
-			(xy 97.79 175.26) (xy 119.38 175.26)
+			(xy 97.79 175.26) (xy 107.95 175.26)
 		)
 		(stroke
 			(width 0)
@@ -1818,6 +1824,16 @@
 			(type default)
 		)
 		(uuid "0e78fd0b-28a9-5008-b94c-039ad16aa176")
+	)
+	(wire
+		(pts
+			(xy 90.17 185.42) (xy 40.64 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "13f17bde-4d8c-4e52-9926-201393045b50")
 	)
 	(wire
 		(pts
@@ -1931,6 +1947,16 @@
 	)
 	(wire
 		(pts
+			(xy 97.79 185.42) (xy 107.95 185.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4bd9aa2b-0ca3-474b-ac5d-e161c8252715")
+	)
+	(wire
+		(pts
 			(xy 139.7 160.02) (xy 157.48 160.02)
 		)
 		(stroke
@@ -2041,6 +2067,16 @@
 	)
 	(wire
 		(pts
+			(xy 107.95 175.26) (xy 119.38 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6f5df2c0-6108-459d-917a-a05795902c65")
+	)
+	(wire
+		(pts
 			(xy 66.04 113.03) (xy 66.04 121.92)
 		)
 		(stroke
@@ -2048,6 +2084,16 @@
 			(type default)
 		)
 		(uuid "70f016e2-015a-5c00-8e9a-70df1def772a")
+	)
+	(wire
+		(pts
+			(xy 107.95 185.42) (xy 107.95 175.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "77139837-4a34-4513-b854-052629a1a9d7")
 	)
 	(wire
 		(pts
@@ -2523,6 +2569,17 @@
 			(justify right)
 		)
 		(uuid "2ad03392-a0fb-55b1-b6e9-4a6c460512d7")
+	)
+	(hierarchical_label "CLK24_USB"
+		(shape passive)
+		(at 40.64 185.42 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "35941498-f862-4433-9418-71d762bd8082")
 	)
 	(hierarchical_label "LED"
 		(shape input)
@@ -3810,6 +3867,97 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/cd9b30d1-e22c-4028-adfe-3cf8283ebfb0"
 					(reference "R769")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 93.98 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3f54f905-58c6-4861-97b0-eed5c760c159")
+		(property "Reference" "R752"
+			(at 93.98 189.23 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33"
+			(at 93.98 191.77 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 93.98 185.42 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 93.98 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 93.98 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 93.98 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a285490a-ffa1-4222-be55-8a5f17f09385")
+		)
+		(pin "2"
+			(uuid "132c1dcf-f653-4a24-9c09-8fde6ed51fcd")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/cd9b30d1-e22c-4028-adfe-3cf8283ebfb0"
+					(reference "R752")
 					(unit 1)
 				)
 			)

@@ -6,7 +6,7 @@
 	(paper "A3")
 	(title_block
 		(title "whisper-cam tile: Power")
-		(date "2026-12-27")
+		(date "2026-12-31")
 		(rev "A")
 		(comment 1 "CERN-OHL-S-2.0")
 	)

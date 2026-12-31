@@ -1,0 +1,304 @@
+# What carries current on this board, for `kp power`, the router and the review. Amps: all the time, and the peak [E]: the array's numbers
+# (docs/power.md 2), too high for 32 microphones; USB3320C table 4-1; CH347F's data sheet. Sums: lib-tools/check_tile.py.
+# A case for each way to feed, each with network and USB data both running: the worst. At a phone, with the network chip off,
+# "data" is 0.26 A, 0.40 A at the 5 V instead of 0.50 A, 0.77 A; without USB data (network alone) 0.47 A, 0.74 A.
+# The eFuses let 1.14 to 1.54 A through before they cut: not in the loads.
+
+[limits]
+drop = "3 %"
+rise = 10
+
+# ---- program
+[path.program_buck]
+case   = "program"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V"]
+source = "J1"
+volts  = 5
+[path.program_buck.loads]
+U32 = "0.20 A, 0.29 A for 10 s"      # 2V2 below, 85 %
+
+[path.program_3V3]
+case   = "program"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J1"
+volts  = 3.3
+[path.program_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U40 = "0.0075 A, 0.012 A for 10 s"      # USB3320C
+U20 = 0.004      # light
+
+[path.program_2V5]
+case   = "program"
+way    = ["VBUS_P", "U31", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J1"
+volts  = 2.5
+[path.program_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.program_1V1]
+case   = "program"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "U32"
+volts  = 1.1
+[path.program_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.program_VMIC]
+case   = "program"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC"]
+source = "U32"
+volts  = 1.8
+returns = { R1 = "MK1", R2 = "MK5", R3 = "MK9", R4 = "MK13", R5 = "MK17", R6 = "MK21", R7 = "MK25", R8 = "MK29" }
+[path.program_VMIC.loads]
+U1 = 0.004
+U2 = 0.004
+R1 = "0.008 A, 0.009 A for 10 s"      # four microphones
+R2 = "0.008 A, 0.009 A for 10 s"
+R3 = "0.008 A, 0.009 A for 10 s"
+R4 = "0.008 A, 0.009 A for 10 s"
+R5 = "0.008 A, 0.009 A for 10 s"
+R6 = "0.008 A, 0.009 A for 10 s"
+R7 = "0.008 A, 0.009 A for 10 s"
+R8 = "0.008 A, 0.009 A for 10 s"
+
+[path.program_1V8_LOG]
+case   = "program"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC", "FB4", "1V8_LOG"]
+source = "U32"
+volts  = 1.8
+[path.program_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1
+
+[path.program_1V8_USB]
+case   = "program"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U41", "1V8_USB"]
+source = "U32"
+volts  = 1.8
+[path.program_1V8_USB.loads]
+U40 = "0.030 A, 0.035 A for 10 s"      # core and ULPI pins
+U20 = 0.006      # banks 6, 7
+
+[path.program_CH347]
+case   = "program"
+way    = ["VBUS_P", "U35", "3V3_CH"]
+source = "J1"
+volts  = 3.3
+[path.program_CH347.loads]
+U33 = "0.038 A, 0.05 A for 10 s"
+
+# ---- data
+[path.data_buck]
+case   = "data"
+way    = ["VBUS_D", "U36", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V"]
+source = "J6"
+volts  = 5
+[path.data_buck.loads]
+U32 = "0.20 A, 0.29 A for 10 s"      # 2V2 below, 85 %
+
+[path.data_3V3]
+case   = "data"
+way    = ["VBUS_D", "U36", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J6"
+volts  = 3.3
+[path.data_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U40 = "0.0075 A, 0.012 A for 10 s"      # USB3320C
+U20 = 0.004      # light
+
+[path.data_2V5]
+case   = "data"
+way    = ["VBUS_D", "U36", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J6"
+volts  = 2.5
+[path.data_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.data_1V1]
+case   = "data"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "U32"
+volts  = 1.1
+[path.data_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.data_VMIC]
+case   = "data"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC"]
+source = "U32"
+volts  = 1.8
+returns = { R1 = "MK1", R2 = "MK5", R3 = "MK9", R4 = "MK13", R5 = "MK17", R6 = "MK21", R7 = "MK25", R8 = "MK29" }
+[path.data_VMIC.loads]
+U1 = 0.004
+U2 = 0.004
+R1 = "0.008 A, 0.009 A for 10 s"      # four microphones
+R2 = "0.008 A, 0.009 A for 10 s"
+R3 = "0.008 A, 0.009 A for 10 s"
+R4 = "0.008 A, 0.009 A for 10 s"
+R5 = "0.008 A, 0.009 A for 10 s"
+R6 = "0.008 A, 0.009 A for 10 s"
+R7 = "0.008 A, 0.009 A for 10 s"
+R8 = "0.008 A, 0.009 A for 10 s"
+
+[path.data_1V8_LOG]
+case   = "data"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC", "FB4", "1V8_LOG"]
+source = "U32"
+volts  = 1.8
+[path.data_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1
+
+[path.data_1V8_USB]
+case   = "data"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U41", "1V8_USB"]
+source = "U32"
+volts  = 1.8
+[path.data_1V8_USB.loads]
+U40 = "0.030 A, 0.035 A for 10 s"      # core and ULPI pins
+U20 = 0.006      # banks 6, 7
+
+# ---- lab
+[path.lab_buck]
+case   = "lab"
+way    = ["/Supply/LAB_IN", "Q901", "/Supply/LAB_5V", "U37", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V"]
+source = "J3"
+volts  = 5
+[path.lab_buck.loads]
+U32 = "0.20 A, 0.29 A for 10 s"      # 2V2 below, 85 %
+
+[path.lab_3V3]
+case   = "lab"
+way    = ["/Supply/LAB_IN", "Q901", "/Supply/LAB_5V", "U37", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J3"
+volts  = 3.3
+[path.lab_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U40 = "0.0075 A, 0.012 A for 10 s"      # USB3320C
+U20 = 0.004      # light
+
+[path.lab_2V5]
+case   = "lab"
+way    = ["/Supply/LAB_IN", "Q901", "/Supply/LAB_5V", "U37", "/Supply/5V_SW", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J3"
+volts  = 2.5
+[path.lab_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.lab_1V1]
+case   = "lab"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "U32"
+volts  = 1.1
+[path.lab_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.lab_VMIC]
+case   = "lab"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC"]
+source = "U32"
+volts  = 1.8
+returns = { R1 = "MK1", R2 = "MK5", R3 = "MK9", R4 = "MK13", R5 = "MK17", R6 = "MK21", R7 = "MK25", R8 = "MK29" }
+[path.lab_VMIC.loads]
+U1 = 0.004
+U2 = 0.004
+R1 = "0.008 A, 0.009 A for 10 s"      # four microphones
+R2 = "0.008 A, 0.009 A for 10 s"
+R3 = "0.008 A, 0.009 A for 10 s"
+R4 = "0.008 A, 0.009 A for 10 s"
+R5 = "0.008 A, 0.009 A for 10 s"
+R6 = "0.008 A, 0.009 A for 10 s"
+R7 = "0.008 A, 0.009 A for 10 s"
+R8 = "0.008 A, 0.009 A for 10 s"
+
+[path.lab_1V8_LOG]
+case   = "lab"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC", "FB4", "1V8_LOG"]
+source = "U32"
+volts  = 1.8
+[path.lab_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1
+
+[path.lab_1V8_USB]
+case   = "lab"
+way    = ["/Supply/SW", "L1", "/Supply/2V2_REG", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U41", "1V8_USB"]
+source = "U32"
+volts  = 1.8
+[path.lab_1V8_USB.loads]
+U40 = "0.030 A, 0.035 A for 10 s"      # core and ULPI pins
+U20 = 0.006      # banks 6, 7
+
+# ---- carrier
+[path.carrier_3V3]
+case   = "carrier"
+way    = ["5V_CAR", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3"]
+source = "J5"
+volts  = 3.3
+[path.carrier_3V3.loads]
+U23 = "0.195 A, 0.285 A for 10 s"      # network chip with its 1.0 V
+U21 = "0.025 A, 0.035 A for 10 s"      # flash
+U40 = "0.0075 A, 0.012 A for 10 s"      # USB3320C
+U20 = 0.004      # light
+
+[path.carrier_2V5]
+case   = "carrier"
+way    = ["5V_CAR", "U38", "/Supply/5V_MUX", "R906", "5V", "U26", "3V3_REG", "R776", "3V3", "U27", "2V5"]
+source = "J5"
+volts  = 2.5
+[path.carrier_2V5.loads]
+U23 = "0.035 A, 0.05 A for 10 s"      # RGMII
+U20 = "0.035 A, 0.10 A for 10 s"      # bank 2, and VCCAUX behind FB1
+
+[path.carrier_1V1]
+case   = "carrier"
+way    = ["2V2_CAR", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U28", "1V1_REG", "R777", "1V1"]
+source = "J5"
+volts  = 1.1
+[path.carrier_1V1.loads]
+U20 = "0.25 A, 0.40 A for 10 s"      # core
+
+[path.carrier_VMIC]
+case   = "carrier"
+way    = ["2V2_CAR", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC"]
+source = "J5"
+volts  = 1.8
+returns = { R1 = "MK1", R2 = "MK5", R3 = "MK9", R4 = "MK13", R5 = "MK17", R6 = "MK21", R7 = "MK25", R8 = "MK29" }
+[path.carrier_VMIC.loads]
+U1 = 0.004
+U2 = 0.004
+R1 = "0.008 A, 0.009 A for 10 s"      # four microphones
+R2 = "0.008 A, 0.009 A for 10 s"
+R3 = "0.008 A, 0.009 A for 10 s"
+R4 = "0.008 A, 0.009 A for 10 s"
+R5 = "0.008 A, 0.009 A for 10 s"
+R6 = "0.008 A, 0.009 A for 10 s"
+R7 = "0.008 A, 0.009 A for 10 s"
+R8 = "0.008 A, 0.009 A for 10 s"
+
+[path.carrier_1V8_LOG]
+case   = "carrier"
+way    = ["2V2_CAR", "U39", "/Supply/2V2_MUX", "R909", "2V2", "FB2", "VMIC_IN", "U3", "Net-(C36-Pad1)", "R19", "VMIC", "FB4", "1V8_LOG"]
+source = "J5"
+volts  = 1.8
+[path.carrier_1V8_LOG.loads]
+U20 = 0.01      # banks 0, 1
+
+[path.carrier_1V8_USB]
+case   = "carrier"
+way    = ["2V2_CAR", "U39", "/Supply/2V2_MUX", "R909", "2V2", "U41", "1V8_USB"]
+source = "J5"
+volts  = 1.8
+[path.carrier_1V8_USB.loads]
+U40 = "0.030 A, 0.035 A for 10 s"      # core and ULPI pins
+U20 = 0.006      # banks 6, 7
+
+[skip]
+"3V3_PHYA" = "part of U23's 3V3, behind FB5"
+"2V5_AUX" = "part of U20's 2V5, behind FB1"
+"3V3_OSC" = "oscillator, some mA"
+"3V3_MCU" = "thermometer on the carrier's rail, 0.1 mA"
+"1V0" = "made and used by U23"

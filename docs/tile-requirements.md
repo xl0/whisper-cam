@@ -1,172 +1,126 @@
-# Tile: requirements for the 32-microphone test board
+# Tile: the small camera with 32 microphones
 
-Why each is here: [`test-plan.md`](test-plan.md). Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`;
-the board there is still the older one, without FPGA. **[S]**
-sourced, **[C]** calculated, **[E]** estimated or our choice.
-
-## Changed on 2026-12-31: goes before what is said below, which is to be brought in line when the board is drawn
-- **It is a small camera now, not only a test board.** A hole of 20 mm in the middle for a camera (a phone's lens or the USB camera), no part or track
-  within 1 mm of it, nothing higher than 2 mm within 5 mm.
-- **Microphones on a circle of 80 mm** round it, nearest port 14.5 mm from the centre, 6.5 mm or more apart: spot 12 / 6 degrees at 20 / 40 kHz, worst ghost -10 dB up to 60 kHz
-  [C]. Positions, data lines and clock nets: `docs/array-32.csv`; lines may be exchanged for the routing's sake, positions not.
-- **All 32 of one type, SPH0655LM4H-1, holes 0.8 mm** as on the array: two types or holes on one board would blur the picture. The other type
-  (SPH0641LU4H-1, same footprint) goes on one of the five boards, for comparison.
-- FPGA: LFE5U-25F-**6**BG256C (C1521614, about $15, 153 in stock) if the timing holds at speed 6 with 32 microphones, network and USB; else the array's -7.
-- Screw places so that a plate, a phone holder or the camera's front fits; the sound side stays flat.
+A camera of its own (at a PC or a phone, with a phone's lens or a USB camera in the middle), the test board of
+[`test-plan.md`](test-plan.md), and the rehearsal for the array: **where nothing is said here, `array-board.md` 3 to 7 holds.**
+Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`, currents in `tile.power.toml`; the board file there is still an earlier one.
+**[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
-- A disc of 66 mm round the patch with a tab for the electronics; 4 layers, solid ground plane, 1.0 mm.
-- **Sound side bare and flat**: no parts; the pins of jack, terminal and USB-C stand out, at the tab's far end only. Everything SMT on the other side,
-  which is the front (F.Cu) in KiCad. "Front" below is the sound side.
-- Quantity: 5, all assembled (160 microphones).
-- No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
+- A disc round the camera hole and a tab for the electronics, 4 layers, solid ground plane, **1.0 mm**, the array's stack. The outermost port
+  is 38.0 mm from the middle: disc of about 94 mm [E].
+- **Tab below** (array -y), as on the array, so that the flat cable's plug can lie as there. The balls below are chosen for that.
+- **Sound side bare and flat**: no parts; only the pins of jack, terminal and pin row stand out, at the tab's far end. Everything else SMT on the
+  other side, which is the front (F.Cu) in KiCad. "Front" below is the sound side.
+- Quantity: 5, all assembled. No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
 
 ## Microphones and positions
 
-- 16 SPH0655LM4H-1 (LCSC C22376158) and 16 SPH0641LU4H-1 (C2879853: not at LCSC, 593 at
-  JLCPCB on 2026-12-26), one footprint. Its origin is the port, so KiCad's own
-  position file is 0.71 mm off for the fab: use `hardware/lib-tools/fab.py`.
-- Port holes: 16 x 0.6 mm, 16 x 0.8 mm, non-plated [E]. **Ground ring inner diameter opened to 1.2
-  mm on all 32** (Knowles: 1.025 [S]), so only the hole differs. Check the fab's hole-to-copper rule.
-- Positions: 16 whole pairs of `array-208.csv`, the patch 46 mm across around (5, 4) mm of the array,
-  moved to the board's centre; minimum spacing 6.05 mm. Coordinates are port holes, **seen from the
-  front**, mm from the patch centre. Both parts of a pair share type and hole.
-- Line i carries mic 2i (SELECT = VMIC, position A) and 2i+1 (SELECT = GND, position B).
-
-| Line | Clock net | CSV pair | A: x, y | B: x, y | Part, hole |
-|---|---|---|---|---|---|
-| 0 | 1 | 15 | -11.07, 3.95 | -5.40, 6.08 | SPH 0.6 |
-| 1 | 1 | 56 | -13.14, 9.64 | -18.94, 7.87 | SPH 0.6 |
-| 2 | 2 | 29 | 0.42, 4.40 | 5.59, 1.24 | SPH 0.8 |
-| 3 | 2 | 67 | 4.97, -4.79 | 2.54, -10.73 | LU4H 0.8 |
-| 4 | 3 | 62 | -16.10, 0.56 | -20.97, -3.05 | SPH 0.8 |
-| 5 | 3 | 75 | -14.63, -6.70 | -21.08, -9.21 | LU4H 0.6 |
-| 6 | 4 | 49 | -7.62, -13.65 | -3.30, -18.22 | SPH 0.6 |
-| 7 | 4 | 69 | -13.60, -12.67 | -10.01, -19.22 | LU4H 0.8 |
-| 8 | 5 | 53 | 3.22, 9.78 | -1.46, 13.63 | LU4H 0.6 |
-| 9 | 5 | 80 | 10.14, 5.56 | 7.74, 13.81 | LU4H 0.6 |
-| 10 | 6 | 24 | 10.75, -6.59 | 13.76, -1.30 | LU4H 0.8 |
-| 11 | 6 | 43 | 19.46, -3.38 | 15.75, -10.01 | SPH 0.6 |
-| 12 | 7 | 64 | 5.66, -16.53 | 4.48, -22.56 | LU4H 0.6 |
-| 13 | 7 | 91 | 10.29, -12.63 | 15.22, -16.15 | SPH 0.8 |
-| 14 | 8 | 23 | -9.33, 14.36 | -12.26, 19.66 | LU4H 0.8 |
-| 15 | 8 | 85 | 12.56, 17.71 | 16.60, 13.08 | SPH 0.8 |
-
-## Circuit
-
-- **Per microphone**: 100 nF C0G at VDD, 1206 (none smaller is stocked), about 1 mm away. No class 2 ceramic within 10 mm of any
-  microphone [S] datasheet.
-- **Clock**: 2 x LMK1C1104 at VMIC (3.3 V tolerant input at any supply [S][lmk]), one per 8 lines:
-  buffer 0 drives nets 1-4, buffer 1 nets 5-8, four microphones per net. An 0402 in series at each
-  output, **0 ohm fitted, as on the array** (15 to try); 33 ohm in series in each
-  line from the FPGA (R17, R18), at the FPGA. Enable tied on.
-- **Data**: one trace per pair, short, straight to its ball as on the array: no series resistor, no pull. The line must hold its level
-  between drivers; the ball's own weak pull can be switched on in the gateware.
-- **Supply**: VMIC, 1.8 V, from a low-noise LDO (TPS7A9001, C840111) fed by `2V2` through a ferrite; R20 1.43k, R21 1.15k [C]. It feeds the
-  FPGA's 1.8 V banks too, through a ferrite (`1V8_LOG`): microphones and banks rise together. Under 30 uVrms 10 Hz-100 kHz [E]. R19 at its
-  output is the link for a meter or an outside supply.
-  It must rise by **0.1 V/ms or more**, or the clock buffers may not start [S][lmk] "VDD ramp rate": 1 uF at
-  NR/SS with SS_CTRL at the input gives 0.27-0.62 V/ms [C]; with SS_CTRL at ground it would be 0.026.
-- **Border**: data, the two clocks and VMIC (pin `1V8`) are all that crosses the edge of the sheet Microphones, ground aside: a connector could take
-  its place.
-- **Fault isolation**: 0 ohm in the VMIC feed of each clock net's four microphones.
-- **Test points**, each with a ground pad beside it: `VIN` and every rail; the 8 clock nets; both buffer
-  inputs; DATA of lines 0, 7, 8, 15 at the microphone.
-
-## FPGA, network and USB on the board
-
-One USB-C cable for power and programming, one network cable to a PC: the board streams by itself. Its electronics are the array's
-(same chips, same circuits, same FPGA balls), so that it is also the rehearsal for the array: **where nothing is said here,
-`array-board.md` 3 to 7 holds and the array's sheets are taken over as they are.**
-
-| Block | What |
-|---|---|
-| FPGA, flash, 24 MHz, LED | the array's sheets; LFE5U-25F-7BG256I. Thermometer: as on the array if the cable's I2C is to be the same, else left out and said |
-| Network | the array's `ethernet` sheet (RTL8211FD) - transformer G2406S (C507595, as on the carrier) - and on its cable side, a few mm apart, a plain RJ45 jack without magnetics **and** the flat cable's pairs; only one is ever plugged. As `array-board.md` 11a: the same circuit on both boards, tried here first |
-| Flat cable to the carrier | the array's J1, same plug, pins and side (`array-link.md`): the small board can stand in for the array in the camera. `5V` and `2V2` come from the carrier then, the board's own `2V2` converter is off; JTAG through the '125 with `nJTAG_EN` as on the array, sharing the lines with the CH347F |
-| USB "Program" | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. The chip is without power when this port is empty |
-| USB "Data" | the same socket and protection; USB3320C-EZK (C132156), a USB 2.0 transceiver with ULPI to the FPGA: 8 data, `CLK` 60 MHz, `DIR`, `NXT`, `STP`, `RESETB`. The USB device itself is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): bulk transfer, 32 microphones need 123 of some 300 Mbit/s |
-| Two ports, one supply | either port, or both at once, feeds the board, neither the other: a power switch chip or two eFuses that block backwards |
-| Supply | JP1 takes 5 V from USB-C (1-2) or from J3 (2-3), a screw terminal; J3 stands reversal and 12 V. Then TPS259470A: off above 5.4-5.6 V, limit 1.34 A (1.14-1.54), 0.6 V/ms |
-| Rails | `2V2` (set to 2.28 V: 100 k / 35.7 k, parts that are on the board anyway) by TPS62A02A; the rest as on the array, one microphone LDO in place of two. Core waits for 3.3 V |
-| Links, 0 ohm 0805 | 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777 |
-| Debug | J4, 2 x 6 pins, 2.54 mm, SMD: 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground |
-
-**Balls** that the array has not, or has for other lines; all others are the array's. The FPGA lies with row A towards the microphones and the
-parts seen from their side: left to right `FCLK1` B14, `PDM15` A14, `PDM11` A13, `PDM10` B12, `PDM9` A12, `PDM13` B11, `PDM2` A11, `PDM3` A10,
-`PDM12` B9, `PDM8` A9, `FCLK0` A8, `PDM6` A7, `PDM0` A6, `PDM7` B5, `PDM5` A5, `PDM14` A4, `PDM4` A3, `PDM1` A2. All in banks 0 and 1 and
-the outer two rows. The order is that of straight lines from the patch to the FPGA [C]; not routed yet. `UART_TX` R12, `UART_RX` T13: bank 3, beside the JTAG balls.
-
-| Rail | Typical / peak, A [E: the array's numbers, too high for 32 microphones] | Limit, A |
-|---|---|---|
-| VMIC with `1V8_LOG` | 0.08 / 0.09 | 0.5 |
-| 1V1 | 0.25 / 0.40 | 0.5 |
-| 2V5, from 3V3 | 0.07 / 0.15 | 1 |
-| 3V3, with 2V5 and the CH347F | 0.33 / 0.52 | 1; its LDO burns 0.6 / 0.9 W: copper and vias under it |
-| 2V2 | 0.33 / 0.49 | 2 |
-| **5V** | **0.51 / 0.79**: 2.6 / 3.9 W | eFuse, 1.14 at least |
-
-A USB-C port of 1.5 A is enough, one of 0.9 A too; an old USB 2.0 port (0.5 A) is not. Switched on it draws some 40 mA for the 5V
-capacitors; only 1.1 uF lie straight on VBUS.
-
-**At a phone** the network chip is of no use: the FPGA holds it in power-down while data goes over USB, so that the board stays near 0.4 A [E]; a
-phone gives 0.5 to 0.9 A at best. Else a power bank at J3. USB's rhythm of 8 kHz lies in the band heard: compare the noise with USB and with the network.
-
-**One plug alone feeds nothing back**: JP1 parts USB from the terminal, the eFuse blocks backwards, the network has its transformer. Without
-VBUS the CH347F is held in reset (Q801, Q802), so it does not pull D+ up into a PC that is off [E: that reset frees D+ and the JTAG pins is not in
-the data sheet: measure]. Its outputs go through 330 ohm: an adapter at J4 wins. Never drive J4 with the board off.
-
-- **Quiet end, loud end**: USB, network, converter, CH347F at the tab's far end, FPGA between; the nearest switching part or class 2 capacitor
-  25 mm or more from a port, ground whole under all lines from the patch to the FPGA. For measurements: laboratory supply, USB out.
-- The tab grows as it needs, about 60 mm wide and 90 long; all parts on the parts' side; only the pins of jack, terminal and USB-C stand out on
-  the sound side. One thickness, **1.0 mm**, the array's stack.
-- Quantity **5**, all assembled.
-
-## Numbers for the checks of the layout
-
-For `kicad-physics` (impedance, voltage drop). At VMIC = 1.8 V.
-
-| Number | Value |
-|---|---|
-| Clock nets, target | 50 ohm single-ended, 10 % [E]: the buffer's output is 50 ohm at 3.3 V, 60 at 1.8 V [S][lmk] |
-| Clock edge at the buffer | 0.35 ns typical, 0.7 maximum, 20-80 % into 5 pF [S][lmk]; no minimum given. Slower with four microphones on the net. Check with 0.35 |
-| Data lines | no target: short, slow; check the plane under them and coupling from the clocks |
-| Load per microphone | 2 mA [S], 64 mA for all |
-| Load per clock buffer | about 4 mA at 4.8 MHz [C, from 33 mA at 100 MHz and 30 pF a net]; the datasheet's 40 mA is for 100 MHz |
-| Source of VMIC | the LDO's output pad; drop counted to each microphone's VDD |
-| Stack | the array's, 1.0 mm |
+- **32 x SPH0655LM4H-1** (LCSC C22376158), holes **0.8 mm**, not plated, ground ring 1.2 mm inside (Knowles: 1.025 [S]). Two types or holes on
+  one board would blur the picture. One of the five boards gets SPH0641LU4H-1 (C2879853, field `LCSC_alt`; same footprint) on all places.
+- **On a circle of 80 mm** round the camera hole: spot 12 / 6 degrees at 20 / 40 kHz, worst ghost -10 dB up to 60 kHz [C]. Nearest port
+  14.9 mm from the middle, 7.4 mm or more between ports.
+- Positions, data lines, clock nets, SELECT: `array-32.csv`, MK1 to MK32 in its order, seen from the front; KiCad x = 150 - x, y = 100 - y. Lines may
+  be exchanged for the routing's sake, positions not.
+- The footprint's origin is the port, so KiCad's own position file is 0.71 mm off for the fab: use `hardware/lib-tools/fab.py`.
 
 ## Mechanics
 
-- 4 x M2.5 at 29.5 mm from the patch centre, at 60, 150, 240 and 330 degrees **seen from the
-  sound side** (30, 120, 210, 300 from the parts), for plate, gasket and jig; 6.5 mm free of copper on
-  both outer layers under each head; 2 x 2.0 mm dowel holes at
-  (+-30, 0). The jig has a frame flush with the sound side round the
-  disc, so that the board's edge is none for the sound. Keep screw heads and copper clear of the
-  holes.
-- LDO's class 2 capacitors 10 mm or more.
-- Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone;
-  1 mm plate, 2 mm holes; 2 mm plate, countersunk.
+- **Camera hole 20 mm** in the middle: no part or track within 1 mm of it, nothing higher than 2 mm within 5 mm.
+- 4 x M2.5 for plate, gasket, phone holder or the camera's front, 43 mm from the middle at 60, 150, 240, 330 degrees seen from the front (10 mm to
+  the nearest port [C]); 6.5 mm free of copper on both outer layers under each head. 2 x 2.0 mm dowel holes, 43 mm, at 105 and 285 degrees.
+  Proposal [E]: the layout may move them, 9 mm from every port at least. If the tab is in the way at 240 and 285, further out on it.
+- Holes, camera hole and fiducials are on the board only, not in the schematic.
+- Class 2 ceramics, the microphone LDO's too, 10 mm or more from every port; the nearest switching part 25 mm.
+- Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone; 1 mm plate, 2 mm holes; 2 mm plate,
+  countersunk. The jig has a frame flush with the sound side round the disc.
 
-## Cost
+## Circuit: microphones
 
-About $650 [E] for five boards ready to plug in; list to be made anew from the finished board.
+- **Per microphone**: 100 nF C0G at VDD, 1206 (none smaller is stocked), about 1 mm away.
+- **Clock**: 2 x LMK1C1104 at VMIC, one per 8 lines: U1 drives nets 1-4 (lower half), U2 nets 5-8 (upper half), four microphones per net. 0402 in series
+  at each output, **0 ohm fitted** (15 to try); 33 ohm in each line from the FPGA (R17, R18), at the FPGA.
+- **Data**: one trace per pair, short, straight to its ball: no series resistor, no pull.
+- **VMIC**, 1.8 V, from TPS7A9001 (C840111) fed by `2V2` through a ferrite. It feeds the FPGA's banks 0 and 1 too, through a ferrite (`1V8_LOG`):
+  microphones and banks rise together. Under 30 uVrms 10 Hz-100 kHz [E]. It must rise by **0.1 V/ms or more**, or the clock buffers may not
+  start [S][lmk]: 1 uF at NR/SS with SS_CTRL at the input gives 0.27-0.62 V/ms [C].
+- **Fault isolation**: 0 ohm in the feed of each clock net's four microphones.
+- **Test points**, each with a ground pad: `5V_SW` and every rail; the 8 clock nets; both buffer inputs; DATA of lines 0, 7, 8, 15.
+- **Border**: data, two clocks and VMIC are all that crosses the edge of the sheet Microphones.
 
-## Gateware
+## Circuit: FPGA, network, USB, carrier
 
-The array's top with 32 microphones and this board's balls (`--board tile`), to be added; the 2.4 MHz start-up clock that the
-SPH0641LU4H needs before its ultrasonic clock exists. The Colorlight i5 top stays in `gateware/` but no board uses it.
+| Block | What |
+|---|---|
+| FPGA | **LFE5U-25F-7BG256I** (C1550762), as on the array; as good and cheaper when in stock: -6BG256C (C1521614, `LCSC_alt`; none on 2026-12-31). Speed 6 holds the array's gateware with 64 microphones: 110 of 96 MHz, 127 of 125 [C, nextpnr, 2 seeds] |
+| Flash, 24 MHz, LED | the array's |
+| Network | the array's PHY - transformer T1 (G2406S, C507595, wired as on the carrier) - the flat cable's pads - RJ45 jack J2 without transformer; **one of the two is ever plugged**. PHY side: the four taps together, 100 nF to ground (voltage mode). Cable side: 75 ohm from each tap to one 1 nF 2 kV to the jack's shield, that by 1 nF 2 kV and 1 M to ground. In this order on the board, the pairs through J5's pads: the jack adds no stub, and is itself a few mm of one when the cable is used |
+| Jack J2 | HC-RJ45-5JA-1-2 (C3000172), shielded, green and yellow LED, pins; land of Amphenol's RJHSE-5381 (C599446) and of C386757. SMD ones with LEDs are few and short-lived in stock |
+| Flat cable J5 | the array's J1: same plug, pins, side (`array-link.md`). JTAG by U22 (74LVC125, `Ioff`), on only while the carrier feeds **and** holds `nJTAG_EN` low (Q771): a dead carrier cannot switch it on. Pull-ups of its host side at `3V3_MCU`. TMP102 as on the array. `DBG0`, `DBG1` shared with the pin row |
+| Port "Program" J1 | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. It lives on this port's VBUS alone (HT7533-1). U34 (74CBTLV3245, `Ioff`) parts it from the FPGA when the port is empty or the board off. Its outputs go through 330 ohm: U22, or an adapter at J4, wins |
+| Port "Data" J6 | the same socket and protection; USB3320C-EZK (C132156), ULPI, 60 MHz from it. Ref. clock: the board's 24 MHz (REFSEL 111; up to 3.6 V, 500 ppm, 1 ns allowed [S]) by its own 33 ohm, so that nothing beats with the microphones' clock. `ULPI_RESETB` 4.7 k down: off until the FPGA runs. RBIAS 8.06 k, VBUS 10 k, ID high, CPEN open. The USB device is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): 32 microphones need 123 of some 300 Mbit/s |
+| `1V8_USB` | an own LDO (TLV75718) for the USB3320C's core **and** its ULPI pins, and the FPGA's banks 6 and 7. The chip wants its core before its pins' supply [S]: so one rail for both; neither side can feed the other; no 60 MHz on the microphones' rail |
+| Pin row J4 | 2 x 6, 2.54 mm: 1 `3V3` (100 ohm), 3 `TCK`, 4 `TMS`, 5 `TDI`, 6 `TDO`, 7 `UART_TX` (from the FPGA), 8 `UART_RX`, 9 `DBG0`, 10 `DBG1`, 2, 11, 12 ground. Never drive it with the board off |
+| To the FPGA | `USB_VBUS`: "Data" is plugged. `CAR_ON`: the carrier feeds. **Network chip off: over MDIO** (register 0, bit 11: only its management stays alive [S]), so no part for it; the gateware must not live on its 125 MHz then |
 
-## Left out
+**Balls** that the array has not, or has for other lines; all others are the array's. The FPGA lies with row A towards the microphones, corner A1
+top left **seen from the parts' side**: network right, USB "Data" left, flash and JTAG below, so that no bundle crosses another. The lines' order
+is that with the fewest crossings of straight ways from the ring to row A [C]; the layout may exchange them.
 
-Camera, screen, battery, analog or reference microphones, IM72D128 or other footprints,
-SELECT jumpers, translators, on-board temperature sensor, the 6 mm-pitch
-full array.
+| Bank | Balls |
+|---|---|
+| 0, 1 (1.8 V), left to right | `PDM4` A2, `PDM6` A3, `PDM9` A4, `PDM7` A5, `PDM5` B5, `PDM8` A6, `PDM10` A7, `PDM11` A8, `FCLK1` A9, `PDM12` B9, `FCLK0` A10, `PDM3` A11, `PDM2` B11, `PDM14` A12, `PDM13` B12, `PDM1` A13, `PDM0` A14, `PDM15` B14 |
+| 7 (`1V8_USB`), top to bottom as at the USB3320C, turned by 180 degrees | `ULPI_D7` D1, `ULPI_D6` E2, `ULPI_D5` E1, `ULPI_D4` F2, `ULPI_D3` F1, `ULPI_D2` G2, `ULPI_D1` G1, `ULPI_D0` H2, `ULPI_NXT` J2, `ULPI_CLK` J1 (PCLKT7_1), `ULPI_DIR` K1, `ULPI_STP` K2, `ULPI_RESETB` K3. Placed and routed at speed 6: 345 MHz, 6.9 ns to the pins [C, nextpnr] |
+| 3, 8 (3.3 V) | `UART_TX` R12, `UART_RX` T13; `USB_VBUS` T6, `CAR_ON` R7 |
+
+## Supply
+
+Any of the sources, in any combination; none feeds another:
+
+- **Either USB port, or the laboratory terminal J3** (Q901: reversal), each through its own TPS259470A onto `5V_SW`: blocks backwards, the highest feeds,
+  equal ones share [S]; off above 5.4-5.6 V, limit 1.34 A (1.14-1.54), 0.6 V/ms.
+- **The carrier before them**: two TPS2116 (U38, U39) take its `5V` and `2V2` as soon as its `5V` is above 4.3 V (4.0-4.6) [C], else `5V_SW` and the own
+  converter. Both block backwards. The own converter (TPS62A02A, 2.28 V) is off while the carrier feeds; even running it could not sink the
+  carrier's rail, U39 lies between. When the carrier comes or goes with a port plugged, the FPGA starts anew.
+- Straight on VBUS: 1.1 uF at "Data", 2.1 uF at "Program". Switched on, the 5V capacitors draw some 40 mA.
+- Core waits for 3.3 V. Links for a meter, 0 ohm 0805: 5V R906, 2V2 R909, VMIC R19, 3V3 R776, 1V1 R777.
+
+| Rail, A typical / peak [E] | Network, one port | Data at a phone, network chip off | Carrier | Limit |
+|---|---|---|---|---|
+| VMIC with `1V8_LOG` | 0.08 / 0.09 | 0.08 / 0.09 | 0.08 / 0.09 | 0.5 |
+| 1V1 | 0.25 / 0.40 | 0.25 / 0.40 | 0.25 / 0.40 | 0.5 |
+| `1V8_USB` | 0 | 0.04 / 0.04 | 0.04 / 0.04 | 1 |
+| 2V5, from 3V3 | 0.07 / 0.15 | 0.03 / 0.05 | 0.07 / 0.15 | 1 |
+| 3V3, with 2V5 | 0.29 / 0.47 | 0.07 / 0.11 | 0.30 / 0.49 | 1; its LDO burns 0.5 / 0.8 W: copper and vias |
+| 2V2 | 0.33 / 0.49 | 0.37 / 0.53 | 0.37 / 0.53, from the carrier | 2 |
+| **5V** | **0.47 / 0.74** | **0.26 / 0.40** | **0.30 / 0.49**, from the carrier | eFuse, 1.14 at least |
+
+These are the array's numbers, too high for 32 microphones. "Program" gives 0.04 / 0.05 A more to the CH347F.
+
+**What a port may be asked for**: 0.5 A (USB 2.0) is enough for data without the network, so a phone is; with the network a port of 0.9 A or more. The
+network chip stays in reset until the gateware lets it go, so the board starts at a phone too. For quiet measurements: laboratory supply, both USB
+ports empty. USB's rhythm of 8 kHz lies in the band heard: compare the noise with USB and with the network.
+
+## For the layout
+
+- **Quiet end, loud end**: USB, network, converter, CH347F at the tab's far end, FPGA between; ground whole under all lines from the ring to the FPGA.
+- The tab grows as it needs, about 60 mm wide and 90 long.
+
+| Number, for `kicad-physics`, at VMIC = 1.8 V | Value |
+|---|---|
+| Clock nets, target | 50 ohm single-ended, 10 % [E]: the buffer's output is 50 ohm at 3.3 V, 60 at 1.8 V [S][lmk] |
+| Clock edge at the buffer | 0.35 ns typical, 0.7 maximum, 20-80 % into 5 pF [S][lmk]. Check with 0.35 |
+| `MDI`, `LINE` pairs; USB pairs | 100 ohm; 90 ohm |
+| ULPI | short, equal within 10 mm; 5.0 ns set-up at the USB3320C, 1.0-3.5 ns out of it [S], of 16.7 |
+| Data lines | no target: short, slow; check the plane under them and coupling from the clocks |
+| Load per microphone, per clock buffer | 2 mA [S]; about 4 mA at 4.8 MHz [C] |
+
+## Open
+
+- The CH347F's port and U34's behaviour while VBUS rises: measure. Whether the network chip's power-down is as low as taken here (0.03 A with the flash [E]).
+- Gateware: a top with these balls (`--board tile`), the USB device, the 2.4 MHz start-up clock that the SPH0641LU4H needs.
+- Cost: list to be made from the finished board.
+
+Left out: battery, screen, analog or reference microphones, IM72D128 or other footprints, translators.
 
 [lmk]: https://www.ti.com/lit/ds/symlink/lmk1c1104.pdf
-[cl]: https://github.com/wuxx/Colorlight-FPGA-Projects
-[ali]: https://www.aliexpress.com/item/1005007788475037.html
-[tn]: https://github.com/wuxx/Colorlight-FPGA-Projects/blob/master/doc/FPGA-TN-02032-1-3-ECP5-ECP5G-sysIO-Usage-Guide.pdf
-[eth]: https://github.com/DaveBerkeley/colorlight-eth
-[sch]: https://github.com/wuxx/Colorlight-FPGA-Projects/blob/master/schematic/i5-i9-extboard.pdf

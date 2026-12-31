@@ -252,16 +252,21 @@ About **$600, or $300 a working board**: parts and spares for two 280 (each 128:
 caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some 20 extended parts,
 X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 
-## 11a. To be added: the array alone at a PC (decided 2026-12-30, not drawn yet)
-USB-C and a network jack on the tab, beside the flat cable, so that the bare array runs at a laptop. Circuits from `hardware/tile/`.
-- **Network**: U23 - transformer G2406S (C507595, as on the carrier) - and on its cable side **both** J1's pairs and a plain RJ45 jack without
-  magnetics, a few mm apart; only one is ever plugged. The carrier stays: a transformer at each end is the usual case. Taps as the PHY
-  (voltage mode) and the jack want.
-- **USB-C**: CH347F for JTAG and UART straight at the port, no hub, no sound data (800 Mbit/s is too much for USB 2.0). It shares the JTAG lines with the
-  '125, which is off without `nJTAG_EN`.
-- **Supply**: 5 V from USB by an eFuse that blocks backwards onto `5V`; `2V2` from an own converter that is off as soon as the carrier feeds. Need for 208
-  microphones about 0.8 A typical [E]: a port of 1.5 A.
-- Jack, USB-C and their parts are left out in the camera (height). The sound side stays flat: SMD jack if there is one.
+## 11a. To be added: the array alone at a PC (decided 2026-12-30, not drawn on the array yet)
+USB-C and a network jack on the tab, beside the flat cable, so that the bare array runs at a laptop. **The circuits are drawn in `hardware/tile/`**
+(sheets Ethernet, Carrier, Program, Supply): take them over; reasons in `tile-requirements.md`.
+- **Network**: U23 - transformer G2406S (C507595, wired as on the carrier) - J1's pads - jack HC-RJ45-5JA-1-2 (C3000172, no transformer, LEDs, pins); only one
+  is ever plugged. The pairs run through J1's pads to the jack. PHY side: the four taps together, 100 nF to ground. Cable side: 75 ohm from each tap to one 1 nF 2 kV
+  to the shield. The carrier stays: a transformer at each end is the usual case.
+- **USB-C**: CH347F for JTAG and UART straight at the port, no hub, no sound data (800 Mbit/s is too much for USB 2.0). It lives on the port's VBUS (HT7533-1); a
+  74CBTLV3245 parts it from the FPGA when the port is empty; behind 330 ohm it gives way to the '125. The '125's enable goes through a 2N7002 that is open while the
+  carrier's 5 V is missing, and the pull-ups of its host side go to `3V3_MCU`: else a dead carrier could switch it on, or be fed.
+- **Supply**: 5 V from USB by a TPS259470A (blocks backwards). **J1's `5V` and `2V2` then need a TPS2116 each** in front of the array's rails, with the port and an own
+  TPS62A02A as the second source: an eFuse at the port alone would let USB feed the carrier through the cable. The own converter is off while the carrier's 5 V is there.
+  Each TPS2116 costs 40 mohm (61 at 85 C, 1.8 V): 56 mV at the 0.92 A of 208 microphones. Of the 2.32 V some 2.06 V are left then, 2.0 are needed (section 6):
+  check on the tile, or raise the carrier's `2V2` a little. Need for 208 microphones about 0.8 A typical [E]: a port of 1.5 A.
+- Jack, USB-C and their parts are left out in the camera (height); with U38 and U39 of the tile left out too, a 0 ohm across each. Sound side: the jack's pins stand out
+  only where it is fitted.
 - Place: the free lower left of the tab, KiCad x 91-127, y 176-199, and along the lower edge.
 
 ## 12. Open, and what decides it

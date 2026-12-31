@@ -6,7 +6,7 @@
 	(paper "A2")
 	(title_block
 		(title "whisper-cam tile: Microphones")
-		(date "2026-12-27")
+		(date "2026-12-31")
 		(rev "A")
 		(comment 1 "CERN-OHL-S-2.0")
 	)
@@ -452,203 +452,6 @@
 					)
 				)
 			)
-			(embedded_fonts no)
-		)
-		(symbol "Mechanical:Fiducial"
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "FID"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Fiducial"
-				(at 0 3.175 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Fiducial Marker"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "fiducial marker"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Fiducial*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Fiducial_0_1"
-				(circle
-					(center 0 0)
-					(radius 1.27)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "Fiducial_1_1")
-			(embedded_fonts no)
-		)
-		(symbol "Mechanical:MountingHole"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "H"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MountingHole"
-				(at 0 3.175 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Mounting Hole without connection"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "mounting hole"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "MountingHole*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "MountingHole_0_1"
-				(circle
-					(center 0 0)
-					(radius 1.27)
-					(stroke
-						(width 1.27)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "MountingHole_1_1")
 			(embedded_fonts no)
 		)
 		(symbol "power:GND"
@@ -1101,215 +904,6 @@
 			(symbol "LMK1C1104_1_1")
 			(embedded_fonts no)
 		)
-		(symbol "wcam:SPH0641LU4H-1"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "MK"
-				(at 5.08 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SPH0641LU4H-1"
-				(at 8.89 -6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Digital MEMS Microphone, LGA-5"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Microphone MEMS"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Knowles*LGA*3.5x2.65mm*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SPH0641LU4H-1_1_1"
-				(rectangle
-					(start -7.62 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 1.27) (xy -5.08 -1.27)
-					)
-					(stroke
-						(width 0.381)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center -3.81 0)
-					(radius 1.27)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin tri_state line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name "DATA"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name "SEL"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -7.62 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name "CLOCK"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 7.62 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "wcam:SPH0655LM4H-1"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -1519,6 +1113,16 @@
 			)
 			(embedded_fonts no)
 		)
+	)
+	(text "Positions: docs/array-32.csv (MK1.. in its order), KiCad x = 150 - x, y = 100 - y.\nCamera hole 20 mm in the middle, screw and dowel holes: docs/tile-requirements.md, \"Mechanics\".\nOne of the five boards gets SPH0641LU4H-1 (LCSC_alt) on all places."
+		(exclude_from_sim no)
+		(at 396.24 20.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "6335f750-a6b6-4b49-84ac-22a12042ed26")
 	)
 	(junction
 		(at 414.02 142.24)
@@ -7011,107 +6615,6 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 487.68 63.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "082af748-4d48-47f3-8448-b151a478ea0c")
-		(property "Reference" "MK20"
-			(at 509.27 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 509.27 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 487.68 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 487.68 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 487.68 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 487.68 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a13992d1-c3aa-41f6-a46b-d7b0f4ef690b")
-		)
-		(pin "2"
-			(uuid "9ba40fe3-9b84-40c2-b133-1e81409317d9")
-		)
-		(pin "3"
-			(uuid "5f53ac22-c3ff-49fe-ad1d-b2e5da6798fa")
-		)
-		(pin "4"
-			(uuid "0d7ee7a3-c0fe-458b-baaa-5e5d51ca138c")
-		)
-		(pin "5"
-			(uuid "d0fec158-f67c-48e0-a8f0-b77e4ea19111")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 480.06 314.96 90)
 		(unit 1)
@@ -7434,6 +6937,118 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 386.08 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0b74fb66-5dd0-4a26-b139-11988b4be71c")
+		(property "Reference" "MK22"
+			(at 407.67 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 407.67 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 386.08 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 386.08 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 386.08 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 386.08 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 386.08 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "de22dfbf-9dbc-4944-889b-4b0bb2bde14a")
+		)
+		(pin "2"
+			(uuid "10a75c55-10fb-4ce0-88cf-65639ce1a117")
+		)
+		(pin "3"
+			(uuid "fefb5afa-8b73-4760-ac28-72f487dd43b9")
+		)
+		(pin "4"
+			(uuid "b52fa630-3a86-4f15-ade4-489127582963")
+		)
+		(pin "5"
+			(uuid "06dd0fd4-f53b-4ba9-b67b-1e23375f2e39")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK22")
 					(unit 1)
 				)
 			)
@@ -7842,6 +7457,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 116.84 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "9d312f60-78d1-4ace-9907-b77aa1723762")
 		)
@@ -8118,6 +7744,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 436.88 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "187904d4-4672-41c5-86e4-a9ef9a711b09")
+		(property "Reference" "MK19"
+			(at 458.47 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 458.47 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 436.88 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 436.88 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 436.88 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 436.88 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 436.88 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6b5ae904-a5a5-45e8-b6a1-ca94c43dca2f")
+		)
+		(pin "2"
+			(uuid "85202bd2-2b07-4077-8720-732230a10fa4")
+		)
+		(pin "3"
+			(uuid "0a91b57b-7d38-47ca-9066-032ba89cec50")
+		)
+		(pin "4"
+			(uuid "739de751-af90-4596-986a-03f385537f91")
+		)
+		(pin "5"
+			(uuid "ca0c62ec-4703-4f9a-96a1-c0c00fd1e68c")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK19")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 363.22 114.3 0)
 		(unit 1)
@@ -8212,6 +7950,118 @@
 	)
 	(symbol
 		(lib_id "wcam:SPH0655LM4H-1")
+		(at 167.64 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "19d16937-ed54-4569-9bce-86acbf7f55ed")
+		(property "Reference" "MK7"
+			(at 189.23 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 189.23 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 167.64 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 167.64 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 167.64 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 167.64 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 167.64 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1843d64c-5f5f-45d5-96da-3c6193f0c0d9")
+		)
+		(pin "2"
+			(uuid "6541a1f2-60d7-472a-8840-4754b19899e6")
+		)
+		(pin "3"
+			(uuid "186937aa-d05e-4dcb-ae08-8b53408b8292")
+		)
+		(pin "4"
+			(uuid "f50d93b4-b242-4028-a98f-9778b75cf39b")
+		)
+		(pin "5"
+			(uuid "e309b3a3-aa5e-408f-80a5-2cdf4f4eea3e")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK7")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
 		(at 487.68 165.1 0)
 		(unit 1)
 		(body_style 1)
@@ -8277,6 +8127,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 487.68 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 487.68 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -8557,360 +8418,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "C30")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 335.28 114.3 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1d5ea996-1efb-48bb-9810-b2bbd83e4b76")
-		(property "Reference" "MK21"
-			(at 356.87 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 356.87 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 335.28 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 335.28 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 335.28 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 335.28 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "eacbaaf0-1e2f-4989-acc2-8f2b32474920")
-		)
-		(pin "2"
-			(uuid "8b75a803-e026-4a11-aec3-6b1effa1864a")
-		)
-		(pin "3"
-			(uuid "ab92ebf0-2b20-4699-997a-3de3e8ac8adf")
-		)
-		(pin "4"
-			(uuid "9a99084e-fb63-4a5f-910d-0035166da0bb")
-		)
-		(pin "5"
-			(uuid "167941b8-e56f-426d-9dc6-d38dc369831c")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK21")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 335.28 215.9 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1e20e728-4713-404d-ab0c-7b9abb628921")
-		(property "Reference" "MK29"
-			(at 356.87 203.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 356.87 205.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 335.28 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 335.28 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 335.28 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 335.28 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dcdc48a5-0389-4a99-8915-8d6917932fa9")
-		)
-		(pin "2"
-			(uuid "dbdcfe5b-84b1-45da-91dd-633853e759a1")
-		)
-		(pin "3"
-			(uuid "5a045668-d8b0-48da-a3be-b1dcd6073068")
-		)
-		(pin "4"
-			(uuid "eb739a38-3362-45cf-b724-5d1a38749e9e")
-		)
-		(pin "5"
-			(uuid "94f441b5-5ebf-485e-a03e-cd60f4bd0da0")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK29")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:Fiducial")
-		(at 538.48 130.81 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "1e8a9b57-81ce-4b9a-b28c-2989b5313d0a")
-		(property "Reference" "FID2"
-			(at 541.02 129.5399 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1 mm"
-			(at 541.02 132.0799 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 538.48 130.81 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 130.81 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Fiducial Marker"
-			(at 538.48 130.81 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "FID2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 40.64 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "1f5ee37c-e11e-447c-820f-e7769f62422e")
-		(property "Reference" "H1"
-			(at 541.02 39.3699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M2.5"
-			(at 541.02 41.9099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5"
-			(at 538.48 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 40.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H1")
 					(unit 1)
 				)
 			)
@@ -9357,7 +8864,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 66.04 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -9401,6 +8908,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 66.04 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d56f5a65-3ded-4fba-b975-69bcdfe7bc2c")
 		)
@@ -9420,107 +8938,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "MK13")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 167.64 165.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "24390daa-4cb6-49a5-98c7-e29e9dbba7eb")
-		(property "Reference" "MK11"
-			(at 189.23 152.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 189.23 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 167.64 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 167.64 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 167.64 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 167.64 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "632c2c8d-c754-4ef5-9024-062769e8506f")
-		)
-		(pin "2"
-			(uuid "ebac5f47-ebf7-40bb-bb73-4e454f014fe4")
-		)
-		(pin "3"
-			(uuid "c0abbcc8-32ff-478a-860f-eef86d7eca4c")
-		)
-		(pin "4"
-			(uuid "5238eaca-ee6e-459e-a8b0-2a66a69745b2")
-		)
-		(pin "5"
-			(uuid "46dec9c2-6489-46ab-be6a-0421cc8cd7e6")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK11")
 					(unit 1)
 				)
 			)
@@ -10523,8 +9940,8 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 386.08 215.9 0)
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 487.68 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10532,9 +9949,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "31130359-819a-4d91-8690-413671989182")
-		(property "Reference" "MK30"
-			(at 407.67 203.2 0)
+		(uuid "312d11eb-2fde-4137-9568-2fcf95d7dbb3")
+		(property "Reference" "MK20"
+			(at 509.27 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10544,8 +9961,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 407.67 205.74 0)
+		(property "Value" "SPH0655LM4H-1"
+			(at 509.27 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10556,7 +9973,7 @@
 			)
 		)
 		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 386.08 215.9 0)
+			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10566,8 +9983,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 386.08 215.9 0)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10578,7 +9995,7 @@
 			)
 		)
 		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 386.08 215.9 0)
+			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10588,8 +10005,19 @@
 				)
 			)
 		)
-		(property "LCSC" "C2879853"
-			(at 386.08 215.9 0)
+		(property "LCSC" "C22376158"
+			(at 487.68 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -10600,24 +10028,24 @@
 			)
 		)
 		(pin "1"
-			(uuid "9f7e2f9e-2b27-42be-8e2e-240bdec1fa1a")
+			(uuid "7cea431b-716e-4324-9bb2-7f0544070bdf")
 		)
 		(pin "2"
-			(uuid "9ea5d478-222d-48f9-9114-0d16493ee693")
+			(uuid "c3b7073f-5dc3-46da-a510-df7e23526571")
 		)
 		(pin "3"
-			(uuid "76d78901-f833-4aee-96bf-966743120fe1")
+			(uuid "c60235ff-317d-4d5e-8594-4ab2370a3015")
 		)
 		(pin "4"
-			(uuid "77fbc6c6-5d8c-4b1b-9d3e-5ddfa69239e8")
+			(uuid "66c32a5b-1c56-44fb-88ac-57436999f048")
 		)
 		(pin "5"
-			(uuid "c09dd5f8-4ad9-4749-8ec2-9a945a89a544")
+			(uuid "6f46b4b1-bb54-415f-83cf-87407a9f010c")
 		)
 		(instances
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK30")
+					(reference "MK20")
 					(unit 1)
 				)
 			)
@@ -10778,6 +10206,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 66.04 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8c2b050b-684c-4577-918b-f2106bc36274")
 		)
@@ -10928,7 +10367,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10962,6 +10401,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 167.64 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -12332,6 +11782,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 167.64 165.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "48219a96-036e-4b44-9747-c2c076eff457")
+		(property "Reference" "MK11"
+			(at 189.23 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 189.23 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 167.64 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 167.64 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 167.64 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 167.64 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 167.64 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3ec7b10d-62f5-4fbe-8587-0dfd4121273a")
+		)
+		(pin "2"
+			(uuid "a319e63c-9bd2-445a-b6fa-3708c49540a1")
+		)
+		(pin "3"
+			(uuid "309f4ab0-e85d-449a-8b20-90c7c4a45e14")
+		)
+		(pin "4"
+			(uuid "c4d7cb25-4c92-4ea3-b642-917ccf71e2fd")
+		)
+		(pin "5"
+			(uuid "ec26374a-41d0-48de-8f87-7ca40478535f")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK11")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 43.18 118.11 0)
 		(unit 1)
@@ -12404,82 +11966,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0011")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:Fiducial")
-		(at 538.48 118.11 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "4a01c142-3ab2-460e-a416-42edde908576")
-		(property "Reference" "FID1"
-			(at 541.02 116.8399 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1 mm"
-			(at 541.02 119.3799 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 538.48 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Fiducial Marker"
-			(at 538.48 118.11 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "FID1")
 					(unit 1)
 				)
 			)
@@ -12908,6 +12394,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 335.28 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4e429ccc-09ad-4f99-b526-5bdd4612004a")
+		(property "Reference" "MK21"
+			(at 356.87 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 356.87 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 335.28 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 335.28 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 335.28 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 335.28 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 335.28 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4fd1031c-237b-452b-88db-c0c88ed50726")
+		)
+		(pin "2"
+			(uuid "0a347a58-4226-4baf-a2f8-23a2e9f452c2")
+		)
+		(pin "3"
+			(uuid "7872a1f8-9e6d-4add-9a8e-8172fc2ce9a3")
+		)
+		(pin "4"
+			(uuid "62ff6ce1-0f91-4691-b71d-142f4a36231a")
+		)
+		(pin "5"
+			(uuid "fd6e77f4-14ee-4acb-b708-b36080d12951")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 93.98 114.3 0)
 		(unit 1)
@@ -13189,7 +12787,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -13223,6 +12821,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 116.84 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -13345,82 +12954,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "C28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 78.74 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "557b941c-fcc4-4af5-9750-30decd5a379c")
-		(property "Reference" "H4"
-			(at 541.02 77.4699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M2.5"
-			(at 541.02 80.0099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5"
-			(at 538.48 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H4")
 					(unit 1)
 				)
 			)
@@ -13737,6 +13270,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 436.88 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "1b19c9ea-cc4a-4cb7-b1dc-2d8851658551")
 		)
@@ -13912,6 +13456,118 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0081")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 335.28 215.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "57fccd87-6ec4-4801-8013-d6067f11ea0e")
+		(property "Reference" "MK29"
+			(at 356.87 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 356.87 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 335.28 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 335.28 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 335.28 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 335.28 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 335.28 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "92f3ae40-fbb8-4b40-8a92-c7e2b5cf0a06")
+		)
+		(pin "2"
+			(uuid "864cb48f-8c33-49cb-9be2-17c74a753d82")
+		)
+		(pin "3"
+			(uuid "684d856b-32d5-4c31-9e91-bce26db60f7b")
+		)
+		(pin "4"
+			(uuid "bf11a083-2e03-49f6-b66b-afe8c3b6fb39")
+		)
+		(pin "5"
+			(uuid "ca0d6813-1a9f-4512-b07e-2e25a3cfefaf")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK29")
 					(unit 1)
 				)
 			)
@@ -14731,8 +14387,8 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 335.28 165.1 0)
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 335.28 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14740,9 +14396,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "61be146a-dc18-43d6-a854-2ce628b94134")
-		(property "Reference" "MK25"
-			(at 356.87 152.4 0)
+		(uuid "64c1b89c-5dc0-42fb-a017-e5ace64c83f1")
+		(property "Reference" "MK17"
+			(at 356.87 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14752,109 +14408,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 356.87 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e22ee422-4ddd-43ad-8eaa-aa675a481cb3")
-		)
-		(pin "2"
-			(uuid "94f5dfbb-ebf3-4fb6-b5c7-d274442d9345")
-		)
-		(pin "3"
-			(uuid "ea758a27-14d1-493d-bf17-655befe9d974")
-		)
-		(pin "4"
-			(uuid "f7f7202d-fbbe-40c5-9ecf-bef882e21e0a")
-		)
-		(pin "5"
-			(uuid "40cc454a-84e4-489e-bad1-4cf5bdde81bc")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK25")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 167.64 215.9 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "63942ab1-f246-41cc-a486-0b391c697bfd")
-		(property "Reference" "MK15"
-			(at 189.23 203.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 189.23 205.74 0)
+		(property "Value" "SPH0655LM4H-1"
+			(at 356.87 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14865,7 +14420,7 @@
 			)
 		)
 		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 167.64 215.9 0)
+			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14875,8 +14430,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 167.64 215.9 0)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14887,7 +14442,7 @@
 			)
 		)
 		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 167.64 215.9 0)
+			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14897,8 +14452,19 @@
 				)
 			)
 		)
-		(property "LCSC" "C2879853"
-			(at 167.64 215.9 0)
+		(property "LCSC" "C22376158"
+			(at 335.28 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -14909,24 +14475,24 @@
 			)
 		)
 		(pin "1"
-			(uuid "7f9d04fe-e36c-4ae1-98b6-cd2b91d729c1")
+			(uuid "9d93b340-f4f9-47d2-a451-f1d2ed4043b3")
 		)
 		(pin "2"
-			(uuid "9f82b859-bf81-462f-96cf-277796c20a27")
+			(uuid "c7011173-8fca-44c4-ab20-54ab73456d1c")
 		)
 		(pin "3"
-			(uuid "dc107552-4ef7-471d-8652-9a5a38300133")
+			(uuid "a34711c6-3a23-4880-b076-6de56f8b3b41")
 		)
 		(pin "4"
-			(uuid "daa83b0d-826b-4ea8-aa3e-66c0ae4a621c")
+			(uuid "924730cd-f339-4947-aa91-15668589a0fe")
 		)
 		(pin "5"
-			(uuid "f7e71748-ea3e-45db-90fc-1e6876d73b2e")
+			(uuid "408e239f-c556-44db-8117-0e277f4cc3ee")
 		)
 		(instances
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK15")
+					(reference "MK17")
 					(unit 1)
 				)
 			)
@@ -15429,107 +14995,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "C20")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 386.08 63.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "6bee400d-6b01-4ff6-a235-eb400dd88a7f")
-		(property "Reference" "MK18"
-			(at 407.67 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 407.67 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 386.08 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 386.08 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 386.08 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 386.08 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c89bc78e-cc50-4849-b5d8-24fafbfa938b")
-		)
-		(pin "2"
-			(uuid "c423fd40-ac1c-48cc-84cf-a336d12a7160")
-		)
-		(pin "3"
-			(uuid "596e73d4-46d4-47a3-8420-7f51cd9d517a")
-		)
-		(pin "4"
-			(uuid "0fded414-8723-447d-9f0f-4c3f9e8f8478")
-		)
-		(pin "5"
-			(uuid "2daa58cf-ee05-44ef-b2fb-1c5ddf7701ac")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK18")
 					(unit 1)
 				)
 			)
@@ -16039,6 +15504,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 218.44 165.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "795fd9f6-7ec1-4536-849d-682a8294f9f4")
+		(property "Reference" "MK12"
+			(at 240.03 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 240.03 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 218.44 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "085daf4a-20d8-4e06-86c6-92bc2d5cb0f6")
+		)
+		(pin "2"
+			(uuid "dc8626ad-9650-4683-b8d5-bb68822668ed")
+		)
+		(pin "3"
+			(uuid "936283bb-7556-45b1-bf5c-044ca52a3883")
+		)
+		(pin "4"
+			(uuid "e923fae2-06e0-404a-825a-2fa614f5cd29")
+		)
+		(pin "5"
+			(uuid "cf0b447f-73a2-49ae-bf9c-8128bf90b678")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint_2Pole")
 		(at 472.44 365.76 0)
 		(unit 1)
@@ -16536,107 +16113,6 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 167.64 114.3 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "87547c3d-ec0c-41b2-8201-373eabcc1036")
-		(property "Reference" "MK7"
-			(at 189.23 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 189.23 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 167.64 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 167.64 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 167.64 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 167.64 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d9084b2c-634c-4f30-aa3f-367af3916c73")
-		)
-		(pin "2"
-			(uuid "54d7fa78-5929-44fa-9f82-d74992870dd9")
-		)
-		(pin "3"
-			(uuid "16eedeee-bc43-47d4-8657-939f78c87353")
-		)
-		(pin "4"
-			(uuid "071facb5-ccf1-4bb5-8a76-62845a2dbdac")
-		)
-		(pin "5"
-			(uuid "0afaa1bf-1b40-4cf9-a620-7fc3646f5d20")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK7")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "wcam:SPH0655LM4H-1")
 		(at 218.44 63.5 0)
 		(unit 1)
@@ -16669,7 +16145,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -16703,6 +16179,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 218.44 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -17054,6 +16541,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 436.88 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 436.88 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17747,82 +17245,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 91.44 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "96a7631f-ce3e-4371-9389-6ba4fa279666")
-		(property "Reference" "H5"
-			(at 541.02 90.1699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "dowel 2.0"
-			(at 541.02 92.7099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2mm"
-			(at 538.48 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 91.44 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 497.84 213.36 90)
 		(unit 1)
@@ -17897,6 +17319,118 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0080")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 386.08 165.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "98ca524a-84e2-40c5-821e-dcd4dac7462c")
+		(property "Reference" "MK26"
+			(at 407.67 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 407.67 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 386.08 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 386.08 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 386.08 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 386.08 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 386.08 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e8826cd9-6511-4bce-bf41-3cfc03fa725a")
+		)
+		(pin "2"
+			(uuid "aab51d3c-1392-4c77-b103-b4d3389a0dbe")
+		)
+		(pin "3"
+			(uuid "d6bde260-23d8-42c2-b96d-afcee1a9dc1d")
+		)
+		(pin "4"
+			(uuid "40338530-e424-4cd2-b47b-b369abf7a764")
+		)
+		(pin "5"
+			(uuid "46ad6d99-25a6-4dc1-9cac-6f697273f7fa")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK26")
 					(unit 1)
 				)
 			)
@@ -18184,7 +17718,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18218,6 +17752,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 116.84 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18331,183 +17876,6 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 386.08 114.3 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9c530fa8-e599-4261-a95f-e7b611742179")
-		(property "Reference" "MK22"
-			(at 407.67 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 407.67 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 386.08 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 386.08 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 386.08 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 386.08 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0dcab12b-f2d9-4ebb-a6ed-dced13cfdf8e")
-		)
-		(pin "2"
-			(uuid "d7e18b92-f512-4bbf-9d75-c9ddb394ecf8")
-		)
-		(pin "3"
-			(uuid "bcae06d8-5a39-4363-b927-0a136f7aeea1")
-		)
-		(pin "4"
-			(uuid "7f4d63b4-a9e0-426e-99d2-f20fb8a6838f")
-		)
-		(pin "5"
-			(uuid "9ac58ebe-1e9f-407f-a26d-18905c8496db")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK22")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 104.14 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "9e4b4e0c-a0de-437b-8810-b54d16c9f98f")
-		(property "Reference" "H6"
-			(at 541.02 102.8699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "dowel 2.0"
-			(at 541.02 105.4099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2mm"
-			(at 538.48 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "wcam:SPH0655LM4H-1")
 		(at 487.68 215.9 0)
 		(unit 1)
@@ -18574,6 +17942,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 487.68 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 487.68 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18696,107 +18075,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "C14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 218.44 114.3 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9eb8e7e5-50b0-4649-8bca-28ba8a109217")
-		(property "Reference" "MK8"
-			(at 240.03 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 240.03 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 218.44 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 218.44 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 218.44 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 218.44 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f44055c8-14e7-4155-93c4-2af4ba99ac7d")
-		)
-		(pin "2"
-			(uuid "3e21a35c-7559-4daf-a7e0-bfd4595c51dd")
-		)
-		(pin "3"
-			(uuid "5324d324-f3a7-4f31-b606-9bfa5ee2d20a")
-		)
-		(pin "4"
-			(uuid "d7ef7c5c-ca28-4f3b-bcbc-6ec223fb89e4")
-		)
-		(pin "5"
-			(uuid "e632d575-b566-4627-8b57-9585bb5ef166")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK8")
 					(unit 1)
 				)
 			)
@@ -18974,6 +18252,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 167.64 215.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a021b1df-06e8-4aef-b407-e78717e1ef42")
+		(property "Reference" "MK15"
+			(at 189.23 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 189.23 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 167.64 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 167.64 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 167.64 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 167.64 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 167.64 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9ca2d4eb-8ddc-403a-9954-00a75fb166c6")
+		)
+		(pin "2"
+			(uuid "64e6bf7c-0729-4826-8534-a5734ba37b76")
+		)
+		(pin "3"
+			(uuid "16093ca3-0d73-41c6-893e-dee4441961e9")
+		)
+		(pin "4"
+			(uuid "8ea688a4-da19-46e9-88e4-58014a3ceda9")
+		)
+		(pin "5"
+			(uuid "db9d5c57-4c94-47d8-88f7-34fbc527c786")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 299.72 91.44 90)
 		(unit 1)
@@ -19065,6 +18455,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 218.44 215.9 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a2d28fa7-06b3-4124-959e-482304bb78c4")
+		(property "Reference" "MK16"
+			(at 240.03 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 240.03 205.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 218.44 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 218.44 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 218.44 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 218.44 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 218.44 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "eec49c6e-ea75-4169-9f75-ddbb2726df7f")
+		)
+		(pin "2"
+			(uuid "66533a33-5019-47e0-9fb1-a7e03910290a")
+		)
+		(pin "3"
+			(uuid "30e1b67c-3c8f-4350-8bc4-d53065504db0")
+		)
+		(pin "4"
+			(uuid "b28b0fd8-9367-41a1-9971-d5d5ad6709b8")
+		)
+		(pin "5"
+			(uuid "75725b36-6259-463a-81aa-838cced6ee45")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 497.84 60.96 90)
 		(unit 1)
@@ -19139,6 +18641,118 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0050")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 218.44 114.3 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a33803a5-aa52-4164-9a2f-70333b9fe503")
+		(property "Reference" "MK8"
+			(at 240.03 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 240.03 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 218.44 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 218.44 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 218.44 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 218.44 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 218.44 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cae17108-62c7-4f24-aeec-f5dbc9b5ddbe")
+		)
+		(pin "2"
+			(uuid "2cb9491a-7c64-48ed-b6f1-a7cd69c5c9d4")
+		)
+		(pin "3"
+			(uuid "41d371ed-c260-45f5-9262-dd21f3f61ec5")
+		)
+		(pin "4"
+			(uuid "08aed177-d135-4079-8454-87fca9e6bb0a")
+		)
+		(pin "5"
+			(uuid "aeeb17ce-4afe-4e32-a735-1847c0318daf")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK8")
 					(unit 1)
 				)
 			)
@@ -20371,6 +19985,118 @@
 		)
 	)
 	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 386.08 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b2ea517b-4596-4ba8-80ae-d68abc94c6a3")
+		(property "Reference" "MK18"
+			(at 407.67 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 407.67 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 386.08 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 386.08 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 386.08 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 386.08 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 386.08 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5205583b-cd0c-407f-8603-1cdf4c09ac48")
+		)
+		(pin "2"
+			(uuid "199eb67c-0ce4-4745-b616-b11f2453e032")
+		)
+		(pin "3"
+			(uuid "986dd6cb-01c2-4456-bf51-c8f2036865b5")
+		)
+		(pin "4"
+			(uuid "ebfb7375-f3bb-4ab4-afad-4f3c6e5b3aae")
+		)
+		(pin "5"
+			(uuid "81d4099a-251d-4cd9-ae07-539bf4d897f7")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Connector:TestPoint_2Pole")
 		(at 419.1 353.06 0)
 		(unit 1)
@@ -20809,7 +20535,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 436.88 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -20843,6 +20569,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 436.88 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 436.88 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -21564,6 +21301,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 116.84 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "77dbdd8a-a5a6-4634-a401-199995aec9f9")
 		)
@@ -21583,183 +21331,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "MK10")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:Fiducial")
-		(at 538.48 143.51 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "c6c929a3-f531-49e7-be7b-41347e9637c0")
-		(property "Reference" "FID3"
-			(at 541.02 142.2399 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1 mm"
-			(at 541.02 144.7799 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Fiducial:Fiducial_1mm_Mask2mm"
-			(at 538.48 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Fiducial Marker"
-			(at 538.48 143.51 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "FID3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 218.44 215.9 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c84424eb-1ca9-4a35-a1dc-3f0e28e86e4d")
-		(property "Reference" "MK16"
-			(at 240.03 203.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 240.03 205.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
-			(at 218.44 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 218.44 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 218.44 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 218.44 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "748b4d1a-857e-40ff-850e-b734a12633cb")
-		)
-		(pin "2"
-			(uuid "2df8a340-191c-459a-8aea-c3e2e80e1ca8")
-		)
-		(pin "3"
-			(uuid "52f43c85-1dc0-475a-a0f4-9f74b5fdca16")
-		)
-		(pin "4"
-			(uuid "da92b90b-f9de-4366-99ef-da7dc682d120")
-		)
-		(pin "5"
-			(uuid "45ac9c9c-19ca-4652-82d3-71abaea1246f")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK16")
 					(unit 1)
 				)
 			)
@@ -22061,7 +21632,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 66.04 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -22095,6 +21666,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 66.04 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 66.04 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -22204,107 +21786,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0005")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 386.08 165.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "cfff8179-eb55-4d8c-8f02-658793468e99")
-		(property "Reference" "MK26"
-			(at 407.67 152.4 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 407.67 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 386.08 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 386.08 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 386.08 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 386.08 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2d0ae948-2a75-4296-b069-9ce078258153")
-		)
-		(pin "2"
-			(uuid "a092d9f2-cb68-42fb-8cf6-58d6a75e40a8")
-		)
-		(pin "3"
-			(uuid "29ef60b0-9610-4063-ba8d-01db1ce3b830")
-		)
-		(pin "4"
-			(uuid "50286805-799d-4020-b80c-0a14d139046e")
-		)
-		(pin "5"
-			(uuid "a96fa23a-fe5d-4022-a86a-8fb4e43a398f")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK26")
 					(unit 1)
 				)
 			)
@@ -22497,82 +21978,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 66.04 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "d16eccd2-3a64-4701-9476-a18daa102df0")
-		(property "Reference" "H3"
-			(at 541.02 64.7699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M2.5"
-			(at 541.02 67.3099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5"
-			(at 538.48 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 363.22 219.71 0)
 		(unit 1)
@@ -22645,107 +22050,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "#PWR0073")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 335.28 63.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d5833771-8a66-43c0-81c7-9ea8da0218db")
-		(property "Reference" "MK17"
-			(at 356.87 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 356.87 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 335.28 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 335.28 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 335.28 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 335.28 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "154d493c-4924-4435-ab57-e1f299fbd505")
-		)
-		(pin "2"
-			(uuid "554c6c2f-060b-4c4c-b6d5-2024db5047a3")
-		)
-		(pin "3"
-			(uuid "e4cb5872-abbd-4bbf-80df-d9fa90caf6d3")
-		)
-		(pin "4"
-			(uuid "cbe0ccef-e176-4439-9eed-284cbd6c4e54")
-		)
-		(pin "5"
-			(uuid "66d47df8-ffdc-4b86-bc53-9def2f384edb")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK17")
 					(unit 1)
 				)
 			)
@@ -22915,107 +22219,6 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "R12")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 436.88 63.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d99e5a32-96b1-49c6-8b24-ec322e1668d3")
-		(property "Reference" "MK19"
-			(at 458.47 50.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 458.47 53.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 436.88 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 436.88 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 436.88 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC" "C2879853"
-			(at 436.88 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "021a8915-bced-4811-9cf5-6311f61ad4db")
-		)
-		(pin "2"
-			(uuid "ac5cb28d-c4ee-4b60-9c9f-1d96c907e28f")
-		)
-		(pin "3"
-			(uuid "bdf0dc9d-4685-4349-a21a-08dddaca68c3")
-		)
-		(pin "4"
-			(uuid "c96dc669-1654-432d-a041-cd91e1938b55")
-		)
-		(pin "5"
-			(uuid "a807454b-d9c8-438a-bf3a-126a8aa5c6f6")
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK19")
 					(unit 1)
 				)
 			)
@@ -24098,82 +23301,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 538.48 53.34 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ef525a3b-8ca9-4572-8a57-f5ad61b71651")
-		(property "Reference" "H2"
-			(at 541.02 52.0699 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "M2.5"
-			(at 541.02 54.6099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_2.7mm_M2.5"
-			(at 538.48 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 538.48 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Mounting Hole without connection"
-			(at 538.48 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "tile"
-				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 195.58 118.11 0)
 		(unit 1)
@@ -24408,8 +23535,8 @@
 		)
 	)
 	(symbol
-		(lib_id "wcam:SPH0641LU4H-1")
-		(at 218.44 165.1 0)
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 386.08 215.9 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -24417,9 +23544,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f70cb73d-19b5-438b-a304-9a6b290fd580")
-		(property "Reference" "MK12"
-			(at 240.03 152.4 0)
+		(uuid "f5fcf18e-551d-4acd-94ba-5df4c509c634")
+		(property "Reference" "MK30"
+			(at 407.67 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24429,8 +23556,8 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0641LU4H-1"
-			(at 240.03 154.94 0)
+		(property "Value" "SPH0655LM4H-1"
+			(at 407.67 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24440,8 +23567,8 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
-			(at 218.44 165.1 0)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24451,8 +23578,8 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.knowles.com/docs/default-source/model-downloads/sph0641lu4h-1-revb.pdf"
-			(at 218.44 165.1 0)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24463,7 +23590,7 @@
 			)
 		)
 		(property "Description" "Digital MEMS Microphone, LGA-5"
-			(at 218.44 165.1 0)
+			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24473,8 +23600,19 @@
 				)
 			)
 		)
-		(property "LCSC" "C2879853"
-			(at 218.44 165.1 0)
+		(property "LCSC" "C22376158"
+			(at 386.08 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -24485,24 +23623,24 @@
 			)
 		)
 		(pin "1"
-			(uuid "a8073e3d-c9cb-4e78-8492-b35ff355847a")
+			(uuid "ca8c5434-0d82-4b8c-b084-0bdc3de5ad15")
 		)
 		(pin "2"
-			(uuid "39747217-6872-4a30-8dbf-0cd0e923d2cd")
+			(uuid "4ed590dd-5c27-4c8e-82f9-5520c56d214a")
 		)
 		(pin "3"
-			(uuid "0fee01fe-e8c9-458f-9f72-910ecc784f3a")
+			(uuid "52aa7d0e-0d01-4064-b7a1-e259f55729b8")
 		)
 		(pin "4"
-			(uuid "8d541cc5-5dfe-4281-95b3-ae0532e36f8e")
+			(uuid "0217a722-b7cd-467c-8e3b-a9e6d3d8571e")
 		)
 		(pin "5"
-			(uuid "8ca53b5e-a5a6-4a6e-ac5f-9e85ca02e14e")
+			(uuid "73ecf1b5-6911-4cc7-aa64-13088062673e")
 		)
 		(instances
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
-					(reference "MK12")
+					(reference "MK30")
 					(unit 1)
 				)
 			)
@@ -24697,7 +23835,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
 			(at 487.68 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -24741,6 +23879,17 @@
 				)
 			)
 		)
+		(property "LCSC_alt" "C2879853"
+			(at 487.68 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7f5153ad-60f2-4a64-b59e-bd16eeeda610")
 		)
@@ -24760,6 +23909,118 @@
 			(project "tile"
 				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
 					(reference "MK24")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "wcam:SPH0655LM4H-1")
+		(at 335.28 165.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fa06f726-3d40-4d92-ae55-8ead0c7aab43")
+		(property "Reference" "MK25"
+			(at 356.87 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "SPH0655LM4H-1"
+			(at 356.87 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Digital MEMS Microphone, LGA-5"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22376158"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
+			(at 335.28 165.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a835f98b-02f6-47e0-bb31-91342d505f7d")
+		)
+		(pin "2"
+			(uuid "4efb16c5-7e20-4785-972d-6254b7635109")
+		)
+		(pin "3"
+			(uuid "89c10cc6-d460-4c81-9554-9473cc702b56")
+		)
+		(pin "4"
+			(uuid "df27d673-3c2d-462a-b4e4-2155dc15ba37")
+		)
+		(pin "5"
+			(uuid "c5947da2-e1d5-48e2-a16a-8e6b64f9eb7c")
+		)
+		(instances
+			(project "tile"
+				(path "/cccffe59-6a2c-42c8-861b-44d20fc7b7c8/83e1ad16-d41c-4970-b492-6025d5dfbbf8"
+					(reference "MK25")
 					(unit 1)
 				)
 			)
@@ -25163,6 +24424,17 @@
 			)
 		)
 		(property "LCSC" "C22376158"
+			(at 66.04 114.3 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC_alt" "C2879853"
 			(at 66.04 114.3 0)
 			(hide yes)
 			(show_name no)

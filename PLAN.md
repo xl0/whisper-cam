@@ -111,7 +111,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] **Decided 2026-12-30: the FPGA stays on each microphone board**, and each runs alone at a PC: USB-C for supply and programming, network jack.
       - [ ] 32-microphone board, first (`docs/tile-requirements.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
             phone), a power switch between them, no hub; **and the array's flat cable plug**, so that it runs at the carrier too;
-            camera hole 20 mm, 32 microphones of one type on an 80 mm circle; schematic, layout, look, review, order
+            camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Schematic done; its review, layout, look, order
       - [ ] Array (`docs/array-board.md` 11a): USB-C, jack and transformer beside the flat cable; schematic, tab, look, review
       - [ ] Gateware: a top for the small board, USB device (LUNA), network chip off while USB streams; host: receiver over USB (libusb), Android later
 - [ ] Case: first FreeCAD model of the milled body with side grips (after the small board's schematic); battery contact board becomes two small ones
