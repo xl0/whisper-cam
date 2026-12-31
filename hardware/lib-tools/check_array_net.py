@@ -47,7 +47,7 @@ on("Q771.1", "5V_CAR"), on("Q771.2", "nJTAG_EN"), on("Q771.3", "JTAG_OE"), betwe
 between("H_TCK", "GND", "100k", "host side"), between("H_TMS", "3V3_MCU", "100k", "host side"), between("H_TDI", "3V3_MCU", "100k", "host side")
 ALLOWED = {"3V3_MCU": {"J1", "U30", "C558", "R772", "R773"}, "nJTAG_EN": {"J1", "Q771"}, "SCL": {"J1", "U30"}, "SDA": {"J1", "U30"}, "H_TDO": {"J1", "R770"},
            "2V2_CAR": {"J1", "C556", "C564", "C565", "C566", "C567", "C912", "U39", "R909", "R914"},
-           "5V_CAR": {"J1", "C555", "C560", "C561", "C562", "C563", "C911", "U38", "U39", "Q771", "Q902", "R911", "R906"}}
+           "5V_CAR": {"J1", "C555", "C560", "C561", "C562", "C563", "C911", "U38", "U39", "Q771", "Q902", "R911", "R915", "R906"}}
 for name, refs in ALLOWED.items():
     check({r for r, _ in nets[name] if not r.startswith("#")} == refs, f"on {name}: {sorted({r for r, _ in nets[name]})}")
 
@@ -99,6 +99,7 @@ for u, own, out in (("U38", "5V_SW", "5V"), ("U39", "2V2_REG", "2V2")):         
 carrier_on = [vref * (1 + ohms(one_r("5V_CAR", "CAR_PR", "divider")) / ohms(one_r("CAR_PR", "GND", "divider"))) for vref in (0.92, 1.08)]
 check(3.8 < carrier_on[0] and carrier_on[1] < 4.75, f"the carrier is taken from {carrier_on[0]:.2f}-{carrier_on[1]:.2f} V")
 on("U38.8", "CAR_ON"), between("CAR_ON", "3V3", "10k", "open drain"), check(net("U39.8") is None, "U39.8 is not open")
+between("5V_CAR", "GND", "1k", "empties the carrier's capacitors"), on("U26.6", "5V"), on("U26.1", "5V"), on("U26.4", "3V3_REG"), on("U26.7", "GND")
 on("Q902.1", "5V_CAR"), on("Q902.2", "GND"), on("Q902.3", "EN_2V2"), on("U32.1", "EN_2V2"), between("EN_2V2", "5V", "100k", "own converter")
 on("U32.4", "5V"), same("U32.3", "L1.1"), on("L1.2", "2V2_REG")
 v22 = 0.6 * (1 + ohms(one_r("2V2_REG", net("U32.6"), "divider")) / ohms(one_r(net("U32.6"), "GND", "divider")))
@@ -125,7 +126,7 @@ check(not fitted["default"] & set(links), "a link beside its switch: USB would f
 check(set(links) <= fitted["camera"], "a link is missing in the camera build")
 gone = fitted["default"] - fitted["camera"]
 NEW = {"J2", "J3", "L1", "D801", "U31", "U32", "U33", "U34", "U35", "U38", "U39", "Q801", "Q902", "Y3", "R735", "R736", "R901", "R902", "R903", "R905", "R907", "R908",
-       "R910", "R911", "R912", *(f"R80{i}" for i in range(1, 10)), *(f"C80{i}" for i in range(1, 9)),
+       "R910", "R911", "R912", "R915", *(f"R80{i}" for i in range(1, 10)), *(f"C80{i}" for i in range(1, 9)),
        *(f"C{n}" for n in (901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912, 914, 917, 918))}
 check(gone == NEW, f"left out in the camera: {sorted(gone ^ NEW)} differ")
 
