@@ -19,7 +19,15 @@ BOARDS = {'array': dict(
     value=r'TP\d+', named={'J1', 'TP3'}, noted=r'R78[01]',
     words=[('TO CARRIER', 196, 171.5, 0, 1.3), ('1', 180.3, 162.4, 0, .8), ('40', 204, 162.4, 0, .8),
            ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on the SAME side', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
-           ('whisper-cam', 197, 179.3, 0, 2), ('microphone array, rev A', 199.5, 182, 0, 1)])}
+           ('whisper-cam', 197, 179.3, 0, 2), ('microphone array, rev A', 199.5, 182, 0, 1)]),
+    'tile': dict(
+    hide=r'C([1-9]|[12]\d|3[0-2])|H\d+|FID\d', value=r'TP\d+', named=set(), noted=r'$^',
+    words=[('whisper-cam', 178, 144.5, 0, 2), ('32 microphones, rev A', 178, 147.2, 0, 1), ('Program', 140.8, 217.4, 0, 1.3), ('JTAG, UART, 5 V', 141.2, 219.3, 0, .8),
+           ('Data', 114.5, 172.1, 0, 1.2), ('Network', 184.9, 190.1, 0, 1.2), ('To carrier', 177, 220.9, 0, 1), ('1', 166.1, 212.6, 0, .8), ('40', 188.3, 213, 0, .8),
+           ('Network or', 168.4, 205.4, 0, .9), ('to carrier:', 168.4, 206.9, 0, .9), ('use one of', 168.4, 208.4, 0, .9), ('the two', 168.4, 209.9, 0, .9),
+           ('+ 5 V', 185.3, 180.9, 0, 1.1), ('- GND', 185.3, 167.4, 0, 1.1), ('laboratory supply', 183.6, 165.6, 0, .9),
+           ('3V3', 111.55, 189.65, 0, .7), ('TCK', 111.55, 192.19, 0, .7), ('TDI', 111.55, 194.73, 0, .7), ('TX', 111.55, 197.27, 0, .7), ('D0', 111.55, 199.81, 0, .7), ('GND', 111.55, 202.35, 0, .7),
+           ('GND', 121.65, 189.65, 0, .7), ('TMS', 121.65, 192.19, 0, .7), ('TDO', 121.65, 194.73, 0, .7), ('RX', 121.65, 197.27, 0, .7), ('D1', 121.65, 199.81, 0, .7), ('GND', 121.65, 202.35, 0, .7)])}
 SIZE, NARROW, LINE, GAP = .8, .7, .12, .13           # height, width of a letter, stroke, clearance; mm
 FAR, REACH = 1.6, 10                                 # dearer places are not beside the part; how far a line may lead
 F, SILK, CRTYD = (BoardLayer.Value(n) for n in ('BL_F_Cu', 'BL_F_SilkS', 'BL_F_CrtYd'))

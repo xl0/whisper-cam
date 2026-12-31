@@ -758,18 +758,6 @@
     "netclass_patterns": [
       {
         "netclass": "CLOCK",
-        "pattern": "*MCLK[1-8]"
-      },
-      {
-        "netclass": "CLOCK",
-        "pattern": "*CLKB[01]"
-      },
-      {
-        "netclass": "CLOCK",
-        "pattern": "*FCLK[01]"
-      },
-      {
-        "netclass": "CLOCK",
         "pattern": "*CLK24*"
       },
       {
@@ -849,10 +837,6 @@
         "pattern": "*USB_D_N"
       },
       {
-        "netclass": "FEED",
-        "pattern": "*VMIC_[1-8]"
-      },
-      {
         "netclass": "SUPPLY",
         "pattern": "5V*"
       },
@@ -911,6 +895,22 @@
       {
         "netclass": "SUPPLY",
         "pattern": "*LAB_*"
+      },
+      {
+        "netclass": "CLOCK",
+        "pattern": "*MCLK?"
+      },
+      {
+        "netclass": "CLOCK",
+        "pattern": "*CLKB?"
+      },
+      {
+        "netclass": "CLOCK",
+        "pattern": "*FCLK?"
+      },
+      {
+        "netclass": "FEED",
+        "pattern": "*VMIC_?"
       }
     ]
   },
