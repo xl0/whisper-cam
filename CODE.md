@@ -82,7 +82,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   helpers in `shapes.py`; `section.py` cuts it open; `apart.py`, `live.py`, `../render/meshes.py` take `MODEL=body`, `studio.py --model body`.
 - `hardware/lib-tools/colours.py`: KiCad's colours as in `docs/img/*-copper.png` (theme `whisper`, faint areas, a colour per data line); for closed projects.
 - `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
-  jack, the array's flat cable plug. Routed (94 x 169 mm), reviewed, ready to order (`ORDER.md`). Check: `lib-tools/check_tile.py`.
+  jack, the array's flat cable plug. Routed (94 x 155.5 mm), reviewed, ready to order (`ORDER.md`). Check: `lib-tools/check_tile.py`.
   `tile.power.toml`: supplies and loads, read by router, power check and review.
   In KiCad the front is the side with the parts, so coordinates seen from the sound side are mirrored: x = 150 - x, y = 100 - y (array too).
   Library `wcam` comes from `lib-tools/wcam_lib.py`, the microphone's 3D model from `mic_model.py`; `fab.py` turns KiCad's export into the fab's
