@@ -72,8 +72,9 @@ One USB-C cable for power and programming, one network cable to a PC: the board 
 
 | Block | What |
 |---|---|
-| FPGA, flash, 24 MHz, LED | the array's sheets; LFE5U-25F-7BG256I. Cable, '125, `nJTAG_EN` and thermometer are gone |
-| Network | the array's `ethernet` sheet (RTL8211FD), its pairs to the jack J2, HR911130C (C50933). The jack has **one** tap for all four pairs: 100 nF to ground, nothing else (the PHY drives by voltage). Shield 1 nF 2 kV and 1 M to ground. Green: gigabit, blinks with data; yellow: only 100 Mbit, nothing is streamed |
+| FPGA, flash, 24 MHz, LED | the array's sheets; LFE5U-25F-7BG256I. Thermometer: as on the array if the cable's I2C is to be the same, else left out and said |
+| Network | the array's `ethernet` sheet (RTL8211FD) - transformer G2406S (C507595, as on the carrier) - and on its cable side, a few mm apart, a plain RJ45 jack without magnetics **and** the flat cable's pairs; only one is ever plugged. As `array-board.md` 11a: the same circuit on both boards, tried here first |
+| Flat cable to the carrier | the array's J1, same plug, pins and side (`array-link.md`): the small board can stand in for the array in the camera. `5V` and `2V2` come from the carrier then, the board's own `2V2` converter is off; JTAG through the '125 with `nJTAG_EN` as on the array, sharing the lines with the CH347F |
 | USB "Program" | HRO TYPE-C-31-M-12 (C165948), 5.1 k at each CC, TPD4E05U06; CH347F (C18221627), 8 MHz: JTAG by `openFPGALoader -c ch347f_jtag`, UART0. The chip is without power when this port is empty |
 | USB "Data" | the same socket and protection; USB3320C-EZK (C132156), a USB 2.0 transceiver with ULPI to the FPGA: 8 data, `CLK` 60 MHz, `DIR`, `NXT`, `STP`, `RESETB`. The USB device itself is logic in the FPGA (LUNA is proven on the ECP5 with ULPI): bulk transfer, 32 microphones need 123 of some 300 Mbit/s |
 | Two ports, one supply | either port, or both at once, feeds the board, neither the other: a power switch chip or two eFuses that block backwards |
