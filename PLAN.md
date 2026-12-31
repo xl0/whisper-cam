@@ -23,8 +23,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   Ethernet from the array keeps the host replaceable, so nothing waits for the board.
 - Battery inside the body, not a tool pack: at the grip's foot that one made the camera almost stand, and fall.
   Two camcorder batteries NP-F550, which ordinary shops sell nearly everywhere.
-- Heat goes from the chip through a thin pad into an aluminium frame, no fins; the front shell may be aluminium
-  too. The front plate stays a separate part.
+- Case (decided 2026-12-31, not modelled yet): a **milled aluminium body in two halves**, flat with chamfers, each made in two setups; inner corners 4 mm or
+  more, walls 2-2.5 mm, one screw size, all from the back; close tolerances only at screen, array and the chip's raised spot. **Two side grips** in place
+  of the handle, printed nylon, screwed on, each with one NP-F550, a trigger on top, and the radio's way out. Light anodising (sun). Body 45-50 mm deep.
+- Heat: chip - 1 mm pad - raised spot on the front half's floor (between array and carrier) - body. No fan, no vents; nothing more is spent on it.
 - The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
   our own round a bare RK3588. What decides is availability at reasonable cost, not the work. Dragon Q6A for development and as fallback.
 - The project is also a trial of how far hardware design by AI agents gets. The tools it lacks are built by another agent;
@@ -101,19 +103,17 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       beep test of `XJ1` on a real module; case model anew with `boards.py`
 - [ ] Our own computer module round a bare RK3588, for the carrier's socket. Order of routing, learned on the carrier: fan-out of all
       fine-pitch pins first (`kc fanout`), then fast pairs, supplies, slow lines, ground vias last. Try the 1088-ball chip on a copy
-- [ ] Case: thinner
-- [ ] Case: aluminium frame as a laser-cut and bent sheet (5052, 1.5 mm, square corners open, no chamfer) instead of a milled tray: a small
-      part of the price for single pieces; the shells' seam follows; chip spot as a separate shim
-- [ ] Case: mounts, joint from grip to frame, seams, cables
 - [x] Published specs of the CRY8124 and its peers: `docs/CRY8124.md`
 - [x] Teardown report from the video: `docs/teardown/`
 - [x] Prior art, algorithms, patents to read, name check: `docs/prior-art.md`
 - [x] FCC exhibits of the CRY8120 series and the CRY8024: `docs/fcc/`
 - [x] Microphone survey: `docs/microphones.md`. First choice SPH0655LM4H-1 (PDM)
 - [ ] **Decided 2026-12-30: the FPGA stays on each microphone board**, and each runs alone at a PC: USB-C for supply and programming, network jack.
-      - [ ] 32-microphone board, first (`docs/tile-requirements.md`): its sound data over USB as well, for a phone; schematic, layout, look, review, order
+      - [ ] 32-microphone board, first (`docs/tile-requirements.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
+            phone), a power switch between them, no hub; schematic, layout, look, review, order
       - [ ] Array (`docs/array-board.md` 11a): USB-C, jack and transformer beside the flat cable; schematic, tab, look, review
       - [ ] Gateware: a top for the small board, USB device (LUNA), network chip off while USB streams; host: receiver over USB (libusb), Android later
+- [ ] Case: first FreeCAD model of the milled body with side grips (after the small board's schematic); battery contact board becomes two small ones
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
   rest (holder and calibration per phone; hole 18-20 mm)
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above
