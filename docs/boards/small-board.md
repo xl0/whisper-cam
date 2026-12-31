@@ -27,12 +27,12 @@ source, **[C]** calculated, **[E]** estimated or our choice.
 
 What shape is it, and what must stay free?
 
-- A disc of 94 mm round (150, 100) and a tab of 80 mm (x 110 to 190) down to y = 222: **94 x 169 mm**, 4 layers, **1.0 mm**, the array's
+- A disc of 94 mm round (150, 100) and a tab of 80 mm (x 110 to 190) down to y = 208.5: **94 x 155.5 mm**, 4 layers, **1.0 mm**, the array's
   stack, whole ground plane. The outermost port is 38.0 mm from the middle.
 - **The side of the sound is bare and flat**: only the pins of jack and terminal and the pegs of the USB sockets stand out, at the far end
   of the tab. It is the back (B.Cu) in KiCad; the parts are on the front (F.Cu).
-- **A phone may lie on the parts' side**, its camera over the hole: above y = 168 nothing is higher than 3 mm. Jack, terminal, transformer,
-  coil, USB sockets and pin row lie below that line.
+- **A phone may lie on the parts' side**, its camera over the hole, turned so that it reaches from the hole over the round end and beyond:
+  there nothing is higher than 3 mm. Over the tab it cannot lie: jack, terminal, transformer, coil and sockets are higher.
 - No washing, no ultrasonic cleaning, at most 3 reflows [S].
 
 ## Microphones and positions
@@ -51,9 +51,10 @@ What shape is it, and what must stay free?
 - **Camera hole 20 mm**: no part or track within 1 mm, nothing higher than 2 mm within 5 mm.
 - 4 screws M2.5 for plate, gasket or phone holder, 43 mm from the middle at 60, 150, 240 and 330 degrees seen from the front, 10 mm to the
   nearest port [C]; 6.5 mm free of copper on both outer layers. 2 dowel holes of 2.0 mm, 43 mm, at 105 and 285 degrees. Two more M2.5 on the
-  tab against the forces of the plugs: (114.5, 217) and (185, 185.5). None is plated. These holes, the camera hole and the fiducials are on
+  tab against the forces of the plugs: (114.5, 203.5) and (185, 172). None is plated. These holes, the camera hole and the fiducials are on
   the board only, not in the schematic.
-- Class 2 ceramics and all that switches: 24.7 mm or more from every port (needed: 10 and 25).
+- **Distance to the nearest port**, from middle to middle: class 2 ceramics 11.7 mm (C38; needed: 10, the maker's rule); what switches 25.3 mm
+  (USB3320C; needed: 25), converter and coil 37, CH347F 60. The USB3320C is why the tab is not shorter still.
 - For the tests, printed or cut, not part of the order: gasket 0.5 mm with a hole for each microphone; plate 1 mm with 2 mm holes; plate 2
   mm, countersunk; and a jig with a frame flush with the sound side round the disc.
 
@@ -106,8 +107,14 @@ Which source feeds, and what may be asked of it? Any of them, in any combination
   V/ms. So a port that gives more than 5.4 V may be refused. It is taken again below 5.1 V; after a trip by current only when plugged anew.
 - **The carrier before them**: two TPS2116 (U38, U39) take its 5 V and 2.2 V as soon as its 5 V is above 4.3 V (4.0 to 4.6) [C], else
   `5V_SW` and the board's own converter (TPS62A02A, 2.28 V), which is off while the carrier feeds. When the carrier comes or goes with a
-  port plugged, the FPGA starts anew.
-- Straight on VBUS: 1.1 uF at "Data", 2.1 uF at "Program". Charging the 5 V capacitors takes some 40 mA.
+  port plugged, the FPGA starts anew, after 6 to 15 ms; after 0.13 s (0.31 at most) if the carrier is switched off with its cable in: R915, 1 k
+  from `5V_CAR` to ground, empties the carrier's 330 uF. It costs 5 mA there ([changeover](../simulations/supply_changeover)).
+- Straight on VBUS: 1.1 uF at "Data", 2.1 uF at "Program". Charging the 5 V capacitors takes some 90 mA.
+- **C934 to C937**, 4 x 22 uF on `5V`, of which some 47 uF are left at 5 V, bridge the 50 us until the second eFuse conducts when the higher
+  of two USB ports is pulled: 5 V falls to 4.0 instead of 3.2 V, the 3.3 V not at all.
+- **3V3 from U26, LD39100PU33R** (C155574): 1 A, 3 x 3 mm with a pad, 6 vias in it; 0.4 V of dropout at most at 1 A. EN hangs on its input, PG is
+  open; the core waits for `3V3` itself. It rises with the 5 V, 0.6 V/ms. 79 to 94 °C at the peak in 50 °C air by its own heat, up to 118 with
+  all parts at their peak ([heat](../simulations/heat)).
 - The core waits for 3.3 V. Links for a meter, 0 ohm in 0805: 5 V R906, 2.2 V R909, VMIC R19, 3.3 V R776, 1.1 V R777.
 
 | Rail, A typical / peak [E] | Network, one port | Data at a phone, network chip off | Carrier | Limit |
@@ -116,7 +123,7 @@ Which source feeds, and what may be asked of it? Any of them, in any combination
 | 1V1 | 0.25 / 0.40 | 0.25 / 0.40 | 0.25 / 0.40 | 0.5 |
 | `1V8_USB` | 0 | 0.04 / 0.04 | 0.04 / 0.04 | 0.5 |
 | 2V5, from 3V3 | 0.07 / 0.15 | 0.03 / 0.05 | 0.07 / 0.15 | 1 |
-| 3V3, with 2V5 | 0.29 / 0.47 | 0.07 / 0.11 | 0.30 / 0.49 | 1; its LDO burns 0.5 / 0.8 W: copper and vias |
+| 3V3, with 2V5 | 0.29 / 0.47 | 0.07 / 0.11 | 0.30 / 0.49 | 1; its LDO, U26, burns 0.5 / 0.8 W |
 | 2V2 | 0.33 / 0.49 | 0.37 / 0.53 | 0.37 / 0.53, from the carrier | 2 |
 | **5V** | **0.47 / 0.74** | **0.26 / 0.40** | **0.30 / 0.49**, from the carrier | eFuse, 1.14 at least |
 
@@ -130,15 +137,16 @@ supply, both USB ports empty. USB's rhythm of 8 kHz lies in the band heard; comp
 
 What must a later change keep?
 
-- **Quiet end, loud end**: FPGA at (136, 167) with row A towards the microphones, their regulator beside it; USB, network, converter and
+- **Quiet end, loud end**: FPGA at (136, 153.5) with row A towards the microphones, their regulator beside it; USB, network, converter and
   plugs further down.
 - **Layers**: In1 whole ground. In2 ground, under the tab with areas for the supplies. Signals and poured ground on both outer layers. The
-  data lines keep ground below them up to y = 161; from there six short ends lie over `1V8_LOG`.
+  data lines keep ground below them up to y = 147.5; from there six short ends lie over `1V8_LOG`.
 - **Laid by hand, keep**: both USB pairs; MDI; LINE (transformer, under the plug's body into its pads, out behind them, one via a line, on
   B.Cu to the jack); RGMII, nested on F.Cu without a via; the converter's cell, with a rule area against foreign tracks; the copper of
   eFuses and switches.
 - The 150 ohm for the USB chip's reference stand at the oscillator, so that the long line is no stub on the FPGA's clock.
-- No via lies under the solder of U3 and U28; their vias stand at the ends of the pad (U3 burns only 0.05 W).
+- No via lies under the solder of U3 and U28; their vias stand at the ends of the pad (U3 burns only 0.05 W). U26 has 6 under its solder, for
+  the heat: they must be closed.
 - **Ground**: every capacitor's and chip's ground pad has a via within 1.5 mm of copper (`agent-loop/board/grounds.py`), but for U20 T16
   (2.6) and the microphones (up to 2.9 mm, through their ring: 2 mA).
 - **Cable side of the network: no distance for isolation.** Ground lies 0.2 mm from the pairs, the taps and the shield's copper, on all
@@ -153,7 +161,7 @@ What must a later change keep?
 | MDI, LINE; USB; ULPI, RGMII | 99.4 ohm; 89.4; 49.8 (medians; short stretches at pads up to 111, 99, 57) |
 | Clocks | 50 ohm, 56 where a pad or neighbour leaves only 0.127 mm |
 | Lengths | ULPI 8-13 mm, RGMII 42-46 out, 44-49 in (`RXD1` has a strap's stub), LINE pairs within 5 mm |
-| Drop there and back, worst case | 5V 66 of 150 mV, 3V3 74 of 99, 2V5 73 of 75 (all from the port on), 1V1 28 of 33 |
+| Drop there and back, worst case | 5V 67 of 150 mV, 3V3 74 of 99, 2V5 74 of 75 (all from the port on), 1V1 27 of 33 |
 
 | Number, for `kicad-physics`, at VMIC = 1.8 V | Value |
 |---|---|
@@ -166,6 +174,7 @@ What must a later change keep?
 
 ## Open
 
+- How fast the 3.3 V rises (U26 has no soft start; the network chip wants 0.5 ms or more): measure.
 - The behaviour of the CH347F's port and U34 while VBUS rises: measure.
 - Whether the network chip takes as little when switched off as assumed (0.03 A with the flash [E]).
 - The USB device in the gateware: [gateware/README.md](../../gateware/README.md), "USB device: what it will take".

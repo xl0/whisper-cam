@@ -1,6 +1,6 @@
 # Ordering the test board
 
-Nothing is ordered. The board is routed and reviewed (94 x 169 mm, 4 layers, 1.0 mm, 1074 vias, 46 holes not plated); the files below were made once
+Nothing is ordered. The board is routed and reviewed (94 x 155.5 mm, 4 layers, 1.0 mm, 1037 vias, 46 holes not plated); the files below were made once
 as a trial and looked at. Stock and prices: jlcpcb.com on 2026-12-31, in US dollars. **[E]** estimated.
 
 ## Files
@@ -12,7 +12,7 @@ kc export gerbers pos bom -o OUT --fields 'Reference,Value,Footprint,LCSC,${QUAN
 python3 ../lib-tools/fab.py OUT tile.kicad_pcb
 ```
 
-To the fab: `OUT/tile-gerbers.zip`, `OUT/tile-jlc-bom.csv` (70 numbers), `OUT/tile-cpl.csv` (319 parts, all on top).
+To the fab: `OUT/tile-gerbers.zip`, `OUT/tile-jlc-bom.csv` (70 numbers), `OUT/tile-cpl.csv` (324 parts, all on top).
 Not KiCad's own position file: the fab lays parts by the middles and angles of its own library. `fab.py` has these where they could be read.
 
 ## To decide
@@ -33,6 +33,7 @@ Not KiCad's own position file: the fab lays parts by the middles and angles of i
 | Thin in stock | Needed | There |
 |---|---|---|
 | U27 TLV75725 C2872563 | 5 | 599 |
+| U26 LD39100PU33RY C155574 (another LDO in this land: none looked for) | 5 | 751 |
 | **U20 LFE5U-25F-7BG256I C1550762** ($24; the cheaper -6BG256C, C1521614, has none) | 5 | 665 |
 | Y1 C295524; U41 C2877863; U28 C2876308 | 5 each | 1206; 1226; 1232 |
 | **Microphones C22376158** | 160 | 2253 |
@@ -45,7 +46,7 @@ Not KiCad's own position file: the fab lays parts by the middles and angles of i
 | Copper | outer 1 oz, inner 0.5 oz |
 | Impedance control | yes, +-10 %, the stack above |
 | Finish | **ENIG** (tin is uneven, the rings must seal) |
-| Vias | **plugged with solder mask** (0.25 mm holes, 0.45 mm pads; closed in the mask on both sides). Filled and capped is not needed: none lies in a small pad |
+| Vias | **plugged with solder mask** (0.25 mm holes, 0.45 mm pads; closed in the mask on both sides). Filled and capped is not needed: none lies in a small pad; U26 has 6 under its solder |
 | Holes of 0.8 mm in the microphones' rings | not plated, on purpose; ring 1.2 mm inside, 0.2 mm from the hole: not to be trimmed, **no mask ink in the holes** |
 | Outline | routed: disc with a tab, and the camera hole of 20 mm inside |
 | Order number | on the side with the parts, not on the sound side |
@@ -65,8 +66,8 @@ Not KiCad's own position file: the fab lays parts by the middles and angles of i
 
 - [ ] **Every microphone's ring over its hole.** If all are off alike by 0.33 mm, the fab counts from the body's middle: -0.71 in place of -1.037 in `fab.py`.
 - [ ] Pin 1. Compared with the fab's library already: microphones, U1-U3, U20 (A1 top left, towards the
-      microphones), U21-U23, U26, U27, the SOT-23, D801, D802, J1, J4-J6, T1.
-- [ ] Angle **not compared**, most likely a quarter or half turn off: U28, U30, U31, U36, U37, U32, U33, U34, U35, U38, U39, U40, Y1, Y2, Y3. By the names of packages:
+      microphones), U21-U23, U27, the SOT-23, D801, D802, J1, J4-J6, T1.
+- [ ] Angle **not compared**, most likely a quarter or half turn off: U26, U28, U30, U31, U36, U37, U32, U33, U34, U35, U38, U39, U40, Y1, Y2, Y3. By the names of packages:
       expect 270 more for U33, U34, U40 and 180 more for U32. (U41 taken as U27: same package.)
 - [ ] D1: cathode towards ground.
 - [ ] J1, J6: contacts on their pads, openings to the outside. J5: opening down.
@@ -98,9 +99,9 @@ The clock outputs of the buffers carry 47 nH coils (R9 to R16, C27151), not 0 oh
 
 | | $ | |
 |---|---|---|
-| Parts | 346 | 69 a board: FPGA 24, microphones 15, the rest 30. The 15 dearest at today's price, the others at prices 1 to 3 months old |
+| Parts | 351 | 70 a board: FPGA 24, microphones 15, the rest 31. The 15 dearest at today's price, the others at prices 1 to 3 months old |
 | Parts lost by the machines | 15 | [E] |
 | Boards | 65 | [E] 50 to 80: ENIG, 1.0 mm, impedance; the order page says |
 | Assembly, Standard | 160 | from the fab's price page: set-up 25.56, stencil 8.21, 70 kinds at 1.53, 6600 joints at 0.0016, X-ray 5 at 1.64 |
 | Shipping | 40 | [E] 30 to 50, with LCSC's parcel for J2, J3 |
-| **Together** | **about 625** | 590 to 660, without customs and tax: **125 a board** |
+| **Together** | **about 630** | 595 to 665, without customs and tax: **126 a board** |

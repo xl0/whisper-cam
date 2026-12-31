@@ -210,7 +210,7 @@ C556).
 | Rail at J1 | Typ / peak | Per way, peak | Drop to the regulators' inputs at the peak [C] |
 |---|---|---|---|
 | 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from power.md] | 0.23 A | 48 mV or less |
-| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 29 mV |
+| 5V: 3.3 V LDO incl. 2.5 V; R915 5 mA | 0.29 / 0.47 A [C] | 0.12 A | 29 mV |
 
 - Calculated on the copper from J1 to switch or link: 2.2 V loses 40 mV at 0.92 A, 5 V 21 mV at 0.47 A, and on to the regulators 3 to 8 mV
   more. All ways to feed the board, there and back, are in `hardware/array/array.power.toml` and hold.
@@ -293,7 +293,8 @@ Prices and stock at LCSC on 2026-12-24, for one piece. The order list comes from
 | 24 MHz OXETGLJANF-24MHZ | C295524, 0.63, 2296 | C390803, 0.40, 4460 |
 | TPS7A2018PDBVR (2) | C963430, 0.25, 29390 | TPS7A2018PDQNR C36996449, other land |
 | TLV75801PDRVR | C2876308, 0.30, 290 | TLV75801PDBVR C2877852, other land |
-| TLV75725PDBVR; TLV75733PDYDR | C2872563, 0.23; C22399950, 0.30 | C507271; clone C55114419 |
+| TLV75725PDBVR | C2872563, 0.23 | C507271 |
+| LD39100PU33RY | C155574, 1.08, 751 | none looked for in this land |
 | 74LVC125APW,118 | C6059, 0.15, 100000 | 74LVC125ABQ C282343, other land |
 | TMP102AIDRLR | C99269, 0.59, 25902 | TMP112AIDRLR C28927, 0.69 |
 | BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
@@ -326,11 +327,14 @@ where the reasons stand.
   (TPS62A02A) makes 2.28 V. **The port must give 1.5 A**: the board draws 0.66 A typically and 0.95 at most [C]; 0.9 A is too little for the
   peak.
 - **The carrier goes first**: U38 and U39 (TPS2116) take `5V_CAR` and `2V2_CAR` as soon as the cable's 5 V is above 4.3 V (4.0 to 4.6 [C]),
-  and Q902 stops the board's own converter. Each switch costs 40 mohm (61 when hot): 56 mV at 0.92 A. So 2.06 V are left at the microphones'
+  and Q902 stops the board's own converter. When the carrier is switched off with its cable in, R915, 1 k from `5V_CAR` to ground, empties
+  its 330 uF, so that the FPGA is back after 0.13 s and not after 5 ([changeover](../simulations/supply_changeover)). Each switch costs 40 mohm (61 when hot): 56 mV at 0.92 A. So 2.06 V are left at the microphones'
   regulators, of 2.0 needed. **Measure it with 208 microphones**; if it is too little, raise the carrier's 2.2 V.
-- **Camera build** (variant `camera`): J2, J3, L1, U31 to U35, U38, U39, D801, Q801, Q902, Y3 and what belongs to them stay out. R906 (5 V)
+- **Camera build** (variant `camera`): J2, J3, L1, U31 to U35, U38, U39, R915, D801, Q801, Q902, Y3 and what belongs to them stay out. R906 (5 V)
   and R909 with R914 (2.2 V), 0 ohm in 0805, take the place of the switches. **Never fit these links beside U38 and U39: USB would feed the
-  carrier.** T1, Q771 and R913 stay. 733 parts instead of 787.
+  carrier.** T1, Q771 and R913 stay. 733 parts instead of 788.
+- **3.3 V: U26, LD39100PU33R**, 3 x 3 mm with a pad and 6 vias to the ground planes under its solder: 79 to 94 °C at the peak in 50 °C air
+  ([heat](../simulations/heat)). EN hangs on its input, for it has no soft start: the 5 V must rise slowly.
 - **Distance to the nearest port**: converter 49 mm, its coil 54, CH347F 35. Nearer than 25 mm are only C904 (22 uF, 21.7) and C807 (100 nF,
   21.0).
 

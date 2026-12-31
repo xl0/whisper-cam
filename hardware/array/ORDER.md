@@ -33,7 +33,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 | Via 0.45 / 0.25 mm, track and gap 0.12 / 0.11 mm | as the files have it |
 | Assembly | side with the parts only; **no washing, no ultrasonic cleaning, no compressed air at the holes** |
 | Edge rails for assembly | at the two sides only: not at the round top, not at the lower edge (J2 and J3 stand over it) |
-| Open vias under U23, U26, U28 | tented on the sound side, or filled |
+| Open vias under U23, U26, U28 | tented on the sound side, or filled; U26 has 6 under its solder |
 | U20 | X-ray of the balls |
 | Holes of 0.8 mm in the rings | not plated, on purpose; ring 1.2 mm inside, 0.2 mm of clearance: not to be trimmed |
 | Mask | no ink in the holes |
@@ -43,6 +43,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 - [ ] Pin 1 of every chip, above all U20 (turned 45 degrees, corner A1 towards the microphones), U23, D1, and J1 (pin 1
       on the left, the mouth down, away from the microphones).
+- [ ] U26, LD39100: the angle in the fab's library was not compared.
 - [ ] PC build: U31, U32, U33, U34, U35, U38, U39, D801, J3 (mouth at the edge).
 - [ ] The microphones stand in steps of 15 degrees: the ring over the hole at each.
 

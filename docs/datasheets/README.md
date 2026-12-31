@@ -14,7 +14,7 @@ them. "In use" means on a board or in the camera as designed now; the others wer
 | Computer | [RK3588](RK3588.md), [RK3588 modules](RK3588-modules.md) | [Dragon Q6A headers](Q6A-headers.md) (development, fallback) |
 | Switches and protection of supplies | [TPS259470A](TPS25947.md) | [TPS26600](TPS2660.md), [TPS2121](TPS2121.md), [NCE6050KA](NCE6050KA.md) |
 | Converters | [TPS54620](TPS54620.md), [TPS62A02A](TPS62A02.md) | [TPS62933F](TPS62933.md), [RT6365](RT6365.md) (reference) |
-| Linear regulators | [TPS7A2018](TPS7A20.md), [TLV757, TLV758](TLV75x.md) | [TPS7B8133](TPS7B81.md) |
+| Linear regulators | [TPS7A2018](TPS7A20.md), [TLV757, TLV758](TLV75x.md), [LD39100](LD39100.md) | [TPS7B8133](TPS7B81.md) |
 | USB-C power | [HUSB238](HUSB238.md) | [HUSB311](HUSB311.md) (reference) |
 | Batteries and charging | | [BQ25756](BQ25756.md), [BQ25798](BQ25798.md), [BQ77915](BQ77915.md), [RRC2057](RRC2057.md), [SC8886](SC8886.md) (reference) |
 | Screen | [8DP-CAPLCD](8DP-CAPLCD.md); for the sun [4DHDMI-80](4DHDMI-80.md) | [RVT70HSHNWC00](RVT70HSHNWC00.md) |

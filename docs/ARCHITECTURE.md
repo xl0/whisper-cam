@@ -159,7 +159,7 @@ the finished board. If 4.8 MHz does not work, 3.84 MHz does, with 25 ns more roo
 | Purpose | the camera | test bed; small camera at PC or phone |
 | Microphones | 208 places; 64, 96, 128 or 208 fitted | 32 |
 | Where | irregular, disc of 132 mm | irregular, round a hole of 20 mm, 80 mm across |
-| Size | 145 x 184.5 mm, 4 layers, 1.0 mm | 94 x 169 mm, 4 layers, 1.0 mm |
+| Size | 145 x 184.5 mm, 4 layers, 1.0 mm | 94 x 155.5 mm, 4 layers, 1.0 mm |
 | Beam at 40 kHz | 4° | 6° |
 | Strongest ghost up to 60 kHz | -15 dB (128) | -10 dB |
 | Ports | flat cable; network and USB-C in the build for the PC | flat cable, network, two USB-C |

@@ -1,6 +1,6 @@
 # TLV757P (1 A, fixed) and TLV758P (500 mA, adjustable) LDOs
 
-The array board's 3.3, 2.5 and 1.1 V (`../boards/power.md` 2). Not for the microphones.
+The array board's 2.5 and 1.1 V; its 3.3 V until 2026-12-31, now [LD39100](LD39100.md) (`../boards/power.md` 2). Not for the microphones.
 
 Sources: `TLV757P.pdf`, TI SBVS322C (rev. Mar 2024),
 https://www.ti.com/lit/ds/symlink/tlv757p.pdf
@@ -14,7 +14,7 @@ sha256 bd4cc8d8930a54037b4cef32bc8ec3cea63f64eb4fa159e028d892b1d9160fbe.
 |---|---|---|
 | TLV75801PDRVR, 1.1 V | TLV758P | WSON-6: 1 OUT, 2 FB, 3 GND, 4 EN, 5 do not connect, 6 IN, pad |
 | TLV75725PDBVR, 2.5 V | TLV757P | SOT23-5: 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT |
-| TLV75733PDYDR, 3.3 V | TLV757P | the same with a thermal pad (DYD) |
+| TLV75733PDYDR, 3.3 V, no longer used | TLV757P | the same with a thermal pad (DYD) |
 
 ## What the design relies on
 

@@ -33,7 +33,7 @@ What do the chips on the array need, and in which order?
 | 1.8 V logic | ECP5 banks 0, 1, 6, 7 | 1.71-1.89 V | 0.01 A [E] | one of the two, through a ferrite |
 | 1.1 V core | ECP5 VCC | 1.045-1.155 V [S:ecp5] | 0.25 / 0.4 A [E] | TLV75801 from 2.2 V |
 | 2.5 V | VCCAUX, bank 2 (RGMII), PHY RGMII I/O | 2.375-2.625 V [S:ecp5] | 0.07 / 0.15 A [E] | TLV75725 from 3.3 V |
-| 3.3 V | PHY, VCCIO3 (24 MHz oscillator, 125 MHz from the PHY, LED) and 8, flash, JTAG | PHY 2.97-3.63 V [S:rtl] | 0.22 / 0.32 A [E] | TLV75733 (DYD) from 5 V |
+| 3.3 V | PHY, VCCIO3 (24 MHz oscillator, 125 MHz from the PHY, LED) and 8, flash, JTAG | PHY 2.97-3.63 V [S:rtl] | 0.22 / 0.32 A [E] | LD39100 from 5 V |
 | 1.0 V | PHY core | 0.95-1.05 V [S:rtl] | inside 3.3 V | the PHY's own LDO |
 
 - The FPGA's banks 0, 1, 6 and 7 are at 1.8 V, 2 at 2.5 V, 3 and 8 at 3.3 V. With 208 microphones the regulator of buffers 6 to 12 carries
@@ -43,10 +43,10 @@ What do the chips on the array need, and in which order?
   network chip wants its 3.3 V to rise in 0.5 to 100 ms (0.1 to 0.5 under conditions: **measure**), 100 ms of rest before the next start
   (the controller waits 1 s), and its reset held low until 2.5 V is there: 4.7 k down, and the gateware holds it 10 ms more. The
   microphones' regulators have enable tied to input.
-- **Capacitors**: 1 uF at each regulator's input; TPS7A20 1 uF out, TLV75x 10 uF out; 0.1 uF at each supply pin [E]. Core: TLV75801 with 10
+- **Capacitors**: 1 uF at each regulator's input; TPS7A20 1 uF out, TLV75x and LD39100 10 uF out; 0.1 uF at each supply pin [E]. Core: TLV75801 with 10
   k / 10 k, 1.10 V [S].
-- **Heat at 50 °C** [C]: under 50 K of rise, but for the 3.3 V regulator, which also carries the 2.5 V: 0.47 A and 0.8 W at the peak, 48 to
-  74 K, limit 125 °C. Its pad needs copper on two layers and vias.
+- **Heat at 50 °C** [C]: under 50 K of rise, but for the 3.3 V regulator, which also carries the 2.5 V: 0.49 A and 0.8 W at the peak, 29 to
+  44 K, limit 125 °C. Its pad needs copper on two layers and vias.
 - The network chip RTL8211FD is made for 0 to 70 °C; the FDI goes further.
 
 The small board has its own set of these supplies: [small-board.md](small-board.md), "Supply".

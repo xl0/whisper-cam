@@ -21,7 +21,7 @@
 <rect x="24" y="380" width="170" height="104" rx="6" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
 <text x="109" y="409.6" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Small board</text>
 <text x="109" y="427.8" font-size="12.5" fill="#5b6470" text-anchor="middle">32 microphones, FPGA</text>
-<text x="109" y="446" font-size="12.5" fill="#5b6470" text-anchor="middle">94 x 169 mm</text>
+<text x="109" y="446" font-size="12.5" fill="#5b6470" text-anchor="middle">94 x 155.5 mm</text>
 <text x="109" y="464.2" font-size="12.5" fill="#5b6470" text-anchor="middle">same plug as the array</text>
 <polyline points="194,432 360,432 360,320" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)" stroke-dasharray="6 4"/>
 <text x="206" y="450" font-size="12" fill="#5b6470" text-anchor="start">the same cable,</text>
