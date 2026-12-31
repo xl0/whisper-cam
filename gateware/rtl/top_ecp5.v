@@ -45,5 +45,7 @@ module top #(
         .pdm_clk(pdm_clk), .pdm_d(pdm_d), .rgmii_txc(rgmii_txc), .rgmii_txd(rgmii_txd),
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
         .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .phy_mdc(phy_mdc),
-        .phy_mdio(phy_mdio), .led(led));
+        .phy_mdio(phy_mdio), .led(led),
+        .phy_off(1'b0), .board_status(16'd0), .rst(), .ctl_write(), .ctl_addr(), .ctl_data(),
+        .board_addr(), .no_link(), .time_mark());
 endmodule

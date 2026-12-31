@@ -40,7 +40,6 @@ def module(name, path):
 
 ref = module("reference", HERE.parent / "agent-loop/array/sim.py")
 scene = module("scene", HERE / "sim.py")
-CSV = HERE.parent / "docs/array-208.csv"
 FS, NFFT, WINDOW, K, NU = 240_000, 512, 9600, 20, 4
 BIN = FS / NFFT
 
@@ -53,6 +52,7 @@ CASES = {
     "near": dict(src=["noise,-20,12,0.5,-30,36000,44000"], band=(38, 42), focus=0.5),
     "64 mics": dict(src=["noise,20,-10,inf,-30,36000,44000", "noise,-25,15,inf,-36,36000,44000"],
                     band=(38, 42), mics=64),
+    "small board": dict(src=["noise,20,-12,inf,-30,36000,44000"], band=(38, 42), mics=32),
     "errors": dict(src=["noise,30,-15,inf,-30,36000,44000"], band=(38, 42),
                    sim=["--gain-spread", "1", "--phase-spread", "0.3", "--dead", "17", "90"], cal=True),
 }
@@ -121,7 +121,7 @@ def read_window(path, mics):
 
 def reference(path, mics, bins, grid, focus, cal, dead):
     """(levels, functional) on grid (ny, nx, 2), summed over FFT bins."""
-    p = scene.positions(CSV, mics)
+    p = scene.positions(scene.layout(mics), mics)
     x = read_window(path, mics).astype(float)
     win = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(NFFT) / NFFT)
     snaps = np.stack([x[i * (WINDOW - NFFT) // (K - 1):][:NFFT] for i in range(K)])
@@ -176,7 +176,8 @@ def kernels(name, case, tmp, wcam, extra, fp16):
         *[a for s in case["src"] for a in ("--source", s)], *case.get("sim", []),
         *(["--cal-out", cal] if cal else []))
     sources = [scene.direction(*map(float, s.split(",")[1:3])) for s in case["src"]]
-    beam = np.radians(3.9 * 40 / np.mean(case["band"]))      # beam width of the full array
+    # beam width of the full array; the small board's 80 mm
+    beam = np.radians((6 if mics == 32 else 3.9) * 40 / np.mean(case["band"]))
     results = {}
     for kernel, flags in [("exact", ["--exact"]), ("matched", ["--direct"]), ("two-stage", [])]:
         out = tmp / kernel
@@ -320,7 +321,7 @@ def comb(name, _, tmp, wcam, extra, fp16):
         x.append(np.fft.rfft(channel.astype(float)))
     f = np.fft.rfftfreq(len(channel), 1 / FS)
     band = (f > 21000) & (f < 59000)
-    off = np.hypot(*scene.positions(CSV, 208)[0])
+    off = np.hypot(*scene.positions(scene.layout(208), 208)[0])
     r1, r2 = np.hypot(off, 2), np.hypot(off, 3)
     expected = 1 + r1 / r2 * 10 ** (-scene.air(f) * 1 / 20) * np.exp(-2j * np.pi * f * (r2 - r1) / 343)
     ratio = x[1][band] / x[0][band]

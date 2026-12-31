@@ -30,6 +30,16 @@ module core #(
     output wire             mdio_o,
     output wire             mdio_oe,
     input  wire             mdio_i,
+    // For what only one board has: every control write goes out, registers from 0x40 on are the
+    // board's; its status words 56 to 63 come in one clock after board_addr.
+    input  wire             phy_off,     // turn the PHY off (all but its MDIO)
+    output wire             ctl_write,
+    output wire [15:0]      wr_addr,
+    output wire [15:0]      wr_data,
+    output wire [2:0]       board_addr,
+    input  wire [15:0]      board_status,
+    output wire             no_link,     // the PHY answers and has no link
+    output wire             time_mark,   // bit 20 of the time stamps' counter: 45.8 Hz
     // On while streaming; else blinks: fast, the PHY does not answer; slow, no link; short bursts,
     // a link below gigabit; off, ready.
     output reg              led
@@ -38,7 +48,7 @@ module core #(
     wire        ctl_toggle;
     wire [47:0] src_mac;
     wire [31:0] src_ip;
-    wire [15:0] src_port, wr_addr, wr_data;
+    wire [15:0] src_port;
 
     eth_rx u_rx (
         .clk(rx_clk), .rst(rx_rst), .rxd(rxd), .rx_dv(rx_dv), .rx_err(rx_err),
@@ -46,7 +56,7 @@ module core #(
         .wr_addr(wr_addr), .wr_data(wr_data));
 
     reg [2:0] ctl_sync;
-    wire      ctl_write = ctl_sync[2] ^ ctl_sync[1];   // wr_addr/wr_data are stable by now
+    assign    ctl_write = ctl_sync[2] ^ ctl_sync[1];   // wr_addr/wr_data are stable by now
 
     // ---- microphone start-up: 2.4 MHz (clk / 40), low half first; then a datapath restart ----
     reg [17:0] start_left;
@@ -64,6 +74,7 @@ module core #(
     reg [4:0]        flush;     // datapath reset after a mode change
     wire             dp_rst = rst || flush != 0 || starting;
     reg [47:0]       now;
+    assign           time_mark = now[20];
 
     // RXC is 125, 25 or 2.5 MHz by the link's speed. Below gigabit the transmitter's bytes would
     // go out garbled: nothing is streamed. Measured here, not asked of the PHY: it is this port's.
@@ -92,7 +103,7 @@ module core #(
         .data_write(ctl_write && wr_addr == 16'h0030),
         .cmd_write(ctl_write && wr_addr == 16'h0031),
         .addr_write(ctl_write && wr_addr == 16'h0032),
-        .value(wr_data), .clear(clear), .rxc_fast(rxc_fast), .status_addr(status_addr[2:0]),
+        .value(wr_data), .off(phy_off), .clear(clear), .rxc_fast(rxc_fast), .status_addr(status_addr[2:0]),
         .status(phy_status), .answered(phy_answered), .link(phy_link));
 
     always @(posedge clk)
@@ -209,10 +220,16 @@ module core #(
             default: ;
         endcase
     end
-    // words 48 to 52 are the PHY's
+    // words 48 to 52 are the PHY's, 56 to 63 the board's
     wire        status_phy = status_addr[5:4] == 2'd3 && status_addr[3:0] < 4'd5;
     reg         status_is_phy;
-    always @(posedge clk) status_is_phy <= status_phy;
+    reg         status_is_board;
+    always @(posedge clk) begin
+        status_is_phy   <= status_phy;
+        status_is_board <= &status_addr[5:3];
+    end
+    assign board_addr = status_addr[2:0];
+    assign no_link    = phy_answered && !phy_link;
 
     wire        buf_clk = tx_clk;
     wire [11:0] buf_addr;
@@ -226,7 +243,7 @@ module core #(
     packetizer #(.N_MICS(N_MICS)) u_packetizer (
         .clk(clk), .rst(rst), .restart(dp_rst), .enable(send), .raw(raw),
         .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(status_addr),
-        .status_data(status_is_phy ? phy_status : status_data), .overflows(overflows), .clear(clear),
+        .status_data(status_is_board ? board_status : status_is_phy ? phy_status : status_data), .overflows(overflows), .clear(clear),
         .in_valid(raw ? raw_valid : pcm_valid),
         .in_first(raw ? raw_first : pcm_first),
         .in_data(raw ? raw_word : pcm_data),

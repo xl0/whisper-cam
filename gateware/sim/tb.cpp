@@ -3,20 +3,24 @@
 //
 //   sim BITS CONTROL OUT CYCLES [name=value ...]
 //
-// Built with -DTOP_I5 it drives top_i5, whose transmitter runs on the PHY's RXC.
+// Built with -DTOP_I5 it drives top_i5, whose transmitter runs on the PHY's RXC; with -DTOP_TILE
+// top_tile, with its USB3320, and with CLKOUT and RXC standing while the PHY is powered down.
 //
 // BITS     one record per PDM period, N_MICS/8 bytes, mic 0 in bit 0 of byte 0
 // CONTROL  lines "cycle hexbytes": Ethernet frame with FCS to receive at that 96 MHz cycle;
 //          lines "cycle @what=value": the PHY changes then: phy (its address, -1: none answers),
-//          link (0, 1), speed (10, 100, 1000; RXC follows), idle (idle errors counted)
+//          link (0, 1), speed (10, 100, 1000; RXC follows), idle (idle errors counted);
+//          top_tile: vbus, car (0, 1: the plugs), line (0 to 3: D- D+ at the USB3320), uart (0, 1)
 // OUT      per transmitted frame: u32 length, then the bytes after the SFD (FCS included)
 // options  d=ns (clock out to data in, without the mic), drive=ns, valid=ns, jitter=ns,
 //          edges=FILE (each PDM clock edge: ns, new level), led=FILE (the LED's changes: ns, on),
-//          phy=ADDRESS at the start
+//          phy=ADDRESS at the start, power=FILE (writes to the PHY's register 0: ns, value),
+//          dbg=FILE (changes of top_tile's DBG pins: ns, driven, level, two bits each)
 //
 // Microphone model (SPH0655 datasheet, Table 7): the SELECT=VDD mic of a line (even index) drives
 // after the rising clock edge, the SELECT=GND one (odd) after the falling edge. After an edge the
 // line holds the partner's bit until `drive`, is undefined until `valid`, then holds this mic's bit.
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -27,6 +31,9 @@
 #include <vector>
 #include "Vtop.h"
 #include "verilated.h"
+#ifdef TOP_TILE
+#include "usb3320.h"
+#endif
 
 static const int LINES = N_MICS / 2;
 
@@ -43,12 +50,15 @@ struct Phy {
     int drive = -1, next = -1;                   // what we put on the line (-1: nothing), and next
     double next_at = 1e18, rose = -1e9, fell = -1e9, changed = -1e9;
     int mdc = 0, master = 1;
+    FILE* power = nullptr;                       // see the option
+
+    bool off() const { return other[0] >> 11 & 1; }
 
     static void fail(const char* what) { fprintf(stderr, "MDIO: %s\n", what); exit(1); }
 
     uint16_t read(int reg) {
         if (reg == 1) {
-            bool up = link && !dropped;
+            bool up = link && !dropped && !off();
             dropped = false;
             return up ? 0x796D : 0x7949;
         }
@@ -112,6 +122,8 @@ struct Phy {
                 if (reg == 4) anar = v;
                 else if (reg == 9) gbcr = v;
                 else other[reg] = v;
+                if (reg == 0) dropped = true;
+                if (reg == 0 && power) fprintf(power, "%.1f %d\n", ns, v);
             }
             i = -1;
             return;
@@ -155,6 +167,7 @@ int main(int argc, char** argv) {
     double d = 6, drive = 26, valid = 80, jitter = 3;
     FILE* edges = nullptr;
     FILE* led = nullptr;
+    FILE* dbg = nullptr;
     Phy phy;
 #ifdef TOP_I5
     phy.address = 0;
@@ -168,6 +181,14 @@ int main(int argc, char** argv) {
         }
         if (k == "led") {
             led = fopen(eq + 1, "w");
+            continue;
+        }
+        if (k == "power") {
+            phy.power = fopen(eq + 1, "w");
+            continue;
+        }
+        if (k == "dbg") {
+            dbg = fopen(eq + 1, "w");
             continue;
         }
         double v = atof(eq + 1);
@@ -258,10 +279,40 @@ int main(int argc, char** argv) {
 #endif
     top.rgmii_rxc = 0;
     top.phy_mdio = 1;
+#ifdef TOP_TILE
+    Usb3320 usb;
+    int dbg_prev = -1;
+    bool uart_same = true;
+    long uart_since = 0;
+    top.usb_vbus = top.car_on = 0;
+    top.uart_rx = 1;
+    top.ulpi_clk = top.ulpi_dir = top.ulpi_nxt = top.ulpi_d = 0;
+    const auto usb_pins = [&] {
+        top.ulpi_clk = usb.clk;
+        top.eval();                                  // the clock first: the rest changes after it
+        top.ulpi_dir = usb.dir, top.ulpi_nxt = usb.nxt;
+        top.eval();
+        const int en = top.ulpi_d__en;               // nobody: the FPGA's pull-downs
+        top.ulpi_d = ((usb.bus >= 0 ? usb.bus : 0) & ~en) | (top.ulpi_d__out & en);
+        top.eval();
+        usb.check(top.ulpi_d__en);
+    };
+#endif
     top.eval();
     size_t event = 0;
     int led_prev = -1;
     while (cycle < cycles) {
+#ifdef TOP_TILE
+        if (usb.next_ns * 1000 <= std::min({t_sys, t_tx, t_rx})) {
+            usb.step(top.ulpi_d__en, top.ulpi_d__out, top.ulpi_stp);
+            usb_pins();
+            continue;
+        }
+        if (phy.off() && t_sys > std::min(t_tx, t_rx)) {      // its clocks stand, in whatever state
+            (t_tx <= t_rx ? t_tx : t_rx) += t_tx <= t_rx ? half_tx : half_rx;
+            continue;
+        }
+#endif
         if (t_sys <= t_tx && t_sys <= t_rx) {
             drive_data(t_sys / 1000);
             top.eval();
@@ -278,7 +329,14 @@ int main(int argc, char** argv) {
                 else if (what == "speed") {
                     phy.speed = v;
                     half_rx = 4000.04 * 1000 / v;
-                } else return 2;
+                }
+#ifdef TOP_TILE
+                else if (what == "vbus") top.usb_vbus = v;
+                else if (what == "car") top.car_on = v;
+                else if (what == "line") usb.line = v;
+                else if (what == "uart") top.uart_rx = v;
+#endif
+                else return 2;
             }
             top.phy_mdio = phy.step(t_sys / 1000, top.phy_mdc, top.phy_mdio__en, top.phy_mdio__out);
             top.eval();
@@ -289,6 +347,19 @@ int main(int argc, char** argv) {
 #endif
             if (led && on != led_prev) fprintf(led, "%.1f %d\n", t_sys / 1000, on);
             led_prev = on;
+#ifdef TOP_TILE
+            const int pins = top.dbg__en << 2 | (top.dbg__out & top.dbg__en);
+            if (dbg && pins != dbg_prev) fprintf(dbg, "%.1f %d %d\n", t_sys / 1000, pins >> 2, pins & 3);
+            dbg_prev = pins;
+            if (top.uart_tx != top.uart_rx && uart_same) uart_since = cycle;
+            uart_same = top.uart_tx == top.uart_rx;
+            if (!uart_same && cycle - uart_since > 4) { fprintf(stderr, "UART does not come back\n"); return 1; }
+            if (usb.on != bool(top.ulpi_rst_n)) {
+                usb.reset_pin(t_sys / 1000, top.ulpi_rst_n);
+                usb_pins();
+            }
+            if (top.pdm_clk != 0 && top.pdm_clk != 3) { fprintf(stderr, "PDM clocks differ\n"); return 1; }
+#endif
             int pdm = top.pdm_clk & 1;
             if (pdm != pdm_prev) {
                 latch_held(pdm);
@@ -338,5 +409,7 @@ int main(int argc, char** argv) {
     fclose(out);
     if (edges) fclose(edges);
     if (led) fclose(led);
+    if (dbg) fclose(dbg);
+    if (phy.power) fclose(phy.power);
     return 0;
 }

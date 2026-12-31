@@ -28,6 +28,7 @@ module mdio #(
     input  wire        data_write,    // the data of the next write
     input  wire        addr_write,    // poll this address from now on
     input  wire [15:0] value,         // for the three above
+    input  wire        off,           // the PHY is to be off but for this port (register 0, bit 11)
     input  wire        clear,         // the two counters
     input  wire        rxc_fast,
     input  wire [2:0]  status_addr,
@@ -44,7 +45,8 @@ module mdio #(
     reg        due;                    // a poll is to start
 
     // one frame: 64 bits of 64 clocks; MDC is low in the first half of each
-    reg        busy, host;             // host: this frame is the host's
+    reg        busy, host, power;      // whose frame this is: the host's, power's, else the poll's
+    reg        is_off;                 // what the PHY was last told
     reg        done;                   // a frame has just ended: rx holds what it read
     reg [11:0] at;                     // bit, phase
     reg        write;
@@ -72,8 +74,9 @@ module mdio #(
     wire       gig_full = gig_adv[1] && rx[11], gig_half = gig_adv[0] && rx[10];
     wire [16:0] error_sum = errors + rx[7:0];
 
-    wire start_host = !busy && !done && !polling && pending;
-    wire start_poll = !busy && !done && (polling || (!pending && due));
+    wire start_power = !busy && !done && !polling && found && off != is_off;
+    wire start_host  = !busy && !done && !polling && pending && !start_power;
+    wire start_poll  = !busy && !done && (polling || (!pending && due && !start_power));
 
     always @(posedge clk) begin
         in_meta <= mdio_i;
@@ -84,11 +87,17 @@ module mdio #(
 
         if (data_write) wdata <= value;
 
-        if (start_host || start_poll) begin
-            busy <= 1'b1;
-            host <= start_host;
-            at   <= 12'd0;
-            if (start_host) begin
+        if (start_power || start_host || start_poll) begin
+            busy  <= 1'b1;
+            host  <= start_host;
+            power <= start_power;
+            at    <= 12'd0;
+            if (start_power) begin
+                // the register's reset value and the bit; the PHY begins anew when it is cleared
+                is_off <= off;
+                write  <= 1'b1;
+                out    <= {2'b01, 2'b01, phy, 5'd0, 2'b10, 16'h1040 | off << 11};
+            end else if (start_host) begin
                 pending <= 1'b0;
                 write   <= pending_cmd[15];
                 out     <= {2'b01, pending_cmd[15] ? 2'b01 : 2'b10, pending_cmd[12:8],
@@ -125,7 +134,7 @@ module mdio #(
             echo_toggle <= !echo_toggle;
             read_data   <= rx[15:0];
         end
-        if (done && !host) begin
+        if (done && !host && !power) begin
             step <= step + 3'd1;
             // register 1 has bits that are always 1: all zeros is a line stuck low
             if (rx[16] || (step == 3'd0 && rx[15:0] == 16'd0)) begin
@@ -192,7 +201,7 @@ module mdio #(
         endcase
 
         if (rst) begin
-            {mdc, mdio_oe, busy, done, pending, polling, due, found, answered, link} <= 0;
+            {mdc, mdio_oe, busy, done, pending, polling, due, found, answered, link, is_off} <= 0;
             {step, timer, speed, full, losses, errors, echo_write, echo_ok, echo_toggle} <= 0;
             {echo_phy, echo_reg, read_data} <= 0;
             mdio_o <= 1'b1;

@@ -37,14 +37,13 @@ static const char* USAGE = R"(wcam <command> [options]
                               --screenshot OUT.ppm after --maps N)
 
 Source:  --file FILE | --port N (default 5000)   --fpga IP (send start/stop there)
-Array:   --array CSV  --mics N (default 208)  --cal CSV
+Array:   --mics N (default 208; 32: the small board)  --array CSV (positions, else those in docs/)  --cal CSV
 Maps:    --band LO HI (kHz)  --focus auto|M (0 = far; default auto)  --functional  --nu X  --snaps K  --direct  --exact
          --fp16  --check  --device NAME  --threads N
 )";
 
 static Options parse(int argc, char** argv) {
     Options o;
-    o.config.array_csv = WCAM_ARRAY;
     o.config.port = -1;
     if (argc < 2) { fputs(USAGE, stdout); exit(2); }
     o.command = argv[1];
@@ -121,6 +120,8 @@ static Options parse(int argc, char** argv) {
         o.out = o.config.file;
         o.config.file.clear();
     }
+    if (o.config.array_csv.empty())
+        o.config.array_csv = std::string(WCAM_ARRAYS) + (o.config.mics == 32 ? "32.csv" : "208.csv");
     return o;
 }
 

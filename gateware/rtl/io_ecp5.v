@@ -30,7 +30,17 @@ module io_ecp5 #(
     output wire              phy_rst_n,
     output wire              phy_mdc,
     inout  wire              phy_mdio,
-    output wire              led          // see core.v
+    output wire              led,         // see core.v
+    // for what only one board has: see core.v
+    input  wire              phy_off,
+    output wire              rst,
+    output wire              ctl_write,
+    output wire [15:0]       ctl_addr,
+    output wire [15:0]       ctl_data,
+    output wire [2:0]        board_addr,
+    input  wire [15:0]       board_status,
+    output wire              no_link,
+    output wire              time_mark
 );
     // reset: held until the PLL locks, then released in each clock domain
     reg [3:0] rst_sys = 4'hf, rst_tx = 4'hf, rst_rx = 4'hf;
@@ -40,6 +50,8 @@ module io_ecp5 #(
         if (!locked) rst_tx <= 4'hf; else rst_tx <= rst_tx << 1;
     always @(posedge rgmii_rxc or negedge locked)
         if (!locked) rst_rx <= 4'hf; else rst_rx <= rst_rx << 1;
+
+    assign rst = rst_sys[3];
 
     // PHY reset: released 11 ms after lock
     reg [20:0] phy_cnt = 21'd0;
@@ -82,5 +94,7 @@ module io_ecp5 #(
         .tx_clk(tx_clk), .tx_rst(rst_tx[3]), .txd(txd), .tx_en(tx_en),
         .rx_clk(rgmii_rxc), .rx_rst(rst_rx[3]), .rxd(rxd), .rx_dv(rx_ctl[0]),
         .rx_err(rx_ctl[0] ^ rx_ctl[1]), .mdc(phy_mdc), .mdio_o(mdio_o), .mdio_oe(mdio_oe),
-        .mdio_i(phy_mdio), .led(led));
+        .mdio_i(phy_mdio), .led(led), .phy_off(phy_off), .ctl_write(ctl_write), .wr_addr(ctl_addr),
+        .wr_data(ctl_data), .board_addr(board_addr), .board_status(board_status), .no_link(no_link),
+        .time_mark(time_mark));
 endmodule

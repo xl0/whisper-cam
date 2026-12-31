@@ -28,6 +28,7 @@ import numpy as np
 
 GW = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(GW / "host"), str(GW / "scripts"), str(GW.parent / "host")]
+import check_board  # noqa: E402
 import filters  # noqa: E402
 import pins  # noqa: E402
 import sim as scene  # noqa: E402  (host/sim.py)
@@ -54,16 +55,21 @@ def build(n_mics, top="top", start=0):
     """The simulator of one configuration: top module, N_MICS, MIC_START."""
     out = BUILD / f"{top}-{n_mics}-{start}"
     exe = out / "sim"
-    sources = sorted((GW / "rtl").glob("*.v")) + [GW / "sim/ecp5_sim.v", GW / "sim/tb.cpp"]
+    bench = GW / ("sim/tb_ulpi.cpp" if top == "ulpi" else "sim/tb.cpp")
+    sources = sorted((GW / "rtl").glob("*.v")) + [GW / "sim/ecp5_sim.v", bench]
+    parameters = [] if top == "ulpi" else [
+        f"-GN_MICS={n_mics}", f"-GMIC_START={start}", f'-GCOEF_DIR="{GW / "coef"}"',
+        "-GPOLL_BITS=16"]               # poll the PHY every 0.68 ms
+    if top == "top_tile":
+        parameters.append("-GNO_LINK_BITS=17")      # 1.4 ms without a link are enough
     with locked(out):
-        cflags = f"-DN_MICS={n_mics} -std=c++17 -O2" + (" -DTOP_I5" if top == "top_i5" else "")
+        cflags = f"-DN_MICS={n_mics} -I{GW / 'sim'} -std=c++17 -O2" + (f" -D{top.upper()}" if top != "top" else "")
         cmd = [SUITE / "bin/verilator", "--cc", "--exe", "--build", "-j", "1", "-O3",
                "--x-assign", "unique", "--pins-inout-enables", "--top-module", top, "--prefix", "Vtop",
-               f"-GN_MICS={n_mics}", f"-GMIC_START={start}", f'-GCOEF_DIR="{GW / "coef"}"',
-               "-GPOLL_BITS=16",               # poll the PHY every 0.68 ms
+               *parameters,
                "-CFLAGS", cflags, "-Wno-fatal", "-Wno-WIDTH", "--Mdir", out, "-o", "sim", *sources]
         cmd = [str(c) for c in cmd]
-        inputs = sources + list((GW / "coef").glob("*.hex"))
+        inputs = sources + list((GW / "coef").glob("*.hex")) + [GW / "sim/usb3320.h"]
         built = out / "command"                # the command of the simulator that is there
         if (exe.exists() and built.exists() and built.read_text() == "\n".join(cmd)
                 and exe.stat().st_mtime > max(p.stat().st_mtime for p in inputs)):
@@ -511,6 +517,95 @@ def test_physcan():
     match_model(stream(packets), bits[:int(0.008 * 4.8e6)], 0, 0)
 
 
+def test_ulpi():
+    """rtl/ulpi.v alone, its bus free, and taken by the chip more and more often."""
+    exe = build(0, "ulpi")
+    for accesses, noise, delay in ((20000, 0, 3.5), (200000, 0.02, 3.5), (200000, 0.2, 1.0), (100000, 0.3, 2)):
+        said = subprocess.run([exe, str(accesses), str(noise), str(delay)], capture_output=True, text=True)
+        assert not said.returncode, said.stderr
+        print(f"    {said.stdout}", end="")
+
+
+def test_tile():
+    """What only the small board has: plugs, USB3320, DBG, UART (tb.cpp looks at it), the PHY's power."""
+    files = {name: BUILD / f"run/tile/{name}" for name in ("power", "dbg")}
+    power, usb, ulpi = rx.REG_POWER, rx.REG_USB, rx.REG_ULPI
+    ms = 1e-3
+    packets = simulate("tile", 32, np.zeros((1, 32), np.uint8), [
+        (20e-6, 0, 1), (1 * ms, "vbus", 1), (1 * ms, "car", 1),
+        (8.6 * ms, usb, 1), (9.0 * ms, ulpi, 0x8000 | 0x16 << 8 | 0xA0),
+        (9.1 * ms, ulpi, 0x8000 | 0x17 << 8 | 0x0F), (9.2 * ms, ulpi, 0x16 << 8), (9.3 * ms, "line", 1),
+        (17 * ms, ulpi, 0),
+        (23.2 * ms, "uart", 0), (23.3 * ms, "uart", 1), (23.5 * ms, "car", 0),
+        (24 * ms, power, 1), (26 * ms, "vbus", 0),                  # off by hand, on by pulling the plug
+        (34 * ms, "vbus", 1), (34 * ms, power, 6), (36 * ms, "link", 0),        # off by itself
+        (40 * ms, "link", 1), (41 * ms, "vbus", 0)], 0.044, top="top_tile", **files)
+    words = lambda start, end: [phy_words(packets, start * ms, end * ms).get(a) for a in range(56, 60)]
+    assert words(2, 8.5) == [0b00011, 0, 0, 0], words(2, 8.5)
+    board, access, line, clock = words(10.5, 16.9)
+    assert (board, access, line & 0xff) == (0b01011, 1 << 14 | 0x16 << 8 | 0xAF, 0x4D) and abs(clock - 5120) <= 1, \
+        [hex(w) for w in (board, access, line, clock)]
+    assert words(17.1, 23.2)[1] == 0x24                             # Microchip's number, low byte
+    print("    USB3320: scratch register written, bits set, read back; its number; line state; 60 MHz")
+    assert words(27.5, 33.9)[0] == 0b01000
+
+    t, value = np.loadtxt(files["power"]).T
+    assert value.astype(int).tolist() == [0x1840, 0x1040, 0x1840, 0x1040], [hex(int(v)) for v in value]
+    assert (np.array([24, 26, 37.4, 41]) < t / 1e6).all() and (t / 1e6 < [24.5, 27, 39, 42]).all(), t / 1e6
+    at = np.array([p.time for p in packets]) / CLK * 1e3
+    for off, on in t.reshape(2, 2) / 1e6:
+        assert not ((at > off + 0.1) & (at < on)).any() and (at > on).any(), "streamed without the PHY"
+    print(f"    PHY off at {t[0] / 1e6:.2f} and {t[2] / 1e6:.2f} ms, on at {t[1] / 1e6:.2f} and {t[3] / 1e6:.2f}")
+
+    t, driven, level = np.loadtxt(files["dbg"]).T
+    assert set(driven) == {0, 3} and (np.diff(driven) != 0).sum() == 2
+    start, end = t[np.flatnonzero(np.diff(driven)) + 1] / 1e6
+    assert 1 < start < 2.5 and abs(end - 23.5) < 2e-5, (start, end)
+    mark = level.astype(int) & 1
+    edges = t[1:][np.diff(mark) != 0] / 1e6
+    assert np.abs(edges - np.array([1, 2]) * 2**20 / CLK * 1e3).max() < 1e-3, edges
+    print(f"    DBG driven only while the carrier feeds: {start:.2f} to {end:.5f} ms")
+
+
+def test_scene():
+    """One source of 40 kHz before the small board as it is drawn, through the gateware, and looked for with
+    the positions that the host has for the channels: the way from hole to map is right."""
+    f, true = 40e3, scene.direction(20, -12)
+    parts = check_board.footprints("tile")
+    mics = {}
+    for ref, (x, y, pads) in parts.items():
+        if re.fullmatch(r"MK\d+", ref):
+            mics[2 * int(pads["1"][0][3:]) + (pads["2"][0] == "GND")] = (x - 150, 100 - y)
+    drawn = np.array([mics[m] for m in range(32)]) * 1e-3
+    n = np.arange(int(0.006 * 4.8e6))[:, None]
+    t = (n + 0.5 * (np.arange(32) % 2)) / 4.8e6
+    packets = simulate("scene", 32, sigma_delta(0.25 * np.sin(2 * np.pi * f * (t + drawn @ true / scene.C))),
+                       [(20e-6, 0, 1)], 0.006, top="top_tile")
+    pcm = stream(packets)[240:].astype(float)
+    pcm = pcm[:len(pcm) // 6 * 6]                                  # whole periods of 40 kHz
+    tone = np.exp(-2j * np.pi * f / 240e3 * np.arange(len(pcm))) @ pcm
+    tone *= np.exp(-2j * np.pi * f * scene.HALF_PDM * (np.arange(32) % 2))
+    u = np.linspace(-0.7, 0.7, 281)
+    grid = np.stack(np.meshgrid(u, u), -1)
+    level = np.abs(np.exp(-2j * np.pi * f / scene.C * (grid @ scene.positions(scene.layout(32), 32).T)) @ tone)
+    found = grid[np.unravel_index(level.argmax(), level.shape)]
+    beam = level.max() / np.abs(tone).sum()
+    print(f"    source at {np.degrees(np.arcsin(true)).round(1)} deg, found at {np.degrees(np.arcsin(found)).round(1)},"
+          f" {beam:.1%} of what 32 microphones can give")
+    assert np.abs(found - true).max() < 0.006 and beam > 0.99
+
+
+def test_boards():
+    """The constraints against the boards as drawn (scripts/check_board.py); a wrong ball is noticed."""
+    for board in check_board.MICS:
+        assert not (wrong := check_board.differences(board)), wrong
+        print(f"    {board}: pins, banks and microphones as drawn")
+    for table in (pins.TILE_DATA, pins.TILE_CLOCK, pins.TILE_ULPI):
+        table[0], table[1] = table[1], table[0]
+        assert len(check_board.differences("tile")) == 2
+        table[0], table[1] = table[1], table[0]
+
+
 # the time stamp of a sound at the microphones, and the host's correction for it
 TIMEBASE = r"""
 #include <cstdio>
@@ -638,7 +733,8 @@ def test_channels():
                     "-o", out / "print"], check=True)
 
     readme = (GW / "README.md").read_text()
-    assert pins.bank_table() in readme, "README's bank table is not what scripts/pins.py --table prints"
+    for board in ("array", "tile"):
+        assert pins.bank_table(board) in readme, f"README's table is not what pins.py --table --board {board} prints"
     for board, ball, wrong in (("i5", "E2", "LVCMOS18"), ("array", "L16", "LVCMOS25")):
         try:
             pins.check(board, {"x": (ball, wrong, "")})
@@ -682,6 +778,12 @@ TESTS = {
     "pcm100": _case(test_pcm, 100, name="pcm100"),       # the last group of lines is partial
     "i5pcm": ((32, "top_i5", 0), test_pcm, dict(n_mics=32, name="i5pcm", top="top_i5")),
     "i5raw": ((32, "top_i5", 0), test_raw, dict(n_mics=32, top="top_i5")),
+    "boards": (None, test_boards, {}),
+    "tilepcm": ((32, "top_tile", 0), test_pcm, dict(n_mics=32, name="tilepcm", top="top_tile")),
+    "tileraw": ((32, "top_tile", 0), test_raw, dict(n_mics=32, top="top_tile")),
+    "tile": ((32, "top_tile", 0), test_tile, {}),
+    "scene": ((32, "top_tile", 0), test_scene, {}),
+    "ulpi": ((0, "ulpi", 0), test_ulpi, {}),
     "raw32": _case(test_raw, 32),
     "raw100": _case(test_raw, 100),
     "raw128": _case(test_raw, 128),                      # the fullest link at 4.8 MHz

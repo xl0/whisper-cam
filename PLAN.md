@@ -113,7 +113,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
             phone), a power switch between them, no hub; **and the array's flat cable plug**, so that it runs at the carrier too;
             camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Done and reviewed; **ready to order, waits for the owner's word**, about $625 for five
       - [ ] Array (`docs/array-board.md` 11a): USB-C, jack and transformer beside the flat cable; schematic, tab, look, review
-      - [ ] Gateware: a top for the small board, USB device (LUNA), network chip off while USB streams; host: receiver over USB (libusb), Android later
+      - [x] Gateware: a top for the small board, pins checked against both boards' files, timing holds, host knows the 32 positions
+      - [ ] Sound data over USB: LUNA recommended (Python packages `luna-usb`, `usb-protocol`: the owner's yes needed), network chip off while USB streams; host:
 - [ ] Case: first model of the milled body with side grips is there (`hardware/case/body.py`), waits for the owner's judgement: 1.85 kg, batteries in the grips' feet; battery contact board becomes two small ones
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
   rest (holder and calibration per phone; hole 18-20 mm)

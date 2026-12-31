@@ -169,7 +169,8 @@ inverted or misplaced channels stand out. A source straight ahead cannot show a 
 
 - **Directions are as the camera sees them**: +x right, +y up. `array-208.csv` is the view from in
   front of the array, so its x is mirrored.
-- **Channels**: from `docs/array-208.csv`, made by `gateware/scripts/wiring.py`. Channel = 2 x (rank
+- **Channels**: from `docs/array-208.csv`, made by `gateware/scripts/wiring.py`; the small board's (`--mics 32`,
+  in `sim.py` too) from `docs/array-32.csv`. The columns go by the file's header. Channel = 2 x (rank
   of `line` among the fitted lines), + 1 for the microphone with SELECT low.
 - Odd channels are sampled half a PDM period (104 ns) later; the engine corrects that.
 - Channels the array reports bad are left out (the gateware flags both of a pair).

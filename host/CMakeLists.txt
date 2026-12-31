@@ -46,7 +46,7 @@ endif()
 
 add_executable(wcam src/app/main.cpp)
 target_link_libraries(wcam PRIVATE wcam_engine)
-target_compile_definitions(wcam PRIVATE WCAM_ARRAY="${CMAKE_SOURCE_DIR}/../docs/array-208.csv")
+target_compile_definitions(wcam PRIVATE WCAM_ARRAYS="${CMAKE_SOURCE_DIR}/../docs/array-")
 target_compile_options(wcam PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 if(WCAM_VIEWER)
     find_package(SDL2 REQUIRED)

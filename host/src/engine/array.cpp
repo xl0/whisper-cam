@@ -27,12 +27,21 @@ float Array::diameter() const {
     return 2 * r;
 }
 
-// Columns x_mm,y_mm,fit,pair,clock,line,select. Channel = 2 * rank of the line among the fitted
-// lines, + 1 for the microphone with SELECT low (docs/design.md 4).
 Array load_array(const std::string& csv, int mics) {
     std::map<std::pair<int, int>, std::pair<double, double>> fitted;   // ordered by line, then side
-    for (auto& r : read_csv(csv, 7))
-        if (r[2] <= mics) fitted[{int(r[5]), 1 - int(r[6])}] = {r[0], r[1]};
+    std::ifstream f(csv);
+    std::map<std::string, size_t> column;
+    for (std::string line; column.empty() && std::getline(f, line);) {
+        if (line[0] == '#') continue;
+        std::stringstream s(line);
+        for (std::string c; std::getline(s, c, ',');) column.emplace(c, column.size());
+    }
+    for (const char* name : {"x_mm", "y_mm", "line", "select"})
+        if (!column.count(name)) fail("no column " + std::string(name) + " in " + csv);
+    const size_t x = column["x_mm"], y = column["y_mm"], wire = column["line"], select = column["select"];
+    const bool partial = column.count("fit");
+    for (auto& r : read_csv(csv, column.size()))
+        if (!partial || r[column["fit"]] <= mics) fitted[{int(r[wire]), 1 - int(r[select])}] = {r[x], r[y]};
     Array a;
     for (auto& [at, p] : fitted) {
         if (!fitted.count({at.first, 1 - at.second}))

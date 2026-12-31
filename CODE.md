@@ -21,7 +21,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   window system in it; viewer and headless clients; `sim.py` makes scenes as recordings in the
   gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`.
 - `gateware/`: Verilog for the ECP5: PDM capture, two FIR stages to 240 kS/s, UDP over gigabit
-  Ethernet. Same core for the array and for a Colorlight i5 with the tile. `sim/run.py` compares
+  Ethernet. Same core for the array and the small board (`--board tile`; its USB3320 can be read, a USB device is not
+  written). `scripts/check_board.py` compares the pins with the boards as drawn. `sim/run.py` compares
   every sample with a model of the filters; `scripts/build.py` places and routes. Packet format and
   registers: its README. A 3.3 V bank cannot read 1.8 V data, and the tools do not say so. Below a
   gigabit link nothing is streamed: only the LED and the host's own network card can tell.

@@ -23,6 +23,7 @@ direct sound.
 import argparse
 import csv
 import struct
+from pathlib import Path
 
 import numpy as np
 
@@ -30,14 +31,20 @@ FS, C, HALF_PDM = 240_000, 343.0, 0.5 / 4.8e6
 HEADER = struct.Struct("<2sBBHHIIHHHHH")
 
 
+def layout(mics):
+    """The file with the positions of a board of so many microphones."""
+    return Path(__file__).resolve().parent.parent / f"docs/array-{32 if mics == 32 else 208}.csv"
+
+
 def positions(path, mics):
-    """(mics, 2) in m, in channel order, x to the camera's right (the CSV is the front view).
+    """(mics, 2) in m, in channel order, x to the camera's right (the CSV is the front view, its header
+    names the columns: x_mm, y_mm, line, select, and fit where a board has partial builds).
     Channel = 2 * rank of the line among the fitted lines, + 1 for the microphone with SELECT low."""
     fitted = {}
     with open(path) as f:
-        for row in csv.reader(f):
-            if row and row[0][0] not in "#x" and int(row[2]) <= mics:
-                fitted[int(row[5]), 1 - int(row[6])] = (-float(row[0]) * 1e-3, float(row[1]) * 1e-3)
+        for row in csv.DictReader(line for line in f if line[0] != "#"):
+            if int(row.get("fit", 0)) <= mics:
+                fitted[int(row["line"]), 1 - int(row["select"])] = (-float(row["x_mm"]) * 1e-3, float(row["y_mm"]) * 1e-3)
     p = np.array([fitted[k] for k in sorted(fitted)])
     assert len(p) == mics, f"{path} has {len(p)} microphones for a build of {mics}"
     assert all((line, 1 - side) in fitted for line, side in fitted), "a line is not whole"
@@ -160,8 +167,8 @@ def main():
     ap.add_argument("--source", action="append", default=[], help="TYPE,AZ,EL,DIST,LEVEL,F1[,F2]")
     ap.add_argument("--surface", action="append", default=[], help="AXIS=POS[,LOSS[,AXIS=LO:HI,...]]")
     ap.add_argument("--order", type=int, default=1, help="reflections in a row")
-    ap.add_argument("--mics", type=int, default=208)
-    ap.add_argument("--array", default=__file__.rsplit("/", 2)[0] + "/docs/array-208.csv")
+    ap.add_argument("--mics", type=int, default=208, help="208, 128, 96 or 64 of the array; 32: the small board")
+    ap.add_argument("--array", type=Path, help="positions, if not those of docs/")
     ap.add_argument("--seconds", type=float, default=0.5, help="length of the period")
     ap.add_argument("--noise", type=float, default=-60, help="each microphone's own, dBFS rms over 0-120 kHz")
     ap.add_argument("--diffuse", type=float, help="sound from all around, dBFS rms at each microphone")
@@ -177,7 +184,7 @@ def main():
     n_mics = args.mics
     per_packet = (723 - 13) // n_mics
     n = int(round(args.seconds * FS / per_packet)) * per_packet
-    p = positions(args.array, n_mics)
+    p = positions(args.array or layout(n_mics), n_mics)
     f = np.fft.rfftfreq(n, 1 / FS)
 
     spec = np.zeros((n_mics, len(f)), complex)

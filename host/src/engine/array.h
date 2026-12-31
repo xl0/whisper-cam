@@ -15,7 +15,8 @@ struct Array {
     float diameter() const;
 };
 
-// The rows with fit <= mics. Channel = 2 * rank of the line among the fitted lines, + 1 for the
+// Columns by the file's header: x_mm, y_mm, line, select, and fit (the rows with fit <= mics) where a
+// board has partial builds. Channel = 2 * rank of the line among the fitted lines, + 1 for the
 // microphone with SELECT low.
 Array load_array(const std::string& csv, int mics);
 

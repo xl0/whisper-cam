@@ -1,11 +1,11 @@
 # Array gateware: PDM capture, decimation, UDP
 
 32 to 208 PDM microphones, two per data line, decimated to 240 kS/s 16 bit (or raw) and sent over
-RGMII gigabit Ethernet, on an ECP5 LFE5U-25F. Two tops with the same core:
+RGMII gigabit Ethernet, on an ECP5 LFE5U-25F. Three tops with the same core:
 
-- `top`: the camera's array board, caBGA256 speed 7. The board is not drawn; pins are a first
-  assignment.
-- `top_i5`: Colorlight i5 v7.0 with the 32-microphone tile (`../docs/tile-requirements.md`).
+- `top`: the camera's array board (`../hardware/array`), caBGA256 speed 7.
+- `top_tile`: the small board, 32 microphones (`../hardware/tile`), caBGA256 speed 7 or 6.
+- `top_i5`: Colorlight i5 v7.0 with an earlier 32-microphone board, never made.
 
 Does it fit, and what is not tested: `../docs/fpga-fit.md`. It has run in simulation only.
 
@@ -18,6 +18,8 @@ No code taken from other projects.
 sh scripts/fetch-tools.sh        # pinned OSS CAD Suite into ../.local/tools, Linux x64, 0.7 GB
 python3 sim/run.py               # all tests, 4 at a time, some minutes; numpy, scipy, g++
 python3 scripts/build.py         # 208, 128, 64 mics x seeds 1-4: resources, clocks, bitstreams
+python3 scripts/build.py --board tile          # small board; --speed 6 for the cheaper chip
+python3 scripts/check_board.py   # pins.py against the boards as drawn; also a test
 python3 scripts/build.py --board i5            # 32 mics on the i5; --phy 1 for its other PHY
 python3 scripts/filters.py       # redesign the filters: tables in coef/, computed response
 python3 host/whisper_rx.py --seconds 5 --save samples.npy
@@ -30,6 +32,8 @@ Simulated: 32, 64, 100, 128, 208.
 | Path | Contents |
 |---|---|
 | `rtl/top_ecp5.v`, `top_i5.v` | clocks of each board |
+| `rtl/top_tile.v` | the small board's: clocks, plugs, the PHY's power, the USB3320's registers |
+| `rtl/ulpi.v` | the USB3320's bus: register access, line state, I/O cells |
 | `rtl/io_ecp5.v` | resets, I/O cells; shared by the tops |
 | `rtl/core.v` | registers, status, clock domain crossings, link speed, LED |
 | `rtl/mdio.v` | the PHY's management port: poller, the host's register access |
@@ -38,12 +42,13 @@ Simulated: 32, 64, 100, 128, 208.
 | `rtl/decim_s2.v` | 48-tap symmetric FIR to 240 kS/s, droop correction, gain, saturation |
 | `rtl/packetizer.v`, `eth_tx.v`, `eth_rx.v` | packet buffer, UDP out, control in |
 
-Clocks: 96 MHz (PDM clock, all processing), transmit 125 MHz, RGMII RXC (control). PDM 4.8 MHz is
+Clocks: 96 MHz (PDM clock, all processing), transmit 125 MHz, RGMII RXC (control), and on the small
+board 60 MHz from the USB3320. PDM 4.8 MHz is
 96/20; 3.84 MHz is 96/25 (high for 12 of the 25).
 
 | Top | 96 MHz from | Transmit clock |
 |---|---|---|
-| `top` | 24 MHz oscillator, one PLL | 125 MHz from the PHY's CLKOUT |
+| `top`, `top_tile` | 24 MHz oscillator, one PLL | 125 MHz from the PHY's CLKOUT |
 | `top_i5` | 25 MHz oscillator, both PLLs (25 -> 120 -> 96) | RXC: **gigabit link only** |
 
 ## Microphone start-up
@@ -56,11 +61,44 @@ write register 0x02.
 
 ## Board interface, i5
 
-`scripts/pins.py --board i5 [--phy 0|1]`. All LVCMOS33: **the tile's microphones run at 3.3 V**.
-Data lines and clocks as in the table of `tile-requirements.md`, on header P3. PHY 0 is used
+`scripts/pins.py --board i5 [--phy 0|1]`. All LVCMOS33: **its microphones run at 3.3 V**.
+Data lines and clocks on header P3, balls in `pins.py`. PHY 0 is used
 by default. RXD and RX_CTL are delayed about 1 ns in the FPGA (`RX_DELAY`, see `top_i5.v`) and TXC
 by the PHY. The LED (U16) is low when "on" (see "The PHY and the LED"). MDC is N5 and MDIO P5 (the
 FPGA's pull-up on), one pair for both PHYs.
+
+## Board interface, small board
+
+`scripts/pins.py --board tile`. Oscillator, PHY, flash and LED are on the array's balls.
+
+| Bank | VCCIO | Signals (standard: balls used) |
+|---|---|---|
+| 0 | 1.8 V | `pdm_d` 8 (LVCMOS18) |
+| 1 | 1.8 V | `pdm_clk` 2 (LVCMOS18); `pdm_d` 8 (LVCMOS18) |
+| 2 | 2.5 V | `phy_mdc` C14 (LVCMOS25); `phy_mdio` B15 (LVCMOS25); `phy_rst_n` D14 (LVCMOS25); `rgmii_rx_ctl` H15 (LVCMOS25); `rgmii_rxc` K16 (LVCMOS25); `rgmii_rxd` 4 (LVCMOS25); `rgmii_tx_ctl` E16 (LVCMOS25); `rgmii_txc` E15 (LVCMOS25); `rgmii_txd` 4 (LVCMOS25) |
+| 3 | 3.3 V | `clk125` L16 (LVCMOS33); `clk_osc` P11 (LVCMOS33); `led` R16 (LVCMOS33); `uart_rx` T13 (LVCMOS33); `uart_tx` R12 (LVCMOS33) |
+| 6 | 1.8 V | nothing |
+| 7 | 1.8 V | `ulpi_clk` J1 (LVCMOS18); `ulpi_d` 8 (LVCMOS18); `ulpi_dir` K1 (LVCMOS18); `ulpi_nxt` J2 (LVCMOS18); `ulpi_rst_n` K3 (LVCMOS18); `ulpi_stp` K2 (LVCMOS18) |
+| 8 | 3.3 V | configuration: SPI flash and JTAG, 3.3 V; `car_on` R7 (LVCMOS33); `dbg` 2 (LVCMOS33); `usb_vbus` T6 (LVCMOS33) |
+
+- Port `pdm_d[i]` is line `i` of `../docs/array-32.csv`; channel `2i` its microphone with select 1. `pdm_clk[0]`
+  clocks lines 0-7, `pdm_clk[1]` 8-15: the two sampling groups. The host has the file for `--mics 32`.
+- **`USB_VBUS` and `CAR_ON` have no pull** (`PULLMODE=NONE`): one inside would shift their dividers.
+- `DBG0` (bit 20 of the time stamps' counter: it rises every 21.8 ms, at stamps of `(2n + 1) x 2^20`) and `DBG1` (as the LED) are driven only
+  while `CAR_ON` is high.
+- `UART_TX` sends back what comes in at `UART_RX`, to try the pins. Nothing else uses them.
+- The USB3320 is **in reset** until register 0x41 lets it go. Then its registers can be read and written
+  (0x42), and it tells the state of D+ and D-. It does not show itself to a USB host: its pull-up is off by default.
+- Its clock pin and bus are pulled down in the FPGA: high on `CLKOUT` at the end of reset would make it wait for a
+  clock from us. It holds its outputs only 1.0 ns, an I/O register wants up to 3.3: all come through 3.2 ns of
+  `DELAYG`. nextpnr looks at neither; `build.py` adds up both directions (`ulpi_margins`).
+- **PHY off** (register 0x40): over MDIO, register 0 bit 11, only while "Data" is plugged. **Pulling that plug
+  always brings the network back**; without it the board could not be reached. Off by itself: after 11 s without a link,
+  if bits 1 and 2 are set. While it is off its 125 MHz may stand, and a network cable plugged in is
+  not noticed. The LED blinks as for "no link".
+
+First steps on the board: 1. LED and network as below. 2. Register 0x41 = 1: word 59 must say 5120 (60 MHz). 3. 0x42 = 0x0000:
+word 57 must end in 0x24 (its maker's number). 4. Write 0x96A5, read 0x1600 (scratch register): 0xA5 must come back.
 
 ## Board interface, array
 
@@ -175,6 +213,9 @@ status fields of the stream.
 | 0x30 | the data of the next MDIO write |
 | 0x31 | MDIO access: bit 15 write, bits 12:8 PHY address, bits 4:0 register |
 | 0x32 | PHY address to poll, bits 4:0 |
+| 0x40 | small board, PHY's power: bit 0 off now; bit 1 off by itself when there is no link and bit 2 is set; bit 2 the stream goes over USB (no effect yet but this). Default 0; all only while "Data" is plugged |
+| 0x41 | small board: bit 0 lets the USB3320 out of reset |
+| 0x42 | small board, one access to a USB3320 register: bit 15 write, bits 13:8 address (not 0x2F), bits 7:0 data. Ignored in reset and while one runs |
 
 A change of rate or format restarts capture and filters.
 
@@ -209,6 +250,10 @@ A change of rate or format restarts capture and filters.
 | 50 | idle errors counted by the PHY's 1000BASE-T receiver (register 10), summed; 0x01 clears |
 | 51 | last finished MDIO access: bit 15 write, bit 14 answered (reads), bit 13 toggles with each, bits 12:8 PHY, 4:0 register |
 | 52 | what it read |
+| 56 | small board: bit 0 "Data" is plugged, bit 1 the carrier feeds, bit 2 PHY told to be off, bit 3 USB3320 out of reset, bit 4 access running |
+| 57 | last finished USB3320 access: bit 15 write, bit 14 toggles with each, bits 13:8 address, 7:0 what was read or written |
+| 58 | USB3320: bits 7:0 its last RX CMD (1:0 D- D+, 3:2 VBUS, 3 is valid, 6 ID), bits 15:8 how many got here, modulo 256 |
+| 59 | periods of its 60 MHz / 8 in 65536 clocks: 5120 |
 
 **PCM**: a record is one sample of every channel, i16, channel 0 first; 400 ticks apart. Full-scale PDM is
 +-32768 at gain 0. Records per packet: 3 at 208 mics, 5 at 128, 11 at 64, 22 at 32.
@@ -251,3 +296,23 @@ PDM period after mic `2i` (104 ns; 125 ns at 3.84): correct it in the steering w
 **Bad microphone**: over 17 ms its bit never changed, or never differed from its partner's. A dead
 mic leaves the line holding the partner's bit, so **both** mics of its pair are flagged; so are both
 on a stuck or shorted line. Updated every 17 ms, valid after the first.
+
+## USB device: what it will take
+
+Not written; **[E]** marks estimates. Common to both ways: high speed only for data, one bulk IN endpoint (512 bytes) for the
+stream packets, one bulk OUT for control packets; a stream packet ends in a short USB packet, so it is one transfer.
+
+1. **LUNA** (`luna-usb` 0.2.3, BSD) is written in Amaranth. Python packages: it, `usb-protocol`, `amaranth` 0.5 (0.5.10 is in the
+   tool suite already), and what pip pulls in beside: `pyusb`, `libusb1`, `pyserial`, `pyvcd`.
+2. Joined to Verilog: a short Amaranth file with the device, its descriptors and two stream endpoints, turned into one
+   Verilog module by `amaranth.back.verilog`; `top_tile.v` instantiates it. The generated file goes into git: builds need no packages.
+3. It talks ULPI itself, so it replaces the state machine of `ulpi.v`; the I/O cells and delays stay ours.
+4. Size: 3-4 k LUT, 2-4 block RAM **[E]**; 20 k LUT and 40 block RAM are free.
+5. **An own one**, bulk only: EP0 with fixed descriptors, bulk IN with two buffers, bulk OUT; reset, chirp to high speed, suspend, CRC5,
+   CRC16, toggles, retries, time limits. 1000-1500 lines, 1.5-2.5 k LUT **[E]**.
+6. Its tests are the larger half: a USB host in the simulator with lost and broken packets; and then real hosts, which differ.
+7. Either way: a FIFO of some 32 block RAM (72 KB, 4.5 ms of the stream) for a host that pauses **[C]**; `packetizer.v` holds 0.5 ms.
+8. Either way the host side: libusb in `host/`, and a vendor and product number.
+9. **Recommendation: LUNA**, versions pinned, output in git. Enumeration and high-speed handshake are where own devices fail on some hosts,
+   and LUNA's has run on ECP5 with a ULPI chip; an own one saves some 2 k LUT that nobody needs.
+10. An own one only if Amaranth in the tree is unwanted. The decision needs a yes to installing 1's packages.

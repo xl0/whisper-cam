@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
-// Behavioural models of the ECP5 cells used by top_ecp5.v, for simulation only.
+// Behavioural models of the ECP5 cells used by the tops, for simulation only.
 // Their latencies must agree with IO_LAT in pdm_capture.v; they are NOT checked against silicon.
 /* verilator lint_off DECLFILENAME */
 
@@ -16,6 +16,21 @@ module ODDRX1F (input wire D0, input wire D1, input wire SCLK, input wire RST, o
     reg r0, r1;
     always @(posedge SCLK) begin r0 <= D0; r1 <= D1; end
     assign Q = SCLK ? r0 : r1;
+endmodule
+
+// registers of an I/O cell
+module IFS1P3DX (input wire D, input wire SP, input wire SCLK, input wire CD, output reg Q);
+    always @(posedge SCLK or posedge CD) if (CD) Q <= 1'b0; else if (SP) Q <= D;
+endmodule
+
+module OFS1P3DX (input wire D, input wire SP, input wire SCLK, input wire CD, output reg Q);
+    always @(posedge SCLK or posedge CD) if (CD) Q <= 1'b0; else if (SP) Q <= D;
+endmodule
+
+// a pin for both directions; T: not driven
+module BB (inout wire B, input wire I, input wire T, output wire O);
+    assign B = T ? 1'bz : I;
+    assign O = B;
 endmodule
 
 // the delay is not modelled

@@ -71,7 +71,28 @@ buffer (LMK1C1104 at 1.8 V: 1.5-3 ns, part to part 0.9 ns), traces and FPGA in: 
   11 ns. Do not trust it on the real board without the scan.
 - 3.84 MHz has 30 ns and no such question.
 
-## The 32-microphone tile on a Colorlight i5
+## The small board (`hardware/tile`), 32 microphones
+
+`top_tile`, placed on the balls of the board as drawn (`gateware/scripts/check_board.py` compares them with its copper).
+3,615 LUTs (15 %), 3,831 flip-flops (16 %), 16 block RAM, 2 multipliers, 55 I/O, 1 PLL. The USB device is not in it.
+
+| MHz, 8 seeds | needed | Speed 7 (fitted) | Speed 6 (cheaper) |
+|---|---|---|---|
+| Processing | 96 | 118-128 | 104-110 |
+| Transmit | 125 | 135-161 | **120**-133: one seed of 8 fails, two just make it |
+| Receive | 125 | 153-166 | 131-149 |
+| ULPI | 60 | 175-211 | 155-179 |
+
+- **At speed 6 take a bitstream from a seed that meets all clocks** (`build.py` lists them). The tight way is block RAM to the register after
+  it, 5.8 ns of the 8 being the block RAM itself.
+- **ULPI at the pins**, worst case **[C]** (`build.py`, `ulpi_margins`: fabric from nextpnr, the clock's way in from the ECP5 datasheet, table 3.22;
+  USB3320C table 4-3): set-up at the USB3320 2.4 ns to spare at speed 7, 1.3 at speed 6; set-up in the FPGA 3.4 and 2.6; hold 1.2 and 0.9.
+  **Hold holds only by the inputs' `DELAYG`** of 3.2 ns: the chip keeps its outputs for 1.0 ns, a register in the I/O cell wants 3.0 to 3.3.
+- In simulation: every sample equals the filters' model (PCM, raw); registers of a model of the USB3320 through the network; the ULPI
+  block alone, 520,000 accesses while the chip takes the bus at any moment; PHY off and on; `DBG` driven only while the carrier feeds;
+  a source of 40 kHz found within 0.2 degrees, from the ports as drawn to the host's positions.
+
+## 32 microphones on a Colorlight i5
 
 `top_i5`, LFE5U-25F-6BG381C (**speed grade 6**): 3,011 LUTs, 3,349 flip-flops, 16 block RAM, 2
 multipliers, 33 I/O, both PLLs.
@@ -129,7 +150,7 @@ clock-out, buffer and data delays, and drive and settling times after each edge.
 
 | Check | Result |
 |---|---|
-| 208, 128, 100, 64 mics, both PDM clocks; 32 on the i5 top | every sample of every mic equals an integer model of the filters |
+| 208, 128, 100, 64 mics, both PDM clocks; 32 on the i5's and the small board's top | every sample of every mic equals an integer model of the filters |
 | Which mic is which | partners carry different tones; with the pair exchanged in the RTL the tests fail |
 | Phase between channels | one common delay; residue under 0.003 deg |
 | Noise to 100 kHz | same as in the input bit streams, within 0.1 dB |
@@ -173,8 +194,10 @@ the default is also the last setting allowed, and it leaves about 5 ns beyond a 
   Crossings between the three clocks are not analysed either.
 - **The PHY**: RGMII with a real part and its delay straps; MDIO, which has only met a model
   (`gateware/sim/tb.cpp`); where the i5's PHYs answer on it.
-- **Pins**: the array board's are a first assignment. A moved ball needs a new place and route; 104
+- **Pins**: compared with both boards as drawn, not on one that is built. A moved ball needs a new place and route; 104
   inputs toggling on the 1.8 V banks have not been looked at.
+- **ULPI and the PHY's power-down**: against models written from the datasheets (`sim/usb3320.h`, `sim/tb.cpp`). Whether the PHY's
+  125 MHz stops in power-down the datasheet does not say; the model stops it.
 - **The i5**: pins taken from published files, never on a module. Its transmit clock is the PHY's
   RXC, so it streams on a gigabit link only; with no link there is no clock there.
 - A full link (packets dropped, the counter and its clear register), gains other than 0, 1 and 4.
