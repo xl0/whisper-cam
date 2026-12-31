@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Checks the 32-microphone board's schematic against `docs/tile-requirements.md`, the data sheets, and the FPGA's balls against those
+"""Checks the 32-microphone board's schematic, and the ports on the saved board, against `docs/tile-requirements.md`, the data sheets, and the FPGA's balls against those
 of the array (`gateware/scripts/pins.py`). The expectations are written here from the documents. In hardware/tile:
 
     kc export netlist -o OUT && python3 ../lib-tools/check_tile.py OUT/tile.net [ARRAY.net CARRIER.net]
@@ -8,6 +8,7 @@ of the array (`gateware/scripts/pins.py`). The expectations are written here fro
 With the netlists of the array and the carrier the flat cable's plug is compared with theirs too, else with `docs/array-link.md` only.
 The netlist's reader and the helpers (`net`, `on`, `between`, `near`, ...) are those of `check_carrier.py`: its head up to the first
 check, and its last part on order numbers, footprints and 3D models, are run from its source."""
+import math
 import re
 import subprocess
 import sys
@@ -244,6 +245,19 @@ near(divider(0.55, "1V1", net("U28.2")), 1.1, "1V1")
 on("U28.6", "2V2"), on("U26.1", "5V"), on("U27.1", "3V3"), between("3V3", net("U28.4"), "10k", "core waits for 3.3 V"), between(net("U28.4"), "GND", "2.2u 16V X5R", "core waits")
 for rail in ("5V_SW", "5V", "2V2", "VMIC", "1V8_LOG", "1V8_USB", "3V3", "2V5", "1V1", "1V0", *(f"MCLK{i}" for i in range(1, 9)), "CLKB0", "CLKB1", "PDM0", "PDM7", "PDM8", "PDM15"):
     check(any(r.startswith("TP") and net(f"{r}.2") == "GND" for r, _ in nets.get(rail, [])), f"no test point with ground on {rail}")
+
+# ---------------------------------------------------------------- the board: ports at their positions, noisy parts away from them
+board = sexp((HW / "tile/tile.kicad_pcb").read_text())
+spot = {}
+for f in all_(board, "footprint"):
+    ref = next(p[2] for p in all_(f, "property") if p[1] == "Reference")
+    spot[ref] = tuple(map(float, all_(all_(f, "transform")[0], "translate")[0][1:3]))
+ports = [(150 - float(x), 100 - float(y)) for x, y, *_ in positions]                                                   # seen from the parts' side
+for i, port in enumerate(ports, 1):                                                       # a microphone's origin is its port
+    check(math.dist(spot[f"MK{i}"], port) < 0.002, f"MK{i}: port at {spot[f'MK{i}']}, not {port}")
+for ref, p in parts.items():
+    loud = re.search("X[57]R", p["value"]) or ref in ("U32", "L1")
+    check(not loud or min(math.dist(spot[ref], port) for port in ports) >= 24.7, f"{ref} is nearer than 25 mm to a port")
 
 # loads, A: typical, peak (`power.md` 2: the array's own numbers, for this board an upper bound; USB3320C table 4-1; CH347F's data sheet;
 # the network chip in power-down: an estimate)
