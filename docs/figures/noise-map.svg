@@ -1,54 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" width="880" height="540" font-family="Helvetica, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
 <title>What inside the camera makes which frequency</title>
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
-<rect x="1" y="1" width="878" height="538" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
-<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">What inside the camera makes which frequency</text>
-<rect x="295.004" y="62" width="253.996" height="408" rx="0" fill="#e6f0fa" stroke="#3b76b0" stroke-width="0"/>
-<text x="422.002" y="80" font-size="13" fill="#3b76b0" text-anchor="middle" font-weight="600">heard: 2 to 100 kHz</text>
-<polyline points="250,62 250,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
-<text x="250" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">1 kHz</text>
-<polyline points="399.5,62 399.5,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
-<text x="399.5" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">10 kHz</text>
-<polyline points="549,62 549,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
-<text x="549" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">100 kHz</text>
-<polyline points="698.5,62 698.5,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
-<text x="698.5" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">1 MHz</text>
-<polyline points="848,62 848,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
-<text x="848" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">10 MHz</text>
-<text x="238" y="112" font-size="13" fill="#22272e" text-anchor="end">Graphics load, 25 maps a second</text>
-<rect x="250" y="98" width="71.3296" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="285.665" y="112" font-size="12.5" fill="#22272e" text-anchor="middle">overtones</text>
-<text x="238" y="149" font-size="13" fill="#22272e" text-anchor="end">USB, 8 kHz rhythm</text>
-<rect x="381.682" y="135" width="6.49812" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="376.682" y="149" font-size="12.5" fill="#22272e" text-anchor="end">8</text>
-<text x="238" y="186" font-size="13" fill="#22272e" text-anchor="end">Network packets</text>
-<rect x="402.046" y="172" width="5.96079" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="397.046" y="186" font-size="12.5" fill="#22272e" text-anchor="end">10.9</text>
-<rect x="498.582" y="172" width="5.41372" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="493.582" y="186" font-size="12.5" fill="#22272e" text-anchor="end">48</text>
-<rect x="532.03" y="172" width="5" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="542.03" y="186" font-size="12.5" fill="#22272e" text-anchor="start">80</text>
-<text x="238" y="223" font-size="13" fill="#22272e" text-anchor="end">USB-C charger, seen elsewhere</text>
-<rect x="450.692" y="209" width="31.975" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="445.692" y="223" font-size="12.5" fill="#22272e" text-anchor="end">22 to 36</text>
-<text x="238" y="260" font-size="13" fill="#22272e" text-anchor="end">Screen, line rate</text>
-<rect x="502.684" y="246" width="5.09493" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="497.684" y="260" font-size="12.5" fill="#22272e" text-anchor="end">51</text>
-<text x="238" y="297" font-size="13" fill="#22272e" text-anchor="end">Screen, backlight</text>
-<rect x="250" y="283" width="299" height="20" rx="3" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="399.5" y="297" font-size="12.5" fill="#22272e" text-anchor="middle">not published: to be measured</text>
-<text x="238" y="334" font-size="13" fill="#22272e" text-anchor="end">Converter that skips pulses</text>
-<rect x="250" y="320" width="441.659" height="20" rx="3" fill="none" stroke="#b8433a" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="470.83" y="334" font-size="12.5" fill="#22272e" text-anchor="middle">anywhere: therefore none is allowed to</text>
-<text x="238" y="371" font-size="13" fill="#22272e" text-anchor="end">Three converters, one clock</text>
-<rect x="690.934" y="357" width="5" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="685.934" y="371" font-size="12.5" fill="#22272e" text-anchor="end">914 kHz</text>
-<text x="238" y="408" font-size="13" fill="#22272e" text-anchor="end">Converter for the array</text>
-<rect x="748.501" y="394" width="13.029" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="766.53" y="408" font-size="12.5" fill="#22272e" text-anchor="start">2.4 MHz</text>
-<text x="238" y="445" font-size="13" fill="#22272e" text-anchor="end">Clock of the microphones</text>
-<rect x="798.284" y="431" width="5" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="793.284" y="445" font-size="12.5" fill="#22272e" text-anchor="end">4.8 MHz</text>
-<text x="24" y="512" font-size="12.5" fill="#5b6470" text-anchor="start">Network packets: 10,900 a second with 32 microphones, 48,000 with 128, 80,000 with 208. Green: outside the band heard, by design.</text>
-<text x="24" y="528" font-size="12.5" fill="#5b6470" text-anchor="start">Red: inside it, to be kept from the microphones&#x27; supply and measured.</text>
+<rect width="1100" height="640" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="366" y="96" width="314" height="464" fill="#64b5cd" fill-opacity="0.13" stroke="none"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">What inside the camera makes which frequency</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Red would be heard like sound, and has to be kept from the microphones. Green lies outside by design.</text>
+<text id="t3" x="522.845" y="118" text-anchor="middle" font-size="15" font-weight="bold" fill="#9acfde" stroke="none">what the microphones hear: 2 to 100 kHz</text>
+<path d="M310,96 L310,560" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-opacity="0.45"/>
+<text id="t4" x="310" y="582" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">1 kHz</text>
+<path d="M495,130 L495,560" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-opacity="0.45"/>
+<text id="t5" x="495" y="582" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">10 kHz</text>
+<path d="M680,96 L680,560" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-opacity="0.45"/>
+<text id="t6" x="680" y="582" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">100 kHz</text>
+<path d="M865,96 L865,560" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-opacity="0.45"/>
+<text id="t7" x="865" y="582" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">1 MHz</text>
+<path d="M1050,96 L1050,560" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-opacity="0.45"/>
+<text id="t8" x="1050" y="582" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">10 MHz</text>
+<text id="t9" x="294" y="156" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Graphics chip, 25 maps a second</text>
+<rect x="310.0" y="138" width="88.3" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t10" x="406.267" y="156" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">overtones</text>
+<text id="t11" x="294" y="197" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB, a rhythm of 8 kHz</text>
+<rect x="473.0" y="179" width="8.0" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t12" x="464.951" y="197" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">8</text>
+<text id="t13" x="294" y="238" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Network packets</text>
+<rect x="498.2" y="220" width="7.4" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t14" x="490.151" y="238" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">11</text>
+<rect x="617.6" y="220" width="6.7" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t15" x="609.61" y="238" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">48</text>
+<rect x="659.0" y="220" width="6.0" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t16" x="673.029" y="238" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">80</text>
+<text id="t17" x="294" y="279" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB-C charger, as seen in the reference</text>
+<rect x="558.3" y="261" width="39.6" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t18" x="550.348" y="279" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">22 to 36</text>
+<text id="t19" x="294" y="320" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Screen, its lines</text>
+<rect x="622.7" y="302" width="6.3" height="26" rx="3" fill="#c44e52" fill-opacity="0.75" stroke="#c44e52" stroke-width="2"/>
+<text id="t20" x="614.686" y="320" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">51</text>
+<text id="t21" x="294" y="361" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Screen, its light</text>
+<rect x="310.0" y="343" width="370.0" height="26" rx="3" fill="#9aa0a6" fill-opacity="0.15" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="7 5"/>
+<text id="t22" x="495" y="361" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">not published: to be measured</text>
+<text id="t23" x="294" y="402" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">A converter that skips pulses</text>
+<rect x="310.0" y="384" width="546.5" height="26" rx="3" fill="#9aa0a6" fill-opacity="0.15" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="7 5"/>
+<text id="t24" x="583.267" y="402" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">anywhere, so none is allowed to</text>
+<text id="t25" x="294" y="443" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Three large converters, one clock</text>
+<rect x="855.6" y="425" width="6.0" height="26" rx="3" fill="#55a868" fill-opacity="0.75" stroke="#55a868" stroke-width="2"/>
+<text id="t26" x="847.637" y="443" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">914 kHz</text>
+<text id="t27" x="294" y="484" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Converter for the array</text>
+<rect x="926.9" y="466" width="16.1" height="26" rx="3" fill="#55a868" fill-opacity="0.75" stroke="#55a868" stroke-width="2"/>
+<text id="t28" x="950.997" y="484" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2.4 MHz</text>
+<text id="t29" x="294" y="525" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Clock of the microphones</text>
+<rect x="988.5" y="507" width="6.0" height="26" rx="3" fill="#55a868" fill-opacity="0.75" stroke="#55a868" stroke-width="2"/>
+<text id="t30" x="980.479" y="525" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4.8 MHz</text>
+<text id="t31" x="30" y="620" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Network packets: 10,900 a second with 32 microphones, 48,000 with 128, 80,000 with 208.</text>
 </svg>

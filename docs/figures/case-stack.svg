@@ -1,58 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" font-family="Helvetica, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 566" width="1100" height="566" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
 <title>Through the case, from the front to the back</title>
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
-<rect x="1" y="1" width="878" height="498" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
-<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">Through the case, from the front to the back</text>
-<rect x="90" y="96" width="438.1" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="532" y="96" width="195" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="90" y="362" width="438.1" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="532" y="362" width="195" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="402" y="110" width="26" height="250" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="428" y="205" width="10.4" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="91.3" y="110" width="6.5" height="250" rx="1" fill="#f8d9d5" stroke="#b8433a" stroke-width="1"/>
-<rect x="103" y="110" width="13" height="250" rx="1" fill="#d9efdc" stroke="#3f8a55" stroke-width="1"/>
-<rect x="116" y="124" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<rect x="116" y="158" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<rect x="116" y="192" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<rect x="116" y="294" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<rect x="116" y="328" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<rect x="90.65" y="222" width="27.3" height="26" fill="#fbfaf7"/>
-<rect x="90" y="218" width="318.5" height="34" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
-<text x="246" y="240" font-size="13" fill="#22272e" text-anchor="middle">video camera</text>
-<rect x="438.4" y="205" width="13" height="40" rx="1" fill="#f8d9d5" stroke="#b8433a" stroke-width="1"/>
-<rect x="451.4" y="196" width="41.6" height="58" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
-<rect x="502.1" y="118" width="20.8" height="234" rx="1" fill="#d9efdc" stroke="#3f8a55" stroke-width="1"/>
-<rect x="545" y="160" width="111.8" height="150" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
-<rect x="656.8" y="116" width="53.3" height="238" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
-<rect x="710.1" y="110" width="14.3" height="250" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
-<rect x="727" y="96" width="78" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<rect x="727" y="334" width="78" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
-<text x="30" y="240" font-size="13" fill="#3b76b0" text-anchor="start" font-weight="600">sound</text>
-<polyline points="30,250 84,250" fill="none" stroke="#3b76b0" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="819" y="240" font-size="13" fill="#5b6470" text-anchor="start" font-weight="600">user</text>
-<polyline points="94.55,96 94.55,74" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="94.55" y="53" font-size="12.5" fill="#22272e" text-anchor="start">steel plate 0.5 mm,</text>
-<text x="94.55" y="68" font-size="12.5" fill="#22272e" text-anchor="start">mesh, gasket</text>
-<polyline points="415,110 415,74" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="415" y="53" font-size="12.5" fill="#22272e" text-anchor="middle">floor of the</text>
-<text x="415" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">front half</text>
-<polyline points="512.5,118 512.5,74" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="512.5" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">carrier</text>
-<polyline points="597,160 597,74" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="597" y="53" font-size="12.5" fill="#22272e" text-anchor="middle">screen&#x27;s</text>
-<text x="597" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">electronics</text>
-<polyline points="716.6,110 716.6,74" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="716.6" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">screen</text>
-<polyline points="122.5,360 122.5,396" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="122.5" y="410" font-size="12.5" fill="#22272e" text-anchor="start">array board 1 mm, with microphones</text>
-<text x="122.5" y="425" font-size="12.5" fill="#22272e" text-anchor="start">behind their holes</text>
-<polyline points="444.9,245 444.9,396" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="444.9" y="410" font-size="12.5" fill="#22272e" text-anchor="end">pad 1 mm on</text>
-<text x="444.9" y="425" font-size="12.5" fill="#22272e" text-anchor="end">a raised spot </text>
-<polyline points="480,254 480,396" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="480" y="410" font-size="12.5" fill="#22272e" text-anchor="start">computer module</text>
-<polyline points="766,374 766,396" fill="none" stroke="#5b6470" stroke-width="1"/>
-<text x="766" y="410" font-size="12.5" fill="#22272e" text-anchor="middle">rubber corners</text>
-<polyline points="90,462 727,462" fill="none" stroke="#5b6470" stroke-width="1.2" marker-end="url(#head)" marker-start="url(#head)"/>
-<text x="408.5" y="482" font-size="12.5" fill="#5b6470" text-anchor="middle">49 mm of milled aluminium in two halves; the heat of the computer goes through the pad into the front half</text>
+<rect width="1100" height="566" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">Through the case, from the front to the back</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">True in depth, 49 mm in all. Height not to scale.</text>
+<rect x="130.0" y="152" width="522.4" height="13" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="657.0" y="152" width="232.5" height="13" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="130.0" y="431" width="522.4" height="13" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="657.0" y="431" width="232.5" height="13" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="502.0" y="168" width="31.0" height="260" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="533.0" y="270" width="12.4" height="56" rx="2" fill="#8b939e" fill-opacity="0.6" stroke="#8b939e" stroke-width="1.2"/>
+<rect x="131.6" y="168" width="7.8" height="105" rx="2" fill="#e6e6e6" fill-opacity="0.6" stroke="#e6e6e6" stroke-width="1.2"/>
+<rect x="145.5" y="168" width="15.5" height="105" rx="2" fill="#8f7cc3" fill-opacity="0.6" stroke="#8f7cc3" stroke-width="1.2"/>
+<rect x="131.6" y="323" width="7.8" height="105" rx="2" fill="#e6e6e6" fill-opacity="0.6" stroke="#e6e6e6" stroke-width="1.2"/>
+<rect x="145.5" y="323" width="15.5" height="105" rx="2" fill="#8f7cc3" fill-opacity="0.6" stroke="#8f7cc3" stroke-width="1.2"/>
+<rect x="161.0" y="180" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="161.0" y="210" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="161.0" y="240" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="161.0" y="334" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="161.0" y="364" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="161.0" y="394" width="15.5" height="14" rx="2" fill="#ccb974" fill-opacity="0.9" stroke="#ccb974" stroke-width="1.2"/>
+<rect x="130.0" y="276" width="372.0" height="44" rx="2" fill="#55a868" fill-opacity="0.6" stroke="#55a868" stroke-width="1.2"/>
+<text id="t3" x="316" y="303" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">video camera</text>
+<rect x="545.4" y="270" width="15.5" height="56" rx="2" fill="#cf7fb5" fill-opacity="0.9" stroke="#cf7fb5" stroke-width="1.2"/>
+<rect x="560.9" y="256" width="49.6" height="84" rx="2" fill="#c44e52" fill-opacity="0.9" stroke="#c44e52" stroke-width="1.2"/>
+<rect x="621.3" y="178" width="24.8" height="240" rx="2" fill="#4c72b0" fill-opacity="0.6" stroke="#4c72b0" stroke-width="1.2"/>
+<rect x="672.5" y="220" width="133.3" height="150" rx="2" fill="#55a868" fill-opacity="0.35" stroke="#55a868" stroke-width="1.2"/>
+<rect x="805.8" y="172" width="80.6" height="252" rx="2" fill="#55a868" fill-opacity="0.6" stroke="#55a868" stroke-width="1.2"/>
+<rect x="889.5" y="152" width="93.0" height="42" rx="2" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="1.2"/>
+<rect x="889.5" y="402" width="93.0" height="42" rx="2" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="1.2"/>
+<text id="t4" x="24" y="286" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound</text>
+<path d="M24,298 L110,298" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t5" x="920.5" y="304" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">user</text>
+<path d="M135.425,168 L135.425,142" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t6" x="135.425" y="135" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">steel plate, mesh, gasket</text>
+<path d="M517.5,168 L517.5,142" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t7" x="517.5" y="116" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">floor of the</text>
+<text id="t8" x="517.5" y="135" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">front half</text>
+<path d="M633.75,178 L633.75,142" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t9" x="633.75" y="135" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">carrier</text>
+<path d="M739.15,220 L739.15,142" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t10" x="739.15" y="116" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">electronics</text>
+<text id="t11" x="739.15" y="135" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">of the screen</text>
+<path d="M846.1,172 L846.1,142" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t12" x="846.1" y="135" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">screen</text>
+<path d="M168.75,428 L168.75,458" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t13" x="168.75" y="475" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">array: board 1 mm thick, microphones</text>
+<text id="t14" x="168.75" y="494" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">behind their holes</text>
+<path d="M553.15,326 L553.15,458" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t15" x="553.15" y="475" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">soft pad</text>
+<path d="M588.8,340 L588.8,458" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t16" x="588.8" y="475" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">computer module</text>
+<path d="M936,444 L936,458" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<text id="t17" x="936" y="475" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">rubber</text>
+<text id="t18" x="936" y="494" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">corners</text>
+<path d="M573.3,298 L517.5,298 L517.5,159 L347,159" fill="none" stroke="#dd8452" stroke-width="3" marker-end="url(#ahdd8452)"/>
+<path d="M517.5,298 L517.5,437 L347,437" fill="none" stroke="#dd8452" stroke-width="3" marker-end="url(#ahdd8452)"/>
+<rect x="30" y="528" width="26" height="14" rx="2" fill="#dd8452" stroke="none"/>
+<text id="t19" x="64" y="540" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">way of the heat: from the computer&#x27;s chip through the soft pad into the front half, and from the body to air and hands</text>
 </svg>

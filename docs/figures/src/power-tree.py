@@ -1,30 +1,33 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""docs/boards/power.md 1 to 3."""
-from wcfig import Fig
+"""power-tree.svg: the camera's power from the sources to the loads (docs/boards/power.md 1 to 3; watts: docs/research/device.md 2.1)."""
+from fig import GREY, PANEL, RAIL, Fig
 
-f = Fig("power-tree", 470, "Power: from the sources to the loads")
-f.text(24, 34, "Power: from the sources to the loads", 17, bold=True)
-for y, name, sub, fuse in ((70, "Battery A", "NP-F550, 6 to 8.4 V", "limit 5 A"), (140, "Battery B", "NP-F550, 6 to 8.4 V", "limit 5 A"), (210, "USB-C", "9 V from a charger", "limit 3 A")):
-    f.box(24, y, 160, 54, [name, sub], "power")
-    f.box(210, y, 84, 54, ["eFuse", fuse], "bad")
-    f.arrow([(184, y + 27), (210, y + 27)])
-    f.line([(294, y + 27), (318, y + 27)])
-f.line([(318, 97), (318, 359)], width=4)
-f.text(312, 82, "bus, 6 to 9.5 V: the highest source feeds", 13, "#5b6470")
-for y, v, amps, fuse, load, sub in ((97, "4.1 V", "1.3 A, peak 3", True, "Computer module", ""), (200, "5 V", "1.6 A, peak 2.5", True, "Screen, camera, USB, array", ""), (332, "3.3 V", "0.1 A, peak 1", False, "Wi-Fi card", "")):
-    f.arrow([(318, y + 27), (350, y + 27)])
-    f.box(350, y, 124, 54, [f"Converter {v}", amps], "power", size=13.5)
-    if fuse:
-        f.arrow([(474, y + 27), (500, y + 27)])
-        f.box(500, y, 84, 54, ["eFuse", "limit 4.4 A"], "bad", size=13)
-    f.arrow([(584 if fuse else 474, y + 27), (640, y + 27)])
-    f.box(640, y, 216, 54, [load], "plain", size=13.5)
-f.arrow([(612, 227), (612, 293), (640, 293)])
-f.box(640, 266, 100, 54, ["2.3 V", "converter"], "power", size=13.5)
-f.arrow([(740, 293), (764, 293)])
-f.box(764, 266, 92, 54, ["Array"], "plain", size=13.5)
-f.box(24, 346, 236, 66, ["Small controller, always on", "button, currents, shutdown,", "one clock for the converters"], "digital", size=13.5)
-f.arrow([(260, 402), (412, 402), (412, 386)], dash=True)
-f.text(24, 438, "All three converters run on one clock of 914 kHz, so that they cannot beat against each other in the band the microphones hear.", 12.5, "#5b6470")
-f.text(24, 455, "On the array board only linear regulators follow: 3.3, 2.5, 1.8 and 1.1 V.", 12.5, "#5b6470")
-f.save()
+R = RAIL
+f = Fig(1100, 800, "Power: from the sources to the loads", "Typical and peak values, estimated for 128 microphones. All together 13 W, at the peak 25 W.")
+f.frame(20, 92, 200, 292, "Sources", GREY)
+for y, name, sub, limit, rail in ((126, "Battery A", "NP-F550, 6 to 8.4 V", "5 A", "BUS"), (212, "Battery B", "NP-F550, 6 to 8.4 V", "5 A", "BUS"), (298, "USB-C", "9 V from a charger", "3 A", "USB")):
+    f.box(32, y, 176, R[rail], name, [sub])
+    f.box(248, y, 90, R[rail], "eFuse", [limit])
+    f.power([(208, y + 28), (248, y + 28)], rail)
+    f.power([(338, y + 28), (380, y + 28)], "BUS", arrow=False)
+f.power([(380, 140), (380, 713)], "BUS", arrow=False, width=9)
+f.text(400, 262, "bus, 6 to 9.5 V", weight="bold"), f.texts(400, 282, ["the highest source feeds,", "none is fed backwards"], color=GREY)
+for y, name, amps, fused in ((126, "Converter 4.1 V", "1.3 A, peak 3", "VM"), (326, "Converter 5 V", "1.6 A, peak 2.5", "5V"), (684, "Converter 3.3 V", "0.1 A, peak 1", None)):
+    f.box(420, y, 170, R["BUS"], name, [amps]), f.power([(380, y + 28), (420, y + 28)], "BUS")
+    if fused:
+        f.box(630, y, 90, R[fused], "eFuse", ["4.4 A"]), f.power([(590, y + 28), (630, y + 28)], fused)
+f.power([(720, 154), (800, 154)], "VM"), f.box(800, 126, 270, R["VM"], "Computer module", ["5.0 W, peak 12"])
+f.power([(720, 354), (760, 354)], "5V", arrow=False), f.power([(760, 251), (760, 509)], "5V", arrow=False)
+for y, name, watts in ((222, "Screen", "3.0 W, peak 4.0"), (298, "Video camera", "1.0 W, peak 1.5"), (374, "Key board, touch, spare port", "little")):
+    f.box(800, y, 270, R["5V"], name, [watts]), f.power([(760, y + 28), (800, y + 28)], "5V")
+f.frame(786, 442, 298, 196, "Array: 1.5 W, peak 2.1", fill=PANEL)
+f.box(800, 480, 270, R["5V"], "Linear regulator 3.3 V", ["network chip, flash; 2.5 V from it"]), f.power([(760, 508), (800, 508)], "5V")
+f.box(800, 566, 270, R["2V2"], "Linear regulators 1.8 and 1.1 V", ["microphones; core of the FPGA"])
+f.box(590, 566, 130, R["5V"], "Converter", ["2.3 V"]), f.power([(675, 383), (675, 566)], "5V"), f.power([(720, 594), (800, 594)], "2V2")
+f.box(800, 684, 270, R["3V3"], "Wi-Fi card", ["switched on by the computer"]), f.power([(590, 712), (800, 712)], "3V3")
+f.box(32, 440, 306, R["BUS"], "Small regulator 3.3 V", ["from all three sources by diodes"]), f.power([(120, 384), (120, 440)], "BUS")
+f.box(32, 540, 306, R["3V3"], "Power controller", ["reads currents, switches the eFuses", "and converters, gives them one clock"]), f.power([(120, 497), (120, 540)], "3V3")
+f.text(32, 652, "Live when?", weight="bold")
+f.texts(32, 674, ["Always: small regulator and controller,", "30 µA from each battery.", "After the power key: bus, 5 V, and 0.1 s", "later 4.1 V. Off: 4.1 and 5 V together,", "when the computer has shut down."])
+f.legend(420, 778, [("BUS", "6 to 9.5 V"), ("VM", "4.1 V"), ("5V", "5 V"), ("3V3", "3.3 V"), ("2V2", "2.3 V")], step=125)
+f.save("power-tree")

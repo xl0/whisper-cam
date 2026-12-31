@@ -1,26 +1,29 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-from wcfig import Fig
+"""boards.svg: the ways to use a microphone board (ARCHITECTURE.md 6)."""
+from fig import GREY, PANEL, RAIL, Fig
 
-f = Fig("boards", 520, "Boards and cables")
-f.text(24, 34, "Boards and cables", 17, bold=True)
-f.box(330, 190, 250, 130, ["Carrier", "power, connectors,", "Wi-Fi card, USB hub", "module in a socket:", "Radxa CM5 (RK3588S2)"], "compute")
-f.box(24, 190, 170, 130, ["Array", "208 microphone places,", "FPGA, network chip", "145 x 184.5 mm"], "digital")
-f.arrow([(194, 255), (330, 255)], ["40-way flat cable:", "Ethernet, 5 and 2.2 V,", "JTAG, temperature"], (262, 210), both=True)
-f.box(24, 380, 170, 104, ["Small board", "32 microphones, FPGA", "94 x 155.5 mm", "same plug as the array"], "digital")
-f.arrow([(194, 432), (360, 432), (360, 320)], ["the same cable,", "instead of the array"], (206, 450), "start", both=True, dash=True)
-f.box(24, 70, 170, 56, ["Video camera", "USB"], "sound")
-f.arrow([(194, 98), (360, 98), (360, 190)], "USB, 5 V", (260, 90))
-f.box(400, 62, 180, 64, ["Screen, 8 inch", "HDMI in, touch over USB"], "compute")
-f.arrow([(490, 190), (490, 126)], "HDMI, USB, 5 V", (500, 162), "start", both=True)
-f.box(690, 62, 166, 64, ["Port board", "USB-C socket"], "power")
-f.arrow([(690, 94), (635, 94), (635, 208), (580, 208)], ["9 V,", "USB data"], (645, 146), "start")
-f.box(690, 190, 166, 64, ["Contact boards", "one for each battery"], "power")
-f.arrow([(690, 238), (580, 238)], "6 to 8.4 V", (635, 230))
-f.box(690, 286, 166, 64, ["Key board", "15 keys, 2 knobs"], "plain")
-f.arrow([(690, 306), (580, 306)], "USB", (635, 299))
-f.box(690, 410, 166, 64, ["Grip boards", "trigger, stick, select"], "plain")
-f.arrow([(773, 410), (773, 350)], "6 wires", (781, 385), "start")
-f.box(400, 400, 200, 74, ["PC or phone", "on the bench"], "plain", dash=True)
-f.text(400, 494, "Green boards run alone there: USB-C and network;", 12.5, "#5b6470")
-f.text(400, 510, "the small board at a phone too (its USB data is not written yet).", 12.5, "#5b6470")
-f.save()
+R = RAIL
+f = Fig(1100, 610, "Three ways to use a microphone board", "Supply, sound and programming each have a way in every use.")
+ROWS = (
+    (96, "In the camera", "Array, or", "small board", "Carrier", ["with the computer"], False,
+     (("2V2", "supply: 5 V and 2.3 V"), (None, "sound: Ethernet, 4 pairs"), (None, "programming: JTAG")), "one flat cable, 40 ways"),
+    (262, "At a PC", "Array, or", "small board", "Any PC", ["network and USB"], False,
+     (("USB", "supply: 5 V"), (None, "programming: USB"), (None, "sound: Ethernet")), ""),
+    (428, "At a phone or PC, one cable", "Small board", "", "Phone or PC", ["USB, 0.5 A"], True,
+     (("USB", "supply: 5 V"), (None, "sound: USB, 123 Mbit/s")), ""))
+for y, title, a, b, other, sub, planned, lines, cable in ROWS:
+    f.frame(20, y, 1060, 152, title, dashed=planned)
+    f.box(40, y + 46, 230, R["1V1"], a + (" " + b if b else ""), ["microphones, FPGA,", "network chip"], h=92)
+    f.box(830, y + 46, 230, R["VM"] if y < 100 else GREY, other, sub, h=92)
+    for i, (rail, text) in enumerate(lines):
+        yy = y + 64 + 30 * i if len(lines) == 3 else y + 78 + 36 * i
+        if rail:
+            f.power([(830, yy), (270, yy)], rail)
+        else:
+            f.signal([(270, yy), (830, yy)], both="programming" in text, dashed=planned)
+        f.text(292, yy - 8, text)
+    if cable:
+        f.text(810, y + 26, cable, "end", color=GREY)
+f.texts(560, 262 + 56, ["port \u201cProgram\u201d", "port \u201cProgram\u201d", "network jack"], step=30, color=GREY)
+f.texts(560, 428 + 70, ["port \u201cData\u201d", "port \u201cData\u201d; not written yet"], step=36, color=GREY)
+f.save("boards")

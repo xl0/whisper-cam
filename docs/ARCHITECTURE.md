@@ -8,7 +8,7 @@ explained where they first come, and again in the [glossary](#glossary).
 board are drawn and routed. Gateware and software run in simulation, on a PC. So every number below was calculated, simulated, estimated, or
 taken from a data sheet, and the text says which. Where a number comes from is listed at the end of each section.
 
-1. [The camera in one picture](#1-the-camera-in-one-picture)
+1. [The camera in four pictures](#1-the-camera-in-four-pictures)
 2. [The ideas the design rests on](#2-the-ideas-the-design-rests-on)
 3. [From sound to picture](#3-from-sound-to-picture)
 4. [Microphones and their boards](#4-microphones-and-their-boards)
@@ -23,7 +23,7 @@ taken from a data sheet, and the text says which. Where a number comes from is l
 13. [Rejected alternatives](#13-rejected-alternatives)
 14. [Risks and open decisions](#14-risks-and-open-decisions)
 
-## 1. The camera in one picture
+## 1. The camera in four pictures
 
 *What are the parts, and what does each do?*
 
@@ -42,6 +42,20 @@ Three boards do the work:
 
 A fourth one, the **small board**, has 32 microphones, its own FPGA and its own USB ports. It is the first to be built: a test bed for the
 array, and a small camera of its own.
+
+**What runs between the boards?** The sound of all microphones goes through one gigabit network link in the flat cable. Screen, video camera
+and keys hang on the carrier by ordinary HDMI and USB.
+
+![Buses between array, carrier and the parts around them, with wires, speed and level](figures/signals.svg)
+
+**Where does the power go?** From two batteries or USB-C onto one bus, and from there through three converters. More in [section 8](#8-power).
+
+![Two batteries and USB-C meet on one bus through electronic fuses; converters make 4.1, 5, 3.3 and 2.3 V for the loads](figures/power-tree.svg)
+
+**Where does it all sit?** One behind the other in a flat body: microphones at the front, screen at the back, the computer's chip against a
+wall of aluminium between them. More in [section 11](#11-case-and-controls).
+
+![Section through the case: plate, array board, video camera, aluminium floor with the computer's chip on it, carrier, screen](figures/case-stack.svg)
 
 The project measures itself against a commercial instrument, the CRYSOUND CRY8124. It has 208 microphones on a disc of about 132 mm and
 costs, by one reseller, USD 17,500. What is known about its inside comes from a [published teardown](research/teardown/README.md) and
@@ -209,17 +223,12 @@ and filters.*
 
 *How do the boards talk, and what can each do alone?*
 
-![Array and small board join the carrier by the same flat cable; screen, camera, keys, batteries and USB-C join it by their own](figures/boards.svg)
+![A microphone board in the camera, at a PC, and at a phone: supply, sound and programming in each case](figures/boards.svg)
 
 Inside the camera one flat cable of 40 ways joins array and carrier. It carries gigabit Ethernet, two supplies, JTAG and the wires of a
 temperature sensor. Array and small board have the same plug with the same pins, so either fits the camera. Both have a USB-C port and a
-network jack too, and then need nothing but a PC:
-
-| Use | Supply | Sound | Programming |
-|---|---|---|---|
-| In the camera | flat cable, 5 V and 2.2 V | flat cable, Ethernet | flat cable, JTAG |
-| At a PC | USB-C port "Program" | network cable | the same USB-C port |
-| Small board at a PC or a phone | USB-C port "Data" | the same port, 123 Mbit/s; **not written yet** | port "Program" |
+network jack too, and then need nothing but a PC. The small board has a second USB-C port, "Data", that is to carry supply and sound in one
+cable; the logic for it is **not written yet**.
 
 Three rules hold between the boards. *Only one network way is used at a time*: jack and flat cable hang on the same transformer. *The
 carrier goes first*: when it feeds, the board's own supply steps back. *Nobody feeds backwards*: every supply enters through a switch that
@@ -291,9 +300,7 @@ app](research/app.md).*
 
 *Where does the energy come from, how far does it reach, and what protects what?*
 
-![Two batteries and USB-C meet on one bus through electronic fuses; three converters make 4.1, 5 and 3.3 V](figures/power-tree.svg)
-
-The camera runs on **two camcorder batteries of the type NP-F550**, or on USB-C at 9 V. All three sources are joined on one bus by *eFuses*,
+The camera (its [power tree](#1-the-camera-in-four-pictures) is in section 1) runs on **two camcorder batteries of the type NP-F550**, or on USB-C at 9 V. All three sources are joined on one bus by *eFuses*,
 chips that switch, limit the current and block it backwards. The source with the highest voltage feeds. So one battery can be changed while
 the other carries the camera.
 
@@ -370,7 +377,7 @@ The hottest single part on the array board is its 3.3 V regulator, 0.5 W typical
 
 *How is it held, and what is inside where?*
 
-![Section through the case: plate, array board, video camera, aluminium floor with the computer's chip on it, carrier, screen](figures/case-stack.svg)
+The [section through the case](#1-the-camera-in-four-pictures) is in section 1.
 
 **The case** is a flat body of milled aluminium, 232 x 180 x 49 mm, in two halves, with a printed nylon grip on each side. Each grip holds
 one battery in its foot, a trigger, and the way out for the radio, which does not pass through aluminium. The first model

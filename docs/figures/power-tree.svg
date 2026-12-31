@@ -1,75 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" width="880" height="470" font-family="Helvetica, Arial, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800" width="1100" height="800" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
 <title>Power: from the sources to the loads</title>
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
-<rect x="1" y="1" width="878" height="468" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
-<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">Power: from the sources to the loads</text>
-<rect x="24" y="70" width="160" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="104" y="92.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Battery A</text>
-<text x="104" y="111" font-size="12.5" fill="#5b6470" text-anchor="middle">NP-F550, 6 to 8.4 V</text>
-<rect x="210" y="70" width="84" height="54" rx="6" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="252" y="92.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">eFuse</text>
-<text x="252" y="111" font-size="12.5" fill="#5b6470" text-anchor="middle">limit 5 A</text>
-<polyline points="184,97 210,97" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<polyline points="294,97 318,97" fill="none" stroke="#5b6470" stroke-width="1.8"/>
-<rect x="24" y="140" width="160" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="104" y="162.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Battery B</text>
-<text x="104" y="181" font-size="12.5" fill="#5b6470" text-anchor="middle">NP-F550, 6 to 8.4 V</text>
-<rect x="210" y="140" width="84" height="54" rx="6" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="252" y="162.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">eFuse</text>
-<text x="252" y="181" font-size="12.5" fill="#5b6470" text-anchor="middle">limit 5 A</text>
-<polyline points="184,167 210,167" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<polyline points="294,167 318,167" fill="none" stroke="#5b6470" stroke-width="1.8"/>
-<rect x="24" y="210" width="160" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="104" y="232.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">USB-C</text>
-<text x="104" y="251" font-size="12.5" fill="#5b6470" text-anchor="middle">9 V from a charger</text>
-<rect x="210" y="210" width="84" height="54" rx="6" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="252" y="232.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">eFuse</text>
-<text x="252" y="251" font-size="12.5" fill="#5b6470" text-anchor="middle">limit 3 A</text>
-<polyline points="184,237 210,237" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<polyline points="294,237 318,237" fill="none" stroke="#5b6470" stroke-width="1.8"/>
-<polyline points="318,97 318,359" fill="none" stroke="#5b6470" stroke-width="4"/>
-<text x="312" y="82" font-size="13" fill="#5b6470" text-anchor="start">bus, 6 to 9.5 V: the highest source feeds</text>
-<polyline points="318,124 350,124" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="350" y="97" width="124" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="412" y="119.95" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Converter 4.1 V</text>
-<text x="412" y="137.5" font-size="12.0" fill="#5b6470" text-anchor="middle">1.3 A, peak 3</text>
-<polyline points="474,124 500,124" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="500" y="97" width="84" height="54" rx="6" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="542" y="120.1" font-size="13" fill="#22272e" text-anchor="middle" font-weight="600">eFuse</text>
-<text x="542" y="137" font-size="11.5" fill="#5b6470" text-anchor="middle">limit 4.4 A</text>
-<polyline points="584,124 640,124" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="640" y="97" width="216" height="54" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="748" y="128.725" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Computer module</text>
-<polyline points="318,227 350,227" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="350" y="200" width="124" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="412" y="222.95" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Converter 5 V</text>
-<text x="412" y="240.5" font-size="12.0" fill="#5b6470" text-anchor="middle">1.6 A, peak 2.5</text>
-<polyline points="474,227 500,227" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="500" y="200" width="84" height="54" rx="6" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
-<text x="542" y="223.1" font-size="13" fill="#22272e" text-anchor="middle" font-weight="600">eFuse</text>
-<text x="542" y="240" font-size="11.5" fill="#5b6470" text-anchor="middle">limit 4.4 A</text>
-<polyline points="584,227 640,227" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="640" y="200" width="216" height="54" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="748" y="231.725" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Screen, camera, USB, array</text>
-<polyline points="318,359 350,359" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="350" y="332" width="124" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="412" y="354.95" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Converter 3.3 V</text>
-<text x="412" y="372.5" font-size="12.0" fill="#5b6470" text-anchor="middle">0.1 A, peak 1</text>
-<polyline points="474,359 640,359" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="640" y="332" width="216" height="54" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="748" y="363.725" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Wi-Fi card</text>
-<polyline points="612,227 612,293 640,293" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="640" y="266" width="100" height="54" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="690" y="288.95" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">2.3 V</text>
-<text x="690" y="306.5" font-size="12.0" fill="#5b6470" text-anchor="middle">converter</text>
-<polyline points="740,293 764,293" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<rect x="764" y="266" width="92" height="54" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="810" y="297.725" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Array</text>
-<rect x="24" y="346" width="236" height="66" rx="6" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="142" y="366.175" font-size="13.5" fill="#22272e" text-anchor="middle" font-weight="600">Small controller, always on</text>
-<text x="142" y="383.725" font-size="12.0" fill="#5b6470" text-anchor="middle">button, currents, shutdown,</text>
-<text x="142" y="401.275" font-size="12.0" fill="#5b6470" text-anchor="middle">one clock for the converters</text>
-<polyline points="260,402 412,402 412,386" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" stroke-dasharray="6 4"/>
-<text x="24" y="438" font-size="12.5" fill="#5b6470" text-anchor="start">All three converters run on one clock of 914 kHz, so that they cannot beat against each other in the band the microphones hear.</text>
-<text x="24" y="455" font-size="12.5" fill="#5b6470" text-anchor="start">On the array board only linear regulators follow: 3.3, 2.5, 1.8 and 1.1 V.</text>
+<rect width="1100" height="800" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="20" y="92" width="200" height="292" rx="12" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="786" y="442" width="298" height="196" rx="12" fill="#31363f" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">Power: from the sources to the loads</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Typical and peak values, estimated for 128 microphones. All together 13 W, at the peak 25 W.</text>
+<text id="t3" x="34" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#bdc1c5" stroke="none">Sources</text>
+<rect x="32" y="126" width="176" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t4" x="44" y="151" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Battery A</text>
+<text id="t5" x="44" y="170" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">NP-F550, 6 to 8.4 V</text>
+<rect x="248" y="126" width="90" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t6" x="260" y="151" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t7" x="260" y="170" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5 A</text>
+<path d="M248,154 L235,146 L235,162 Z" fill="#dd8452" stroke="none"/>
+<path d="M208,154 L238,154" fill="none" stroke="#dd8452" stroke-width="6"/>
+<path d="M338,154 L380,154" fill="none" stroke="#dd8452" stroke-width="6"/>
+<rect x="32" y="212" width="176" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t8" x="44" y="237" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Battery B</text>
+<text id="t9" x="44" y="256" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">NP-F550, 6 to 8.4 V</text>
+<rect x="248" y="212" width="90" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t10" x="260" y="237" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t11" x="260" y="256" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5 A</text>
+<path d="M248,240 L235,232 L235,248 Z" fill="#dd8452" stroke="none"/>
+<path d="M208,240 L238,240" fill="none" stroke="#dd8452" stroke-width="6"/>
+<path d="M338,240 L380,240" fill="none" stroke="#dd8452" stroke-width="6"/>
+<rect x="32" y="298" width="176" height="57" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
+<text id="t12" x="44" y="323" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB-C</text>
+<text id="t13" x="44" y="342" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">9 V from a charger</text>
+<rect x="248" y="298" width="90" height="57" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
+<text id="t14" x="260" y="323" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t15" x="260" y="342" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">3 A</text>
+<path d="M248,326 L235,318 L235,334 Z" fill="#cf7fb5" stroke="none"/>
+<path d="M208,326 L238,326" fill="none" stroke="#cf7fb5" stroke-width="6"/>
+<path d="M338,326 L380,326" fill="none" stroke="#dd8452" stroke-width="6"/>
+<path d="M380,140 L380,713" fill="none" stroke="#dd8452" stroke-width="9"/>
+<text id="t16" x="400" y="262" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">bus, 6 to 9.5 V</text>
+<text id="t17" x="400" y="282" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the highest source feeds,</text>
+<text id="t18" x="400" y="301" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">none is fed backwards</text>
+<rect x="420" y="126" width="170" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t19" x="432" y="151" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 4.1 V</text>
+<text id="t20" x="432" y="170" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">1.3 A, peak 3</text>
+<path d="M420,154 L407,146 L407,162 Z" fill="#dd8452" stroke="none"/>
+<path d="M380,154 L410,154" fill="none" stroke="#dd8452" stroke-width="6"/>
+<rect x="630" y="126" width="90" height="57" rx="8" fill="#c44e52" fill-opacity="0.34" stroke="#c44e52" stroke-width="2"/>
+<text id="t21" x="642" y="151" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t22" x="642" y="170" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4.4 A</text>
+<path d="M630,154 L617,146 L617,162 Z" fill="#c44e52" stroke="none"/>
+<path d="M590,154 L620,154" fill="none" stroke="#c44e52" stroke-width="6"/>
+<rect x="420" y="326" width="170" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t23" x="432" y="351" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 5 V</text>
+<text id="t24" x="432" y="370" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">1.6 A, peak 2.5</text>
+<path d="M420,354 L407,346 L407,362 Z" fill="#dd8452" stroke="none"/>
+<path d="M380,354 L410,354" fill="none" stroke="#dd8452" stroke-width="6"/>
+<rect x="630" y="326" width="90" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t25" x="642" y="351" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t26" x="642" y="370" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4.4 A</text>
+<path d="M630,354 L617,346 L617,362 Z" fill="#55a868" stroke="none"/>
+<path d="M590,354 L620,354" fill="none" stroke="#55a868" stroke-width="6"/>
+<rect x="420" y="684" width="170" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t27" x="432" y="709" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 3.3 V</text>
+<text id="t28" x="432" y="728" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.1 A, peak 1</text>
+<path d="M420,712 L407,704 L407,720 Z" fill="#dd8452" stroke="none"/>
+<path d="M380,712 L410,712" fill="none" stroke="#dd8452" stroke-width="6"/>
+<path d="M800,154 L787,146 L787,162 Z" fill="#c44e52" stroke="none"/>
+<path d="M720,154 L790,154" fill="none" stroke="#c44e52" stroke-width="6"/>
+<rect x="800" y="126" width="270" height="57" rx="8" fill="#c44e52" fill-opacity="0.34" stroke="#c44e52" stroke-width="2"/>
+<text id="t29" x="812" y="151" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Computer module</text>
+<text id="t30" x="812" y="170" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5.0 W, peak 12</text>
+<path d="M720,354 L760,354" fill="none" stroke="#55a868" stroke-width="6"/>
+<path d="M760,251 L760,509" fill="none" stroke="#55a868" stroke-width="6"/>
+<rect x="800" y="222" width="270" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t31" x="812" y="247" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Screen</text>
+<text id="t32" x="812" y="266" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">3.0 W, peak 4.0</text>
+<path d="M800,250 L787,242 L787,258 Z" fill="#55a868" stroke="none"/>
+<path d="M760,250 L790,250" fill="none" stroke="#55a868" stroke-width="6"/>
+<rect x="800" y="298" width="270" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t33" x="812" y="323" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Video camera</text>
+<text id="t34" x="812" y="342" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">1.0 W, peak 1.5</text>
+<path d="M800,326 L787,318 L787,334 Z" fill="#55a868" stroke="none"/>
+<path d="M760,326 L790,326" fill="none" stroke="#55a868" stroke-width="6"/>
+<rect x="800" y="374" width="270" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t35" x="812" y="399" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Key board, touch, spare port</text>
+<text id="t36" x="812" y="418" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">little</text>
+<path d="M800,402 L787,394 L787,410 Z" fill="#55a868" stroke="none"/>
+<path d="M760,402 L790,402" fill="none" stroke="#55a868" stroke-width="6"/>
+<text id="t37" x="800" y="467" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Array: 1.5 W, peak 2.1</text>
+<rect x="800" y="480" width="270" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t38" x="812" y="505" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Linear regulator 3.3 V</text>
+<text id="t39" x="812" y="524" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network chip, flash; 2.5 V from it</text>
+<path d="M800,508 L787,500 L787,516 Z" fill="#55a868" stroke="none"/>
+<path d="M760,508 L790,508" fill="none" stroke="#55a868" stroke-width="6"/>
+<rect x="800" y="566" width="270" height="57" rx="8" fill="#64b5cd" fill-opacity="0.34" stroke="#64b5cd" stroke-width="2"/>
+<text id="t40" x="812" y="591" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Linear regulators 1.8 and 1.1 V</text>
+<text id="t41" x="812" y="610" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones; core of the FPGA</text>
+<rect x="590" y="566" width="130" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t42" x="602" y="591" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter</text>
+<text id="t43" x="602" y="610" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2.3 V</text>
+<path d="M675,566 L683,553 L667,553 Z" fill="#55a868" stroke="none"/>
+<path d="M675,383 L675,556" fill="none" stroke="#55a868" stroke-width="6"/>
+<path d="M800,594 L787,586 L787,602 Z" fill="#64b5cd" stroke="none"/>
+<path d="M720,594 L790,594" fill="none" stroke="#64b5cd" stroke-width="6"/>
+<rect x="800" y="684" width="270" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t44" x="812" y="709" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
+<text id="t45" x="812" y="728" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switched on by the computer</text>
+<path d="M800,712 L787,704 L787,720 Z" fill="#4c72b0" stroke="none"/>
+<path d="M590,712 L790,712" fill="none" stroke="#4c72b0" stroke-width="6"/>
+<rect x="32" y="440" width="306" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t46" x="44" y="465" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Small regulator 3.3 V</text>
+<text id="t47" x="44" y="484" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">from all three sources by diodes</text>
+<path d="M120,440 L128,427 L112,427 Z" fill="#dd8452" stroke="none"/>
+<path d="M120,384 L120,430" fill="none" stroke="#dd8452" stroke-width="6"/>
+<rect x="32" y="540" width="306" height="76" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t48" x="44" y="565" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Power controller</text>
+<text id="t49" x="44" y="584" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">reads currents, switches the eFuses</text>
+<text id="t50" x="44" y="603" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">and converters, gives them one clock</text>
+<path d="M120,540 L128,527 L112,527 Z" fill="#4c72b0" stroke="none"/>
+<path d="M120,497 L120,530" fill="none" stroke="#4c72b0" stroke-width="6"/>
+<text id="t51" x="32" y="652" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Live when?</text>
+<text id="t52" x="32" y="674" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Always: small regulator and controller,</text>
+<text id="t53" x="32" y="693" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">30 µA from each battery.</text>
+<text id="t54" x="32" y="712" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">After the power key: bus, 5 V, and 0.1 s</text>
+<text id="t55" x="32" y="731" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">later 4.1 V. Off: 4.1 and 5 V together,</text>
+<text id="t56" x="32" y="750" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">when the computer has shut down.</text>
+<rect x="420" y="766" width="26" height="14" rx="2" fill="#dd8452" stroke="none"/>
+<text id="t57" x="454" y="778" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">6 to 9.5 V</text>
+<rect x="545" y="766" width="26" height="14" rx="2" fill="#c44e52" stroke="none"/>
+<text id="t58" x="579" y="778" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4.1 V</text>
+<rect x="670" y="766" width="26" height="14" rx="2" fill="#55a868" stroke="none"/>
+<text id="t59" x="704" y="778" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5 V</text>
+<rect x="795" y="766" width="26" height="14" rx="2" fill="#4c72b0" stroke="none"/>
+<text id="t60" x="829" y="778" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">3.3 V</text>
+<rect x="920" y="766" width="26" height="14" rx="2" fill="#64b5cd" stroke="none"/>
+<text id="t61" x="954" y="778" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2.3 V</text>
 </svg>

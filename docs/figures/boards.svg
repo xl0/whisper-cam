@@ -1,65 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" font-family="Helvetica, Arial, sans-serif" role="img">
-<title>Boards and cables</title>
-<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
-<rect x="1" y="1" width="878" height="518" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
-<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">Boards and cables</text>
-<rect x="330" y="190" width="250" height="130" rx="6" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
-<text x="455" y="223.5" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Carrier</text>
-<text x="455" y="241.7" font-size="12.5" fill="#5b6470" text-anchor="middle">power, connectors,</text>
-<text x="455" y="259.9" font-size="12.5" fill="#5b6470" text-anchor="middle">Wi-Fi card, USB hub</text>
-<text x="455" y="278.1" font-size="12.5" fill="#5b6470" text-anchor="middle">module in a socket:</text>
-<text x="455" y="296.3" font-size="12.5" fill="#5b6470" text-anchor="middle">Radxa CM5 (RK3588S2)</text>
-<rect x="24" y="190" width="170" height="130" rx="6" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="109" y="232.6" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Array</text>
-<text x="109" y="250.8" font-size="12.5" fill="#5b6470" text-anchor="middle">208 microphone places,</text>
-<text x="109" y="269" font-size="12.5" fill="#5b6470" text-anchor="middle">FPGA, network chip</text>
-<text x="109" y="287.2" font-size="12.5" fill="#5b6470" text-anchor="middle">145 x 184.5 mm</text>
-<polyline points="194,255 330,255" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
-<text x="262" y="210" font-size="12" fill="#5b6470" text-anchor="middle">40-way flat cable:</text>
-<text x="262" y="225" font-size="12" fill="#5b6470" text-anchor="middle">Ethernet, 5 and 2.2 V,</text>
-<text x="262" y="240" font-size="12" fill="#5b6470" text-anchor="middle">JTAG, temperature</text>
-<rect x="24" y="380" width="170" height="104" rx="6" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
-<text x="109" y="409.6" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Small board</text>
-<text x="109" y="427.8" font-size="12.5" fill="#5b6470" text-anchor="middle">32 microphones, FPGA</text>
-<text x="109" y="446" font-size="12.5" fill="#5b6470" text-anchor="middle">94 x 155.5 mm</text>
-<text x="109" y="464.2" font-size="12.5" fill="#5b6470" text-anchor="middle">same plug as the array</text>
-<polyline points="194,432 360,432 360,320" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)" stroke-dasharray="6 4"/>
-<text x="206" y="450" font-size="12" fill="#5b6470" text-anchor="start">the same cable,</text>
-<text x="206" y="465" font-size="12" fill="#5b6470" text-anchor="start">instead of the array</text>
-<rect x="24" y="70" width="170" height="56" rx="6" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
-<text x="109" y="93.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Video camera</text>
-<text x="109" y="112" font-size="12.5" fill="#5b6470" text-anchor="middle">USB</text>
-<polyline points="194,98 360,98 360,190" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="260" y="90" font-size="12" fill="#5b6470" text-anchor="middle">USB, 5 V</text>
-<rect x="400" y="62" width="180" height="64" rx="6" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
-<text x="490" y="89.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Screen, 8 inch</text>
-<text x="490" y="108" font-size="12.5" fill="#5b6470" text-anchor="middle">HDMI in, touch over USB</text>
-<polyline points="490,190 490,126" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
-<text x="500" y="162" font-size="12" fill="#5b6470" text-anchor="start">HDMI, USB, 5 V</text>
-<rect x="690" y="62" width="166" height="64" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="773" y="89.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Port board</text>
-<text x="773" y="108" font-size="12.5" fill="#5b6470" text-anchor="middle">USB-C socket</text>
-<polyline points="690,94 635,94 635,208 580,208" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="645" y="146" font-size="12" fill="#5b6470" text-anchor="start">9 V,</text>
-<text x="645" y="161" font-size="12" fill="#5b6470" text-anchor="start">USB data</text>
-<rect x="690" y="190" width="166" height="64" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
-<text x="773" y="217.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Contact boards</text>
-<text x="773" y="236" font-size="12.5" fill="#5b6470" text-anchor="middle">one for each battery</text>
-<polyline points="690,238 580,238" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="635" y="230" font-size="12" fill="#5b6470" text-anchor="middle">6 to 8.4 V</text>
-<rect x="690" y="286" width="166" height="64" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="773" y="313.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Key board</text>
-<text x="773" y="332" font-size="12.5" fill="#5b6470" text-anchor="middle">15 keys, 2 knobs</text>
-<polyline points="690,306 580,306" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="635" y="299" font-size="12" fill="#5b6470" text-anchor="middle">USB</text>
-<rect x="690" y="410" width="166" height="64" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
-<text x="773" y="437.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Grip boards</text>
-<text x="773" y="456" font-size="12.5" fill="#5b6470" text-anchor="middle">trigger, stick, select</text>
-<polyline points="773,410 773,350" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
-<text x="781" y="385" font-size="12" fill="#5b6470" text-anchor="start">6 wires</text>
-<rect x="400" y="400" width="200" height="74" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
-<text x="500" y="432.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">PC or phone</text>
-<text x="500" y="451" font-size="12.5" fill="#5b6470" text-anchor="middle">on the bench</text>
-<text x="400" y="494" font-size="12.5" fill="#5b6470" text-anchor="start">Green boards run alone there: USB-C and network;</text>
-<text x="400" y="510" font-size="12.5" fill="#5b6470" text-anchor="start">the small board at a phone too (its USB data is not written yet).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" width="1100" height="610" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>Three ways to use a microphone board</title>
+<rect width="1100" height="610" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="20" y="96" width="1060" height="152" rx="12" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="20" y="262" width="1060" height="152" rx="12" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="20" y="428" width="1060" height="152" rx="12" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7" stroke-dasharray="8 6"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">Three ways to use a microphone board</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Supply, sound and programming each have a way in every use.</text>
+<text id="t3" x="34" y="121" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">In the camera</text>
+<rect x="40" y="142" width="230" height="92" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t4" x="52" y="175" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Array, or small board</text>
+<text id="t5" x="52" y="194" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones, FPGA,</text>
+<text id="t6" x="52" y="213" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network chip</text>
+<rect x="830" y="142" width="230" height="92" rx="8" fill="#c44e52" fill-opacity="0.34" stroke="#c44e52" stroke-width="2"/>
+<text id="t7" x="842" y="184.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Carrier</text>
+<text id="t8" x="842" y="203.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">with the computer</text>
+<path d="M270,160 L283,168 L283,152 Z" fill="#64b5cd" stroke="none"/>
+<path d="M830,160 L280,160" fill="none" stroke="#64b5cd" stroke-width="6"/>
+<text id="t9" x="292" y="152" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">supply: 5 V and 2.3 V</text>
+<path d="M270,190 L828,190" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t10" x="292" y="182" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound: Ethernet, 4 pairs</text>
+<path d="M272,220 L828,220" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t11" x="292" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">programming: JTAG</text>
+<text id="t12" x="810" y="122" text-anchor="end" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">one flat cable, 40 ways</text>
+<text id="t13" x="34" y="287" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">At a PC</text>
+<rect x="40" y="308" width="230" height="92" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t14" x="52" y="341" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Array, or small board</text>
+<text id="t15" x="52" y="360" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones, FPGA,</text>
+<text id="t16" x="52" y="379" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network chip</text>
+<rect x="830" y="308" width="230" height="92" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t17" x="842" y="350.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Any PC</text>
+<text id="t18" x="842" y="369.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network and USB</text>
+<path d="M270,326 L283,334 L283,318 Z" fill="#cf7fb5" stroke="none"/>
+<path d="M830,326 L280,326" fill="none" stroke="#cf7fb5" stroke-width="6"/>
+<text id="t19" x="292" y="318" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">supply: 5 V</text>
+<path d="M272,356 L828,356" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t20" x="292" y="348" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">programming: USB</text>
+<path d="M270,386 L828,386" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t21" x="292" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound: Ethernet</text>
+<text id="t22" x="34" y="453" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">At a phone or PC, one cable</text>
+<rect x="40" y="474" width="230" height="92" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t23" x="52" y="507" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Small board</text>
+<text id="t24" x="52" y="526" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones, FPGA,</text>
+<text id="t25" x="52" y="545" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network chip</text>
+<rect x="830" y="474" width="230" height="92" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t26" x="842" y="516.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Phone or PC</text>
+<text id="t27" x="842" y="535.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB, 0.5 A</text>
+<path d="M270,506 L283,514 L283,498 Z" fill="#cf7fb5" stroke="none"/>
+<path d="M830,506 L280,506" fill="none" stroke="#cf7fb5" stroke-width="6"/>
+<text id="t28" x="292" y="498" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">supply: 5 V</text>
+<path d="M270,542 L828,542" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)"/>
+<text id="t29" x="292" y="534" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound: USB, 123 Mbit/s</text>
+<text id="t30" x="560" y="318" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">port “Program”</text>
+<text id="t31" x="560" y="348" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">port “Program”</text>
+<text id="t32" x="560" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">network jack</text>
+<text id="t33" x="560" y="498" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">port “Data”</text>
+<text id="t34" x="560" y="534" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">port “Data”; not written yet</text>
 </svg>

@@ -1,46 +1,31 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
-"""Sources: docs/ARCHITECTURE.md "Noise"; packets a second: gateware/README.md; line rate and charger: docs/research/device.md 5."""
+"""noise-map.svg: ARCHITECTURE.md 9; packets a second: gateware/README.md; line rate and charger: docs/research/device.md 5."""
 from math import log10
 
-from wcfig import KIND, Fig
+from fig import GREEN, GREY, RED, TEAL, Fig, light
 
-f = Fig("noise-map", 540, "What inside the camera makes which frequency")
-f.text(24, 34, "What inside the camera makes which frequency", 17, bold=True)
-X = lambda khz: 250 + 598 * (log10(khz) + 0) / 4        # 1 kHz to 10 MHz
-T, B = 62, 470
-f.rect(X(2), T, X(100) - X(2), B - T, "sound", r=0, fill="#e6f0fa", width=0)
-f.text((X(2) + X(100)) / 2, T + 18, "heard: 2 to 100 kHz", 13, KIND["sound"][1], "middle", bold=True)
+f = Fig(1100, 640, "What inside the camera makes which frequency", "Red would be heard like sound, and has to be kept from the microphones. Green lies outside by design.")
+X, T, B = (lambda khz: 310 + 740 * log10(khz) / 4), 96, 560                                 # 1 kHz to 10 MHz
+f.ground.append(f'<rect x="{X(2):.0f}" y="{T}" width="{X(100) - X(2):.0f}" height="{B - T}" fill="{TEAL}" fill-opacity="0.13" stroke="none"/>')
+f.text((X(2) + X(100)) / 2, T + 22, "what the microphones hear: 2 to 100 kHz", "middle", weight="bold", color=light(TEAL))
 for k, s in ((1, "1 kHz"), (10, "10 kHz"), (100, "100 kHz"), (1000, "1 MHz"), (10000, "10 MHz")):
-    f.line([(X(k), T), (X(k), B)], "#cfcabf", 1)
-    f.text(X(k), B + 18, s, 12.5, "#5b6470", "middle")
-ROWS = [
-    ("Graphics load, 25 maps a second", [(1, 3, "bad", "overtones")]),
-    ("USB, 8 kHz rhythm", [(7.6, 8.4, "bad", "8")]),
-    ("Network packets", [(10.4, 11.4, "bad", "10.9"), (46, 50, "bad", "48"), (77, 83, "bad", "80")]),
-    ("USB-C charger, seen elsewhere", [(22, 36, "bad", "22 to 36")]),
-    ("Screen, line rate", [(49, 53, "bad", "51")]),
-    ("Screen, backlight", [(1, 100, "plain", "not published: to be measured")]),
-    ("Converter that skips pulses", [(1, 900, "none", "anywhere: therefore none is allowed to")]),
-    ("Three converters, one clock", [(890, 940, "digital", "914 kHz")]),
-    ("Converter for the array", [(2160, 2640, "digital", "2.4 MHz")]),
-    ("Clock of the microphones", [(4650, 4950, "digital", "4.8 MHz")]),
-]
-for i, (name, spans) in enumerate(ROWS):
-    y = T + 34 + 37 * i
-    f.text(238, y + 16, name, 13, anchor="end")
-    for a, b, kind, label in spans:
-        w = max(X(b) - X(a), 5)
-        if kind == "none":
-            f.rect(X(a), y + 2, w, 20, "bad", r=3, dash=True, fill="none")
-            f.text(X(a) + w / 2, y + 16, label, 12.5, anchor="middle")
-            continue
-        f.rect(X(a), y + 2, w, 20, kind, r=3, dash=name.endswith("backlight"))
-        if w > len(label) * 7:
-            f.text(X(a) + w / 2, y + 16, label, 12.5, anchor="middle")
-        elif label in ("2.4 MHz", "80"):
-            f.text(X(a) + w + 5, y + 16, label, 12.5)
-        else:
-            f.text(X(a) - 5, y + 16, label, 12.5, anchor="end")
-f.text(24, 512, "Network packets: 10,900 a second with 32 microphones, 48,000 with 128, 80,000 with 208. Green: outside the band heard, by design.", 12.5, "#5b6470")
-f.text(24, 528, "Red: inside it, to be kept from the microphones' supply and measured.", 12.5, "#5b6470")
-f.save()
+    f.guide([(X(k), T + (34 if k in (10,) else 0)), (X(k), B)])
+    f.text(X(k), B + 22, s, "middle", color=GREY)
+for i, (name, spans) in enumerate((
+        ("Graphics chip, 25 maps a second", [(1, 3, RED, "overtones", "r")]), ("USB, a rhythm of 8 kHz", [(7.6, 8.4, RED, "8", "l")]),
+        ("Network packets", [(10.4, 11.4, RED, "11", "l"), (46, 50, RED, "48", "l"), (77, 83, RED, "80", "r")]),
+        ("USB-C charger, as seen in the reference", [(22, 36, RED, "22 to 36", "l")]), ("Screen, its lines", [(49, 53, RED, "51", "l")]),
+        ("Screen, its light", [(1, 100, GREY, "not published: to be measured", "in")]),
+        ("A converter that skips pulses", [(1, 900, GREY, "anywhere, so none is allowed to", "in")]),
+        ("Three large converters, one clock", [(890, 940, GREEN, "914 kHz", "l")]), ("Converter for the array", [(2160, 2640, GREEN, "2.4 MHz", "r")]),
+        ("Clock of the microphones", [(4650, 4950, GREEN, "4.8 MHz", "l")]))):
+    y = T + 42 + 41 * i
+    f.text(294, y + 18, name, "end")
+    for a, b, color, label, side in spans:
+        w = max(X(b) - X(a), 6)
+        dash = ' stroke-dasharray="7 5"' if side == "in" else ""
+        f.raw(f'<rect x="{X(a):.1f}" y="{y}" width="{w:.1f}" height="26" rx="3" fill="{color}" fill-opacity="{0.15 if dash else 0.75}" stroke="{color}" stroke-width="2"{dash}/>')
+        at, anchor = {"l": (X(a) - 8, "end"), "r": (X(a) + w + 8, "start"), "in": (X(a) + w / 2, "middle")}[side]
+        f.text(at, y + 18, label, anchor)
+f.text(30, 620, "Network packets: 10,900 a second with 32 microphones, 48,000 with 128, 80,000 with 208.", color=GREY)
+f.save("noise-map")

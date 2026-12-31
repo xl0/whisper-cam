@@ -3,7 +3,8 @@
 ## docs/
 `python3 agent-loop/docs/check_links.py` (a second): links, headings, file names in backticks, and `docs/` paths in scripts and code that lead
 nowhere. **Run after moving or renaming a file.** References inside KiCad files are listed but do not fail: change them in KiCad.
-The figures of the documents: `python3 docs/figures/src/all.py --png DIR`, then look at the PNG.
+The figures of the documents: `python3 docs/figures/src/all.py [NAME] --png DIR`, then look at the PNG; `--board tile=tile.net` compares
+the circuits with a board's netlist (`kc export netlist`).
 
 ## Simulations of circuits and of the sound port: `docs/simulations/`
 Scripts and reports live together there, a folder each; its README says how to run them (`uv run --group docs python ...`). **Run again after

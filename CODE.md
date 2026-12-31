@@ -14,7 +14,8 @@ Design stage: no boards built. Gateware and host software run in simulation.
 - `docs/research/`: dated records, not kept up; each head says what became of it. `array-simulation.md` stands until the
   notebooks of `docs/acoustics/` replace it.
 - `docs/simulations/`: simulations of circuits, with their figures.
-- `docs/figures/`: SVG, each drawn by a script in `src/`: `python3 docs/figures/src/all.py [--png DIR]`. Look at the PNG after a change.
+- `docs/figures/`: SVG, each drawn by a script in `src/`: `python3 docs/figures/src/all.py [NAME] [--png DIR]` draws, checks overlaps and connections; with
+  `--board tile=NETLIST` circuits are compared with the board. How to draw one: head of `src/fig.py`. Look at the PNG after a change.
 - `docs/datasheets/`: an extract (`<PART>.md`) for each part: source URL, sha256 of the PDF, limits, what is easy to get wrong.
 - After moving or renaming anything: `python3 agent-loop/docs/check_links.py`.
 
