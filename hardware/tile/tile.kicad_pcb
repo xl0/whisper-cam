@@ -40543,7 +40543,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "33k"
 			(at 0 1.17 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -40589,7 +40589,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25779"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -53236,7 +53236,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "35.7k 0.1%"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -53282,7 +53282,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C2075580"
 			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")

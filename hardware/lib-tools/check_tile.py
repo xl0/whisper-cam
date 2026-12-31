@@ -196,7 +196,7 @@ for p in (12, 15, 16, 17, 25):
 between(net("U40.24"), "GND", "8.06k 1%", "RBIAS"), series("U40.22", "10k", "J6.A4", "VBUS sense, device")
 series("Y1.3", "150", "U40.26", "24 MHz"), series("Y1.3", "33", "U20.P11", "24 MHz")
 on("U41.1", "2V2"), on("U41.3", "2V2"), on("U41.5", "1V8_USB")
-between("VBUS_D", "USB_VBUS", "100k", "is Data plugged"), between("USB_VBUS", "GND", "100k", "is Data plugged")
+between("VBUS_D", "USB_VBUS", "33k", "is Data plugged"), between("USB_VBUS", "GND", "35.7k 0.1%", "is Data plugged")      # 2.1 V at 4.4 V with 10 uA of input leakage, VIH is 2.0
 
 # ---------------------------------------------------------------- JTAG pulls, pin row
 for name, rail in (("TCK", "GND"), ("TMS", "3V3"), ("TDI", "3V3"), ("TDO", "3V3")):

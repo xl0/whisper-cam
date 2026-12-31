@@ -7735,7 +7735,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "33k"
 			(at 246.38 97.7899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7779,7 +7779,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25779"
 			(at 243.84 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -7946,7 +7946,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "35.7k 0.1%"
 			(at 246.38 110.4899 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7990,7 +7990,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C2075580"
 			(at 243.84 109.22 0)
 			(hide yes)
 			(show_name no)
