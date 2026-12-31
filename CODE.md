@@ -57,7 +57,8 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   by `hardware/lib-tools/wcam_lib.py`, the microphone's 3D model by `mic_model.py` (KiCad ships none);
   `fab.py` turns KiCad's export into the fab's files (part middles, order numbers); the footprints' origin is the sound port, so a microphone is
   placed at its coordinate in the array.
-- `hardware/array/`: the 208-microphone board, routed, not ordered; `ORDER.md` is its checklist, `lib-tools/fab.py`
+- `hardware/array/`: the 208-microphone board, routed, not ordered; runs alone at a PC (USB-C for supply and programming, network jack) or at the carrier
+  (variant `camera` without those parts); netlist check `lib-tools/check_array_net.py`; `ORDER.md` is its checklist, `lib-tools/fab.py`
   makes the lists for each build. `lib-tools/labels.py` places the names on the silkscreen, all together: run it again
   after moving parts; `assembly.pdf` has every part's name in its outline. `buffer.kicad_sch` is used 13 times. The schematic has no global labels (`PLAN.md`, "Schematics");
   `lib-tools/same_netlist.py A.net B.net` shows that a redraw joins the same pins; `check_return.py` counts the signals that cross a gap

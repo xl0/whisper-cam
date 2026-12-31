@@ -19,7 +19,7 @@ BOARDS = {'array': dict(
     value=r'TP\d+', named={'J1', 'TP3'}, noted=r'R78[01]',
     words=[('TO CARRIER', 196, 171.5, 0, 1.3), ('1', 180.3, 162.4, 0, .8), ('40', 204, 162.4, 0, .8),
            ('FFC 40 x 0.5', 196.5, 174, 0, .8), ('contacts on the SAME side', 196.5, 175.7, 0, .8), ('1V8_A', 100.2, 172.87, 0, .7),
-           ('whisper-cam', 148, 208.3, 0, 2), ('microphone array, rev A', 148, 210.6, 0, 1), ('Program', 129.3, 208.6, 0, 1.2), ('JTAG, UART, 5 V 1.5 A', 132.2, 210.6, 0, .8),
+           ('whisper-cam', 153, 208.3, 0, 2), ('microphone array, rev A', 153, 210.6, 0, 1), ('Program', 129.3, 208.6, 0, 1.2), ('JTAG, UART, 5 V 1.5 A', 132.2, 210.6, 0, .8),
            ('Network', 205.4, 207, 0, 1.1), ('or cable to', 205.4, 208.7, 0, .8), ('the carrier', 205.4, 210, 0, .8)]),
     'tile': dict(
     hide=r'C([1-9]|[12]\d|3[0-2])|H\d+|FID\d', value=r'TP\d+', named=set(), noted=r'$^',

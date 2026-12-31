@@ -5,15 +5,18 @@ Positions: `array-208.csv`; lines, buffers, balls: `array-208-wiring.csv`; banks
 
 ## 1. Board
 - **Outline** [E]: disc of radius 72.5 mm about the array centre, plus a tab below it, x +-60, down to
-  y = -100 (front view), for FPGA, PHY, LDOs, flat cable connector. About **145 x 172.5 mm**.
+  y = -112 (front view), for FPGA, PHY, supplies, flat cable, network jack, USB-C. **145 x 184.5 mm**. Upwards the tab is fixed by the cable zone: below it
+  stand transformer (11 mm), its pairs (3 mm) and jack (16 mm), one under the other.
+- **Two builds of one board**, a design variant in KiCad: as drawn it runs **alone at a PC**; `camera` leaves out jack, USB-C and all that serves
+  them (11a), 5 mm high at most then (the transformer).
 - **4 layers, 1.0 mm, ENIG** (JLC04101H-3313 or the current 4-layer 1.0 mm controlled stack [E]).
   **All parts on the back**; the front (sound side) has copper under mask only. No panel of ours, no
   wash, no ultrasonic cleaning, at most 3 reflows [S] mic.
   **3 fiducials** on the back; let JLC add its edge rails (both required for standard assembly).
 - Back: parts, signals, RGMII as one bundle without vias. In1: **unbroken ground**. In2: ground over the disc,
   3V3 over the tab, islands under the chips for 1V8_LOG, 1V1, 2V5 (FPGA bank 2) and 1V0; a few signals hop
-  through it for some mm. Front: signals. Ground is poured on both outer layers. 5V and 2V2 cross
-  the tab as areas in In2 (6). 1V8_A, 1V8_B are tracks: the farthest microphones lose 59 mV at 0.29 A [C], of 1.8 V; they need 1.65 V [S] mic.
+  through it for some mm. Front: signals. Ground is poured on both outer layers. The cable's 5V and 2V2 cross
+  the tab as areas in In2 (6), USB's 5V as a strip of 4 mm. 1V8_A, 1V8_B are tracks: the farthest microphones lose 59 mV at 0.29 A [C], of 1.8 V; they need 1.65 V [S] mic.
 - **Four layers suffice**: all is routed. The order at the balls decided it, so the router chose the balls.
 - **Holes**: 0.8 mm non-plated under each mic (208, fitted or not); 16 mm camera hole at (0, 0).
 - **Mounting holes**, 3.2 mm non-plated: inner (37.5, 19.25), (-36.25, 24.5), (-35.75, -31.75),
@@ -103,6 +106,8 @@ bitstream is at most 5.4 Mbit [S][lat]).
 **24 MHz**: TAITIEN OXETGLJANF 3.3 V oscillator (1 OE, 2 GND, 3 OUT, 4 VDD [S]); OE up; VDD
 from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
 **LED**: **R16** - 1 k - red LED (2 V; a green one wants 3) - GND (on while streaming). `clk125` L16. RGMII: section 5.
+**Also**: `UART_TX` R12, `UART_RX` T13 (to the CH347F), `CAR_ON` M16 (high: the carrier feeds), `DBG0` N16, `DBG1` R6. Not in the gateware's `pins.py` yet; `CAR_ON` and
+`UART_RX` want `PULLMODE=UP`, and `DBG0`, `DBG1` may be driven only while `CAR_ON` is high, else they feed a dead carrier.
 Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: B13 A8 B10 B14 B6 B4 D1 C4 F3 L3 J1 P2 D3).
 
 ## 4. Reprogramming in the closed case
@@ -115,25 +120,29 @@ and a bad image would cut the only path.
 **74LVC125APW (Nexperia)** between connector and FPGA, VCC 3V3, 100 nF. Its `Ioff` keeps every pin
 high-impedance with VCC = 0 [S][lvc]; TI's SN74LVC125A states no `Ioff`: do not substitute it.
 Gates, input pin to output pin: 2-3 J1 TCK to T10; 5-6 J1 TMS to T11; 9-8 J1 TDI to R11; 12-11 TDO
-M10 - 330 ohm - J1. The '125 and all that hangs on it lie in the tab's lower right corner (KiCad (196, 190)), below the cable
-zone, so that the host's side runs round the right edge on the outer layers and only the lines to the FPGA (and `DBG`) cross part of the tab. J1 side: TCK 100 k down, TMS and TDI 100 k up (weak, for hosts behind level
-translators as the Q6A's [S][q6a]). All four OE (1, 4, 10, 13) on `nJTAG_EN` from J1, **100 k up to 3V3** (the
-translator wants pulls above 50 k). A host pin Linux has not claimed may still be held low: the host
+M10 - 330 ohm - J1. The '125 and what hangs on it lie left of the jack (KiCad (173, 203)). J1 side: TCK 100 k down, TMS and TDI 100 k up to
+**`3V3_MCU`**, the carrier's (weak, for hosts behind level translators as the Q6A's [S][q6a]). All four OE (1, 4, 10, 13) on `JTAG_OE`, **100 k up to 3V3**;
+Q771 (2N7002, gate at the cable's 5 V) joins it to `nJTAG_EN`: a carrier that is off cannot switch the '125 on. A host pin Linux has not claimed may still be held low: the host
 **drives `nJTAG_EN` high from boot**, and low only to program.
-**Bench JTAG** is the bench board's (`array-link.md` 5), through the same cable and '125. For another adapter on the
-bare board: 1 mm pads `TCK`, `TMS`, `TDI`, `TDO` (TP34-TP37) on the FPGA's side of the '125, left of it. **Use them with `nJTAG_EN`
+**At a PC**: the CH347F (11a), `openFPGALoader -c ch347f_jtag`. For another adapter on the bare board: 1 mm pads `TCK`, `TMS`, `TDI`, `TDO` (TP34-TP37) on the FPGA's side of the '125, left of it. **Use them with `nJTAG_EN`
 high or the cable out**, so the '125 cannot fight it.
 
 ## 5. Ethernet
-**RTL8211FD-CG, its four pairs straight to the flat cable J1; the transformer is on the carrier** (`array-link.md` 3).
-Pairs on the parts' side over the unbroken ground of In1, no vias, under J1's body into its pads, 12-19 mm, 100 ohm (98-99 solved, on the assumed stack),
-the two sides of a pair within 0.5 mm.
+**RTL8211FD-CG - transformer T1 (G2406S) - flat cable J1 or jack J2; only one of the two is ever plugged.** The carrier has its own transformer: one at each
+end is the usual case. PHY side: T1's four taps together, 100 nF to ground. Cable side: 75 ohm from each tap to one 1 nF 2 kV to the shield, that by 1 nF 2 kV
+and 1 M to ground. Jack HC-RJ45-5JA-1-2: green LED = gigabit link, yellow = only 100 Mbit, nothing is streamed.
+- `MDI` (PHY to T1): on the parts' side over In1's ground, no via, 29-39 mm. `LINE`: from T1 on the parts' side to J1's pads, 22-24 mm; from vias at T1's
+  pins on the sound side to the jack, 23-26 mm. So **the way that is not used is a stub** of about 25 mm, some 1.6 pF, -26 dB at 100 MHz [C]; through J1's pads and
+  on to the jack there is no way: the data lines fill the sound side there.
+- Solved on the board, on the assumed stack: median 99 ohm; 111 at J1's pads, some 115 where a pair parts for its pins, 2 to 4 mm. Two sides of a pair within 2 mm, but
+  `LINE1` within 3: its N hops over pair 2 at the jack, whose pins cross the pairs.
+- No isolation distance on the cable side: ground 0.2 mm away, `H_` lines and `3V3_MCU` pass there. Indoors, no surge test (as `tile-requirements.md`).
 
 **PHY** (QFN-40; EPAD 41 to GND with vias) [S][rtl]:
 
 | Pins | Connection |
 |---|---|
-| 1,2 / 4,5 / 6,7 / 9,10 MDI0-3 +,- | J1 12,11 / 9,8 / 6,5 / 3,2 (MDI3 first, - before +: `array-link.md`) |
+| 1,2 / 4,5 / 6,7 / 9,10 MDI0-3 +,- | T1 12,11 / 9,8 / 6,5 / 3,2; its pin 25 - n leads on: J1 pin n, J2 1,2 / 3,6 / 4,5 / 7,8 |
 | 20 TXC; 18,17,16,15 TXD0-3; 19 TXCTL | E15; D16 C15 C16 B16; E16 |
 | 27 RXC; 25,24,23,22 RXD0-3; 26 RXCTL | K16; G15 G16 F15 F16; H15 (22 ohm footprint in RXC, at PHY) |
 | 12 PHYRSTB | D14, **4.7 k down** |
@@ -161,17 +170,17 @@ in `array-link.md`. At KiCad (192, 167), angle 0: **the mouth down, away from th
 seen from the parts' side. The cable runs on downwards for 12 mm (x 181 to 203, y 170 to 182): nothing there above 0.6 mm.
 `DBG0`, `DBG1` leave through 33 ohm (R780, R781).
 
-10 uF X5R at 5V and at 2V2 on arrival, above J1's pads (C555, C556).
+The cable's rails are nets of their own, `5V_CAR` and `2V2_CAR`, up to U38, U39 or the links (11a). 10 uF X5R on arrival, above J1's pads (C555, C556).
 
 | Rail at J1 | Typ / peak | Per way, peak | Drop to the regulators' inputs at the peak [C] |
 |---|---|---|---|
-| 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from `power.md`] | 0.23 A | 38 mV or less |
-| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 21 mV |
+| 2V2: core + mic LDOs | 128: 0.54 / 0.74 A; 208: 0.70 / 0.92 A [C from `power.md`] | 0.23 A | 48 mV or less |
+| 5V: 3.3 V LDO incl. 2.5 V | 0.29 / 0.47 A [C] | 0.12 A | 29 mV |
 
-Both run as areas in In2 from J1 to the left (KiCad y 152-161), side by side, not as tracks. The drop is solved for DC with
-0.3 A at each mic LDO's ferrite and 0.32 A at the core's LDO (0.92 A in all); in all some 200 mV are lost from the
-carrier's converter at the full 0.92 A (its copper, cable, both connectors, ground return, ferrites; second reader's sum), and the mic LDOs need
-2.0 V in (205 mV dropout at most [S]): therefore the carrier makes **2.32 V** (`power.md` 3). The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at
+Both run as areas in In2 from J1 to the left (KiCad y 152-161) and down to the switches at (100, 182) and (110, 182). Solved for DC, from J1 to the switch or link: `2V2` 40 mV at 0.92 A, `5V` 21 mV
+at 0.47 A; on to the regulators 3-8 mV. Paths there and back, for all ways to feed: `hardware/array/array.power.toml`, `kp power`: all hold.
+In all some 200 mV are lost in the camera from the carrier's converter to the microphone LDOs at the full 0.92 A (its copper, cable, both connectors, ground return, ferrites),
+and they need 2.0 V in (205 mV dropout at most [S]): therefore the carrier makes **2.32 V** (`power.md` 3). The 3.3 V LDO burns 0.5 W typical, 0.8 W peak: 74 K at
 93 C/W [C]: give its pad copper and vias.
 
 **The data lines cross both areas**, and their return current, in In2 0.1 mm away, has to get from one net to the next.
@@ -202,12 +211,15 @@ stand 4 V unpowered [S][tmp].
 | Flash DO, CSSPIN, DONE, INITN | 3V3 pull-ups | flash deselected in reset |
 | '125 to JTAG pins | OE up to its own VCC | high-Z at power-up and down [S][lvc] |
 | Host to J1 JTAG, array off | '125 `Ioff` | no path into 3V3; `nJTAG_EN` sees 100 k to a dead rail |
-| `nJTAG_EN`, host booting | 100 k up | may be held low by the translator: '125 on, harmless to the FPGA |
+| USB in, carrier off or cable out | U38, U39 block; Q771 off; pull-ups at `3V3_MCU` | nothing on the cable but `DBG0`, `DBG1`, if the gateware drives them |
+| Carrier on, USB out | U31, U38, U39 block; U34 open (Q801) | nothing on the port |
+| Carrier on, USB in | carrier first; own converter off (Q902) | no rail joined to another; the FPGA starts anew when the carrier comes or goes |
+| `nJTAG_EN`, host booting | 100 k up through Q771 | may be held low by the translator: '125 on, harmless to the FPGA |
 | TMP102 | MCU's rail and bus | independent of array power |
-| Powered host on the cable, array off | carrier's transformer | no DC path into the PHY |
+| Powered host on the cable, array off | both transformers | no DC path into the PHY |
 | Flat cable (J1) plugged live | nothing | **do not**: no hot-plug protection on JTAG or rails |
 ## 8. Test points
-1 mm pads, ground near: all nine rails; `TCK`, `TMS`, `TDI`, `TDO`; `DBG0`, `DBG1` (P7, R6, 3.3 V), spare balls for the
+1 mm pads, ground near: all nine rails and `5V_SW` (TP18); `TCK`, `TMS`, `TDI`, `TDO`; `DBG0`, `DBG1` (N16, R6, 3.3 V), spare balls for the
 gateware. All else is
 probed at a resistor's pad: DONE R757, INITN R756, PROGRAMN R755, CLK24 R768, CLK125 R725, MDC R741, MDIO R744,
 PHYRSTB R740, the clocks R601-R613. 3V3 and 1V1 have a 0 ohm link each (R776, R777) for measuring their current. Data
@@ -216,7 +228,7 @@ lines: at a via or through the gateware on a `DBG` pad.
 1. Mic land, port and ring exactly; nothing on the front; no copper, mask opening or via into a port.
 2. Ground unbroken under mics, clocks, data, RGMII; a ground via by each signal via.
 3. Mic cap at the pin; class 2 ceramics at least 10 mm from every port (FPGA's and LDOs' in the tab).
-4. LDOs, FPGA, PHY, connector in the tab, nothing on the tab's parts side above 3 mm; nothing that switches on this board.
+4. LDOs, FPGA, PHY, connectors in the tab. What switches (own converter, CH347F) and its class 2 ceramics 25 mm or more from every port; it is all off or absent in the camera.
 5. Buffers by their patch, the series footprint at the output; clock traces 50-60 ohm, not beside
    data for more than 20 mm at under 0.3 mm [E]. No length matching of mic traces.
 6. RGMII and MDI short; MDI pairs over unbroken ground.
@@ -242,6 +254,9 @@ lines: at a via or through the gateware on a `DBG` pad.
 | BLM18PG121SN1D (6) | C14709, 0.014 | BLM21PG221SN1D C85840 |
 | J1 AFC01-S40FCA-00 | C262674, 0.23, 57420 | Hirose FH12-40S-0.5SH (check contact side and land) |
 | 1 nF C0G 0402 GRM1555C1H102JA01D (8) | C76947, price and stock not looked up | any C0G |
+| G2406S; HC-RJ45-5JA-1-2; TYPE-C-31-M-12 | C507595; C3000172; C165948 | as on the small board |
+| CH347F; 74CBTLV3245PW; HT7533-1; TPD4E05U06DQAR | C18221627; C458790; C14289; C138714 | none looked for |
+| TPS259470ARPWR; TPS62A02APDDCR; TPS2116DRLR (2) | C3662799; C25687169; C3235557 | none: the A of TPS259470A blocks backwards |
 | M2 low-head screws and nuts (10) | any hardware shop, length with the case | pan head |
 | 0402: 0, 22, 33, 330 ohm | C17168, C25092, C25105, C25104 | any 1 % |
 | 1 k, 1.5 k, 2.49 k, 4.7 k, 10 k, 100 k, 1 M | C11702, C25867, C25884, C25900, C25744, C25741, C26083 | any 1 % |
@@ -252,27 +267,27 @@ About **$600, or $300 a working board**: parts and spares for two 280 (each 128:
 caps 14, buffers 14, rest 15 [C]); 5 PCBs 145 x 175, ENIG 60-100; assembly (some 20 extended parts,
 X-ray, no hand soldering) 150-200; shipping and duty 50-100.
 
-## 11a. To be added: the array alone at a PC (decided 2026-12-30, not drawn on the array yet)
-USB-C and a network jack on the tab, beside the flat cable, so that the bare array runs at a laptop. **The circuits are drawn in `hardware/tile/`**
-(sheets Ethernet, Carrier, Program, Supply): take them over; reasons in `tile-requirements.md`.
-- **Network**: U23 - transformer G2406S (C507595, wired as on the carrier) - J1's pads - jack HC-RJ45-5JA-1-2 (C3000172, no transformer, LEDs, pins); only one
-  is ever plugged. The pairs run through J1's pads to the jack. PHY side: the four taps together, 100 nF to ground. Cable side: 75 ohm from each tap to one 1 nF 2 kV
-  to the shield. The carrier stays: a transformer at each end is the usual case.
-- **USB-C**: CH347F for JTAG and UART straight at the port, no hub, no sound data (800 Mbit/s is too much for USB 2.0). It lives on the port's VBUS (HT7533-1); a
-  74CBTLV3245 parts it from the FPGA when the port is empty; behind 330 ohm it gives way to the '125. The '125's enable goes through a 2N7002 that is open while the
-  carrier's 5 V is missing, and the pull-ups of its host side go to `3V3_MCU`: else a dead carrier could switch it on, or be fed.
-- **Supply**: 5 V from USB by a TPS259470A (blocks backwards). **J1's `5V` and `2V2` then need a TPS2116 each** in front of the array's rails, with the port and an own
-  TPS62A02A as the second source: an eFuse at the port alone would let USB feed the carrier through the cable. The own converter is off while the carrier's 5 V is there.
-  Each TPS2116 costs 40 mohm (61 at 85 C, 1.8 V): 56 mV at the 0.92 A of 208 microphones. Of the 2.32 V some 2.06 V are left then, 2.0 are needed (section 6):
-  check on the tile, or raise the carrier's `2V2` a little. Need for 208 microphones about 0.8 A typical [E]: a port of 1.5 A.
-- Jack, USB-C and their parts are left out in the camera (height); with U38 and U39 of the tile left out too, a 0 ohm across each. Sound side: the jack's pins stand out
-  only where it is fitted.
-- Place: the free lower left of the tab, KiCad x 91-127, y 176-199, and along the lower edge.
+## 11a. Alone at a PC
+The circuits, parts and most of the copper are the small board's (`hardware/tile/`; reasons in `tile-requirements.md`). Sheets Program, Supply, Ethernet.
+- **Port "Program"**, USB-C J3 at the lower edge: 5.1 k at each CC, TPD4E05U06; CH347F (U33) for JTAG and a serial port, on the port's VBUS alone (HT7533-1). No sound
+  data: 800 Mbit/s goes by the network. U34 (74CBTLV3245, `Ioff`) parts it from the FPGA while the port is empty or the board off; behind 330 ohm it gives way to the '125.
+- **Supply from the port**: U31 (TPS259470A) blocks backwards, off above 5.4-5.6 V, limit 1.34 A (1.14-1.54). `2V2` from U32 (TPS62A02A, 2.28 V).
+  **Ask for a port of 1.5 A**: the board draws 0.66 A typical, 0.95 A at most, the CH347F 0.05 more [C]; at a port of 0.9 A the peak is too much.
+- **The carrier goes first**: U38 and U39 (TPS2116) take `5V_CAR` and `2V2_CAR` as soon as the cable's 5 V is above 4.3 V (4.0-4.6 [C]), and Q902 stops the own converter. Each
+  costs 40 mohm (61 at 85 C): 56 mV at 0.92 A, so some 2.06 V are left at the microphone LDOs of 2.0 needed. Enough, but measure it with 208 microphones; more: raise the carrier's `2V2`.
+- **Camera build** (variant `camera`): J2, J3, L1, U31-U35, U38, U39, D801, Q801, Q902, Y3 and their resistors and capacitors stay out; **R906 (`5V`), R909 and R914 (`2V2`, two side by
+  side), 0 ohm 0805, take the switches' place. Never fit them beside U38, U39**: USB would feed the carrier. T1 with its passives, Q771 and R913 (`CAR_ON` high) stay.
+  That is the board as it was, but for the transformer and Q771. 733 parts instead of 787.
+- **Distances to the nearest port** [C from the board]: converter 49 mm, its coil 54, CH347F 35. Nearer than 25: C904 (22 uF, 5 V behind U38) 21.7, C807 (100 nF at U34) 21.0;
+  the regulators' own ceramics and C555, C556 stand as before.
+- **Copper, in KiCad's mm**: the port's 5 V and `5V_CAR`, `2V2_CAR` in In2; `5V` and `2V2_REG` between switches and converter as areas on the parts' side (x 101-108). Data line `PDM82`
+  goes round the CH347F on the sound side; no other data or clock line was moved.
 
 ## 12. Open, and what decides it
+- The case is made for a tab 12 mm shorter (`hardware/case/body.py` leaves 1.5 mm below it).
 - C556 (10 uF X5R) lies 9.4 mm from MK17's sound port, the rule is 10: there is no room to move it alone.
-- Ground under the data lines (In2, 0.1 mm below them): no long way runs there any more, 0.36 m of track in all (0.90 m
-  before), mostly short hops of data and configuration lines near the FPGA; `DBG1` has the longest (39 mm). 94 of 102 lines still
+- Ground under the data lines (In2, 0.1 mm below them): no long way runs there any more, 0.32 m of track in all (0.90 m
+  before), mostly short hops of data and configuration lines near the FPGA. 94 of 102 lines still
   cross a gap, mostly the edges of the supply areas: `lib-tools/check_return.py` counts them. Whether it matters, the first
   board shows: a scope on a data line beside the FPGA.
 - For a second version: 100 nF from 3V3 to GND near (137, 177) and from 1V8_LOG to GND near (152, 172), KiCad mm, where
@@ -281,12 +296,14 @@ USB-C and a network jack on the tab, beside the flat cable, so that the bare arr
 - PDM timing (`design.md` risk 2), 4.8 MHz: a bit is surely valid only 100-109 ns after the edge at
   the mic, later at the FPGA by the round trip (116-125 at 16 ns; below 11 ns the default 120 misses).
   Scan the offset on the first board; the 3.3 V tile will not show it.
-- FPGA below the disc (172.5 mm tall) or beside it (`FPGA_AT`, rerun `wiring.py`): the case.
+- FPGA below the disc (184.5 mm tall) or beside it (`FPGA_AT`, rerun `wiring.py`): the case.
 - 4 layers, widths: routing. RSET (in no datasheet we have), CLKOUT level, RGMII timing: a
   reference design, the first board. A soft ring round the stack: the built case.
 - JTAG from the computer module: speed, edges over the flat cable, `nJTAG_EN` at boot: a module and any ECP5 board. Ripple on ceramics near mics: listen.
 
 ## Reviewed
+The part for the PC (11a, T1, jack, longer tab) is not reviewed yet.
+
 2026-12-27, by a reader who had not seen the work, after the change to the flat cable: nothing to mend on the board; the cable's 40 ways found right on
 both boards, the supply areas under the data lines harmless (some 50 mV a line against 600 mV of margin, by hand).
 

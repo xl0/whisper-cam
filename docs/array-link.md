@@ -54,11 +54,9 @@ the user's right. 20.5 mm wide, so x_user +31.75 to +52.25.
 
 ## 3. Ethernet
 
-PHY of the array - cable - **transformer on the carrier** - PHY of the computer module. One transformer in the link, as with the jack, so nothing
-unproven: neither voltage-mode PHY needs a bias at its centre taps [S: `carrier-board.md` review]. Candidates: one G2406S (C507595, $0.47, 40000; 24 pins,
-height to check, 5 mm allowed) or four TDK ALT4532M-171 (C2858578, $1 each, 4.5 x 3.2 mm). Centre taps on the cable's side 100 nF to ground each,
-on the module's side as Radxa's IO board. No ESD parts: both ends inside one case. 100 Ohm pairs on both boards; the cable is not
-matched, see 2. The array's 1 nF || 1 M at the jack goes.
+PHY of the microphone board - its transformer - cable - **transformer on the carrier** - PHY of the computer module: one at each end, the usual
+case. On the microphone board the network jack hangs on the same pairs behind the transformer: only one of the two is ever plugged. Both boards
+have the same plug, pins and circuit (`hardware/array/`, `hardware/tile/`).
 
 ## 4. Changes to the boards
 

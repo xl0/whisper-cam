@@ -188123,7 +188123,7 @@
 		)
 	)
 	(gr_text "microphone array, rev A"
-		(at 148 210.6 0)
+		(at 153 210.6 0)
 		(layer "F.SilkS")
 		(uuid "818db82b-72fc-4ade-8d33-a5867925fc1d")
 		(effects
@@ -188167,7 +188167,7 @@
 		)
 	)
 	(gr_text "whisper-cam"
-		(at 148 208.3 0)
+		(at 153 208.3 0)
 		(layer "F.SilkS")
 		(uuid "ae6d4601-2f41-4f25-a6b3-230a1a6a953d")
 		(effects
@@ -277242,14 +277242,6 @@
 		(uuid "740bf25b-2dab-4be4-a480-a6ddd137d52f")
 	)
 	(segment
-		(start 135.669303 153.264425)
-		(end 135.575022 153.358706)
-		(width 0.127)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "743d1770-fc95-4ee7-bcdd-3caf9fe1ad9f")
-	)
-	(segment
 		(start 147.378311 52.367092)
 		(end 147.360135 52.383858)
 		(width 0.127)
@@ -280504,14 +280496,6 @@
 		(layer "F.Cu")
 		(net "GND")
 		(uuid "a7a0851e-4133-45e2-964c-29545318d31a")
-	)
-	(segment
-		(start 135.575022 153.358706)
-		(end 135.575022 153.73583)
-		(width 0.127)
-		(layer "F.Cu")
-		(net "GND")
-		(uuid "a7a6842e-a2cc-4b8d-b183-d104132827cd")
 	)
 	(segment
 		(start 113.136166 131.674098)

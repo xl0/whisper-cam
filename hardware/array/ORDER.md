@@ -1,15 +1,18 @@
 # Ordering the array board
 
 Nothing is ordered yet. First the test board (`../tile`) is measured: port, thickness, microphone (`docs/device.md`).
-Five boards 1.0 mm thick, two of them fitted.
+Five boards 1.0 mm thick (145 x 184.5 mm), two of them fitted. One board, two builds: **PC** (USB-C, network jack, own 2.2 V) and **camera** (variant
+`camera`, without them, fed over the flat cable). The first ones as PC builds: they run at the carrier too.
 
 ## Files
 
 In `hardware/array`, with the board open or after `kc start`:
 
 ```
-kc export gerbers pos bom -o OUT --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}'
-python3 ../lib-tools/fab.py OUT array.kicad_pcb 128      # array-128-cpl.csv, array-128-jlc-bom.csv
+kc export gerbers pos bom -o OUT --variant default --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}'     # PC
+python3 ../lib-tools/fab.py OUT array.kicad_pcb 128             # array-128-cpl.csv, array-128-jlc-bom.csv
+kc export pos bom -o OUT --variant camera --fields 'Reference,Value,Footprint,LCSC,${QUANTITY}'
+python3 ../lib-tools/fab.py OUT array.kicad_pcb 128 camera      # array-128-camera-cpl.csv, array-128-camera-jlc-bom.csv
 ```
 
 Without the 128: all 208 microphones. 96 and 64 work too. The gerbers are the same for every build. Not KiCad's own
@@ -19,6 +22,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 - [ ] The fab's stack for 4 layers at 1.0 mm: thickness and er of the outer prepreg. Assumed 0.0994 mm, 4.1
       (JLC04101H-3313). Another one: `kp calc impedance`, widths of the classes CLOCK, RGMII and MDI.
+- [ ] **R906, R909, R914 and U38, U39 never on one board**: in the PC lists the switches, in the camera lists the links. Check both lists for it.
 - [ ] Stock: `kb check --boards 2 --live`, above all the microphone, the FPGA (C1550762) and U28 (C2876308).
 
 ## Settings
@@ -38,11 +42,12 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 - [ ] Pin 1 of every chip, above all U20 (turned 45 degrees, corner A1 towards the microphones), U23, D1, and J1 (pin 1
       on the left, the mouth down, away from the microphones).
+- [ ] PC build: U31, U32, U33, U34, U35, U38, U39, D801, J3 (mouth at the edge).
 - [ ] The microphones stand in steps of 15 degrees: the ring over the hole at each.
 
 ## By hand, afterwards
 
-Nothing is soldered by hand.
+- PC build: jack J2, pins through the board, joints on the sound side: cover the holes with tape, iron, no-clean flux, no washing. In the camera build nothing.
 
 - **R777 must be fitted before power**: the core regulator senses behind it and runs up without it. To measure
   the core's current, replace it by a small shunt; never leave it open.
@@ -52,7 +57,9 @@ Nothing is soldered by hand.
 ## First power
 
 1. Ohms from every named test point to ground first: none near a short.
-2. Bench supply through J1 (bench board, `../../docs/array-link.md` 5) or, without that board, on TP1 (`5V`) and TP2 (`2V2`) and a ground, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
+2. PC build: a port of 1.5 A, or 5 V with a limit of 0.3 A at the USB-C. `5V_SW`, `5V`, `3V3`, `2V5`, `1V0`; `2V2` 2.22-2.34 V, `1V8_A`, `1V8_B`, `1V8_LOG`, `1V1`. Pads
+   `5V_CAR` of C555 and `2V2_CAR` of C556: below 0.1 V. The CH347F answers without the board, then the FPGA (`openFPGALoader -c ch347f_jtag`). Go on with 5.
+   Camera build: bench supply through J1 (bench board, `../../docs/array-link.md` 5) or, without that board, on TP1 (`5V`) and TP2 (`2V2`) and a ground, no carrier: **5 V alone**, limit 0.2 A. Meter `3V3`, then `2V5`, then `1V0`.
 3. **2.2 V** as well, limit 0.5 A. Meter `1V8_A`, `1V8_B`, `1V8_LOG`, then `1V1` (1.05 to 1.15 V).
 4. Both off, JTAG from the bench board (or at TP34-TP37), on again: the FPGA must answer with its IDCODE. Then the
    carrier's cable.
