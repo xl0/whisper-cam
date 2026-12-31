@@ -1,14 +1,22 @@
 """Lumped / transmission-line model of the sound path to a bottom-port MEMS mic.
 
-Usage: /usr/bin/python3 port.py        (numpy only, under a minute; prints all tables).
-Set OPENBLAS_NUM_THREADS=1: the many small matrix products crawl with more.
+    OPENBLAS_NUM_THREADS=1 uv run --group docs python docs/simulations/sound_port/port.py            all tables (a minute)
+    OPENBLAS_NUM_THREADS=1 uv run --group docs python docs/simulations/sound_port/port.py --plot     the pictures (half a minute)
+
+One thread: the many small matrix products crawl with more.
 
 Path, outside to diaphragm: [front plate hole, gasket] -> PCB hole -> solder-ring cavity ->
 mic port -> mic front volume. Ducts are lossy 1-D transmission lines, area steps add an end
 mass. The front volume is solved so that the reference mic resonates at its datasheet figure;
 port damping is set for Q. Lengths in mm in the parameters, SI inside. 20 C air.
 """
+import pathlib
+import sys
+
 import numpy as np
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 
 RHO, C, MU, GAMMA, PR = 1.204, 343.0, 1.81e-5, 1.4, 0.71
 F = np.arange(2000.0, 110001.0, 250.0)
@@ -157,7 +165,68 @@ def check():
         print(f'  {d} x {length}: {f} / {predict(v, d, length):.1f}')
 
 
+SHEET = ([20, 25, 30, 36.5, 40, 45, 50, 55, 60, 70, 80], [2.5, 4, 7.5, 17.5, 12, 6, 2.5, 2.7, 1, 2.5, 5.5])   # Knowles, figure 10
+
+
+def plot():
+    import style as st
+    db = lambda h: 20 * np.log10(np.abs(h))
+    v, r, ref = solve_mic(NOMINAL)
+    k = F / 1e3
+    fig, ax = st.figure("A 0.8 mm hole through a 1 mm board moves the microphone's resonance from 36 to about 30 kHz",
+                        "What the microphone adds to the sound it hears. Band: 5 to 95 % of 150 draws of drill, solder gap, port and damping.", 5.9)
+    many = []
+    for p, tk, dk in draws(150):
+        v1, r1, _ = solve_mic(p)
+        many.append(db(response(board(1.0 * tk, 0.8 + dk), v1, p, r1)))
+    lo, hi = np.percentile(many, [5, 95], axis=0)
+    own = db(response(board(1.0, 0.8), v, NOMINAL, r))
+    ax.axvspan(80, 100, color="#efefef", lw=0)
+    ax.text(90, 29.4, "model not\nto be used", ha="center", va="top", fontsize=11.5, color=st.SOFT)
+    ax.fill_between(k, lo, hi, color=st.BLUE, alpha=0.18, lw=0)
+    ax.plot(k, db(ref), color=st.ORANGE)
+    ax.plot(k, own, color=st.BLUE)
+    ax.plot(*SHEET, "o", ms=7, color=st.INK, mec="white", mew=1.2)
+    st.label(ax, 27, 22.5, "through our board", ha="right", dx=0)
+    st.label(ax, 38.5, 18, "bare microphone, model")
+    st.label(ax, 20, 2.5, "points: Knowles' data sheet", dx=-6, dy=-22)
+    ax.set(xlim=(2, 100), ylim=(-20, 30), xlabel="frequency, kHz", ylabel="gain against 1 kHz, dB")
+    st.save(fig, HERE / "highlight.png")
+
+    fig, ax = st.figure("A thinner board and a wider hole keep the resonance high; 1 mm with 0.8 mm is the compromise",
+                        "Resonance of microphone and hole together, nominal values.", 5.4)
+    ts = np.linspace(0.4, 1.8, 15)
+    for d, colour in ((1.0, st.AQUA), (0.8, st.BLUE), (0.6, st.ORANGE)):
+        f = [peak(response(board(t, d), v, NOMINAL, r))[0] / 1e3 for t in ts]
+        ax.plot(ts, np.convolve(np.pad(f, 1, mode="reflect", reflect_type="odd"), [0.25, 0.5, 0.25], "valid"), color=colour)
+        st.label(ax, ts[-1], f[-1], f"hole {d} mm")
+        if d == 0.8:
+            here = np.interp(1.0, ts, f)
+    ax.plot(1.0, here, "o", ms=12, color=st.BLUE, mec="white", mew=2, zorder=5)
+    ax.plot([1.0, 1.0], [here + 0.3, 33.3], color=st.SOFT, lw=1.2)
+    st.label(ax, 1.0, 33.4, f"our boards: {here:.0f} kHz", dx=0, dy=9, ha="center")
+    ax.axhline(36, color=st.SOFT, lw=1.4, ls=(0, (5, 3)))
+    ax.annotate("microphone alone: 36 kHz", (1.8, 36), xytext=(0, 4), textcoords="offset points", ha="right", color=st.SOFT, fontsize=11.5)
+    ax.set(xlim=(0.4, 2.02), ylim=(20, 38), xlabel="thickness of the board, mm", ylabel="resonance, kHz")
+    ax.set_xticks([0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8])
+    st.save(fig, HERE / "hole_and_thickness.png")
+
+    fig, ax = st.figure("A thick front plate in front of the board makes a second tube, and a resonance near 20 kHz",
+                        "1 mm board with a 0.8 mm hole, nominal values; the plate has 1.5 mm holes and a gasket behind it.", 5.6,
+                        key=[(st.BLUE, "nothing in front"), (st.AQUA, "0.5 mm gasket alone"), (st.ORANGE, "2 mm plate on that gasket")])
+    for plate, colour, text in (((2.0, 1.5, 0.5, 1.5), st.ORANGE, "2 mm plate"), ((0.01, 1.5, 0.5, 1.5), st.AQUA, "gasket alone"),
+                                (None, st.BLUE, "nothing in front")):
+        h = db(response(board(1.0, 0.8, plate), v, NOMINAL, r))
+        ax.plot(k, h, color=colour)
+        print(f"{text}: resonance {peak(response(board(1.0, 0.8, plate), v, NOMINAL, r))[0] / 1e3:.1f} kHz")
+    ax.set(xlim=(2, 80), ylim=(-20, 30), xlabel="frequency, kHz", ylabel="gain against 1 kHz, dB")
+    st.save(fig, HERE / "front_plate.png")
+
+
 if __name__ == '__main__':
+    if "--plot" in sys.argv:
+        plot()
+        raise SystemExit
     check()
     v, r, ref = solve_mic(NOMINAL)
     print(f'\nSPH0655 as bare package: front volume {v * 1e9:.2f} mm^3, '
