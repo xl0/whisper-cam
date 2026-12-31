@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>The camera in one picture</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<rect x="1" y="1" width="878" height="428" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
+<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">The camera in one picture</text>
+<rect x="24" y="98" width="104" height="50" rx="6" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
+<text x="76" y="127.9" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Light</text>
+<rect x="24" y="176" width="104" height="60" rx="6" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
+<text x="76" y="201.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Sound</text>
+<text x="76" y="220" font-size="12.5" fill="#5b6470" text-anchor="middle">2 to 100 kHz</text>
+<rect x="170" y="60" width="210" height="290" rx="10" fill="#ffffff" stroke="#3f8a55" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="182" y="80" font-size="13.5" fill="#3f8a55" text-anchor="start" font-weight="600">front of the camera</text>
+<rect x="188" y="95" width="174" height="56" rx="6" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
+<text x="275" y="118.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Video camera</text>
+<text x="275" y="137" font-size="12.5" fill="#5b6470" text-anchor="middle">in the middle</text>
+<rect x="188" y="178" width="174" height="56" rx="6" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
+<text x="275" y="201.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Microphones</text>
+<text x="275" y="220" font-size="12.5" fill="#5b6470" text-anchor="middle">208 places, 128 fitted</text>
+<rect x="188" y="270" width="174" height="56" rx="6" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
+<text x="275" y="293.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">FPGA</text>
+<text x="275" y="312" font-size="12.5" fill="#5b6470" text-anchor="middle">reads and filters all</text>
+<polyline points="128,123 188,123" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<polyline points="128,206 188,206" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<polyline points="275,234 275,270" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="470" y="60" width="210" height="290" rx="10" fill="#ffffff" stroke="#7657ad" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="482" y="80" font-size="13.5" fill="#7657ad" text-anchor="start" font-weight="600">inside</text>
+<rect x="488" y="178" width="174" height="56" rx="6" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="575" y="201.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Computer module</text>
+<text x="575" y="220" font-size="12.5" fill="#5b6470" text-anchor="middle">finds the sources</text>
+<rect x="488" y="95" width="174" height="50" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
+<text x="575" y="124.9" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Wi-Fi</text>
+<rect x="488" y="276" width="174" height="50" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
+<text x="575" y="305.9" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Power</text>
+<polyline points="362,123 440,123 440,196 488,196" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<text x="412" y="116" font-size="12" fill="#5b6470" text-anchor="middle">USB</text>
+<polyline points="362,298 440,298 440,218 488,218" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<text x="412" y="291" font-size="12" fill="#5b6470" text-anchor="middle">Ethernet</text>
+<polyline points="575,178 575,145" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<polyline points="575,276 575,234" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="722" y="95" width="134" height="50" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="789" y="115.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Phone</text>
+<text x="789" y="134" font-size="12.5" fill="#5b6470" text-anchor="middle">a web page</text>
+<polyline points="662,120 722,120" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="722" y="178" width="134" height="56" rx="6" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="789" y="201.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">Screen</text>
+<text x="789" y="220" font-size="12.5" fill="#5b6470" text-anchor="middle">picture and map</text>
+<polyline points="662,206 722,206" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="722" y="256" width="134" height="44" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4"/>
+<text x="789" y="282.55" font-size="13" fill="#22272e" text-anchor="middle" font-weight="600">Keys, knobs, stick</text>
+<polyline points="722,278 700,278 700,222 662,222" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="722" y="316" width="134" height="50" rx="6" fill="#fbe7c2" stroke="#b57a17" stroke-width="1.4"/>
+<text x="789" y="336.8" font-size="14" fill="#22272e" text-anchor="middle" font-weight="600">2 batteries</text>
+<text x="789" y="355" font-size="12.5" fill="#5b6470" text-anchor="middle">or USB-C, 9 V</text>
+<polyline points="722,341 700,341 700,312 662,312" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)"/>
+<rect x="188" y="376" width="174" height="40" rx="6" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="275" y="400.55" font-size="13" fill="#22272e" text-anchor="middle" font-weight="600">any PC, on the bench</text>
+<polyline points="275,326 275,376" fill="none" stroke="#5b6470" stroke-width="1.8" marker-end="url(#head)" stroke-dasharray="6 4"/>
+<text x="376" y="400" font-size="13" fill="#5b6470" text-anchor="start">Each microphone board also runs alone, by network cable and USB-C.</text>
+</svg>

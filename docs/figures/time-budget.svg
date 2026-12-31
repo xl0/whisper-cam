@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>From a sound to the screen: where the time goes</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<rect x="1" y="1" width="878" height="438" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
+<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">From a sound to the screen: where the time goes</text>
+<polyline points="250,62 250,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="250" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">0 ms</text>
+<polyline points="334,62 334,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="334" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">20 ms</text>
+<polyline points="418,62 418,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="418" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">40 ms</text>
+<polyline points="502,62 502,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="502" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">60 ms</text>
+<polyline points="586,62 586,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="586" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">80 ms</text>
+<polyline points="670,62 670,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="670" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">100 ms</text>
+<polyline points="754,62 754,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="754" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">120 ms</text>
+<polyline points="838,62 838,340" fill="none" stroke="#dcd8cf" stroke-width="1"/>
+<text x="838" y="358" font-size="12.5" fill="#5b6470" text-anchor="middle">140 ms</text>
+<text x="238" y="89" font-size="13" fill="#22272e" text-anchor="end">Filters in the FPGA, network</text>
+<rect x="250" y="73" width="4.2" height="24" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
+<text x="262.2" y="90" font-size="12.5" fill="#22272e" text-anchor="start">under 1 ms</text>
+<text x="238" y="127" font-size="13" fill="#22272e" text-anchor="end">Collect sound for one map</text>
+<rect x="250" y="111" width="168" height="24" rx="3" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1.4"/>
+<text x="334" y="128" font-size="12.5" fill="#22272e" text-anchor="middle">40 ms</text>
+<text x="238" y="165" font-size="13" fill="#22272e" text-anchor="end">Spectra (CPU)</text>
+<rect x="418" y="149" width="79.8" height="24" rx="3" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="505.8" y="166" font-size="12.5" fill="#22272e" text-anchor="start">12 to 35 ms on a loaded laptop</text>
+<text x="238" y="203" font-size="13" fill="#22272e" text-anchor="end">Beams (GPU)</text>
+<rect x="497.8" y="187" width="12.6" height="24" rx="3" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="518.4" y="204" font-size="12.5" fill="#22272e" text-anchor="start">3 ms on a laptop</text>
+<text x="238" y="241" font-size="13" fill="#22272e" text-anchor="end">List of sources (CPU)</text>
+<rect x="510.4" y="225" width="63" height="24" rx="3" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="581.4" y="242" font-size="12.5" fill="#22272e" text-anchor="start">5 to 20 ms on a laptop</text>
+<text x="238" y="279" font-size="13" fill="#22272e" text-anchor="end">Draw, next frame of the screen</text>
+<rect x="573.4" y="263" width="71.4" height="24" rx="3" fill="#e6def5" stroke="#7657ad" stroke-width="1.4"/>
+<text x="652.8" y="280" font-size="12.5" fill="#22272e" text-anchor="start">up to 17 ms</text>
+<text x="238" y="317" font-size="13" fill="#22272e" text-anchor="end">Video camera, light to screen</text>
+<rect x="250" y="301" width="546" height="24" rx="3" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="523" y="318" font-size="12.5" fill="#22272e" text-anchor="middle">80 to 130 ms, estimated</text>
+<text x="24" y="384" font-size="12.5" fill="#5b6470" text-anchor="start">The bars use mid values of a laptop with a fast graphics chip. The camera&#x27;s own processor has not been timed: it will be slower.</text>
+<text x="24" y="401" font-size="12.5" fill="#5b6470" text-anchor="start">The app holds back whichever is early, picture or map, so that both show the same moment.</text>
+<text x="24" y="418" font-size="12.5" fill="#5b6470" text-anchor="start">Focus is searched over five distances, one a map: a new source is at its best after 200 ms.</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" width="880" height="540" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>What inside the camera makes which frequency</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<rect x="1" y="1" width="878" height="538" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
+<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">What inside the camera makes which frequency</text>
+<rect x="295.004" y="62" width="253.996" height="408" rx="0" fill="#e6f0fa" stroke="#3b76b0" stroke-width="0"/>
+<text x="422.002" y="80" font-size="13" fill="#3b76b0" text-anchor="middle" font-weight="600">heard: 2 to 100 kHz</text>
+<polyline points="250,62 250,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
+<text x="250" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">1 kHz</text>
+<polyline points="399.5,62 399.5,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
+<text x="399.5" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">10 kHz</text>
+<polyline points="549,62 549,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
+<text x="549" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">100 kHz</text>
+<polyline points="698.5,62 698.5,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
+<text x="698.5" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">1 MHz</text>
+<polyline points="848,62 848,470" fill="none" stroke="#cfcabf" stroke-width="1"/>
+<text x="848" y="488" font-size="12.5" fill="#5b6470" text-anchor="middle">10 MHz</text>
+<text x="238" y="112" font-size="13" fill="#22272e" text-anchor="end">Graphics load, 25 maps a second</text>
+<rect x="250" y="98" width="71.3296" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="285.665" y="112" font-size="12.5" fill="#22272e" text-anchor="middle">overtones</text>
+<text x="238" y="149" font-size="13" fill="#22272e" text-anchor="end">USB, 8 kHz rhythm</text>
+<rect x="381.682" y="135" width="6.49812" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="376.682" y="149" font-size="12.5" fill="#22272e" text-anchor="end">8</text>
+<text x="238" y="186" font-size="13" fill="#22272e" text-anchor="end">Network packets</text>
+<rect x="402.046" y="172" width="5.96079" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="397.046" y="186" font-size="12.5" fill="#22272e" text-anchor="end">10.9</text>
+<rect x="498.582" y="172" width="5.41372" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="493.582" y="186" font-size="12.5" fill="#22272e" text-anchor="end">48</text>
+<rect x="532.03" y="172" width="5" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="542.03" y="186" font-size="12.5" fill="#22272e" text-anchor="start">80</text>
+<text x="238" y="223" font-size="13" fill="#22272e" text-anchor="end">USB-C charger, seen elsewhere</text>
+<rect x="450.692" y="209" width="31.975" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="445.692" y="223" font-size="12.5" fill="#22272e" text-anchor="end">22 to 36</text>
+<text x="238" y="260" font-size="13" fill="#22272e" text-anchor="end">Screen, line rate</text>
+<rect x="502.684" y="246" width="5.09493" height="20" rx="3" fill="#f8d9d5" stroke="#b8433a" stroke-width="1.4"/>
+<text x="497.684" y="260" font-size="12.5" fill="#22272e" text-anchor="end">51</text>
+<text x="238" y="297" font-size="13" fill="#22272e" text-anchor="end">Screen, backlight</text>
+<rect x="250" y="283" width="299" height="20" rx="3" fill="#ecebe7" stroke="#7d8590" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="399.5" y="297" font-size="12.5" fill="#22272e" text-anchor="middle">not published: to be measured</text>
+<text x="238" y="334" font-size="13" fill="#22272e" text-anchor="end">Converter that skips pulses</text>
+<rect x="250" y="320" width="441.659" height="20" rx="3" fill="none" stroke="#b8433a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="470.83" y="334" font-size="12.5" fill="#22272e" text-anchor="middle">anywhere: therefore none is allowed to</text>
+<text x="238" y="371" font-size="13" fill="#22272e" text-anchor="end">Three converters, one clock</text>
+<rect x="690.934" y="357" width="5" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
+<text x="685.934" y="371" font-size="12.5" fill="#22272e" text-anchor="end">914 kHz</text>
+<text x="238" y="408" font-size="13" fill="#22272e" text-anchor="end">Converter for the array</text>
+<rect x="748.501" y="394" width="13.029" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
+<text x="766.53" y="408" font-size="12.5" fill="#22272e" text-anchor="start">2.4 MHz</text>
+<text x="238" y="445" font-size="13" fill="#22272e" text-anchor="end">Clock of the microphones</text>
+<rect x="798.284" y="431" width="5" height="20" rx="3" fill="#d9efdc" stroke="#3f8a55" stroke-width="1.4"/>
+<text x="793.284" y="445" font-size="12.5" fill="#22272e" text-anchor="end">4.8 MHz</text>
+<text x="24" y="512" font-size="12.5" fill="#5b6470" text-anchor="start">Network packets: 10,900 a second with 32 microphones, 48,000 with 128, 80,000 with 208. Green: outside the band heard, by design.</text>
+<text x="24" y="528" font-size="12.5" fill="#5b6470" text-anchor="start">Red: inside it, to be kept from the microphones&#x27; supply and measured.</text>
+</svg>

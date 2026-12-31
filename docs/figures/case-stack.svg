@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" font-family="Helvetica, Arial, sans-serif" role="img">
+<title>Through the case, from the front to the back</title>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<rect x="1" y="1" width="878" height="498" rx="12" fill="#fbfaf7" stroke="#d9d5cc"/>
+<text x="24" y="34" font-size="17" fill="#22272e" text-anchor="start" font-weight="600">Through the case, from the front to the back</text>
+<rect x="90" y="96" width="438.1" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="532" y="96" width="195" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="90" y="362" width="438.1" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="532" y="362" width="195" height="12" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="402" y="110" width="26" height="250" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="428" y="205" width="10.4" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="91.3" y="110" width="6.5" height="250" rx="1" fill="#f8d9d5" stroke="#b8433a" stroke-width="1"/>
+<rect x="103" y="110" width="13" height="250" rx="1" fill="#d9efdc" stroke="#3f8a55" stroke-width="1"/>
+<rect x="116" y="124" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<rect x="116" y="158" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<rect x="116" y="192" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<rect x="116" y="294" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<rect x="116" y="328" width="13" height="14" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<rect x="90.65" y="222" width="27.3" height="26" fill="#fbfaf7"/>
+<rect x="90" y="218" width="318.5" height="34" rx="1" fill="#d6e6f7" stroke="#3b76b0" stroke-width="1"/>
+<text x="246" y="240" font-size="13" fill="#22272e" text-anchor="middle">video camera</text>
+<rect x="438.4" y="205" width="13" height="40" rx="1" fill="#f8d9d5" stroke="#b8433a" stroke-width="1"/>
+<rect x="451.4" y="196" width="41.6" height="58" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
+<rect x="502.1" y="118" width="20.8" height="234" rx="1" fill="#d9efdc" stroke="#3f8a55" stroke-width="1"/>
+<rect x="545" y="160" width="111.8" height="150" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
+<rect x="656.8" y="116" width="53.3" height="238" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
+<rect x="710.1" y="110" width="14.3" height="250" rx="1" fill="#e6def5" stroke="#7657ad" stroke-width="1"/>
+<rect x="727" y="96" width="78" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<rect x="727" y="334" width="78" height="40" rx="1" fill="#ecebe7" stroke="#7d8590" stroke-width="1"/>
+<text x="30" y="240" font-size="13" fill="#3b76b0" text-anchor="start" font-weight="600">sound</text>
+<polyline points="30,250 84,250" fill="none" stroke="#3b76b0" stroke-width="1.8" marker-end="url(#head)"/>
+<text x="819" y="240" font-size="13" fill="#5b6470" text-anchor="start" font-weight="600">user</text>
+<polyline points="94.55,96 94.55,74" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="94.55" y="53" font-size="12.5" fill="#22272e" text-anchor="start">steel plate 0.5 mm,</text>
+<text x="94.55" y="68" font-size="12.5" fill="#22272e" text-anchor="start">mesh, gasket</text>
+<polyline points="415,110 415,74" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="415" y="53" font-size="12.5" fill="#22272e" text-anchor="middle">floor of the</text>
+<text x="415" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">front half</text>
+<polyline points="512.5,118 512.5,74" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="512.5" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">carrier</text>
+<polyline points="597,160 597,74" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="597" y="53" font-size="12.5" fill="#22272e" text-anchor="middle">screen&#x27;s</text>
+<text x="597" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">electronics</text>
+<polyline points="716.6,110 716.6,74" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="716.6" y="68" font-size="12.5" fill="#22272e" text-anchor="middle">screen</text>
+<polyline points="122.5,360 122.5,396" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="122.5" y="410" font-size="12.5" fill="#22272e" text-anchor="start">array board 1 mm, with microphones</text>
+<text x="122.5" y="425" font-size="12.5" fill="#22272e" text-anchor="start">behind their holes</text>
+<polyline points="444.9,245 444.9,396" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="444.9" y="410" font-size="12.5" fill="#22272e" text-anchor="end">pad 1 mm on</text>
+<text x="444.9" y="425" font-size="12.5" fill="#22272e" text-anchor="end">a raised spot </text>
+<polyline points="480,254 480,396" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="480" y="410" font-size="12.5" fill="#22272e" text-anchor="start">computer module</text>
+<polyline points="766,374 766,396" fill="none" stroke="#5b6470" stroke-width="1"/>
+<text x="766" y="410" font-size="12.5" fill="#22272e" text-anchor="middle">rubber corners</text>
+<polyline points="90,462 727,462" fill="none" stroke="#5b6470" stroke-width="1.2" marker-end="url(#head)" marker-start="url(#head)"/>
+<text x="408.5" y="482" font-size="12.5" fill="#5b6470" text-anchor="middle">49 mm of milled aluminium in two halves; the heat of the computer goes through the pad into the front half</text>
+</svg>
