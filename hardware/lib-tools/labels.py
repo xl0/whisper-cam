@@ -22,6 +22,7 @@ BOARDS = {'array': dict(
            ('whisper-cam', 197, 179.3, 0, 2), ('microphone array, rev A', 199.5, 182, 0, 1)]),
     'tile': dict(
     hide=r'C([1-9]|[12]\d|3[0-2])|H\d+|FID\d', value=r'TP\d+', named=set(), noted=r'$^',
+    edge=lambda x, y: (math.dist((x, y), (150, 100)) < 46.4 or (110.6 < x < 189.4 and 124 < y < 221.4)) and math.dist((x, y), (150, 100)) > 10.6,
     words=[('whisper-cam', 178, 144.5, 0, 2), ('32 microphones, rev A', 178, 147.2, 0, 1), ('Program', 140.8, 217.4, 0, 1.3), ('JTAG, UART, 5 V', 141.2, 219.3, 0, .8),
            ('Data', 114.5, 172.1, 0, 1.2), ('Network', 184.9, 190.1, 0, 1.2), ('To carrier', 177, 220.9, 0, 1), ('1', 166.1, 212.6, 0, .8), ('40', 188.3, 213, 0, .8),
            ('Network or', 168.4, 205.4, 0, .9), ('to carrier:', 168.4, 206.9, 0, .9), ('use one of', 168.4, 208.4, 0, .9), ('the two', 168.4, 209.9, 0, .9),

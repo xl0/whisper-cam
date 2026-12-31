@@ -83,7 +83,7 @@ Start with `docs/design.md`: spec, block diagram, boards, risks.
   helpers in `shapes.py`; `section.py` cuts it open; `apart.py`, `live.py`, `../render/meshes.py` take `MODEL=body`, `studio.py --model body`.
 - `hardware/lib-tools/colours.py`: KiCad's colours as in `docs/img/*-copper.png` (theme `whisper`, faint areas, a colour per data line); for closed projects.
 - `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
-  jack, the array's flat cable plug. Schematic final (10 sheets); **the board file is still an earlier one**. Check: `lib-tools/check_tile.py`.
+  jack, the array's flat cable plug. Routed (94 x 169 mm), not reviewed yet. Check: `lib-tools/check_tile.py`.
   `tile.power.toml`: supplies and loads, read by router, power check and review.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
   array, carrier; its head tells the input files).

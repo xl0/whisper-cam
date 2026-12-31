@@ -1,6 +1,6 @@
 # Ordering the test board
 
-Nothing is ordered yet; the board is not laid out yet. Five boards, 1.0 mm thick.
+Nothing is ordered yet; the board is routed (94 x 169 mm). Five boards, 1.0 mm thick.
 
 ## Files
 

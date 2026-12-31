@@ -2,14 +2,17 @@
 
 A camera of its own (at a PC or a phone, with a phone's lens or a USB camera in the middle), the test board of
 [`test-plan.md`](test-plan.md), and the rehearsal for the array: **where nothing is said here, `array-board.md` 3 to 7 holds.**
-Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`, currents in `tile.power.toml`; the board file there is still an earlier one.
+Schematic and board: `hardware/tile/`, routed, not ordered; `lib-tools/check_tile.py` checks both, currents in `tile.power.toml`. Places below in KiCad's mm,
+seen from the parts' side.
 **[S]** sourced, **[C]** calculated, **[E]** estimated or our choice.
 
 ## Board
 
 - A disc round the camera hole and a tab for the electronics, 4 layers, solid ground plane, **1.0 mm**, the array's stack. The outermost port
-  is 38.0 mm from the middle: disc of about 94 mm [E].
-- **Tab below** (array -y), as on the array, so that the flat cable's plug can lie as there. The balls below are chosen for that.
+  is 38.0 mm from the middle: disc of 94 mm round (150, 100), tab of 80 mm (x 110-190) down to y = 222: **94 x 169 mm**.
+- **Tab below** (array -y), as on the array. The balls below are chosen for that.
+- **A phone may lie on the parts' side**, its camera over the hole: above y = 168 nothing is higher than 3 mm. Jack, terminal, transformer, coil, USB sockets
+  and pin row lie below that line.
 - **Sound side bare and flat**: no parts; only the pins of jack, terminal and pin row stand out, at the tab's far end. Everything else SMT on the
   other side, which is the front (F.Cu) in KiCad. "Front" below is the sound side.
 - Quantity: 5, all assembled. No board wash, no ultrasonic cleaning; at most 3 reflows [S] datasheets.
@@ -29,9 +32,9 @@ Schematic: `hardware/tile/`, checked by `lib-tools/check_tile.py`, currents in `
 - **Camera hole 20 mm** in the middle: no part or track within 1 mm of it, nothing higher than 2 mm within 5 mm.
 - 4 x M2.5 for plate, gasket, phone holder or the camera's front, 43 mm from the middle at 60, 150, 240, 330 degrees seen from the front (10 mm to
   the nearest port [C]); 6.5 mm free of copper on both outer layers under each head. 2 x 2.0 mm dowel holes, 43 mm, at 105 and 285 degrees.
-  Proposal [E]: the layout may move them, 9 mm from every port at least. If the tab is in the way at 240 and 285, further out on it.
+  Two more M2.5 on the tab, against the plugs' forces: (114.5, 217) and (185, 185.5). Dowel holes and M2.5 are not plated.
 - Holes, camera hole and fiducials are on the board only, not in the schematic.
-- Class 2 ceramics, the microphone LDO's too, 10 mm or more from every port; the nearest switching part 25 mm.
+- Class 2 ceramics (the microphone LDO's too) and all that switches: 24.7 mm or more from every port (needed: 10 and 25).
 - Plates and gaskets (printed or cut, not on this order): 0.5 mm gasket with a hole per microphone; 1 mm plate, 2 mm holes; 2 mm plate,
   countersunk. The jig has a frame flush with the sound side round the disc.
 
@@ -102,10 +105,22 @@ These are the array's numbers, too high for 32 microphones. "Program" gives 0.04
 network chip stays in reset until the gateware lets it go, so the board starts at a phone too. For quiet measurements: laboratory supply, both USB
 ports empty. USB's rhythm of 8 kHz lies in the band heard: compare the noise with USB and with the network.
 
-## For the layout
+## The layout
 
-- **Quiet end, loud end**: USB, network, converter, CH347F at the tab's far end, FPGA between; ground whole under all lines from the ring to the FPGA.
-- The tab grows as it needs, about 60 mm wide and 90 long.
+- **Quiet end, loud end**: FPGA (136, 167) with row A towards the microphones, their LDO beside it; USB, network, converter, CH347F, plugs further down.
+- **Layers**: In1 whole ground. In2 ground, under the tab with areas for 5V, 3V3, 2V2, 1V1, 1V0, 2V5, 1V8_LOG, 1V8_USB. Signals and ground pour on both outer
+  layers. The data lines keep ground below them up to y = 161; from there six short ends lie over 1V8_LOG.
+- **By hand, keep**: both USB pairs; MDI; LINE (transformer, under the plug's body into its pads, out behind them, one via a line, on B.Cu to the jack: the plug's
+  and the jack's order are opposite); RGMII, nested on F.Cu without a via; the converter's cell, with a rule area against foreign tracks; the eFuses' and switches' copper.
+- The oscillator's 150 ohm for the USB3320C stands at the oscillator, so that the long line is not a stub on the FPGA's clock.
+- No via lies under the solder paste of U3 and U28; U28's heat goes by vias at both ends of its pad.
+
+| Solved on the board (assumed stack) | |
+|---|---|
+| MDI, LINE; USB; ULPI, RGMII | 99.4 ohm; 89.4; 49.8 (medians; short stretches at pads up to 111, 99, 57) |
+| Clocks | 50 ohm, 56 where a pad or neighbour leaves only 0.127 mm |
+| Lengths | ULPI 8-13 mm, RGMII 42-46 out, 44-49 in (`RXD1` has a strap's stub), LINE pairs within 5 mm |
+| Drop there and back, worst case | 5V 66 of 150 mV, 3V3 74 of 99, 2V5 73 of 75 (all from the port on), 1V1 28 of 33 |
 
 | Number, for `kicad-physics`, at VMIC = 1.8 V | Value |
 |---|---|
