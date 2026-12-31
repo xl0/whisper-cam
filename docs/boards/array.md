@@ -148,6 +148,10 @@ How does a new design get into the flash, and can that go wrong for good? The co
 (carrier: SPI0 of the module, [carrier.md](carrier.md) 2) with the program openFPGALoader. JTAG works whatever the flash holds, **so a bad
 file cannot lock the board** and no emergency image is needed. It takes minutes [E]. Not tried yet.
 
+**Who drives the lines, the computer or a PC?** Whichever is there. Each reaches the FPGA through a chip that stays open while its side is off.
+
+![The computer through a buffer with enable, the USB chip through a switch, both at the same JTAG pins of the FPGA](../figures/jtag.svg)
+
 Between connector and FPGA stands a **74LVC125APW by Nexperia**, on 3.3 V. Its pins are open while it has no supply (`Ioff`), so a computer
 that runs beside a board without power feeds nothing into it. TI's part of the same name does not promise that: do not substitute it.
 

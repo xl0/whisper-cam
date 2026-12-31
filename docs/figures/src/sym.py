@@ -7,7 +7,8 @@ string or a list of lines, on side "l", "r", "t" or "b".
 
 save(name, nets) reads the connections back from the geometry, by KiCad's rules: wires join where their ends meet or where a dot sits.
 A T without a dot, an end on nothing and any difference from `nets` are warnings. nets: strings "pin pin =NET", all that the figure
-must join. With board="tile" and refs as on that board, `all.py --board tile=FILE` compares connections and values with its netlist.
+must join. With board="tile" and refs as on that board, `all.py --board tile=FILE` compares connections and values with its netlist; a ref
+"carrier/T1001" belongs to another board and is compared with that one.
 """
 import math
 import os
@@ -121,8 +122,13 @@ class Sch(Fig):
             want = {frozenset(n.split()) for n in self.want}
             bad += ["wanted but not drawn: " + " ".join(sorted(n)) for n in want - drawn] + ["drawn but not wanted: " + " ".join(sorted(n)) for n in drawn - want]
         files = dict(b.split("=", 1) for b in os.environ.get("FIG_BOARDS", "").split(os.pathsep) if b)
-        if self.board in files:
-            bad += compare(got, self.labels, self.two_ended, Netlist(files[self.board], self.shorted))
+        for board, path in files.items() if self.board else ():
+            own = {ref: ref for ref in self.labels.keys() | {p.split(".")[0] for p in self.pins} if "/" not in ref} if board == self.board else {
+                ref: ref.split("/")[1] for ref in self.labels.keys() | {p.split(".")[0] for p in self.pins} if ref.startswith(board + "/")}
+            drawn_here = [{own[i.split(".")[0]] + "." + i.split(".")[1] if i[0] != "=" else i for i in net if i.split(".")[0] in own or i[0] == "=" and board == self.board} for net in got]
+            if own:
+                bad += compare(drawn_here, {own[k]: v for k, v in self.labels.items() if k in own}, {own[k] for k in self.two_ended if k in own},
+                               Netlist(path, self.shorted if board == self.board else ()))
         warnings += list(dict.fromkeys(bad))
         super().report(name, warnings)
 
@@ -249,13 +255,14 @@ def gate(f, ref, x, y, label="", color=FG, left=False, enable=False, pins=("A", 
     return {k[1:]: v for k, v in out.items()}
 
 
-def windings(f, ref, x, y, h=64, pins="1234", tap=""):
-    """Transformer: two upright coils of height h with the core at (x, y); pins: left top, left bottom, right top, right bottom."""
+def windings(f, ref, x, y, h, pins):
+    """Transformer: two upright coils of height h with the core at (x, y); pins: left top, middle, bottom, right top, middle, bottom."""
     n, out = 4, {}
-    for s, (top, bottom) in ((-1, pins[:2]), (1, pins[2:])):
+    for s, (top, tap, bottom) in ((-1, pins[:3]), (1, pins[3:])):
         f.stroke([(x + s * 26, y - h / 2), (x + s * 12, y - h / 2)] + [(x + s * (12 - 8 * math.sin(k * math.pi / 8)), y - h / 2 + h / n * (i + (1 - math.cos(k * math.pi / 8)) / 2))
                                                                        for i in range(n) for k in range(9)] + [(x + s * 26, y + h / 2)], width=2.5)
-        out["_" + top], out["_" + bottom] = (x + s * 26, y - h / 2), (x + s * 26, y + h / 2)
+        f.stroke([(x + s * 12, y), (x + s * 26, y)], width=2.5)
+        out |= {"_" + str(top): (x + s * 26, y - h / 2), "_" + str(tap): (x + s * 26, y), "_" + str(bottom): (x + s * 26, y + h / 2)}
     for d in (-1.5, 1.5):
         f.stroke([(x + d, y - h / 2), (x + d, y + h / 2)], width=1.5)
     f.pin(ref, **out)

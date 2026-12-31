@@ -63,6 +63,8 @@ What shape is it, and what must stay free?
 
 ## Circuit: microphones
 
+The circuit of one pair is drawn in [ARCHITECTURE.md](../ARCHITECTURE.md) 4.
+
 - **Each microphone**: 100 nF C0G at VDD, in 1206, about 1 mm away.
 - **Clock**: 2 x LMK1C1104, one for each 8 lines: U1 drives nets 1 to 4 (lower half), U2 nets 5 to 8 (upper half), four microphones a net.
   At each output an 0402 (R9 to R16), **47 nH fitted**: a coil, Sunlord SDCL1005C47NJTDF (C27151, 5 %), of low Q on purpose, because a

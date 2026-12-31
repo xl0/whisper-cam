@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>How a microphone board starts</title>
+<rect width="1100" height="640" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">How a microphone board starts</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Time runs to the right, not to scale. An arrow: this has to be there first.</text>
+<text id="t3" x="140" y="121" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">5 V</text>
+<path d="M160,130 L280,100 L1070,100 L1070,130 Z" fill="#55a868" fill-opacity="0.4" stroke="#55a868" stroke-width="2"/>
+<text id="t4" x="640" y="120" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">rises by 0.6 V a ms, as its eFuse lets it</text>
+<text id="t5" x="140" y="167" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">3.3 V</text>
+<path d="M220,176 L290,146 L1070,146 L1070,176 Z" fill="#4c72b0" fill-opacity="0.4" stroke="#4c72b0" stroke-width="2"/>
+<text id="t6" x="640" y="166" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">network chip, flash, pins of the FPGA</text>
+<text id="t7" x="140" y="213" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">2.5 V</text>
+<path d="M320,222 L350,192 L1070,192 L1070,222 Z" fill="#8fa8dc" fill-opacity="0.4" stroke="#8fa8dc" stroke-width="2"/>
+<text id="t8" x="640" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">pins between FPGA and network chip</text>
+<text id="t9" x="140" y="259" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">2.3 V</text>
+<path d="M320,268 L350,238 L1070,238 L1070,268 Z" fill="#64b5cd" fill-opacity="0.4" stroke="#64b5cd" stroke-width="2"/>
+<text id="t10" x="640" y="258" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">feeds the regulators of 1.8 and 1.1 V</text>
+<text id="t11" x="140" y="305" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">1.8 V</text>
+<path d="M390,314 L460,284 L1070,284 L1070,314 Z" fill="#ccb974" fill-opacity="0.4" stroke="#ccb974" stroke-width="2"/>
+<text id="t12" x="640" y="304" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones and their pins at the FPGA, together</text>
+<text id="t13" x="140" y="351" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">1.1 V, core</text>
+<path d="M510,360 L540,330 L1070,330 L1070,360 Z" fill="#8f7cc3" fill-opacity="0.4" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t14" x="640" y="350" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">delayed on purpose: 10 kΩ and 2.2 µF</text>
+<text id="t15" x="140" y="397" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">FPGA</text>
+<path d="M570,406 L570,376 L1070,376 L1070,406 Z" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t16" x="640" y="396" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">loads its logic from the flash, then runs</text>
+<text id="t17" x="140" y="443" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Microphones</text>
+<path d="M660,452 L660,422 L1070,422 L1070,452 Z" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t18" x="674" y="442" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">clock 2.4 MHz for 100 ms, then 4.8 MHz</text>
+<text id="t19" x="140" y="489" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Network chip</text>
+<path d="M680,498 L680,468 L1070,468 L1070,498 Z" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t20" x="694" y="488" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">let out of reset 10 ms later</text>
+<text id="t21" x="140" y="535" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Sound</text>
+<path d="M960,544 L960,514 L1070,514 L1070,544 Z" fill="#9aa0a6" fill-opacity="0.4" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t22" x="974" y="534" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">is sent</text>
+<path d="M180,130 L180,253 L333,253" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M305,176 L305,207 L333,207" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M375,268 L375,299 L423,299" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M490,176 L490,345 L523,345" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M555,360 L555,391 L568,391" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M640,406 L640,437 L658,437" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M620,406 L620,483 L678,483" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M940,498 L940,529 L958,529" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t23" x="30" y="594" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The FPGA needs its 3.3 V before its core; clock buffers need their 1.8 V to rise by 0.1 V a ms or more; the network chip must stay in reset</text>
+<text id="t24" x="30" y="614" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">until its 2.5 V is there. In the camera the carrier gives 5 V and 2.3 V together, and the rest is the same.</text>
+</svg>

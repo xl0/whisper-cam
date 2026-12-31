@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 790" width="1100" height="790" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>JTAG has two masters, and each lets go when it is not there</title>
+<rect width="1100" height="790" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">JTAG has two masters, and each lets go when it is not there</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Two of the four lines are drawn; TMS and TDI go like TCK. Any one master can load the FPGA whatever its flash holds.</text>
+<text id="t3" x="40" y="108" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">In the camera: the computer, over the flat cable</text>
+<rect x="40" y="126" width="130" height="276" rx="5" fill="#55a868" fill-opacity="0.2" stroke="#55a868" stroke-width="2"/>
+<path d="M170,166 L188,166" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t4" x="163" y="171" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TCK</text>
+<text id="t5" x="174" y="161" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">27</text>
+<path d="M170,226 L188,226" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t6" x="163" y="231" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TDO</text>
+<text id="t7" x="174" y="221" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">31</text>
+<path d="M170,326 L188,326" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t8" x="163" y="331" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5 V</text>
+<text id="t9" x="174" y="321" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">17</text>
+<path d="M170,376 L188,376" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t10" x="163" y="381" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">nJTAG_EN</text>
+<text id="t11" x="174" y="371" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">32</text>
+<text id="t12" x="105" y="280" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">flat cable</text>
+<path d="M402,148 L402,184 L438,166 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M402,166 L386,166" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M438,166 L454,166" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="420" cy="179" r="4" fill="#282c34" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M420,183 L420,198" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t13" x="420" y="142" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">U22, 74LVC125</text>
+<path d="M188,166 L386,166" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M454,166 L800,166 L882,166" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="800" cy="166" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M578,208 L578,244 L542,226 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M578,226 L594,226" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M542,226 L526,226" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560" cy="239" r="4" fill="#282c34" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M560,243 L560,258" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M526,226 L506,226" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M470,226 L450,226" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t14" x="488" y="251.25" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">330 Ω</text>
+<path d="M506,233 L470,233 L470,219 L506,219 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M450,226 L188,226" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M594,226 L830,226 L882,226" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="830" cy="226" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M420,198 L420,280 L500,280 L560,280 L680,280" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M560,258 L560,280" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="560" cy="280" r="4.5" fill="#e6e6e6" stroke="none"/>
+<circle cx="500" cy="280" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M680,280 L697,280" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M733,280 L750,280" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t15" x="715" y="305.25" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 kΩ</text>
+<path d="M697,273 L733,273 L733,287 L697,287 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M750,280 L750,272" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M736,272 L764,272" fill="none" stroke="#4c72b0" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t16" x="770" y="277" text-anchor="start" font-size="15" font-weight="bold" fill="#8ba3cc" stroke="none">3V3</text>
+<path d="M456,326 L481,326" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M481,309 L481,343" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M488,307 L488,318" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M488,321 L488,331" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M488,334 L488,345" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M488,313 L500,313 L500,288" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M488,339 L500,339 L500,364" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M488,326 L500,326 L500,339" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M489,326 L496,321 L496,331 Z" fill="#e6e6e6" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M500,280 L500,288" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M188,326 L456,326" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M188,376 L500,376 L500,364" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<text id="t17" x="600" y="340" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The buffer opens only</text>
+<text id="t18" x="600" y="359" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">while the carrier feeds</text>
+<text id="t19" x="600" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">and the computer pulls</text>
+<text id="t20" x="600" y="397" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">nJTAG_EN low. Without</text>
+<text id="t21" x="600" y="416" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">supply its pins are open.</text>
+<rect x="900" y="126" width="140" height="140" rx="5" fill="#8f7cc3" fill-opacity="0.2" stroke="#8f7cc3" stroke-width="2"/>
+<path d="M900,166 L882,166" fill="none" stroke="#8f7cc3" stroke-width="2" stroke-linejoin="round"/>
+<text id="t22" x="907" y="171" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TCK</text>
+<text id="t23" x="896" y="161" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">T10</text>
+<path d="M900,226 L882,226" fill="none" stroke="#8f7cc3" stroke-width="2" stroke-linejoin="round"/>
+<text id="t24" x="907" y="231" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TDO</text>
+<text id="t25" x="896" y="221" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">M10</text>
+<text id="t26" x="970" y="165" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">FPGA</text>
+<text id="t27" x="40" y="466" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">At a PC: a USB chip</text>
+<rect x="40" y="484" width="130" height="130" rx="5" fill="#cf7fb5" fill-opacity="0.2" stroke="#cf7fb5" stroke-width="2"/>
+<path d="M170,524 L188,524" fill="none" stroke="#cf7fb5" stroke-width="2" stroke-linejoin="round"/>
+<text id="t28" x="163" y="529" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TCK</text>
+<text id="t29" x="174" y="519" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">23</text>
+<path d="M170,574 L188,574" fill="none" stroke="#cf7fb5" stroke-width="2" stroke-linejoin="round"/>
+<text id="t30" x="163" y="579" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">TDO</text>
+<text id="t31" x="174" y="569" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">24</text>
+<text id="t32" x="105" y="596" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">CH347F</text>
+<path d="M188,524 L216,524" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M252,524 L280,524" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t33" x="234" y="510" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">330 Ω</text>
+<path d="M216,517 L252,517 L252,531 L216,531 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<rect x="480" y="480" width="170" height="140" rx="5" fill="#4c72b0" fill-opacity="0.2" stroke="#4c72b0" stroke-width="2"/>
+<path d="M480,524 L462,524" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t34" x="476" y="519" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">5</text>
+<path d="M650,524 L668,524" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t35" x="654" y="519" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">15</text>
+<path d="M480,574 L462,574" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t36" x="476" y="569" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">4</text>
+<path d="M650,574 L668,574" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t37" x="654" y="569" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">16</text>
+<path d="M565,620 L565,638" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t38" x="565" y="612" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">off</text>
+<text id="t39" x="570" y="635" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">19</text>
+<text id="t40" x="565" y="500" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">74CBTLV3245</text>
+<path d="M480,524 L545,524 L585,512" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M585,524 L650,524" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M480,574 L545,574 L585,562" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M585,574 L650,574" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M280,524 L462,524" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M188,574 L462,574" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M668,524 L800,524 L800,166" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M668,574 L830,574 L830,226" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M521,710 L546,710" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M546,693 L546,727" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M553,691 L553,702" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M553,705 L553,715" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M553,718 L553,729" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M553,697 L565,697 L565,672" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M553,723 L565,723 L565,748" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M553,710 L565,710 L565,723" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554,710 L561,705 L561,715 Z" fill="#e6e6e6" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M565,638 L565,656 L565,672" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="565" cy="656" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M565,748 L565,756" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M552,756 L578,756" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M557,761 L573,761" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M562,766 L568,766" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M565,656 L640,656" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M640,656 L662,656" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M698,656 L720,656" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t41" x="680" y="681.25" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 kΩ</text>
+<path d="M662,649 L698,649 L698,663 L662,663 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M720,656 L720,648" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M706,648 L734,648" fill="none" stroke="#4c72b0" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t42" x="740" y="653" text-anchor="start" font-size="15" font-weight="bold" fill="#8ba3cc" stroke="none">3V3</text>
+<path d="M380,710 L412,710" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M448,710 L480,710" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t43" x="430" y="696" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">10 kΩ</text>
+<path d="M412,703 L448,703 L448,717 L412,717 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M480,710 L521,710" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M380,710 L380,702" fill="none" stroke="#cf7fb5" stroke-width="2" stroke-linejoin="round"/>
+<path d="M366,702 L394,702" fill="none" stroke="#cf7fb5" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t44" x="360" y="707" text-anchor="end" font-size="15" font-weight="bold" fill="#e0accf" stroke="none">USB 5 V</text>
+<text id="t45" x="860" y="548" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The switch closes only while</text>
+<text id="t46" x="860" y="567" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the port has 5 V. The 330 Ω let</text>
+<text id="t47" x="860" y="586" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the computer win, should both</text>
+<text id="t48" x="860" y="605" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">drive a line.</text>
+</svg>

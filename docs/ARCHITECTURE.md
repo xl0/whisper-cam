@@ -166,6 +166,11 @@ and the software corrects it.) What is tight is the reading of the bit: at 4.8 M
 each half period. The FPGA can shift the instant of reading in steps of 5.2 ns for each group of lines, and the best setting is searched on
 the finished board. If 4.8 MHz does not work, 3.84 MHz does, with 25 ns more room and more noise.
 
+**How do two of them share a wire?** One answers while the clock is high, the other while it is low; SELECT, a pin tied to 1.8 V or to
+ground, tells each which.
+
+![Two microphones on one data line, with clock buffer, coil and capacitors, and what is on the wires](figures/microphone-pair.svg)
+
 **The boards**
 
 | | Array | Small board |
@@ -194,11 +199,9 @@ No processor has 104 inputs that it can read at the same instant 9.6 million tim
 chosen because it has enough pins, costs USD 24, and is served by open tools. It holds no beamforming: only what must be done in step for
 all microphones.
 
-```mermaid
-flowchart LR
-  C["clock 4.8 MHz"] --> M["microphones"] --> R["read at a set instant"] --> F1["filter to 480 kS/s"] --> F2["filter to 240 kS/s"] --> P["packets"] --> E["Ethernet"]
-  X["commands from the computer"] --> R
-```
+**What happens inside?** The bits of each line are read at a set instant, filtered twice, and packed; a second, slow way takes commands.
+
+![The gateware's blocks: read, two filters, packets; registers, commands, watch over the lines and the link](figures/fpga-inside.svg)
 
 | | 208 microphones | 128 | 32 (small board) | of the chip |
 |---|---|---|---|---|
@@ -269,15 +272,7 @@ list of sources, 20 to 50 ms a map on a loaded laptop) may be the harder half th
 
 **The software** consists of separate programs, so that a fault in one does not end a recording:
 
-```mermaid
-flowchart TD
-  A["array, Ethernet"] --> S
-  V["video camera, USB"] --> S
-  K["key board, USB"] --> U
-  P["power controller, serial line"] --> S
-  S["service: engine, video, files, sound"] <-->|"socket"| U["screen"]
-  S <-->|"socket"| W["web page for phones"]
-```
+![Service, screen and web page in the computer module, and what each talks to](figures/software.svg)
 
 - The **engine** (`host/`, C++ with Vulkan) does everything of section 3 from the packets to the list. It knows nothing of screens.
 - The **service** (`app/service/`) owns the engine, the video camera and the files.

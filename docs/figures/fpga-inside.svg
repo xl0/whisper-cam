@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>Inside the FPGA</title>
+<rect width="1100" height="560" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="196" y="92" width="716" height="420" rx="12" fill="#31363f" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">Inside the FPGA</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Sound goes along the upper row, commands and reports along the lower one.</text>
+<text id="t3" x="210" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">FPGA</text>
+<rect x="24" y="140" width="126" height="66" rx="8" fill="#ccb974" fill-opacity="0.34" stroke="#ccb974" stroke-width="2"/>
+<text id="t4" x="36" y="169.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Microphones</text>
+<text id="t5" x="36" y="188.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">up to 104 lines</text>
+<rect x="212" y="130" width="150" height="95" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t6" x="224" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Read</text>
+<text id="t7" x="224" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">each group of lines</text>
+<text id="t8" x="224" y="193" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">at its own instant,</text>
+<text id="t9" x="224" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">in steps of 5.2 ns</text>
+<path d="M150,158 L210,158" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M212,188 L152,188" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#ahe6e6e6)"/>
+<text id="t10" x="87" y="226" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">clock 4.8 MHz</text>
+<rect x="396" y="130" width="146" height="95" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t11" x="408" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Filter 1</text>
+<text id="t12" x="408" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">48 taps, on bits;</text>
+<text id="t13" x="408" y="193" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">480,000 samples</text>
+<text id="t14" x="408" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">a second</text>
+<path d="M362,177 L394,177" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="576" y="130" width="146" height="95" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t15" x="588" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Filter 2</text>
+<text id="t16" x="588" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">48 taps, flat to</text>
+<text id="t17" x="588" y="193" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 kHz; 240,000</text>
+<text id="t18" x="588" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">of 16 bit</text>
+<path d="M542,177 L574,177" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="756" y="130" width="140" height="95" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t19" x="768" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Packets</text>
+<text id="t20" x="768" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">one instant each,</text>
+<text id="t21" x="768" y="193" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">with time stamp</text>
+<text id="t22" x="768" y="212" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">and counter</text>
+<path d="M722,177 L754,177" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="946" y="130" width="130" height="326" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t23" x="958" y="299" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Network chip</text>
+<path d="M896,177 L944,177" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M469,225 L469,262 L826,262 L826,227" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t24" x="485" y="254" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">raw bits instead, for tests</text>
+<rect x="212" y="300" width="150" height="76" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t25" x="224" y="325" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Clocks</text>
+<text id="t26" x="224" y="344" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">96 MHz for all</text>
+<text id="t27" x="224" y="363" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">processing</text>
+<rect x="24" y="300" width="126" height="76" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t28" x="36" y="334.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Oscillator</text>
+<text id="t29" x="36" y="353.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">24 MHz</text>
+<path d="M150,338 L210,338" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#ahe6e6e6)"/>
+<rect x="396" y="300" width="146" height="76" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t30" x="408" y="325" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Watch</text>
+<text id="t31" x="408" y="344" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">lines that are stuck</text>
+<text id="t32" x="408" y="363" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">or silent</text>
+<path d="M420,225 L420,298" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="576" y="300" width="146" height="76" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t33" x="588" y="325" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Registers</text>
+<text id="t34" x="588" y="344" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">set from outside,</text>
+<text id="t35" x="588" y="363" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">read by reports</text>
+<path d="M542,338 L574,338" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="756" y="300" width="140" height="76" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t36" x="768" y="325" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Commands</text>
+<text id="t37" x="768" y="344" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">UDP packets</text>
+<text id="t38" x="768" y="363" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">of the computer</text>
+<path d="M946,338 L898,338" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M754,338 L724,338" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<rect x="576" y="418" width="320" height="76" rx="8" fill="#8f7cc3" fill-opacity="0.34" stroke="#8f7cc3" stroke-width="2"/>
+<text id="t39" x="588" y="443" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Link</text>
+<text id="t40" x="588" y="462" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">asks the network chip for its state; below</text>
+<text id="t41" x="588" y="481" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">a gigabit nothing is sent</text>
+<path d="M898,438 L944,438" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M649,418 L649,378" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<rect x="24" y="428" width="126" height="57" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t42" x="36" y="453" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Light</text>
+<text id="t43" x="36" y="472" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound is sent</text>
+<path d="M576,456 L152,456" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M24,537 L50,537" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1"/>
+<text id="t44" x="58" y="542" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">data</text>
+<path d="M134,537 L160,537" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1" stroke-dasharray="2.5 4"/>
+<text id="t45" x="168" y="542" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">clock</text>
+</svg>

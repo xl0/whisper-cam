@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" width="1100" height="440" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>From the hand to the computer</title>
+<rect width="1100" height="440" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="230" y="92" width="470" height="316" rx="12" fill="#31363f" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="20" y="92" width="180" height="316" rx="12" fill="#31363f" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="840" y="92" width="240" height="316" rx="12" fill="#31363f" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">From the hand to the computer</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Proposed, nothing drawn yet. To the computer all of it is one USB keyboard.</text>
+<text id="t3" x="244" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Key board, round the screen</text>
+<rect x="246" y="130" width="190" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t4" x="258" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">15 keys</text>
+<text id="t5" x="258" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">silicone, no click</text>
+<rect x="246" y="212" width="190" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t6" x="258" y="237" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">2 knobs</text>
+<text id="t7" x="258" y="256" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">with push, no steps</text>
+<rect x="246" y="334" width="190" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t8" x="258" y="359" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Lights</text>
+<text id="t9" x="258" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">one behind each key</text>
+<rect x="530" y="130" width="154" height="196" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t10" x="542" y="224.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Controller</text>
+<text id="t11" x="542" y="243.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">STM32F072</text>
+<path d="M436,158 L528,158" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t12" x="483" y="150" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">15 wires</text>
+<path d="M436,240 L528,240" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t13" x="483" y="232" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">6 wires</text>
+<text id="t14" x="34" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Grip board</text>
+<rect x="32" y="130" width="156" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t15" x="44" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Trigger</text>
+<text id="t16" x="44" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">two stages</text>
+<rect x="32" y="212" width="156" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t17" x="44" y="237" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Stick</text>
+<text id="t18" x="44" y="256" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">analog</text>
+<rect x="32" y="294" width="156" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t19" x="44" y="319" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Select</text>
+<text id="t20" x="44" y="338" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">thumb key</text>
+<path d="M200,300 L528,300" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t21" x="246" y="292" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">6 wires, with 3.3 V and ground</text>
+<path d="M607,326 L607,362 L438,362" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<text id="t22" x="483" y="353" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">dimmed</text>
+<text id="t23" x="854" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Carrier</text>
+<rect x="856" y="130" width="208" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t24" x="868" y="155" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB hub</text>
+<text id="t25" x="868" y="174" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">plug J7</text>
+<rect x="856" y="252" width="208" height="38" rx="8" fill="#c44e52" fill-opacity="0.34" stroke="#c44e52" stroke-width="2"/>
+<text id="t26" x="868" y="277" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Computer module</text>
+<path d="M960,189 L960,250" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M686,158 L854,158" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<text id="t27" x="770" y="149" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB</text>
+<text id="t28" x="770" y="177" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">keys, light</text>
+<rect x="856" y="334" width="208" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t29" x="868" y="359" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Power controller</text>
+<text id="t30" x="868" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">has the power key</text>
+</svg>

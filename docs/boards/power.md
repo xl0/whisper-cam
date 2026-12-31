@@ -39,6 +39,10 @@ What do the chips on the array need, and in which order?
 - The FPGA's banks 0, 1, 6 and 7 are at 1.8 V, 2 at 2.5 V, 3 and 8 at 3.3 V. With 208 microphones the regulator of buffers 6 to 12 carries
   up to 0.28 of its 0.3 A.
 - **Noise at the microphones**: under 30 uV rms to 100 kHz is wanted [E]; the TPS7A20 has 7 uV rms and rejects 60 dB at 100 kHz [S].
+**In which order do they come?** Each waits for the one it needs; only the core is held back on purpose.
+
+![Rails of a microphone board one after the other, then FPGA, microphone clock and network chip](../figures/start-up.svg)
+
 - **Order**: the ECP5 wants the supply of bank 8 before its core, so the core's regulator is enabled from 3.3 V through 10 k and 2.2 uF. The
   network chip wants its 3.3 V to rise in 0.5 to 100 ms (0.1 to 0.5 under conditions: **measure**), 100 ms of rest before the next start
   (the controller waits 1 s), and its reset held low until 2.5 V is there: 4.7 k down, and the gateware holds it 10 ms more. The

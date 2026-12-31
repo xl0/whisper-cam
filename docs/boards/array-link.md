@@ -4,13 +4,7 @@ One flat cable joins the array to the carrier: 40 ways, half a millimetre apart,
 two supplies, the wires to program the FPGA, and a temperature sensor. The [small board](small-board.md) has the same plug with the same
 pins, so either board fits the camera. The same plug can serve a bench board that stands in for the carrier.
 
-```mermaid
-flowchart LR
-  A["array J1, or small board J5"] <-->|"Ethernet, 4 pairs"| C["carrier J8"]
-  C -->|"5 V, 2.2 V, 3.3 V always on"| A
-  C <-->|"JTAG, temperature sensor"| A
-  A -->|"2 spare lines, DBG"| C
-```
+![The 40 ways of the flat cable: four pairs of Ethernet, 5 V and 2.3 V, JTAG, temperature sensor, spare lines](../figures/flat-cable.svg)
 
 State: drawn and routed on all three boards, **not built**. Marks: **[S]** from a source, **[C]** calculated, **[E]** estimated or our
 choice.
@@ -69,6 +63,8 @@ This table is read by `check_array.py` and `check_tile.py`.
 Chip on the microphone board, its transformer, the cable, a transformer on the carrier, chip on the computer module: one transformer at each
 end, as in every network. On the microphone board the jack hangs on the same pairs behind the transformer. **Only one of the two, cable or
 jack, is ever plugged.**
+
+![One pair from the network chip through both transformers to the module, with taps, jack and flat cable](../figures/network-path.svg)
 
 ## 4. Where it is on each board
 

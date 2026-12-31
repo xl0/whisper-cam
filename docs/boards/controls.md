@@ -4,14 +4,7 @@ The camera is worked by physical controls, as in the cockpit of an aircraft: 15 
 the screen, two knobs, and on the grips a trigger and a thumb stick. All of them end on one board, the **key board**, with a small
 controller that behaves like an ordinary USB keyboard. So the computer needs no driver, and the key board can be tried at any PC.
 
-```mermaid
-flowchart LR
-  K["15 keys, silicone"] --> C["controller STM32F072"]
-  E["2 knobs with push"] --> C
-  G["grip board: trigger, stick, select"] -->|"6 wires"| C
-  C <-->|"USB keyboard"| H["USB hub on the carrier, J7"]
-  C --> L["lights behind the keys"]
-```
+![Keys, knobs and the grip's trigger and stick end at one controller, which is a USB keyboard to the computer](../figures/controls.svg)
 
 State: a proposal. **Nothing drawn, built or measured.** The logic of the keys exists and runs on a PC (`app/ui-core/`; its tables are the
 authority), with the keys drawn round the screen: `app/qt/try.sh --bezel`.

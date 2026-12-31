@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>The network&#x27;s way from chip to chip</title>
+<rect width="1100" height="580" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<rect x="20" y="92" width="566" height="440" rx="12" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<rect x="716" y="92" width="366" height="440" rx="12" fill="none" stroke="#e6e6e6" stroke-width="1.6" stroke-opacity="0.7"/>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">The network&#x27;s way from chip to chip</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">One of four pairs. A transformer stands at each end, and none more is on the way: jack and flat cable share one, and only one is plugged.</text>
+<text id="t3" x="34" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Small board; array alike</text>
+<text id="t4" x="730" y="117" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Carrier</text>
+<text id="t5" x="651" y="160" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">flat cable</text>
+<rect x="36" y="150" width="104" height="150" rx="5" fill="#4c72b0" fill-opacity="0.2" stroke="#4c72b0" stroke-width="2"/>
+<path d="M140,180 L158,180" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t6" x="133" y="185" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">+</text>
+<text id="t7" x="144" y="175" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">1</text>
+<path d="M140,270 L158,270" fill="none" stroke="#4c72b0" stroke-width="2" stroke-linejoin="round"/>
+<text id="t8" x="133" y="275" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">−</text>
+<text id="t9" x="144" y="265" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">2</text>
+<text id="t10" x="88" y="220.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">network</text>
+<text id="t11" x="88" y="239.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">chip</text>
+<path d="M220,180 L234,180 L234,180 L237.061,180.856 L239.657,183.295 L241.391,186.945 L242,191.25 L241.391,195.555 L239.657,199.205 L237.061,201.644 L234,202.5 L234,202.5 L237.061,203.356 L239.657,205.795 L241.391,209.445 L242,213.75 L241.391,218.055 L239.657,221.705 L237.061,224.144 L234,225 L234,225 L237.061,225.856 L239.657,228.295 L241.391,231.945 L242,236.25 L241.391,240.555 L239.657,244.205 L237.061,246.644 L234,247.5 L234,247.5 L237.061,248.356 L239.657,250.795 L241.391,254.445 L242,258.75 L241.391,263.055 L239.657,266.705 L237.061,269.144 L234,270 L220,270" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M234,225 L220,225" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M272,180 L258,180 L258,180 L254.939,180.856 L252.343,183.295 L250.609,186.945 L250,191.25 L250.609,195.555 L252.343,199.205 L254.939,201.644 L258,202.5 L258,202.5 L254.939,203.356 L252.343,205.795 L250.609,209.445 L250,213.75 L250.609,218.055 L252.343,221.705 L254.939,224.144 L258,225 L258,225 L254.939,225.856 L252.343,228.295 L250.609,231.945 L250,236.25 L250.609,240.555 L252.343,244.205 L254.939,246.644 L258,247.5 L258,247.5 L254.939,248.356 L252.343,250.795 L250.609,254.445 L250,258.75 L250.609,263.055 L252.343,266.705 L254.939,269.144 L258,270 L272,270" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M258,225 L272,225" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M244.5,180 L244.5,270" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M247.5,180 L247.5,270" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
+<text id="t12" x="246" y="160" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">transformer T1</text>
+<path d="M158,180 L220,180" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M158,270 L220,270" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M220,225 L190,225 L190,340" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M190,340 L190,376" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M190,384 L190,420" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t13" x="171" y="385.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 nF</text>
+<path d="M204,376 L176,376" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M204,384 L176,384" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M190,420 L190,428" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M177,428 L203,428" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M182,433 L198,433" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M187,438 L193,438" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="480" y="150" width="90" height="150" rx="5" fill="#55a868" fill-opacity="0.2" stroke="#55a868" stroke-width="2"/>
+<path d="M480,180 L462,180" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t14" x="476" y="175" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">12</text>
+<path d="M480,270 L462,270" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t15" x="476" y="265" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">11</text>
+<text id="t16" x="525" y="230" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">plug J5</text>
+<path d="M272,180 L430,180 L462,180" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M272,270 L400,270 L462,270" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="430" cy="180" r="4.5" fill="#e6e6e6" stroke="none"/>
+<circle cx="400" cy="270" r="4.5" fill="#e6e6e6" stroke="none"/>
+<rect x="480" y="350" width="90" height="130" rx="5" fill="#9aa0a6" fill-opacity="0.2" stroke="#9aa0a6" stroke-width="2"/>
+<path d="M480,380 L462,380" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t17" x="476" y="375" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">1</text>
+<path d="M480,450 L462,450" fill="none" stroke="#9aa0a6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t18" x="476" y="445" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">2</text>
+<text id="t19" x="525" y="420" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">jack J2</text>
+<path d="M430,180 L430,380 L462,380" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M400,270 L400,450 L462,450" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M272,225 L310,225 L310,300" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M310,300 L310,317" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M310,353 L310,370" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t20" x="324" y="340.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">75 Ω</text>
+<path d="M317,317 L317,353 L303,353 L303,317 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M310,370 L310,401" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M310,409 L310,440" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t21" x="291" y="401.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">1 nF,</text>
+<text id="t22" x="291" y="419.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2 kV</text>
+<path d="M324,401 L296,401" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M324,409 L296,409" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M310,440 L319,428 L375.6,428 L375.6,452 L319,452 Z" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
+<text id="t23" x="345.3" y="445" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">shield</text>
+<rect x="732" y="150" width="80" height="150" rx="5" fill="#55a868" fill-opacity="0.2" stroke="#55a868" stroke-width="2"/>
+<path d="M812,180 L830,180" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t24" x="816" y="175" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">29</text>
+<path d="M812,270 L830,270" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t25" x="816" y="265" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">30</text>
+<text id="t26" x="772" y="230" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">plug J8</text>
+<path d="M570,180 L732,180" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M570,270 L732,270" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M874,180 L888,180 L888,180 L891.061,180.856 L893.657,183.295 L895.391,186.945 L896,191.25 L895.391,195.555 L893.657,199.205 L891.061,201.644 L888,202.5 L888,202.5 L891.061,203.356 L893.657,205.795 L895.391,209.445 L896,213.75 L895.391,218.055 L893.657,221.705 L891.061,224.144 L888,225 L888,225 L891.061,225.856 L893.657,228.295 L895.391,231.945 L896,236.25 L895.391,240.555 L893.657,244.205 L891.061,246.644 L888,247.5 L888,247.5 L891.061,248.356 L893.657,250.795 L895.391,254.445 L896,258.75 L895.391,263.055 L893.657,266.705 L891.061,269.144 L888,270 L874,270" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M888,225 L874,225" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M926,180 L912,180 L912,180 L908.939,180.856 L906.343,183.295 L904.609,186.945 L904,191.25 L904.609,195.555 L906.343,199.205 L908.939,201.644 L912,202.5 L912,202.5 L908.939,203.356 L906.343,205.795 L904.609,209.445 L904,213.75 L904.609,218.055 L906.343,221.705 L908.939,224.144 L912,225 L912,225 L908.939,225.856 L906.343,228.295 L904.609,231.945 L904,236.25 L904.609,240.555 L906.343,244.205 L908.939,246.644 L912,247.5 L912,247.5 L908.939,248.356 L906.343,250.795 L904.609,254.445 L904,258.75 L904.609,263.055 L906.343,266.705 L908.939,269.144 L912,270 L926,270" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M912,225 L926,225" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M898.5,180 L898.5,270" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M901.5,180 L901.5,270" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
+<text id="t27" x="900" y="330" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">T1001</text>
+<path d="M830,180 L874,180" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M830,270 L874,270" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M926,180 L982,180" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M926,270 L982,270" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M874,225 L850,225 L850,350" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M850,350 L850,381" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M850,389 L850,420" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t28" x="831" y="390.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 nF</text>
+<path d="M864,381 L836,381" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M864,389 L836,389" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M850,420 L850,428" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M837,428 L863,428" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M842,433 L858,433" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M847,438 L853,438" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M926,225 L952,225 L952,350" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M952,350 L952,381" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M952,389 L952,420" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t29" x="971" y="390.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">100 nF</text>
+<path d="M966,381 L938,381" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M966,389 L938,389" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M952,420 L952,428" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M939,428 L965,428" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M944,433 L960,433" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M949,438 L955,438" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="1000" y="150" width="68" height="150" rx="5" fill="#c44e52" fill-opacity="0.2" stroke="#c44e52" stroke-width="2"/>
+<path d="M1000,180 L982,180" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t30" x="996" y="175" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">12</text>
+<path d="M1000,270 L982,270" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t31" x="996" y="265" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">10</text>
+<text id="t32" x="1034" y="230" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">module</text>
+<text id="t33" x="30" y="560" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The four pairs have their middles joined at 100 nF on the side of each chip; on the board&#x27;s side of the cable each has its own 75 Ω.</text>
+</svg>
