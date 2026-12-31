@@ -5,6 +5,8 @@
     buck_short.py --worst             the sizing case: delay 3 us, inductor down to 10 %,
                                       source 10.6 V (the USB eFuse's cut-off) behind 0.05 ohm
     buck_short.py --delay 2 --cap-5v 20 ...   vary one assumption (-h for all)
+    buck_short.py --worst --plot      the pictures of this folder
+  Run as: uv run --group docs python docs/simulations/converter_fails_short/buck_short.py ...
 
 The options change the assumptions below. The capacitance at the eFuse output (--cap-5v, --cap-vm)
 is the least the design counts on, not the nominal fitted.
@@ -23,8 +25,13 @@ Corners: all combinations of the pairs below.
 """
 import argparse
 import itertools
+import pathlib
+import sys
 
 import numpy as np
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 
 DT, T_END = 8e-9, 100e-6
 V_SRC, R_PATH = 9.45, 0.1 + 0.02 + 0.003   # --vsrc, --rsrc
@@ -40,7 +47,8 @@ RAILS = {
 }
 
 
-def run(r, tvs):
+def run(r, tvs, trace=None):
+    """Peaks over all corners. trace: a list that gets (t, converter side, load side) of every corner at each step."""
     keys = ("v0", "cout", "cdn", "trip", "load")
     c = np.array(list(itertools.product(*(r[k] for k in keys), (0.8, 1.2), (0, 1))), float).T
     v0, cout, cdn, trip, load, lf, vbi = c
@@ -67,6 +75,8 @@ def run(r, tvs):
         peak_in = np.maximum(peak_in, v)
         peak_out = np.maximum(peak_out, vd)
         e_tvs += DT * itvs * v
+        if trace is not None and k % 5 == 0:
+            trace.append((t, v.copy(), vd.copy()))
     return peak_in.max(), peak_out.max(), e_tvs.max(), n
 
 
@@ -82,6 +92,7 @@ def options():
     for rail in ("5v", "vm"):
         ap.add_argument(f"--cap-{rail}", type=float, help="minimum at the eFuse output, uF")
         ap.add_argument(f"--cin-{rail}", type=float, help="minimum at the converter output, uF")
+    ap.add_argument("--plot", action="store_true", help="draw the pictures")
     a = ap.parse_args()
     pick = lambda v, worst, typ: v if v is not None else worst if a.worst else typ
     T_OVLO = pick(a.delay, 3.0, 1.2) * 1e-6
@@ -97,10 +108,37 @@ def options():
                 r[key] = (v * 1e-6, max(v * 1e-6, r[key][1]))
     print(f"delay {T_OVLO * 1e6:g} us, saturated L {SAT:g}, source {V_SRC:g} V; eFuse-out minimum "
           + ", ".join(f"{n} {r['cdn'][0] * 1e6:g} uF" for n, r in RAILS.items()))
+    return a.plot
+
+
+def plot():
+    import style as st
+    fig, axes = st.figure("A converter fails short: its own output jumps to 13 V, the load behind the eFuse sees almost nothing",
+                          "128 corners each; the high-side switch becomes a short at time 0, the eFuse opens 3 us after its threshold.",
+                          5.9, cols=2, sharey=True)
+    for ax, (name, title, text) in zip(axes, (("VM", "4.1 V for the computer module", "module: 5.2 V"),
+                                              ("5V", "5 V for array, screen, camera", "array's converter: 6.5 V"))):
+        trace = []
+        run(RAILS[name], False, trace)
+        t = np.array([x[0] for x in trace]) * 1e6
+        up, down = np.array([x[1] for x in trace]), np.array([x[2] for x in trace])
+        worst = up.max(0).argmax(), down.max(0).argmax()
+        for v, colour, k in ((up, st.BLUE, worst[0]), (down, st.ORANGE, worst[1])):
+            ax.fill_between(t, v.min(1), v.max(1), color=colour, alpha=0.18, lw=0)
+            ax.plot(t, v[:, k], color=colour)
+        st.label(ax, 26, 13.9, f"converter side, {up.max():.1f} V at most", ha="center", dx=0)
+        st.label(ax, 40, down.max(), f"load side, {down.max():.1f} V at most", ha="right", dx=0, dy=-24 if name == "VM" else -30)
+        st.limit(ax, 5.2 if name == "VM" else 6.5, text, side="right")
+        ax.set(xlim=(0, 40), ylim=(0, 15), xlabel="time after the failure, us")
+        ax.set_title(title)
+    axes[0].set_ylabel("voltage, V")
+    st.save(fig, HERE / "highlight.png")
 
 
 if __name__ == "__main__":
-    options()
+    if options():
+        plot()
+        raise SystemExit
     for name, r in RAILS.items():
         for tvs in (False, True):
             pin, pout, e, n = run(r, tvs)
