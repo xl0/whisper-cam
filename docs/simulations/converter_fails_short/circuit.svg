@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>When the converter&#x27;s upper switch fails short</title>
+<rect width="1100" height="420" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">When the converter&#x27;s upper switch fails short</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The coil keeps pushing current after the eFuse has opened, so the converter&#x27;s side rises above the source.</text>
+<path d="M60,150 L60,142" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46,142 L74,142" fill="none" stroke="#dd8452" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t3" x="60" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#e9af8f" stroke="none">10.6 V</text>
+<path d="M60,150 L180,150" fill="none" stroke="#dd8452" stroke-width="5"/>
+<path d="M180,150 L180,170" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M136,208 L161,208" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M161,191 L161,225" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,189 L168,200" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,203 L168,213" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,216 L168,227" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,195 L180,195 L180,170" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M168,221 L180,221 L180,246" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M168,208 L180,208 L180,221" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M169,208 L176,203 L176,213 Z" fill="#e6e6e6" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M136,304 L161,304" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M161,287 L161,321" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,285 L168,296" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,299 L168,309" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,312 L168,323" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168,291 L180,291 L180,266" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M168,317 L180,317 L180,342" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M168,304 L180,304 L180,317" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M169,304 L176,299 L176,309 Z" fill="#e6e6e6" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M180,246 L180,256 L180,266" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="180" cy="256" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M180,342 L180,350" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M167,350 L193,350" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M172,355 L188,355" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M177,360 L183,360" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M183,160 L226,160 L226,251 L183,251" fill="none" stroke="#c44e52" stroke-width="6"/>
+<text id="t4" x="246" y="212" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">shorted</text>
+<path d="M180,256 L330,256" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M330,256 L358,256" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M422,256 L450,256" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t5" x="390" y="238" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2.2 µH</text>
+<path d="M358,256 L358.609,251.79 L360.343,248.222 L362.939,245.837 L366,245 L369.061,245.837 L371.657,248.222 L373.391,251.79 L374,256 L374,256 L374.609,251.79 L376.343,248.222 L378.939,245.837 L382,245 L385.061,245.837 L387.657,248.222 L389.391,251.79 L390,256 L390,256 L390.609,251.79 L392.343,248.222 L394.939,245.837 L398,245 L401.061,245.837 L403.657,248.222 L405.391,251.79 L406,256 L406,256 L406.609,251.79 L408.343,248.222 L410.939,245.837 L414,245 L417.061,245.837 L419.657,248.222 L421.391,251.79 L422,256" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M450,256 L530,256 L642,256" fill="none" stroke="#c44e52" stroke-width="5"/>
+<circle cx="530" cy="256" r="6" fill="#c44e52" stroke="none"/>
+<path d="M530,256 L530,294" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M530,302 L530,340" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t6" x="549" y="303.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">35–66 µF</text>
+<path d="M544,294 L516,294" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M544,302 L516,302" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M530,340 L530,348" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M517,348 L543,348" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M522,353 L538,353" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M527,358 L533,358" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<text id="t7" x="490" y="226" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">13.3 V</text>
+<rect x="660" y="206" width="170" height="100" rx="5" fill="#c44e52" fill-opacity="0.2" stroke="#c44e52" stroke-width="2"/>
+<path d="M660,256 L642,256" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t8" x="656" y="251" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">5</text>
+<path d="M830,256 L848,256" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t9" x="834" y="251" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">6</text>
+<text id="t10" x="745" y="242" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t11" x="745" y="261" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">opens above 4.8 V,</text>
+<text id="t12" x="745" y="280" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">within 3 µs</text>
+<path d="M848,256 L900,256 L1000,256" fill="none" stroke="#c44e52" stroke-width="5"/>
+<circle cx="900" cy="256" r="6" fill="#c44e52" stroke="none"/>
+<path d="M900,256 L900,294" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M900,302 L900,340" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t13" x="919" y="303.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">440 µF or more</text>
+<path d="M914,294 L886,294" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M914,302 L886,302" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M900,340 L900,348" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M887,348 L913,348" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M892,353 L908,353" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M897,358 L903,358" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<text id="t14" x="900" y="226" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">4.5 V at most</text>
+<text id="t15" x="1010" y="252" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">to the</text>
+<text id="t16" x="1010" y="271" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">module</text>
+</svg>

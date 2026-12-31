@@ -14,7 +14,7 @@ second edge; a larger one can, if the part is an unlucky one.**
 
 ## The circuit
 
-![One line](circuit.png)
+![A clock line from the buffer to its four microphones, with lengths](circuit.svg)
 
 A buffer (LMK1C1104, 60 ohm) drives four microphones over a branched line. Right at the buffer there is a place for one part in series. The array has 52 such lines, the small board 8.
 

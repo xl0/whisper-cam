@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 350" width="1100" height="350" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>Where the volts go</title>
+<rect width="1100" height="350" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">Where the volts go</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The current goes back through the ground planes; what is lost there counts too.</text>
+<path d="M60,150 L60,142" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46,142 L74,142" fill="none" stroke="#55a868" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t3" x="60" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#90c69d" stroke="none">plug</text>
+<path d="M60,150 L90,150" fill="none" stroke="#55a868" stroke-width="5"/>
+<rect x="230" y="110" width="130" height="80" rx="5" fill="#55a868" fill-opacity="0.2" stroke="#55a868" stroke-width="2"/>
+<path d="M230,150 L212,150" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t4" x="237" y="155" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">in</text>
+<path d="M360,150 L378,150" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t5" x="353" y="155" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">out</text>
+<text id="t6" x="295" y="145.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse,</text>
+<text id="t7" x="295" y="164.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switch</text>
+<rect x="530" y="110" width="130" height="80" rx="5" fill="#55a868" fill-opacity="0.2" stroke="#55a868" stroke-width="2"/>
+<path d="M530,150 L512,150" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t8" x="537" y="155" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">in</text>
+<path d="M660,150 L678,150" fill="none" stroke="#55a868" stroke-width="2" stroke-linejoin="round"/>
+<text id="t9" x="653" y="155" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">out</text>
+<text id="t10" x="595" y="145.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">linear</text>
+<text id="t11" x="595" y="164.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">regulator</text>
+<rect x="930" y="110" width="140" height="130" rx="5" fill="#ccb974" fill-opacity="0.2" stroke="#ccb974" stroke-width="2"/>
+<path d="M930,150 L912,150" fill="none" stroke="#ccb974" stroke-width="2" stroke-linejoin="round"/>
+<text id="t12" x="937" y="155" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">in</text>
+<path d="M1000,240 L1000,258" fill="none" stroke="#ccb974" stroke-width="2" stroke-linejoin="round"/>
+<text id="t13" x="1000" y="170.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">FPGA,</text>
+<text id="t14" x="1000" y="189.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">microphones</text>
+<path d="M90,150 L133,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M169,150 L212,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t15" x="151" y="136" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">copper</text>
+<path d="M133,143 L169,143 L169,157 L133,157 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M378,150 L427,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M463,150 L512,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t16" x="445" y="136" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">copper</text>
+<path d="M427,143 L463,143 L463,157 L427,157 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M678,150 L740,150" fill="none" stroke="#ccb974" stroke-width="5"/>
+<path d="M740,150 L787,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M823,150 L870,150" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t17" x="805" y="136" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">copper</text>
+<path d="M787,143 L823,143 L823,157 L787,157 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M870,150 L912,150" fill="none" stroke="#ccb974" stroke-width="5"/>
+<text id="t18" x="805" y="186" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the load feels this</text>
+<path d="M1000,258 L1000,290 L620,290" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M620,290 L548,290" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M512,290 L440,290" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t19" x="530" y="276" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">copper of the ground planes</text>
+<path d="M548,297 L512,297 L512,283 L548,283 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M440,290 L60,290" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<path d="M60,290 L60,282" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M46,282 L74,282" fill="none" stroke="#e6e6e6" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t20" x="60" y="275" text-anchor="middle" font-size="15" font-weight="bold" fill="#efefef" stroke="none">plug, ground</text>
+</svg>

@@ -36,7 +36,7 @@
 <path d="M344,281 L380,281" fill="none" stroke="#55a868" stroke-width="6"/>
 <path d="M416,290 L403,282 L403,298 Z" fill="#55a868" stroke="none"/>
 <path d="M380,150 L380,290 L406,290" fill="none" stroke="#55a868" stroke-width="6"/>
-<text id="t16" x="34" y="371" text-anchor="start" font-size="16" font-weight="bold" fill="#bdc1c5" stroke="none">Flat cable, from the carrier</text>
+<text id="t16" x="34" y="371" text-anchor="start" font-size="16" font-weight="bold" fill="#bdc1c5" stroke="none">Flat cable</text>
 <rect x="32" y="384" width="180" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
 <text id="t17" x="44" y="409" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">5 V</text>
 <text id="t18" x="44" y="428" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.30 A, peak 0.49</text>

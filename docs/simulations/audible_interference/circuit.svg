@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 290" width="1100" height="290" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>The way of the disturbance</title>
+<rect width="1100" height="290" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">The way of the disturbance</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Two frequencies meet in anything that is not linear, the sampling microphone above all: their difference appears as a tone.</text>
+<rect x="30" y="120" width="230" height="80" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
+<text id="t3" x="42" y="156.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converters, data</text>
+<text id="t4" x="42" y="175.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">take current in a rhythm</text>
+<rect x="310" y="120" width="210" height="80" rx="8" fill="#64b5cd" fill-opacity="0.34" stroke="#64b5cd" stroke-width="2"/>
+<text id="t5" x="322" y="156.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Supplies</text>
+<text id="t6" x="322" y="175.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">carry a ripple</text>
+<rect x="570" y="120" width="210" height="80" rx="8" fill="#64b5cd" fill-opacity="0.34" stroke="#64b5cd" stroke-width="2"/>
+<text id="t7" x="582" y="156.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 1.8 V</text>
+<text id="t8" x="582" y="175.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">lets little of it through</text>
+<rect x="830" y="120" width="240" height="80" rx="8" fill="#ccb974" fill-opacity="0.34" stroke="#ccb974" stroke-width="2"/>
+<text id="t9" x="842" y="147" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Microphone</text>
+<text id="t10" x="842" y="166" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">samples 4.8 million</text>
+<text id="t11" x="842" y="185" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">times a second</text>
+<path d="M310,160 L297,152 L297,168 Z" fill="#64b5cd" stroke="none"/>
+<path d="M260,160 L300,160" fill="none" stroke="#64b5cd" stroke-width="6"/>
+<path d="M570,160 L557,152 L557,168 Z" fill="#64b5cd" stroke="none"/>
+<path d="M520,160 L560,160" fill="none" stroke="#64b5cd" stroke-width="6"/>
+<path d="M830,160 L817,152 L817,168 Z" fill="#64b5cd" stroke="none"/>
+<path d="M780,160 L820,160" fill="none" stroke="#64b5cd" stroke-width="6"/>
+<text id="t12" x="30" y="252" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">Example: a converter at 2.4 MHz, twice its frequency against the clock of 4.8 MHz: a tone anywhere from 0 to 480 kHz.</text>
+</svg>

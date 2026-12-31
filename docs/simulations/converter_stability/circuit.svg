@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" font-family="Helvetica, Arial, sans-serif" fill="#e6e6e6" stroke="#e6e6e6" role="img">
+<title>The 4.1 V converter and its loop</title>
+<rect width="1100" height="500" rx="10" fill="#282c34" stroke="none"/>
+<defs><marker id="ahe6e6e6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#e6e6e6" stroke-width="1.5"/></marker><marker id="ah9aa0a6" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#9aa0a6" stroke-width="1.5"/></marker><marker id="ahdd8452" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#dd8452" stroke-width="1.5"/></marker><marker id="ahc44e52" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#c44e52" stroke-width="1.5"/></marker><marker id="ah55a868" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#55a868" stroke-width="1.5"/></marker><marker id="ah4c72b0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#4c72b0" stroke-width="1.5"/></marker><marker id="ah8fa8dc" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8fa8dc" stroke-width="1.5"/></marker><marker id="ah64b5cd" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#64b5cd" stroke-width="1.5"/></marker><marker id="ahccb974" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#ccb974" stroke-width="1.5"/></marker><marker id="ah8f7cc3" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#8f7cc3" stroke-width="1.5"/></marker><marker id="ahcf7fb5" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse"><path d="M0,1 L8,5 L0,9" fill="none" stroke="#cf7fb5" stroke-width="1.5"/></marker></defs>
+<text id="t1" x="30" y="40" text-anchor="start" font-size="22" font-weight="bold" fill="#e6e6e6" stroke="none">The 4.1 V converter and its loop</text>
+<text id="t2" x="30" y="66" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The loop is closed by the divider ahead of the eFuse; most of the capacitance stands behind it.</text>
+<path d="M50,160 L50,152" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<path d="M36,152 L64,152" fill="none" stroke="#dd8452" stroke-width="3.5" stroke-linejoin="round"/>
+<text id="t3" x="50" y="145" text-anchor="middle" font-size="15" font-weight="bold" fill="#e9af8f" stroke="none">6–9.5 V</text>
+<path d="M50,160 L122,160" fill="none" stroke="#dd8452" stroke-width="5"/>
+<rect x="140" y="120" width="160" height="210" rx="5" fill="#dd8452" fill-opacity="0.2" stroke="#dd8452" stroke-width="2"/>
+<path d="M140,160 L122,160" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<text id="t4" x="147" y="165" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">in</text>
+<text id="t5" x="136" y="155" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">4</text>
+<path d="M300,160 L318,160" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<text id="t6" x="293" y="165" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switch</text>
+<text id="t7" x="304" y="155" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">11</text>
+<path d="M300,240 L318,240" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<text id="t8" x="293" y="245" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sense</text>
+<text id="t9" x="304" y="235" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">7</text>
+<path d="M220,330 L220,348" fill="none" stroke="#dd8452" stroke-width="2" stroke-linejoin="round"/>
+<text id="t10" x="220" y="322" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">COMP</text>
+<text id="t11" x="225" y="345" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">8</text>
+<text id="t12" x="220" y="220.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">TPS54620</text>
+<text id="t13" x="220" y="239.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">914 kHz</text>
+<path d="M318,160 L337,160" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M401,160 L420,160" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t14" x="369" y="142" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2.2 µH</text>
+<path d="M337,160 L337.609,155.79 L339.343,152.222 L341.939,149.837 L345,149 L348.061,149.837 L350.657,152.222 L352.391,155.79 L353,160 L353,160 L353.609,155.79 L355.343,152.222 L357.939,149.837 L361,149 L364.061,149.837 L366.657,152.222 L368.391,155.79 L369,160 L369,160 L369.609,155.79 L371.343,152.222 L373.939,149.837 L377,149 L380.061,149.837 L382.657,152.222 L384.391,155.79 L385,160 L385,160 L385.609,155.79 L387.343,152.222 L389.939,149.837 L393,149 L396.061,149.837 L398.657,152.222 L400.391,155.79 L401,160" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M420,160 L470,160 L570,160 L642,160" fill="none" stroke="#c44e52" stroke-width="5"/>
+<circle cx="470" cy="160" r="6" fill="#c44e52" stroke="none"/>
+<path d="M470,160 L470,182" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M470,218 L470,240" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t15" x="484" y="205.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">41.2 kΩ</text>
+<path d="M477,182 L477,218 L463,218 L463,182 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M318,240 L470,240" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="470" cy="240" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M470,240 L470,262" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M470,298 L470,320" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t16" x="484" y="285.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">10 kΩ</text>
+<path d="M477,262 L477,298 L463,298 L463,262 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M470,320 L470,328" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M457,328 L483,328" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M462,333 L478,333" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M467,338 L473,338" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="570" cy="160" r="6" fill="#c44e52" stroke="none"/>
+<path d="M570,160 L570,206" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M570,214 L570,260" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t17" x="589" y="215.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">3 x 22 µF</text>
+<path d="M584,206 L556,206" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M584,214 L556,214" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M570,260 L570,268" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M557,268 L583,268" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M562,273 L578,273" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M567,278 L573,278" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="660" y="120" width="150" height="90" rx="5" fill="#c44e52" fill-opacity="0.2" stroke="#c44e52" stroke-width="2"/>
+<path d="M660,160 L642,160" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t18" x="656" y="155" text-anchor="end" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">5</text>
+<path d="M810,160 L828,160" fill="none" stroke="#c44e52" stroke-width="2" stroke-linejoin="round"/>
+<text id="t19" x="814" y="155" text-anchor="start" font-size="13" font-weight="normal" fill="#9aa0a6" stroke="none">6</text>
+<text id="t20" x="735" y="160.5" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">eFuse</text>
+<text id="t21" x="735" y="179.5" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">28 mΩ</text>
+<path d="M828,160 L870,160 L980,160" fill="none" stroke="#c44e52" stroke-width="5"/>
+<circle cx="870" cy="160" r="6" fill="#c44e52" stroke="none"/>
+<path d="M870,160 L870,206" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M870,214 L870,260" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t22" x="889" y="215.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">2 x 330 µF</text>
+<path d="M884,206 L856,206" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M884,214 L856,214" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M870,260 L870,268" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M857,268 L883,268" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M862,273 L878,273" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M867,278 L873,278" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<text id="t23" x="990" y="154" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">to the</text>
+<text id="t24" x="990" y="173" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">module</text>
+<path d="M220,348 L220,366 L290,366" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<circle cx="220" cy="366" r="4.5" fill="#e6e6e6" stroke="none"/>
+<path d="M220,366 L220,373" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M220,409 L220,416" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t25" x="206" y="396.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">5.1 kΩ</text>
+<path d="M227,373 L227,409 L213,409 L213,373 Z" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M220,416 L220,432" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M220,440 L220,456" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t26" x="201" y="441.4" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">10 nF</text>
+<path d="M234,432 L206,432" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M234,440 L206,440" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M220,456 L220,464" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M207,464 L233,464" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M212,469 L228,469" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M217,474 L223,474" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M290,366 L290,407" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M290,415 L290,456" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<text id="t27" x="309" y="416.4" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">47 pF</text>
+<path d="M304,407 L276,407" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M304,415 L276,415" fill="none" stroke="#e6e6e6" stroke-width="3" stroke-linejoin="round"/>
+<path d="M290,456 L290,464" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-linejoin="round"/>
+<path d="M277,464 L303,464" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M282,469 L298,469" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M287,474 L293,474" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

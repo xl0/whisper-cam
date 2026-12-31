@@ -111,30 +111,6 @@ def read():
     return out
 
 
-def draw_line(net, name):
-    """The clock line as it lies on the board, with the length to each microphone."""
-    fig, ax = st.figure(f"One clock line of the small board, {name}: from the buffer to four microphones", "Copper as it lies on the board; "
-                        "lengths from the buffer. Each branch and each microphone sends a part of the edge back.", 5.6)
-    up = {b: (a, mm) for a, b, mm, _ in net["edges"]}
-    way = lambda i: 0 if i == net["source"] else up[i][1] + way(up[i][0])
-    at = {}
-    for a, b, _, path in net["edges"]:
-        x, y = zip(*path)
-        ax.plot(x, y, color=st.BLUE, lw=4)
-        at[a], at[b] = path[0], path[-1]
-    x0, y0 = at[net["source"]]
-    ax.plot(x0, y0, "s", ms=15, color=st.ORANGE, mec="white", mew=2, zorder=5)
-    st.label(ax, x0, y0, "buffer, and the place\nfor the coil", dx=14)
-    for m, i in net["mics"].items():
-        ax.plot(*at[i], "o", ms=14, color=st.INK, mec="white", mew=2, zorder=5)
-        dx, dy, ha = {"MK24": (0, -36, "center"), "MK23": (2, 17, "left")}.get(m, (13, 0, "left"))      # clear of the copper
-        st.label(ax, *at[i], f"{m}, {net['stub'] + way(i):.0f} mm", dx=dx, dy=dy, ha=ha)
-    ax.set_aspect("equal", adjustable="datalim"); ax.invert_yaxis()
-    ax.margins(0.16, 0.12)
-    ax.set(xlabel="mm on the board", ylabel="mm on the board")
-    st.save(fig, HERE / "circuit.png")
-
-
 def draw_edge(net, name, worst):
     fig, axes = st.figure(f"With 0 ohm the edge falls back between the two thresholds; a coil of {CHOSEN} makes it clean",
                           f"One rising clock edge on line {name} of the small board, typical values. Blue: microphone {worst}. Grey: the other three.",
@@ -209,7 +185,6 @@ def main():
                  study([dict(p, coil=part) for p in corners], [nets[i][2] for i in some]))
         return
     board, name, net = nets[worst[0][0]]
-    draw_line(net, name)
     draw_edge(net, name, max(before[worst[0][0]][0].items(), key=lambda x: x[1]["back"])[0])
     draw_all(nets, before, after)
 

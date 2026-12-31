@@ -12,7 +12,7 @@ any ripple on its supply. All microphones would hear such a tone at once, and th
 
 ## The way of the disturbance
 
-![Way of the disturbance](circuit.png)
+![From converters and data over the supplies into the sampling microphone](circuit.svg)
 
 ## What was calculated
 

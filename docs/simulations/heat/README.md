@@ -10,7 +10,7 @@ The camera is a closed case in the hand, without a fan: a fan would be heard. Al
 
 ## The model
 
-![Model](circuit.png)
+![Loss, thermal resistance, air](circuit.svg)
 
 One sum per part. The loss follows from current and voltage, the thermal resistance from the data sheet. That second number is the weak one: it belongs to the maker's test board, not to ours. So each part gets a range:
 

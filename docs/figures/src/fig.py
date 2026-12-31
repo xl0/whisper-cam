@@ -170,5 +170,5 @@ class Fig:
         for w in warnings:
             print("  WARN", w)
         if "FIG_PNG" in os.environ:
-            png = os.path.join(os.environ["FIG_PNG"], os.path.basename(self.path)[:-4] + ".png")
+            png = os.path.join(os.environ["FIG_PNG"], name.replace("../simulations/", "").replace("/", "-") + ".png")
             subprocess.run(["inkscape", self.path, "-w", "900", "-o", png], check=True, capture_output=True)

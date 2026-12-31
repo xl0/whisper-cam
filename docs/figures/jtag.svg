@@ -63,7 +63,7 @@
 <path d="M500,280 L500,288" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <path d="M188,326 L456,326" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <path d="M188,376 L500,376 L500,364" fill="none" stroke="#e6e6e6" stroke-width="2"/>
-<text id="t17" x="600" y="340" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The buffer opens only</text>
+<text id="t17" x="600" y="340" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">The buffer passes only</text>
 <text id="t18" x="600" y="359" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">while the carrier feeds</text>
 <text id="t19" x="600" y="378" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">and the computer pulls</text>
 <text id="t20" x="600" y="397" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">nJTAG_EN low. Without</text>

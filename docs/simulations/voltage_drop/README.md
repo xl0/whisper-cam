@@ -11,7 +11,7 @@ ahead of a regulator it only uses up reserve, behind the last regulator the chip
 
 ## The path
 
-![Path](circuit.png)
+![Copper as resistors between plug, eFuse, regulator and load, and back through ground](circuit.svg)
 
 ## What was calculated
 

@@ -29,7 +29,7 @@ TAIL = """
 ## Run them
 
 Python packages come from the group `docs` of `pyproject.toml`, with fixed versions: `uv run --group docs python` and the script that each page names. Each takes under a minute, but for one that says so.
-`style.py` holds the look of the plots, `circuits.py` draws the circuit figures, `index.py` writes this page (`--all`: every picture anew).
+`style.py` holds the look of the plots, `circuits.py` draws the circuits (tools: `docs/figures/src`), `index.py` writes this page (`--all`: every picture anew).
 """
 
 if __name__ == "__main__":

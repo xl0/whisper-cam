@@ -12,7 +12,7 @@ from tiny differences in phase between microphones, so differences between the h
 
 ## The path of the sound
 
-![Cut through the port](circuit.png)
+![Cut through board, solder ring, port and microphone](circuit.svg)
 
 ## What was varied
 

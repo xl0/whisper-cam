@@ -28,6 +28,11 @@ boards are the real designs:*
 
 *The camera's app on a PC. Microphones, leaks and pipes are simulated; finding and marking the leaks is the real software.*
 
+![Sound and light come in on the left; array, carrier, screen, keys, batteries and what joins them](docs/figures/overview.svg)
+
+*The parts and what joins them. Power, signals and the way through the case are drawn in [ARCHITECTURE.md](docs/ARCHITECTURE.md); each board
+has such figures at the head of its page.*
+
 ## Where to find what
 
 | I want to know | Read |
@@ -56,5 +61,5 @@ included; the documents link to them.
 ## Licence
 
 - Hardware, gateware and documents: [CERN-OHL-S-2.0](LICENSE). Changes that you distribute must stay open.
-- Software, including `firmware/` and the scripts in `agent-loop/`: [MIT](LICENSE-MIT).
+- Software, including `firmware/`, the scripts in `agent-loop/` and the drawing tools in `docs/figures/src/`: [MIT](LICENSE-MIT).
 - Pictures from the teardown video and from public filings (in `docs/research/`) belong to their owners and are not covered.

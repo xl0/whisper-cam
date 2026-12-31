@@ -58,7 +58,7 @@ def compare(drawn, labels, two_ended, board):
     plain = lambda s: s.replace("µ", "u").replace("Ω", "").replace(" ", "").lower()
     for ref, text in labels.items():
         value = board.value.get(ref)
-        if value and re.search(r"\d", text.replace(ref, "")):
+        if value and (ref in two_ended or re.search(r"\b(?=\w*\d)[A-Z0-9]{6,}", text)):
             first = plain(value.split()[0])
             if not (first in plain(text) or any(len(w) > 3 and first.startswith(plain(w)) for w in text.split())):
                 found.append(f"{ref}: {value} on the board, {text!r} in the figure")

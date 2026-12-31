@@ -16,7 +16,7 @@ ahead of the fuse, so what it sees changes with the state of the fuse.
 
 ## The circuit
 
-![Circuit](circuit.png)
+![The converter with coil, divider, compensation, capacitors and eFuse](circuit.svg)
 
 Three converters of one type (TPS54620) at 914 kHz: 4.1 V for the computer module, 5 V for the rest, 3.3 V for the Wi-Fi card. The last has no eFuse.
 Values: [power.md](../../boards/power.md), section 3.

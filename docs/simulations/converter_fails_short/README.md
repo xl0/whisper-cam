@@ -12,7 +12,7 @@ stands between the two. It opens when the voltage is too high, but it needs a mo
 
 ## The circuit
 
-![Circuit](circuit.png)
+![The failed switch, the coil, and the eFuse between converter and module](circuit.svg)
 
 ## What was varied
 

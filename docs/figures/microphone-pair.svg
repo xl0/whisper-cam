@@ -70,11 +70,11 @@
 <path d="M627,491 L643,491" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M632,496 L638,496" fill="none" stroke="#e6e6e6" stroke-width="2.5" stroke-linejoin="round"/>
 <text id="t34" x="572" y="442" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">MK2</text>
-<path d="M440,200 L480,200 L542,200" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4"/>
+<path d="M440,200 L480,200 L542,200" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <circle cx="480" cy="200" r="4.5" fill="#e6e6e6" stroke="none"/>
-<path d="M480,200 L480,400 L542,400" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4"/>
+<path d="M480,200 L480,400 L542,400" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <circle cx="480" cy="400" r="4.5" fill="#e6e6e6" stroke="none"/>
-<path d="M480,400 L480,450" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4"/>
+<path d="M480,400 L480,450" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <path d="M480,450 L471,438 L279.4,438 L279.4,462 L471,462 Z" fill="none" stroke="#e6e6e6" stroke-width="1.5" stroke-linejoin="round"/>
 <text id="t35" x="377.2" y="455" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">to two more microphones</text>
 <path d="M542,240 L516,240 L516,310 L516,360 L542,360" fill="none" stroke="#e6e6e6" stroke-width="2"/>

@@ -11,7 +11,7 @@ itself, and can one source push current into another, say into the port of a not
 
 ## The circuit
 
-![Circuit](circuit.png)
+![Two switches choose between the carrier and the USB ports; the carrier's 5 V stops the own converter](circuit.svg)
 
 The carrier goes first. Its 5 V feeds the board, tells both switches to take the carrier (above 4.0 to 4.6 V), and holds the board's own 2.2 V converter off through a transistor (threshold 1.0 to 2.5 V). The array
 is the same with one USB port. The build for the camera has none of this: it has only the carrier.
