@@ -106,8 +106,8 @@ bitstream is at most 5.4 Mbit [S][lat]).
 **24 MHz**: TAITIEN OXETGLJANF 3.3 V oscillator (1 OE, 2 GND, 3 OUT, 4 VDD [S]); OE up; VDD
 from 3V3 through a ferrite, 100 nF + 1 uF; OUT - 33 ohm - **P11**.
 **LED**: **R16** - 1 k - red LED (2 V; a green one wants 3) - GND (on while streaming). `clk125` L16. RGMII: section 5.
-**Also**: `UART_TX` R12, `UART_RX` T13 (to the CH347F), `CAR_ON` M16 (high: the carrier feeds), `DBG0` N16, `DBG1` R6. Not in the gateware's `pins.py` yet; `CAR_ON` and
-`UART_RX` want `PULLMODE=NONE`, and `DBG0`, `DBG1` may be driven only while `CAR_ON` is high, else they feed a dead carrier.
+**Also**: `UART_TX` R12, `UART_RX` T13 (to the CH347F), `CAR_ON` M16 (high: the carrier feeds), `DBG0` N16, `DBG1` R6. `CAR_ON` wants
+`PULLMODE=NONE`, `UART_RX` `UP`; `DBG0`, `DBG1` are driven only while `CAR_ON` is high, else they feed a dead carrier.
 Mic balls: `array-208-wiring.csv` (clocks of buffers 0-12: B13 A8 B10 B14 B6 B4 D1 C4 F3 L3 J1 P2 D3).
 
 ## 4. Reprogramming in the closed case
