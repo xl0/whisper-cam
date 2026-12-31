@@ -32,7 +32,7 @@ NETS = {"rgmii_txc": "TXC", "rgmii_tx_ctl": "TXCTL", "rgmii_rxc": "RXC", "rgmii_
         "pdm_clk": "FCLK", "ulpi_d": "ULPI_D"}           # others: the port's name in capitals
 # at balls for signals, but not the gateware's: configuration, and on the array spare lines
 CONFIG = {"CSSPIN", "SN", "MOSI", "MISO", "MCLK", "PROGRAMN", "INITN", "DONE", "CFG1", "TCK", "TMS", "TDI", "TDO"}
-UNUSED = {"tile": CONFIG, "array": CONFIG | {"DBG0", "DBG1", "UART_TX", "UART_RX", "CAR_ON"}}
+UNUSED = {"tile": CONFIG, "array": CONFIG}
 
 
 def footprints(board):

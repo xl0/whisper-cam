@@ -26,7 +26,11 @@ module top #(
     output wire              phy_rst_n,
     output wire              phy_mdc,
     inout  wire              phy_mdio,
-    output wire              led          // see core.v
+    output wire              led,         // see core.v
+    input  wire              car_on,      // the carrier feeds the board
+    inout  wire [1:0]        dbg,         // to the carrier: the time stamps' bit 20; the LED
+    output wire              uart_tx,     // sends back what comes in: to try the pins
+    input  wire              uart_rx
 );
     // 24 MHz * 4 = 96 MHz (VCO 576 MHz)
     wire clk, locked;
@@ -39,6 +43,8 @@ module top #(
         .RST(1'b0), .STDBY(1'b0), .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b0),
         .PHASESTEP(1'b0), .PHASELOADREG(1'b0), .ENCLKOP(1'b0));
 
+    wire rst, time_mark;
+
     io_ecp5 #(.N_MICS(N_MICS), .CLOCKS(CLOCKS), .MIC_START(MIC_START), .PHY_ADDR(PHY_ADDR),
               .POLL_BITS(POLL_BITS), .COEF_DIR(COEF_DIR)) u_io (
         .clk(clk), .tx_clk(clk125), .locked(locked),
@@ -46,6 +52,23 @@ module top #(
         .rgmii_tx_ctl(rgmii_tx_ctl), .rgmii_rxc(rgmii_rxc), .rgmii_rxd(rgmii_rxd),
         .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .phy_mdc(phy_mdc),
         .phy_mdio(phy_mdio), .led(led),
-        .phy_off(1'b0), .board_status(16'd0), .rst(), .ctl_write(), .ctl_addr(), .ctl_data(),
-        .board_addr(), .no_link(), .time_mark());
+        .phy_off(1'b0), .board_status(16'd0), .rst(rst), .ctl_write(), .ctl_addr(), .ctl_data(),
+        .board_addr(), .no_link(), .time_mark(time_mark));
+
+    // ---- plugs: sampled every 0.7 ms ----
+    reg [15:0] tick;
+    reg [1:0]  car_s, rx_s;
+    reg        car;
+    always @(posedge clk) begin
+        tick  <= tick + 16'd1;
+        car_s <= {car_s[0], car_on};
+        rx_s  <= {rx_s[0], uart_rx};
+        if (&tick) car <= car_s[1];
+        if (rst) {tick, car} <= 0;
+    end
+    assign uart_tx = rx_s[1];
+    // a carrier without power must not be fed through these: off at once
+    wire dbg_on = car && car_on;
+    assign dbg[0] = dbg_on ? time_mark : 1'bz;
+    assign dbg[1] = dbg_on ? led : 1'bz;
 endmodule

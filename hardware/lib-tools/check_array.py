@@ -94,13 +94,15 @@ for pad, name, inp, out in (('TP34', 'TCK', '2', '3'), ('TP35', 'TMS', '5', '6')
 # FPGA: every ball the gateware uses, on the net of that name
 lpf = subprocess.run(['python3', 'scripts/pins.py', '208', '--board', 'array'], cwd=f'{repo}/gateware', capture_output=True, text=True, check=True).stdout
 NAMES = {'rgmii_txc': 'TXC', 'rgmii_tx_ctl': 'TXCTL', 'rgmii_rxc': 'RXC', 'rgmii_rx_ctl': 'RXCTL', 'phy_rst_n': 'PHYRSTB', 'phy_mdc': 'MDC', 'phy_mdio': 'MDIO',
-         'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125'}
+         'led': 'LED', 'clk_osc': 'CLK24', 'clk125': 'CLK125', 'car_on': 'CAR_ON', 'uart_tx': 'UART_TX', 'uart_rx': 'UART_RX'}
 SPARE = {f'DBG{i}' for i in range(4)} | {'CSSPIN', 'SN', 'MOSI', 'MISO', 'FIO2', 'FIO3', 'UART_TX', 'UART_RX', 'CAR_ON'}      # test pads; flash; `check_array_net.py`
 used = set()
 for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
     m = re.fullmatch(r'(\w+)\[(\d+)\]', port)
     if port in NAMES:
         want = NAMES[port]
+    elif m[1] == 'dbg':
+        want = f'DBG{m[2]}'
     elif m[1] == 'pdm_d':
         want = f'PDM{m[2]}'
     elif m[1] == 'pdm_clk':
@@ -109,7 +111,7 @@ for port, ball in re.findall(r'LOCATE COMP "([^"]+)" SITE "([^"]+)"', lpf):
         want = {'rgmii_txd': 'TXD', 'rgmii_rxd': 'RXD'}[m[1]] + m[2]
     used.add(ball)
     ok(net('U20', ball) == f'/{want}', f'ball {ball}: {net("U20", ball)}, the gateware has {port}')
-ok(len(used) == 104 + 13 + 18, f'{len(used)} balls in the gateware')
+ok(len(used) == 104 + 13 + 23, f'{len(used)} balls in the gateware')
 for u in parts['U20']:
     for q in u.pins:
         if re.match(r'P[LRTB]\d', q.name) and q.number not in used and q.net.strip('/') not in SPARE:

@@ -112,8 +112,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - [ ] 32-microphone board, first (`docs/tile-requirements.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
             phone), a power switch between them, no hub; **and the array's flat cable plug**, so that it runs at the carrier too;
             camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Done and reviewed; **ready to order, waits for the owner's word**, about $625 for five
-      - [ ] Array: USB-C, jack and transformer drawn and routed, 12 mm longer (145 x 184.5 mm); its review; then gateware: `CAR_ON` M16, `DBG0` N16, UART
-            R12/T13 as in the small board's top
+      - [x] Array: USB-C, jack and transformer beside the flat cable, reviewed, 145 x 184.5 mm; gateware knows it. Order it only after the small board has run
       - [x] Gateware: a top for the small board, pins checked against both boards' files, timing holds, host knows the 32 positions
       - [ ] Sound data over USB: LUNA recommended (Python packages `luna-usb`, `usb-protocol`: the owner's yes needed), network chip off while USB streams; host:
 - [ ] Case: first model of the milled body with side grips is there (`hardware/case/body.py`), waits for the owner's judgement: 1.85 kg, batteries in the grips' feet; battery contact board becomes two small ones

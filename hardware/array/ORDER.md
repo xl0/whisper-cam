@@ -22,7 +22,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 
 - [ ] The fab's stack for 4 layers at 1.0 mm: thickness and er of the outer prepreg. Assumed 0.0994 mm, 4.1
       (JLC04101H-3313). Another one: `kp calc impedance`, widths of the classes CLOCK, RGMII and MDI.
-- [ ] **R906, R909, R914 and U38, U39 never on one board**: in the PC lists the switches, in the camera lists the links. Check both lists for it.
+- [ ] **Links R906, R909, R914 never beside U38, U39** on one board: in the PC lists the switches, in the camera lists the links. Check both lists for it.
 - [ ] Stock: `kb check --boards 2 --live`, above all the microphone, the FPGA (C1550762) and U28 (C2876308).
 
 ## Settings
@@ -32,6 +32,7 @@ position file: it gives the microphones by their sound hole, 0.71 mm off.
 | Finish | ENIG (tin is uneven, the rings must seal) |
 | Via 0.45 / 0.25 mm, track and gap 0.12 / 0.11 mm | as the files have it |
 | Assembly | side with the parts only; **no washing, no ultrasonic cleaning, no compressed air at the holes** |
+| Edge rails for assembly | at the two sides only: not at the round top, not at the lower edge (J2 and J3 stand over it) |
 | Open vias under U23, U26, U28 | tented on the sound side, or filled |
 | U20 | X-ray of the balls |
 | Holes of 0.8 mm in the rings | not plated, on purpose; ring 1.2 mm inside, 0.2 mm of clearance: not to be trimmed |
