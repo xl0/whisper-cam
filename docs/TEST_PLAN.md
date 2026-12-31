@@ -121,7 +121,7 @@ the same files is prepared; the others would need another board. Whether that is
 - *Uncertainty* [E]: resonance ±0.3 kHz, level ±2.5 dB up to 80 kHz and ±4 above. Without reference ±1 kHz.
 - *Confirms*: resonance at 30 to 36 kHz, and no dip of more than 6 dB below the level at 1 kHz from 20 to 80 kHz. 30 or 36 also tells how
   the maker measured its curve.
-- *Refutes*: resonance below 26 kHz, or further ones. Then the model (`agent-loop/port/`) is fitted again, and the array gets a thinner
+- *Refutes*: resonance below 26 kHz, or further ones. Then the model (`docs/simulations/sound_port/`) is fitted again, and the array gets a thinner
   board, a wider hole and ring, or a countersink.
 
 ### 5.2 How alike are the microphones

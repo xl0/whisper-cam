@@ -121,7 +121,7 @@ must not make the converter run away.
 An **HT7533-1** (3.3 V, 30 V input, 2.5 uA) from both batteries and USB through a BAT54C and half a second one; 1 uF 50 V in, 10 uF out. Its
 3 % are not good enough to measure by, so the controller measures against its own reference.
 
-### Stability [C] (`agent-loop/power/loop.py`)
+### Stability [C] (`docs/simulations/converter_stability/loop.py`)
 
 Lowest phase margin over tolerances, load, 5.9 to 9.45 V in, up to 100 uF more behind, eFuse on or off; in brackets with gain or zero 30 %
 off: VM 70 (63), 5 V 71 (63), 3.3 V 69 (61) degrees; gain margin 9 dB or more. A second model gave 64 or more for VM. On the first board:

@@ -5,11 +5,12 @@
 nowhere. **Run after moving or renaming a file.** References inside KiCad files are listed but do not fail: change them in KiCad.
 The figures of the documents: `python3 docs/figures/src/all.py --png DIR`, then look at the PNG.
 
-## port/
-`OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B port/port.py` (numpy, under a minute). Acoustic model of
-the path through plate, gasket, PCB hole and mic port: resonance and response change, with ranges.
-Self-checks against a closed tube and ST's AN4427 table. Behind "The port through the board" in
-`docs/research/microphones.md`; refit to the tile's measurements.
+## Simulations of circuits and of the sound port: `docs/simulations/`
+Scripts and reports live together there, a folder each; its README says how to run them (`uv run --group docs python ...`). **Run again after
+changing the parts or tracks concerned**: `converter_stability`, `converter_fails_short` and `audible_interference` (carrier's converters,
+their capacitors, eFuses, frequencies), `supply_changeover` (USB against carrier on array and small board), `clock_lines` (reads the clock
+nets from the boards), `voltage_drop` (`kp power`, then `collect.py`), `heat`, `sound_port` (refit to the small board's measurements).
+`index.py --all` draws every picture anew, 40 s.
 
 ## array/
 Simulator for planar microphone arrays, behind `docs/research/array-simulation.md`. Run from `agent-loop/array/`, with
@@ -94,19 +95,6 @@ The host software's checks live with it, in `host/` (build and use: `host/README
   trust the fastest map, not the median.
 - `wcam play FILE --wait` with `wcam live --port 0 --fpga 127.0.0.1`: the stream over loopback,
   reporting lost packets.
-
-## power/
-Checks behind `docs/boards/power.md`; numpy only, run from the repository root.
-
-- `python3 agent-loop/power/buck_short.py`: a converter's high side fails short while running; peaks
-  at the eFuse's input and output over 128 corners per rail, with and without the TVS (5 s). Its
-  assumptions are in its head; `--worst` is the sizing case, `-h` lists what can be varied. **Run
-  after changing those parts.** Rails: `VM` (4.1 V, TPS54620) and `5V` (TPS62933F), both from 6-9.5 V.
-- `python3 agent-loop/power/beats.py`: which mixing products of the converters' frequencies can fall
-  in 0-100 kHz over tolerance, also against the microphone clock.
-- `python3 agent-loop/power/loop.py`: phase margin of both converters with the capacitors behind the
-  eFuses (seconds); `--sweep` lowest over all tolerances (20 s), `--check` the model against TI's bench.
-  **Run after changing capacitors, inductors, dividers or feed-forward.**
 
 ## app/
 The app's checks live with it, in `app/` (build and use: `app/README.md`).

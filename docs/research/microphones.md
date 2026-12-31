@@ -140,7 +140,7 @@ dB relative to 1 kHz, all from plots. SNR, sensitivity, AOP are at 1 kHz.
 
 ## The port through the board
 SPH0655LM4H-1 (36 kHz typ), sound entering through a hole in the PCB. **(inferred)** throughout:
-1-D lossy transmission-line model, `agent-loop/port/`. With one fitted volume it reproduces ST's
+1-D lossy transmission-line model, `docs/simulations/sound_port/`. With one fitted volume it reproduces ST's
 simulated resonances (AN4427, Tables 1 and 2) within 4 % for 0.4 mm tubes 0.5-4 mm long, but
 runs up to 10 % low for tubes 0.8-1.0 mm wide. Nothing is measured here.
 

@@ -62,7 +62,7 @@ What shape is it, and what must stay free?
 - **Each microphone**: 100 nF C0G at VDD, in 1206, about 1 mm away.
 - **Clock**: 2 x LMK1C1104, one for each 8 lines: U1 drives nets 1 to 4 (lower half), U2 nets 5 to 8 (upper half), four microphones a net.
   At each output an 0402 (R9 to R16), **47 nH fitted**: a coil, Sunlord SDCL1005C47NJTDF (C27151, 5 %), of low Q on purpose, because a
-  wire-wound one rings. With 0 ohm the simulation shows double clock edges at the microphones ([clock lines](../simulations/clock_lines));
+  wire-wound one rings. With 0 ohm the simulation shows that double clock edges are possible at the microphones ([clock lines](../simulations/clock_lines));
   0 ohm is the thing to try if the measured edges are clean. The slowest edges are up to 4.8 ns in the worst corner [C]; the data sheet's
   test condition is 3 ns. 33 ohm in each line from the FPGA (R17, R18), at the FPGA.
 - **Data**: one short track for each pair, straight to its ball; no resistor, no pull.

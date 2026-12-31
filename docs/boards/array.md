@@ -70,7 +70,7 @@ and 4) and 2.074 (pins 1 and 5); 1 and 2 on the left.
 - CLOCK: net `MCLK<clock>`; DATA: net `PDM<line>`.
 
 **Groups of four** share one of the 52 clock nets. Each net has an 0402 part at the output of its buffer (R1 to R52), **47 nH fitted**: a coil, Sunlord
-SDCL1005C47NJTDF (C27151, 5 %), of low Q on purpose, because a wire-wound one rings. With 0 ohm the simulation shows double clock edges at
+SDCL1005C47NJTDF (C27151, 5 %), of low Q on purpose, because a wire-wound one rings. With 0 ohm the simulation shows that double clock edges are possible at
 the microphones ([clock lines](../simulations/clock_lines)). 0 ohm is the thing to try if the measured edges are clean. The slowest edges
 are up to 4.8 ns in the worst corner [C]; the data sheet's test condition is 3 ns. A 0 ohm
 link feeds the four VDD pins. To take a group out of service, lift both.
