@@ -3,7 +3,7 @@
 The camera runs on two camcorder batteries or on USB-C, and makes from them the four supplies that its parts need. This document gives the
 circuit with its values, what each supply feeds, what happens when something fails, and how the small controller switches the camera on and
 off. Most of the circuit is on the [carrier](carrier.md); quiet linear regulators stand on the [array](array.md). The figure shows the way
-from the sources to the loads.
+from the sources to the loads; those of each board are at the head of its page.
 
 ![Three sources through electronic fuses onto one bus, three converters, and the loads behind them](../figures/power-tree.svg)
 
