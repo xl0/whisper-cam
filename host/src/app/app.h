@@ -19,7 +19,11 @@ struct Options {
     double      at = 0, before = 0, freeze = 0, ago = 0, jitter = -1;
     float       again_lo = 0, again_hi = 0;     // --again: the frozen scene's band
     std::string log;
+    std::string slices;                          // file of Settings::exclude; empty: none
+    double      learn = 0;                       // --learn, seconds
 };
 
 void write_outputs(const std::string& prefix, const Result& r, const Status& s);
+// The share of the mapped band that these slices take.
+float share(const Result& r, const std::vector<Slice>& slices);
 int  view(const Options& o);                     // view.cpp

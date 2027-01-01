@@ -93,6 +93,7 @@ The host software's checks live with it, in `host/` (build and use: `host/README
 - `python3 host/echoes.py GROUP|NAME... [--weak] [--mics 128] [--nu X]`: scenes with reflecting
   surfaces; lists each source found as source, reflection or ghost. `--list` for the names; about 30 s
   per 30 scenes. Behind "Echoes" in `host/README.md`.
+- `python3 host/own.py`: the camera's own noise left out, or taken away in three ways: false sources and levels of real ones.
 - `python3 host/ranges.py [case...] [--wcam PATH]`: distances listed against the truth, spread, bias and
   what the app would show, by source distance, band and phase error; some minutes. Behind "Distance" in
   `host/README.md`.

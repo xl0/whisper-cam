@@ -349,6 +349,10 @@ From this follow rules that hold for all boards:
 7. What cannot be avoided is known: USB beats at 8 kHz, the screen's lines at about 51 kHz, chargers were seen at 22 to 36 kHz in the
    reference. The brightness control of the screen is not documented and has to be measured first.
 
+What still gets through is **left out of the picture by frequency**. Noise on the supply is alike in all microphones and looks like a source
+straight ahead. The program learns such lines while the user swings the camera: what turns with the camera is its own. Each costs 1.4 kHz
+of the band or more ([host/README.md](../host/README.md), "The camera's own noise").
+
 The final judge is the array itself. Every noisy part can be switched off in turn while the microphones listen; that test is part of
 [bringing up](TEST_PLAN.md) each board.
 

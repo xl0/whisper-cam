@@ -16,10 +16,11 @@ constexpr float FTOP = 100000;                            // right end of the sp
 
 struct Button { int x, y, w, h; const char* label; char key; };
 const Button BUTTONS[] = {
-    {896, 480, 180, 64, "MAP", 'm'},        {1084, 480, 180, 64, "SELF CHECK", 'c'},
-    {896, 556, 180, 64, "RANGE -", '-'},    {1084, 556, 180, 64, "RANGE +", '+'},
-    {896, 632, 180, 64, "FOCUS NEARER", 'n'}, {1084, 632, 180, 64, "FARTHER", 'f'},
-    {896, 708, 180, 64, "FULL BAND", 'a'},  {1084, 708, 180, 64, "PAUSE", ' '},
+    {896, 484, 180, 54, "MAP", 'm'},        {1084, 484, 180, 54, "SELF CHECK", 'c'},
+    {896, 546, 180, 54, "RANGE -", '-'},    {1084, 546, 180, 54, "RANGE +", '+'},
+    {896, 608, 180, 54, "FOCUS NEARER", 'n'}, {1084, 608, 180, 54, "FARTHER", 'f'},
+    {896, 670, 180, 54, "FULL BAND", 'a'},  {1084, 670, 180, 54, "PAUSE", ' '},
+    {896, 732, 180, 54, "LEARN NOISE", 'l'}, {1084, 732, 180, 54, "LEAVE OUT", 'x'},
 };
 
 std::string fmt(const char* f, double a, double b = 0) {
@@ -46,6 +47,29 @@ struct Viewer {
     std::vector<uint32_t> camera;       // latest frame
     int   cw = 0, ch = 0;
     double hfov = 70, rate = 0;
+    std::string slices;                 // file they are kept in; empty: none
+    float learn = 8;                    // seconds
+    std::vector<Slice> proposed;        // learnt, waiting for yes or no
+    bool  none = false;                 // learnt, and nothing found
+    bool  picking = false;              // the next drag across the spectrum is left out
+
+    // Also joins those that touch, and keeps them.
+    void leave_out(std::vector<Slice> all) {
+        std::sort(all.begin(), all.end(), [](const Slice& a, const Slice& b) { return a.lo < b.lo; });
+        s.exclude.clear();
+        for (const Slice& e : all)
+            if (!s.exclude.empty() && e.lo <= s.exclude.back().hi) s.exclude.back().hi = std::max(s.exclude.back().hi, e.hi);
+            else s.exclude.push_back(e);
+        if (!slices.empty()) save_slices(slices, s.exclude);
+    }
+
+    // After a new map: has it learnt enough?
+    void learnt(const Result& r) {
+        if (!s.learn || r.learned < learn - 0.01f) return;
+        proposed = r.own;
+        none = proposed.empty();
+        s.learn = false;
+    }
 
     void test_picture() {
         for (int y = 0; y < VH; y++) c.rect(0, y, VW, 1, Canvas::mix(0x303844, 0x14161a, float(y) / VH));
@@ -148,6 +172,12 @@ struct Viewer {
         const int top = VH + 8, bottom = H - 24;
         c.rect(0, VH, VW, H - VH, 0x101216);
         c.rect(x_of(s.band_lo), top, std::max(x_of(s.band_hi) - x_of(s.band_lo), 2), bottom - top, 0x243a54);
+        const int half = int(r.bin_hz / 2 / FTOP * (VW - 64)) + 1;
+        for (size_t b = 0; b < r.spectrum.size(); b++) {
+            const float hz = r.bin0_hz + float(b) * r.bin_hz;
+            if (taken(proposed, hz, r.bin_hz)) c.rect(x_of(hz) - half, top, 2 * half, bottom - top, 0x705010);
+            if (taken(s.exclude, hz, r.bin_hz)) c.rect(x_of(hz) - half, top, 2 * half, bottom - top, 0x484848);
+        }
         float max = -200;
         for (float v : r.spectrum) max = std::max(max, db(v));
         const float high = std::ceil(max / 10) * 10, low = high - 60;
@@ -160,7 +190,7 @@ struct Viewer {
         for (size_t b = 0; b < r.spectrum.size(); b++) {
             const int x = x_of(r.bin0_hz + float(b) * r.bin_hz);
             const int y = bottom - int(std::clamp((db(r.spectrum[b]) - low) / 60, 0.f, 1.f) * (bottom - top));
-            if (b) c.line(px, py, x, y, 0x40e080);
+            if (b) c.line(px, py, x, y, taken(s.exclude, r.bin0_hz + float(b) * r.bin_hz, r.bin_hz) ? 0x909090 : 0x40e080);
             px = x;
             py = y;
         }
@@ -179,6 +209,7 @@ struct Viewer {
         line(fmt("BAND %.1f - %.1f KHZ", r.band_lo / 1e3, r.band_hi / 1e3));
         line(s.focus > 0 ? fmt("FOCUS %.2f M", s.focus) : s.focus < 0 ? "FOCUS AUTO" : "FOCUS FAR");
         line(fmt("RANGE %.0f DB", range[functional]));
+        if (!s.exclude.empty()) line(fmt("LEFT OUT %.0f%% OF THE BAND", 100 * share(r, s.exclude)), 0x909090);
         y += 8;
         line("SRC   AZ   EL   DBFS", 0x8090a0);
         for (size_t i : shown(peaks)) {
@@ -203,10 +234,20 @@ struct Viewer {
             else if (suspects.empty()) line("CHECK: CHANNELS AGREE", 0x40e080);
             else line("CHECK MICS:" + suspects.substr(0, 20), 0xf04030);
         }
+        if (s.learn) {
+            line(fmt("LEARNING: %.0f OF %.0f S", r.learned, learn), 0xf0a030);
+            line("QUIET PLACE? NOW SWING THE", 0xf0a030);
+            line("CAMERA 30 DEG TO ALL SIDES", 0xf0a030);
+        } else if (!proposed.empty())
+            line(fmt("%.0f OWN LINES, %.0f%% OF BAND", double(proposed.size()), 100 * share(r, proposed)), 0xf0a030);
+        else if (none) line("LEARNT: NO LINES OF ITS OWN", 0xf0a030);
+        else if (picking) line("DRAG TO LEAVE OUT, TAP TO", 0xf0a030), line("TAKE BACK", 0xf0a030);
         for (const auto& b : BUTTONS) {
-            const bool on = (b.key == 'c' && s.check) || (b.key == ' ' && paused) || (b.key == 'm' && functional);
-            c.rect(b.x, b.y, b.w, b.h, on ? 0x2a6090 : 0x333a46);
-            c.text(b.x + (b.w - 12 * int(std::string(b.label).size())) / 2, b.y + b.h / 2 - 7, b.label, 0xffffff);
+            const bool on = (b.key == 'c' && s.check) || (b.key == ' ' && paused) || (b.key == 'm' && functional) ||
+                            (b.key == 'l' && s.learn) || (b.key == 'x' && picking);
+            const std::string label = proposed.empty() ? b.label : b.key == 'l' ? "ACCEPT" : b.key == 'x' ? "DISCARD" : b.label;
+            c.rect(b.x, b.y, b.w, b.h, on ? 0x2a6090 : label != b.label ? 0x705010 : 0x333a46);
+            c.text(b.x + (b.w - 12 * int(label.size())) / 2, b.y + b.h / 2 - 7, label, 0xffffff);
         }
     }
 
@@ -221,6 +262,7 @@ struct Viewer {
 
     void key(char k) {
         float& g = range[functional];
+        none = false;
         if (k == 'q') quit = true;
         if (k == 'm') functional = !functional;
         if (k == 'c') s.check = !s.check;
@@ -230,6 +272,14 @@ struct Viewer {
         if (k == 'f') s.focus = FOCI[focus = std::max(focus - 1, 0)];
         if (k == 'a') { s.band_lo = 2000; s.band_hi = FTOP; }
         if (k == ' ') paused = !paused;
+        if (!proposed.empty() && (k == 'l' || k == 'x')) {
+            if (k == 'l') {
+                proposed.insert(proposed.end(), s.exclude.begin(), s.exclude.end());
+                leave_out(proposed);
+            }
+            proposed.clear();
+        } else if (k == 'l') s.learn = !s.learn;
+        else if (k == 'x') picking = !picking;
     }
 };
 }
@@ -238,11 +288,14 @@ int view(const Options& o) {
     const bool shot = !o.screenshot.empty();
     Config config = o.config;
     if (shot) config.realtime = config.file.empty();    // from a file: consecutive windows
+    config.settings.learn = o.learn > 0;
     Engine engine(config);
     Viewer v;
     v.s = config.settings;
     v.functional = o.functional;
     v.hfov = o.hfov;
+    v.slices = o.slices;
+    if (o.learn > 0) v.learn = float(o.learn);
     for (int i = 0; i < int(std::size(FOCI)); i++)
         if (FOCI[i] == v.s.focus) v.focus = i;
     std::unique_ptr<Camera> camera;
@@ -256,8 +309,8 @@ int view(const Options& o) {
     };
 
     if (shot) {
-        for (int i = 0; i < o.maps;) {
-            if (engine.next(r, 200)) i++;
+        for (int i = 0; i < o.maps || v.s.learn;) {
+            if (engine.next(r, 200)) i++, v.learnt(r);
             if (check().ended) break;
         }
         if (!r.number) throw std::runtime_error("no maps");
@@ -295,18 +348,31 @@ int view(const Options& o) {
             if (e.type == SDL_MOUSEBUTTONUP && drag >= 0) {
                 // drag across the spectrum to select a band; a tap selects 4 kHz around it
                 float lo = v.hz_of(std::min(drag, e.button.x)), hi = v.hz_of(std::max(drag, e.button.x));
+                drag = -1;
+                changed = true;
+                if (v.picking) {
+                    auto all = v.s.exclude;
+                    const auto at = std::find_if(all.begin(), all.end(), [&](const Slice& x) { return taken({x}, lo, r.bin_hz); });
+                    if (hi - lo < 300 && at != all.end()) all.erase(at);
+                    else all.push_back({lo, hi});
+                    v.leave_out(all);
+                    continue;
+                }
                 if (hi - lo < 1000) { lo -= 2000; hi += 2000; }
                 v.s.band_lo = std::clamp(lo, 2000.f, FTOP - 500);
                 v.s.band_hi = std::clamp(hi, v.s.band_lo + 500, FTOP);
-                drag = -1;
-                changed = true;
             }
         }
         if (changed) engine.configure(v.s);
         const uint64_t before = r.number;
         Result fresh = r;
+        const bool learning = v.s.learn;
         const bool got = !v.paused && engine.next(fresh, 30);
-        if (got) r = std::move(fresh);
+        if (got) {
+            r = std::move(fresh);
+            v.learnt(r);
+            if (v.s.learn != learning) engine.configure(v.s);
+        }
         if (camera && camera->grab(v.camera)) v.cw = camera->width, v.ch = camera->height, changed = true;
         const Status st = check();
         if (got) {

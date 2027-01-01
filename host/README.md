@@ -58,6 +58,7 @@ build/wcam live --usb --mics 32                             # as with the networ
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
 | distances: spread, bias, what is claimed | `python3 ranges.py` (some minutes) |
+| own noise: leave out, or take away? | `python3 own.py` (a minute, needs no build) |
 
 ## Structure
 
@@ -66,7 +67,7 @@ src/engine/   library wcam_engine: no window system, no SDL
   engine.h    the whole interface          engine.cpp   capture, playback, focus sweep, freeze
   history.h   ring of the past, recording  timebase.h   host time of the array's clock
   listen.cpp  one beam as sound
-  sources.cpp which peaks are sources, and their levels
+  sources.cpp which peaks are sources, and their levels; which lines are the camera's own
   beam.cpp    grids, blocks, GPU passes, self-check    dsp.cpp   FFT, eigen-decomposition
   array.cpp   positions, calibration       vk.cpp       Vulkan compute
   platform_linux.cpp   sockets and thread priority: all that is Linux
@@ -74,14 +75,14 @@ src/engine/   library wcam_engine: no window system, no SDL
   usb.cpp     the small board at USB, by libusb
 src/app/      clients: main.cpp (headless commands, sender), view.cpp, camera.cpp (V4L2)
 shaders/      direct | blocks + combine, then resample
-sim.py        scenes -> recordings        test.py, bench.py, echoes.py, ranges.py
+sim.py        scenes -> recordings        test.py, bench.py, echoes.py, ranges.py, own.py
 ```
 
 ### Engine interface
 
 `Engine(Config)` opens the source and its own Vulkan device; `start()`, `stop()`;
 `next(Result&, timeout)` copies out the newest result; `configure(Settings)` changes band, focus,
-self-check and history length while running; `status()`; `record(seconds, before)` and `save(path)`;
+self-check, left out slices, learning and history length while running; `status()`; `record(seconds, before)` and `save(path)`;
 `freeze(ago)` and `unfreeze()`; `listen(Listen)`, `audio()`, `heard()`. `engine.h` says what each
 does. A `Result` holds the list of
 sources (each with `echo_of` and `extra`: see "Echoes"), both maps on a grid of direction cosines, the noise threshold, the spectrum, the self-check,
@@ -404,6 +405,59 @@ the whole source list, median / mean over maps, ms, before -> now, one thread on
 
 A sound below the noise costs the most, before and now (65-85 ms): 16 noise peaks each get a
 distance search. Worth capping.
+
+## The camera's own noise
+
+Screen, packets and converters reach the microphones through their supply, alike in all, which looks like a source straight ahead; or
+by air from behind. Their lines are left out of maps, sources, threshold and levels: every bin that a slice touches is silence after the
+spectrum is taken. The spectrum shows them grey.
+
+- **Where slices come from**: `--exclude LO HI` (kHz, any number of times); a file of lines `lo_hz,hi_hz` (`--slices FILE`, by itself
+  `CAL.slices` beside the calibration `CAL`); in the viewer LEARN NOISE, or LEAVE OUT and a drag across the spectrum (a tap takes one
+  back). The viewer writes the file.
+- **Price**: a faint line takes 3 bins (1.4 kHz), one 25 dB over the noise 6, one 40 dB over it 10. Levels lack what was in them. The share of the
+  band is told. Seven lines, the packets' harmonics and the screen, took 13 %.
+- **Not in the sound of one direction**: its filter's edges are 2 kHz wide, a notch would need a longer one.
+
+**Learning** (`live` or `maps` with `--learn S`, or the viewer): in a quiet place, swinging the camera all the time by 30 degrees and more
+to all sides. What turns with the camera is its own. Per bin the covariance is summed over the whole recording (its 12 strongest
+eigenvectors are carried along). A line is proposed if
+
+1. it stands out of the bins beside it, and is in most microphones;
+2. 90 % of what stands out of the noise is one pattern over the microphones, whatever pattern it is;
+3. that pattern is not a wave from some place in front, other than straight ahead. This holds also if the camera was kept still.
+
+Share of one pattern, simulated, 208 microphones, 4 s:
+
+| | 3 kHz | 5 kHz | 8 kHz | 12 kHz and up |
+|---|---|---|---|---|
+| Own line, 1.5 dB over the noise or more | | | | 0.98-1.00 |
+| Far tone straight ahead, swung by 30 deg | 0.65 | 0.38 | 0.20 | 0.15-0.20 |
+| The same, 15 deg | 0.88 | 0.72 | 0.48 | 0.16-0.28 |
+| The same, held still | 1.00 | 1.00 | 1.00 | 1.00 |
+
+- So a **tone straight ahead is learned away if the camera is held still**: nothing in the sound tells it from supply noise. The program
+  can't see whether the camera was swung; it asks for it, and for a yes to the proposal.
+- No false proposal: microphone noise (8 s), diffuse sound with a broadband source, 0.2 rad phase errors with tones at 0.5 to 3 m.
+- Missed: lines under another sound, and with 32 microphones those about 1 dB over the noise. A sound on top of a line also hides its
+  skirts, and a faint rest then shows: hence the quiet place.
+- Own noise over a wide band is not a line; nothing here helps against it.
+- While learning, 28 ms more CPU time per map (4 threads).
+
+**Why not take it away instead** of leaving it out: `own.py`, 30-60 kHz, lines of -45 and -65 dBFS in 18 of 65 bins, threshold -94 dBFS.
+"Drift" is what each microphone's coupling has changed since learning.
+
+| | Loudest false source, no drift | 0.5 dB, 0.05 rad | 1 dB, 0.1 rad | Tone in the same bin |
+|---|---|---|---|---|
+| Nothing done | -45 | -45 | -45 | 3 dB wrong |
+| **Left out** | -90 | -90 | -90 | lost |
+| Part common to all taken away | -77 | -75 | -73 | right |
+| Learned pattern taken away | -91 | -82 | -76 | right |
+| Learned covariance subtracted | -69 | -59 | -54 | right |
+
+Left out is the only one that does not depend on what nobody has measured, how steady the coupling is. The learned pattern is the next
+step if the slices cost too much of the band, or a real tone falls into one: it is known already (`own_sum`), only the file would have
+to hold it. A source straight ahead loses 1 to 2 dB to it, and 2 to 3 to the common part.
 
 ## Two tones
 

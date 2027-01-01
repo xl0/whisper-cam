@@ -9,6 +9,21 @@
 #include <string>
 #include <vector>
 
+// A range of the spectrum, Hz. It stands for every bin that it touches.
+struct Slice {
+    float lo, hi;
+    bool operator==(const Slice& s) const { return lo == s.lo && hi == s.hi; }
+};
+// Does one of the slices touch the bin at hz, bin_hz wide?
+inline bool taken(const std::vector<Slice>& slices, float hz, float bin_hz) {
+    for (const Slice& s : slices)
+        if (s.lo < hz + bin_hz / 2 && s.hi > hz - bin_hz / 2) return true;
+    return false;
+}
+// Kept as lines "lo_hz,hi_hz", # for comments. load_slices() fails if there is no such file.
+std::vector<Slice> load_slices(const std::string& path);
+void save_slices(const std::string& path, const std::vector<Slice>& slices);
+
 struct Settings {
     bool  two_stage = true;
     bool  exact_grid = false;     // every bin on the output grid: the reference, slow
@@ -21,6 +36,10 @@ struct Settings {
     float focus = -1;             // metres; 0 = far field; < 0 = automatic (see SWEEP)
     float nu = 4;                 // exponent of the functional map
     bool  check = false;          // run the microphone self-check (reads all beams back)
+    std::vector<Slice> exclude;   // the camera's own noise: left out of maps, sources, threshold and levels
+    // Look for the camera's own lines, in live maps or a file, and propose slices: see Result::own. The
+    // camera must be swung meanwhile, 30 degrees and more to all sides: what turns with it is its own.
+    bool  learn = false;
     int   threads = 4;            // CPU side
     std::string device;           // Vulkan: index or part of the name; empty = best
 };
@@ -110,6 +129,9 @@ struct Result {
     float    focus = 0;               // as in Settings; < 0: the maps combine a sweep
     std::vector<float> agreement;     // self-check, per channel: 1 = as expected; empty if off
     int      check_bins = 0;          // bins the self-check has used since it was switched on
+    float    left_out = 0;            // share of the band that Settings::exclude takes
+    std::vector<Slice> own;           // learning: what to exclude, as far as is known; anew once a second
+    float    learned = 0;             // seconds of sound learnt from since Settings::learn was switched on
     double   cpu_s = 0, gpu_s = 0;
     double   gpu_beam_s = 0;          // of gpu_s: the beams; the rest is resampling and copies
     double   gmac = 0;                // of the beamforming: complex MACs x 4

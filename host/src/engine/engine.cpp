@@ -257,6 +257,7 @@ void Engine::Impl::work_loop() {
     std::deque<std::pair<std::vector<float>, std::vector<float>>> sweep;   // levels, functional
     size_t step = 0;
     float swept_lo = 0, swept_hi = 0;                                      // the band they are of
+    std::vector<Slice> swept_without;
     while (running) {
         Settings s;
         std::vector<bool> dead;
@@ -322,9 +323,11 @@ void Engine::Impl::work_loop() {
         }
         r.frozen = frozen;
         const bool automatic = s.focus < 0;
-        if (!automatic || s.band_lo != swept_lo || s.band_hi != swept_hi) sweep.clear();
+        if (!automatic || s.band_lo != swept_lo || s.band_hi != swept_hi || !(s.exclude == swept_without)) sweep.clear();
         swept_lo = s.band_lo;
         swept_hi = s.band_hi;
+        swept_without = s.exclude;
+        if (frozen) s.learn = false;     // one moment, in which nothing turns
         if (reset) beam->reset_check();
         if (frozen) beam->forget();
         // live, the sweep's distances come one per map; a frozen window gets all of them at once

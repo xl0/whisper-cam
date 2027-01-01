@@ -27,6 +27,8 @@ static const char* USAGE = R"(wcam <command> [options]
                               --save FILE: at T, keep the last B and the next S seconds;
                               --freeze T [--ago S] [--again LO HI]: at T freeze, map (--out), keep all (--save)
                               --log FILE: per map "number time host_time", then per source "ux,uy,level,focus,doubt"
+  maps | live ... --learn S   find the camera's own lines in S seconds (8 or more) and print them. In a quiet
+                              place; swing the camera meanwhile, 30 degrees and more to all sides
   listen [FILE] --out X.wav   the sound from --dir AZ EL (deg) at --distance M, --band LO HI (kHz),
                               --carrier KHZ (default automatic), --gain DB (default automatic),
                               --then T AZ EL LO HI (change at second T). FILE: unpaced, all of it;
@@ -39,12 +41,14 @@ static const char* USAGE = R"(wcam <command> [options]
   usb                         the small board at USB: who it is, then its counter for --seconds S (default 2),
                               which tries cable and computer without the microphones, then what it says of itself
   view                        the viewer (--file FILE or --port; --camera /dev/videoN, --hfov DEG,
-                              --screenshot OUT.ppm after --maps N)
+                              --screenshot OUT.ppm after --maps N; --learn S: learn at once, for S seconds)
 
 Source:  --file FILE | --port N (default 5000)   --fpga IP (send start/stop there)
          --usb (the small board at its socket "Data"; its network chip sleeps meanwhile)
 Array:   --mics N (default 208; 32: the small board)  --array CSV (positions, else those in docs/)  --cal CSV
 Maps:    --band LO HI (kHz)  --focus auto|M (0 = far; default auto)  --functional  --nu X  --snaps K  --direct  --exact
+         --exclude LO HI (kHz, leave out; any number of times)  --slices FILE (the same, kept: lines lo_hz,hi_hz;
+         default CAL.slices beside the calibration, if there; the viewer writes it)
          --fp16  --check  --device NAME  --threads N
 )";
 
@@ -101,6 +105,9 @@ static Options parse(int argc, char** argv) {
         else if (a == "--exact") s.exact_grid = true;
         else if (a == "--fp16") s.fp16 = true;
         else if (a == "--check") s.check = true;
+        else if (a == "--exclude") { const float lo = float(num() * 1e3); s.exclude.push_back({lo, float(num() * 1e3)}); }
+        else if (a == "--slices") o.slices = value();
+        else if (a == "--learn") o.learn = num();
         else if (a == "--device") s.device = value();
         else if (a == "--threads") s.threads = int(num());
         else if (a == "--functional") o.functional = true;
@@ -121,6 +128,11 @@ static Options parse(int argc, char** argv) {
         else throw std::runtime_error("unknown option " + a);
     }
     if (o.config.port < 0) o.config.port = 5000;
+    const bool named = !o.slices.empty();
+    if (!named && !o.config.calibration.empty()) o.slices = o.config.calibration + ".slices";
+    if (std::ifstream(o.slices).good() || (named && o.command != "view"))
+        for (const Slice& e : load_slices(o.slices)) s.exclude.push_back(e);
+    if (o.learn > 0 && o.count <= 0) o.count = int(std::ceil(o.learn * 25));
     if (o.count <= 0) o.count = s.focus < 0 ? int(std::size(SWEEP)) : 1;
     if (o.command == "record") {                 // its file is written, not played
         if (o.config.file.empty()) throw std::runtime_error("record needs a file name");
@@ -130,6 +142,12 @@ static Options parse(int argc, char** argv) {
     if (o.config.array_csv.empty())
         o.config.array_csv = std::string(WCAM_ARRAYS) + (o.config.mics == 32 ? "32.csv" : "208.csv");
     return o;
+}
+
+float share(const Result& r, const std::vector<Slice>& slices) {
+    int in = 0, all = 0;
+    for (float hz = r.band_lo; hz < r.band_hi + r.bin_hz / 2; hz += r.bin_hz) all++, in += taken(slices, hz, r.bin_hz);
+    return float(in) / float(all);
 }
 
 static void write_npy(const std::string& path, const std::vector<float>& v, int rows, int cols) {
@@ -155,10 +173,12 @@ void write_outputs(const std::string& prefix, const Result& r, const Status& s) 
         f << "]";
     };
     f << "{\"device\":\"" << s.device << "\",\"time\":" << r.time << ",\"span\":[" << r.span_x << "," << r.span_y
-      << "],\"band\":[" << r.band_lo << "," << r.band_hi << "],\"gmac\":" << r.gmac << ",\"gpu_s\":" << r.gpu_s
+      << "],\"band\":[" << r.band_lo << "," << r.band_hi << "],\"left_out\":" << r.left_out << ",\"gmac\":" << r.gmac << ",\"gpu_s\":" << r.gpu_s
       << ",\"cpu_s\":" << r.cpu_s << ",\"lost\":" << s.lost << ",\"check_bins\":" << r.check_bins << ",\"bad\":";
     list(s.bad);
-    f << ",\"spectrum\":";
+    f << ",\"own\":[";
+    for (size_t i = 0; i < r.own.size(); i++) f << (i ? "," : "") << "[" << r.own[i].lo << "," << r.own[i].hi << "]";
+    f << "],\"spectrum\":";
     list(r.spectrum);
     f << ",\"agreement\":";
     list(r.agreement);
@@ -185,6 +205,7 @@ struct Times {
 static void report(const Result& r, const Status& s, const Times& t) {
     printf("%s, %s, %d channels, band %.1f-%.1f kHz\n", s.device.c_str(), s.fp16 ? "FP16" : "FP32", s.channels,
            r.band_lo / 1e3, r.band_hi / 1e3);
+    if (r.left_out > 0) printf("left out: %.1f %% of the band\n", 100 * r.left_out);
     printf("%zu maps: GPU %.2f ms per map (median; fastest %.2f, of which beams %.2f), CPU %.2f ms\n",
            t.gpu.size(), Times::at(t.gpu, 0.5) * 1e3, Times::at(t.gpu, 0) * 1e3, Times::at(t.beam, 0) * 1e3,
            Times::at(t.cpu, 0.5) * 1e3);
@@ -208,6 +229,17 @@ static void report(const Result& r, const Status& s, const Times& t) {
         for (size_t i = 0; i < r.agreement.size(); i++)
             if (r.agreement[i] < 0.6f) n++, printf(" %zu (%.2f)", i, r.agreement[i]);
         printf(n ? "\n" : " none\n");
+    }
+}
+
+static void report_learned(const Result& r) {
+    printf("learnt for %.1f s: %zu lines of the camera's own, %.1f %% of the band\n", r.learned, r.own.size(),
+           100 * share(r, r.own));
+    for (const Slice& e : r.own) {
+        float top = 0;
+        for (size_t b = 0; b < r.spectrum.size(); b++)
+            if (taken({e}, r.bin0_hz + float(b) * r.bin_hz, r.bin_hz)) top = std::max(top, r.spectrum[b]);
+        printf("  --exclude %.2f %.2f   (%.0f dBFS at a microphone)\n", e.lo / 1e3, e.hi / 1e3, 10 * std::log10(top));
     }
 }
 
@@ -307,6 +339,7 @@ static int run_engine(Options o) {
     const bool maps = o.command == "maps", rec = o.command == "record";
     if (maps) o.config.realtime = false;
     if (maps && o.config.file.empty()) throw std::runtime_error("maps needs a recording");
+    o.config.settings.learn = o.learn > 0;
     Engine engine(o.config);
     Result r;
     Times times;
@@ -319,7 +352,7 @@ static int run_engine(Options o) {
     if (!maps && !rec) printf("ready\n"), fflush(stdout);
     const auto t0 = std::chrono::steady_clock::now();
     auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
-    const double limit = o.seconds > 0 ? o.seconds : 5;
+    const double limit = o.seconds > 0 ? o.seconds : o.learn > 0 ? o.learn + 1 : 5;
     while (maps ? int(times.gpu.size()) < o.count : rec ? elapsed() < (o.seconds > 0 ? o.seconds : 1) + 1 : elapsed() < limit) {
         if (engine.next(r, 200)) {
             if (log.is_open()) {
@@ -336,6 +369,7 @@ static int run_engine(Options o) {
         }
         const Status s = engine.status();
         if (!s.error.empty()) throw std::runtime_error(s.error);
+        if (o.learn > 0 && r.learned >= o.learn - 0.01) break;
         if (s.ended || (rec && s.packets && !engine.recording())) break;
         if (o.freeze > 0 && elapsed() >= o.freeze) return run_frozen(o, engine);
         if (!o.save.empty() && !recorded && s.packets && elapsed() >= o.at) {
@@ -359,6 +393,7 @@ static int run_engine(Options o) {
     }
     if (times.gpu.empty()) throw std::runtime_error("no maps: nothing received?");
     report(r, s, times);
+    if (o.learn > 0) report_learned(r);
     printf("sources listed: %zu, in %zu of %zu maps\n", heard, loud, times.gpu.size());
     if (!o.out.empty()) write_outputs(o.out, r, s);
     return 0;

@@ -19,6 +19,14 @@ diffraction at edges, no scattering, nothing in the way of anything. Levels stay
 direct sound.
 
     sim.py out.wcr --source noise,10,0,3,-30,25000,60000 --surface x=1,1 --surface y=-1.2,2 --order 2
+
+The camera's own noise is TYPE,PATH,LEVEL,F1[,F2]: PATH "supply" puts it into all microphones alike, but
+for a spread of 1 dB and 0.1 rad rms (--own-spread) that no calibration knows; X:Y:Z (m from the array's
+centre, Z < 0 behind it) is a place it sounds from, freely: nothing of the case is modelled. With --turn
+the camera swings during the recording, by so many degrees to both sides and half that up and down: sources
+at DIST inf move, its own noise does not.
+
+    sim.py out.wcr --seconds 4 --own tone,supply,-50,51200 --source tone,0,0,inf,-50,40000 --turn 30
 """
 import argparse
 import csv
@@ -147,6 +155,24 @@ def signal(kind, level, f1, f2, n, rng):
     return x
 
 
+def turning(p, x, az, el, turn):
+    """(mics, samples): x from a far direction while the camera swings by +-turn degrees and back, once."""
+    n, up = len(x), 8
+    fine = np.fft.irfft(np.fft.rfft(x), n * up) * up
+    t = 2 * np.pi * np.arange(n) / n
+    yaw, pitch = np.radians(turn) * np.sin(t), np.radians(turn / 2) * np.sin(2 * t)
+    ux, uy = direction(az, el)
+    uz = np.sqrt(max(1 - ux * ux - uy * uy, 0))
+    vx, vz = ux * np.cos(yaw) - uz * np.sin(yaw), ux * np.sin(yaw) + uz * np.cos(yaw)
+    vy = uy * np.cos(pitch) - vz * np.sin(pitch)
+    out = np.empty((len(p), n))
+    for m, (px, py) in enumerate(p):
+        at = (np.arange(n) + (px * vx + py * vy) * FS / C) * up
+        i = np.floor(at).astype(int)
+        out[m] = fine[i % (n * up)] * (i + 1 - at) + fine[(i + 1) % (n * up)] * (at - i)
+    return out
+
+
 def diffuse(p, f, level, n, rng):
     """(mics, freqs): an isotropic noise field, flat up to 120 kHz. Its coherence between microphones
     a distance d apart is sin(kd)/(kd); one matrix square root per 250 Hz."""
@@ -172,6 +198,9 @@ def main():
     ap.add_argument("--seconds", type=float, default=0.5, help="length of the period")
     ap.add_argument("--noise", type=float, default=-60, help="each microphone's own, dBFS rms over 0-120 kHz")
     ap.add_argument("--diffuse", type=float, help="sound from all around, dBFS rms at each microphone")
+    ap.add_argument("--own", action="append", default=[], help="TYPE,PATH,LEVEL,F1[,F2], the camera's own noise")
+    ap.add_argument("--own-spread", type=float, nargs=2, default=(1, 0.1), help="dB and rad rms, of PATH supply")
+    ap.add_argument("--turn", type=float, default=0, help="degrees, swing of the camera; needs DIST inf")
     ap.add_argument("--gain-spread", type=float, default=0, help="dB, uniform +-")
     ap.add_argument("--phase-spread", type=float, default=0, help="rad rms, constant over frequency")
     ap.add_argument("--cal-out", help="write the true gains and phases as a calibration file")
@@ -191,6 +220,10 @@ def main():
     for text in args.source:
         kind, az, el, dist, level, f1, *f2 = text.split(",")
         x = signal(kind, float(level), float(f1), float(f2[0]) if f2 else None, n, rng)
+        if args.turn:
+            assert np.isinf(float(dist)) and not args.surface, "--turn: far sources only, no surfaces"
+            spec += np.fft.rfft(turning(p, x, float(az), float(el), args.turn), axis=1)
+            continue
         spec += arrivals(p, f, float(az), float(el), float(dist), [surface(t) for t in args.surface],
                          args.order) * np.fft.rfft(x)
     if args.diffuse is not None:
@@ -198,6 +231,18 @@ def main():
     gain = 10 ** (rng.uniform(-1, 1, n_mics) * args.gain_spread / 20)
     phase = rng.standard_normal(n_mics) * args.phase_spread
     spec *= (gain * np.exp(1j * phase))[:, None]
+    own = np.random.default_rng(args.seed + 1000)     # its own stream: scenes without it stay as they were
+    for text in args.own:
+        kind, path, level, f1, *f2 = text.split(",")
+        x = np.fft.rfft(signal(kind, float(level), float(f1), float(f2[0]) if f2 else None, n, own))
+        if path == "supply":
+            spread = own.standard_normal((2, n_mics)) * np.array(args.own_spread)[:, None]
+            spec += (10 ** (spread[0] / 20) * np.exp(1j * spread[1]))[:, None] * x
+        else:
+            at = np.array(path.split(":"), float)
+            r = np.linalg.norm(np.c_[p, np.zeros(n_mics)] - at, axis=1)
+            z = np.linalg.norm(at)
+            spec += (z / r)[:, None] * np.exp(-2j * np.pi * f * ((r - z) / C)[:, None]) * x
     spec[1::2] *= np.exp(2j * np.pi * f * HALF_PDM)   # odd channels are sampled half a PDM period later
     if args.cal_out:
         with open(args.cal_out, "w") as out:

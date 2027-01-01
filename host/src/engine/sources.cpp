@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Which peaks of the maps are sources, how loud each one is by itself, and which are delayed copies of
-// another.
+// another; and which lines of the spectrum are the camera's own.
 #include <algorithm>
 #include <cmath>
 #include "beam.h"
@@ -27,6 +27,17 @@ constexpr int   SEARCH_STEP = 3;
 // delay no other comes near (tones and narrow bands repeat) and that the array's own sidelobes cannot
 // make. Measured: reflections 0.5-0.98, unrelated sources under 0.45 (README).
 constexpr float ECHO_RHO = 0.45f, ECHO_UNIQUE = 0.6f;
+// The camera's own lines, found while it is swung: numbers from simulations (README).
+constexpr int   OWN_KEPT = 12, OWN_SNAPS = MAX_SNAPS - OWN_KEPT;
+constexpr int   OWN_EVERY = 25;      // windows between two proposals: 1 s
+constexpr int   OWN_BESIDE = 8;      // bins to each side that a line is compared with
+constexpr float OWN_LEVEL = 0.05f;   // of a microphone's power there, for a line to be found
+constexpr float OWN_SKIRT = 0.02f;   // the same for the bins at its sides: fainter they show in no map
+constexpr float OWN_NARROW = 4;      // times the median of the bins beside it
+constexpr float OWN_STEADY = 0.9f;   // of its power comes in one pattern over the microphones, all the time
+constexpr float OWN_MICS = 0.5f;     // share of the microphones it is in, by the spread of its power
+constexpr float OWN_FRONT = 0.9f;    // of it fits a wave from one place in front: then that is where it is
+
 constexpr int   ECHO_NFFT = 16384, ECHO_LAG = ECHO_NFFT - WINDOW - 1;    // samples, about 28 ms
 
 // FFT of ECHO_NFFT points, in place, not scaled, on split arrays. Forward takes natural order and
@@ -220,6 +231,8 @@ void Beamformer::find_echoes(std::vector<Peak>& sources, const int16_t* window) 
         float *xr = &re[size_t(j) * ECHO_NFFT], *xi = &im[size_t(j) * ECHO_NFFT];
         std::copy_n(&beam[size_t(j) * WINDOW], WINDOW, xr);
         fft.forward(xr, xi);
+        for (int k = first; k <= last; k++)
+            if (off[std::clamp((k + ECHO_NFFT / NFFT / 2) / (ECHO_NFFT / NFFT) - BIN_LO, 0, NBINS - 1)]) xr[fft.rev[k]] = xi[fft.rev[k]] = 0;
         for (int k = first; k <= last; k++) energy[j] += xr[fft.rev[k]] * xr[fft.rev[k]] + xi[fft.rev[k]] * xi[fft.rev[k]];
     }
 
@@ -627,4 +640,127 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
     if (out - heard.begin() > LISTED) heard.erase(heard.begin() + LISTED, out);
     find_echoes(heard, window);
     r.sources = heard;
+}
+
+// A line is the camera's own if it is narrow and its pattern over the microphones, whatever that is, stays
+// the same while the camera turns. Supply noise (alike in all) looks like a far source straight ahead, and
+// only the turning tells them apart. One that fits a wave from elsewhere in front is never taken, turned
+// or not.
+void Beamformer::learn(Result& out) {
+    const int N = array.size(), n = int(geo.channel.size()), k = std::min(cfg.snaps, OWN_SNAPS), K = OWN_KEPT;
+    if (!own_windows || own_channels != geo.channel) {
+        own_sum.assign(size_t(NBINS) * n * K, 0);
+        own_trace.assign(NBINS, 0);
+        own_channels = geo.channel;
+        own_windows = 0;
+        own.clear();
+    }
+    own_windows++;
+    // The eigenvalues of the sum, largest first
+    std::vector<float> value(size_t(NBINS) * K);
+#pragma omp parallel for num_threads(cfg.threads) schedule(dynamic, 4)
+    for (int b = 0; b < NBINS; b++) {
+        const int w = K + k;
+        std::vector<cf> x(size_t(n) * w), u(size_t(n) * w);
+        cf* sum = &own_sum[size_t(b) * n * K];
+        for (int i = 0; i < n; i++) {
+            std::copy_n(sum + size_t(i) * K, K, &x[size_t(i) * w]);
+            const cf* in = &spec[(size_t(b) * N + geo.channel[i]) * cfg.snaps];
+            for (int s = 0; s < k; s++) own_trace[b] += std::norm(x[size_t(i) * w + K + s] = in[s]);
+        }
+        float lambda[MAX_SNAPS];
+        eigen_snapshots(x.data(), n, w, lambda, u.data());
+        int order[MAX_SNAPS];
+        for (int i = 0; i < w; i++) order[i] = i, lambda[i] *= w;
+        std::sort(order, order + w, [&](int i, int j) { return lambda[i] > lambda[j]; });
+        for (int j = 0; j < K; j++) {
+            value[size_t(b) * K + j] = lambda[order[j]];
+            const float root = std::sqrt(std::max(lambda[order[j]], 0.f));
+            for (int i = 0; i < n; i++) sum[size_t(i) * K + j] = root * u[size_t(i) * w + order[j]];
+        }
+    }
+    out.learned = float(own_windows) * WINDOW / FS;
+    if (own_windows % OWN_EVERY == 0) {
+        // what stands out of the noise, whose eigenvalues are nearly alike: the steadiest pattern's share
+        // of it, and that pattern's power against a microphone's power thereabouts
+        auto beside = [](const auto& v, int b) {
+            std::vector<double> near(v.begin() + std::max(b - OWN_BESIDE, 0), v.begin() + std::min(b + OWN_BESIDE + 1, NBINS));
+            std::nth_element(near.begin(), near.begin() + near.size() / 2, near.end());
+            return near[near.size() / 2];
+        };
+        std::vector<float> power(NBINS), steady(NBINS);
+        for (int b = 0; b < NBINS; b++) {
+            const float *l = &value[size_t(b) * K], first = l[0] - l[K - 1];
+            float all = 0;
+            for (int j = 0; j < K; j++) all += l[j] - l[K - 1];
+            power[b] = first;
+            steady[b] = all > 0 ? first / all : 0;
+        }
+        std::vector<char> mine(NBINS, false);
+#pragma omp parallel for num_threads(cfg.threads) schedule(dynamic, 1)
+        for (int b = 0; b < NBINS; b++) {
+            if (!(power[b] > OWN_LEVEL * beside(own_trace, b) && power[b] > OWN_NARROW * beside(power, b) &&
+                  steady[b] > OWN_STEADY)) continue;
+            std::vector<float> re(n), im(n);
+            double two = 0, four = 0;
+            for (int i = 0; i < n; i++) {
+                const cf g = own_sum[(size_t(b) * n + i) * K];
+                re[i] = g.real(), im[i] = g.imag();
+                two += std::norm(g), four += std::norm(g) * std::norm(g);
+            }
+            if (!(two * two > OWN_MICS * n * four)) continue;
+            // the wave from in front that fits best
+            const float turns = float((b + BIN_LO) * BIN_HZ / SOUND), beam = 1 / (turns * array.diameter());
+            std::vector<float> path(n);
+            auto fit = [&](const Peak& p) {
+                // a tone up to 3 bins above this one seems to come from beyond the edge
+                if (std::hypot(p.ux, p.uy) > 1 + 3.f / float(b + BIN_LO)) return 0.f;
+                paths(array, geo.channel, p, p.focus, path.data());
+                float sr = 0, si = 0;
+#pragma omp simd reduction(+ : sr, si)
+                for (int i = 0; i < n; i++) {
+                    float c, s;
+                    cis_turns(turns * path[i], c, s);
+                    sr += c * re[i] - s * im[i];
+                    si += c * im[i] + s * re[i];
+                }
+                return float((sr * sr + si * si) / (n * two));
+            };
+            Peak best{0, 0, 0, 0, 0};
+            float most = 0;
+            auto around = [&](const Peak& c, float reach, float step) {
+                for (float y = -reach; y <= reach; y += step)
+                    for (float x = -reach; x <= reach; x += step) {
+                        const Peak p{c.ux + x, c.uy + y, 0, 0, c.focus};
+                        if (const float v = fit(p); v > most) most = v, best = p;
+                    }
+            };
+            for (float z : {0.f, SWEEP[1], SWEEP[3]}) around(Peak{0, 0, 0, 0, z}, 1, std::min(beam / 2, 0.25f));
+            for (float step = beam / 4; step > beam / 20; step /= 2) around(Peak(best), step, step);
+            mine[b] = !(most > OWN_FRONT && std::hypot(best.ux, best.uy) > beam / 2);
+        }
+        // and to both sides as far as the line's pattern goes on
+        auto spread = [&](int from, int to) {
+            if (to < 0 || to >= NBINS || !mine[from] || mine[to] || power[to] < OWN_SKIRT * beside(own_trace, to) ||
+                power[to] > 0.7f * power[from]) return;          // its skirt falls; noise of a wide band does not
+            cf dot = 0;
+            float one = 0, two = 0;
+            for (int i = 0; i < n; i++) {
+                const cf a = own_sum[(size_t(from) * n + i) * K], c = own_sum[(size_t(to) * n + i) * K];
+                dot += std::conj(a) * c;
+                one += std::norm(a), two += std::norm(c);
+            }
+            mine[to] = std::norm(dot) > 0.5f * one * two;
+        };
+        for (int b = 0; b < NBINS; b++) spread(b, b + 1);
+        for (int b = NBINS - 1; b >= 0; b--) spread(b, b - 1);
+        own.clear();
+        for (int b = 0; b < NBINS; b++) {
+            if (!mine[b]) continue;
+            const float hz = float((b + BIN_LO) * BIN_HZ);
+            if (b && mine[b - 1]) own.back().hi = hz + 200;
+            else own.push_back({hz - 200, hz + 200});
+        }
+    }
+    out.own = own;
 }

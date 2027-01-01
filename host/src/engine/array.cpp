@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "array.h"
+#include "engine.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -84,4 +85,22 @@ std::vector<std::complex<float>> corrections(int channels, const std::string& ca
         }
     }
     return out;
+}
+
+std::vector<Slice> load_slices(const std::string& path) {
+    std::vector<Slice> out;
+    for (auto& r : read_csv(path, 2)) {
+        if (!(r[0] <= r[1])) fail("a slice that ends before it begins in " + path);
+        out.push_back({float(r[0]), float(r[1])});
+    }
+    return out;
+}
+
+void save_slices(const std::string& path, const std::vector<Slice>& slices) {
+    std::ofstream f(path);
+    f << "# lo_hz,hi_hz: the camera's own noise, left out of its maps\n" << std::fixed;
+    f.precision(0);
+    for (const Slice& s : slices) f << s.lo << "," << s.hi << "\n";
+    f.flush();
+    if (!f) fail("cannot write " + path);
 }

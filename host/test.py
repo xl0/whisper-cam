@@ -100,6 +100,14 @@ DISTANCES = {
     "far, faint": ("noise,10,5,3,-85,30000,50000", "auto", 0.2, 0.08, 0.5),
     "focus set by hand": ("noise,10,5,1.5,-35,20000,60000", "1", 10, 10, 10),
 }
+# The camera's own lines: (--own options, --source options, --turn). Learning must propose every line of the
+# first and none of the second; then, its proposal left out, silence must list nothing.
+OWN_LINES = ["tone,supply,-45,51200", "tone,supply,-50,10900", "tone,supply,-60,21800", "tone,supply,-80,43600",
+             "tone,0.03:0.02:-0.1,-60,76000"]
+OWN = {
+    "own lines, swung": (OWN_LINES, ["tone,0,0,inf,-45,40000", "tone,0,0,inf,-50,6000", "tone,15,5,inf,-50,60000"], 30),
+    "own lines, held still": (OWN_LINES, ["tone,15,0,inf,-45,40000", "tone,0,89,inf,-50,30000"], 0),
+}
 # swapped channels: the self-check must name them and nothing else
 SWAPS = {"swap across": [10, 150], "swap in pair": [20, 21]}
 
@@ -330,6 +338,27 @@ def comb(name, _, tmp, wcam, extra, fp16):
     text = (f"\n{name}: paths {r1:.4f} and {r2:.4f} m, spectrum {gain.min():.1f} to {gain.max():+.1f} dB, "
             f"off the two-path formula by {error:.4f} (median)")
     return text, [name] if not error < 0.01 else []
+
+
+def own_noise(name, case, tmp, wcam, extra, fp16):
+    own, outside, turn = case
+    rec = scene_of(tmp, *[a for s in own for a in ("--own", s)], "--turn", turn, seconds=2, sources=outside)
+    run(wcam, "maps", rec, "--learn", 2, "--out", tmp / "l", *extra)
+    slices = json.loads((tmp / "l.json").read_text())["own"]
+    near = lambda t, far: any(lo < float(t.split(",")[-1]) + far and hi > float(t.split(",")[-1]) - far for lo, hi in slices)
+    missed, wrong = [t for t in own if not near(t, BIN / 2)], [t for t in outside if near(t, 3 * BIN)]
+    # the same camera in silence, with and without its lines
+    rec = scene_of(tmp, *[a for s in own for a in ("--own", s)], seconds=0.2, sources=[])
+    heard = []
+    (tmp / "own.slices").write_text("".join(f"{lo},{hi}\n" for lo, hi in slices))
+    for left_out in ([], ["--slices", tmp / "own.slices"]):
+        run(wcam, "maps", rec, "--out", tmp / "f", *left_out, *extra)
+        info = json.loads((tmp / "f.json").read_text())
+        heard.append([(round(float(np.degrees(np.arcsin(p["ux"]))), 1), round(p["level"])) for p in info["peaks"]])
+    text = (f"\n{name}: proposed {', '.join(f'{lo / 1e3:.1f}-{hi / 1e3:.1f}' for lo, hi in slices)} kHz, "
+            f"{100 * info['left_out']:.0f} % of the band; missed {missed}, wrong {wrong}; in silence lists (az, dB) "
+            f"{heard[0]}, with them left out {heard[1]}")
+    return text, [name] if missed or wrong or heard[1] or not heard[0] else []
 
 
 def swapped(name, channels, tmp, wcam, extra, fp16):
@@ -638,7 +667,7 @@ def main():
     args = ap.parse_args()
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
-    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (distances, DISTANCES), (swapped, SWAPS), (echoes, ECHOES),
+    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (distances, DISTANCES), (swapped, SWAPS), (own_noise, OWN), (echoes, ECHOES),
                                         (comb, {"two paths": None}), (restart, {"restart": None}),
                                         (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]

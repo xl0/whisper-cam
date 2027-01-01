@@ -123,6 +123,10 @@ void Beamformer::set(const Settings& s) {
     cfg.check = s.check;
     lo = std::clamp(int(std::lround(s.band_lo / BIN_HZ)) - BIN_LO, 0, NBINS - 1);
     hi = std::clamp(int(std::lround(s.band_hi / BIN_HZ)) - BIN_LO + 1, lo + 1, NBINS);
+    off.resize(NBINS);
+    for (int b = 0; b < NBINS; b++) off[b] = taken(s.exclude, float((b + BIN_LO) * BIN_HZ), float(BIN_HZ));
+    cfg.learn = s.learn;
+    if (!s.learn) own_windows = 0;
 }
 
 void Beamformer::reset_check() {
@@ -180,6 +184,13 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
         }
         out.spectrum[b] = p / float(n * k);
     }
+    out.own.clear();
+    out.learned = 0;
+    if (cfg.learn) learn(out);
+    // what is left out is silence from here on: no beams, no noise, no levels
+    for (int b = 0; b < NBINS; b++)
+        if (off[b]) std::fill_n(&spec[size_t(b) * N * k], size_t(N) * k, cf(0));
+    out.left_out = float(std::count(off.begin() + lo, off.begin() + hi, true)) / float(hi - lo);
 
     auto* bins = static_cast<GpuBin*>(b_bins.map);
     auto* weight = static_cast<float*>(b_weight.map);

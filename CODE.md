@@ -35,7 +35,8 @@ Design stage: no boards built. Gateware and host software run in simulation.
 - `host/`: the host software (C++17, Vulkan compute): engine library behind `src/engine/engine.h`, no
   window system in it; viewer and headless clients; packets by network or from the small board at USB
   (`usb.cpp`; `fakeusb.cpp` pretends one); `sim.py` makes scenes as recordings in the
-  gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`.
+  gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`. The camera's own noise
+  is left out by frequency (`Settings::exclude`), learned while the camera is swung (`Beamformer::learn`).
 - `gateware/`: Verilog for the ECP5: PDM capture, two FIR stages to 240 kS/s, UDP over gigabit
   Ethernet. Same core for the array and the small board (`--board tile`; with a USB device behind its USB3320, made by
   LUNA from `usb/device.py` into `rtl/usb_device.v`, never by hand; `sim/usb_host.h` is the PC in its tests).

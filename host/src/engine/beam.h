@@ -14,7 +14,7 @@ public:
     Beamformer(const Array& array, const Settings& s, const std::string& calibration);
     // window: WINDOW samples x array.size() channels. dead: channels to leave out.
     void process(const int16_t* window, const std::vector<bool>& dead, Result& out);
-    void set(const Settings& s);                 // band, focus, check
+    void set(const Settings& s);                 // band, focus, check, exclude, learn
     // Fill r.sources and r.threshold from r's maps and the last window processed. focus: metres to
     // try for each source, 0 = far. window: the samples of that window, for the reflections.
     void find_sources(Result& r, const std::vector<float>& focus, const int16_t* window);
@@ -36,6 +36,7 @@ private:
     std::vector<double> beams(const std::vector<int>& nx, const std::vector<int>& ny, float span_x, float span_y,
                               int out_nx, int out_ny, float inv_focus, bool keep, double* mac);
     void find_echoes(std::vector<Peak>& sources, const int16_t* window) const;
+    void learn(Result& out);                     // the camera's own lines, from `spec`
     void self_check(const std::vector<cf>& u, const std::vector<float>& lambda, Result& out);
 
     Array    array;
@@ -56,6 +57,14 @@ private:
     VkPipeline p_direct, p_blocks, p_combine, p_resample;
     std::vector<cf>    spec;                     // calibrated, of the last window
     std::vector<float> noise;                    // per bin: the power of one microphone's noise
+    std::vector<bool>  off;                      // per bin: left out
+    // Learning: per bin the strongest OWN_KEPT eigenvectors of the covariance summed over all windows, times
+    // the root of their eigenvalues ([bin][mic][vector]), and the sum of its trace.
+    std::vector<cf>    own_sum;
+    std::vector<double> own_trace;
+    std::vector<int>   own_channels;             // the live ones they are of
+    int                own_windows = 0;
+    std::vector<Slice> own;                      // the last proposal
     std::vector<float> check_sum, check_weight;
     size_t   beam_points = 0;
     int      check_count = 0;                  // bins the self-check has used
