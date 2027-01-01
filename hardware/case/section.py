@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Sections with measures: body.FCStd -> OUT.  OUT=body-section.png freecadcmd section.py
 Left: through the middle, seen from the user's left. Right: seen from above, through the hands and through the batteries.
-MODEL=out/sandwich-slab (or another style) freecadcmd section.py: the three layers; there also a cut through one battery.
+MODEL=out/sandwich-bevel (or another style) freecadcmd section.py: the three layers; there also a cut through one battery.
 MODEL=shapes: all styles side by side, cut through the hands."""
 import os
 import sys
@@ -17,7 +17,7 @@ from matplotlib.path import Path
 HERE = os.path.dirname(os.path.abspath(__file__ if '__file__' in globals() else sys.argv[-1]))
 MODEL = os.environ.get('MODEL', 'body')
 OUT = os.environ.get('OUT', os.path.join(HERE, f'out/{os.path.basename(MODEL)}-section.png'))
-SHAPES = ('slab', 'pebble', 'facet', 'scoop', 'taper', 'frame')
+SHAPES = ('bevel', 'armour', 'exo', 'shield')
 doc = App.openDocument(os.path.join(HERE, f'{MODEL}.FCStd')) if MODEL != 'shapes' else None
 INK, FAINT = '#22262e', '#8a919d'
 plt.rcParams.update({'font.size': 9, 'font.family': 'DejaVu Sans', 'text.color': INK})
@@ -99,19 +99,26 @@ def layers():
 def shapes():
     """The styles of sandwich.py through the hands, seen from above, the front above."""
     from matplotlib.patches import Circle
-    fig, axes = plt.subplots(3, 2, figsize=(17, 9.2), dpi=130)
+    AT = 94                                              # through a key, a rib, a bar
+    fig, axes = plt.subplots(2, 2, figsize=(17, 6.6), dpi=130)
     for ax, n in zip(axes.flat, SHAPES):
         d = App.openDocument(os.path.join(HERE, f'out/sandwich-{n}.FCStd'))
-        for name, colour, fill in (('front_piece', INK, '#dfe2e6'), ('back_piece', INK, '#dfe2e6'), ('core', INK, '#9aa3ae'), ('array_board', '#1f7a4d', 'none'), ('carrier_board', '#1f7a4d', 'none'),
-                                   ('screen', FAINT, 'none'), ('screen_electronics', FAINT, 'none'), ('strap_left', FAINT, 'none'), ('strap_right', FAINT, 'none')):
-            loops = [[(-q.x, -q.y) for q in w.discretize(Deflection=.05)] for w in d.getObject(name).Shape.slice(App.Vector(0, 0, 1), 100)]
+        metal = '#9aa3ae'
+        sides = [(f'{k}_{s}', INK, c) for k, c in (('grip_iron', metal), ('grip', '#3a3c40'), ('strap_pad', '#3a3c40')) for s in ('left', 'right')] + [('guards', INK, '#3a3c40'), ('side_bars', INK, metal), ('keys', INK, '#c9ccd1')]
+        for name, colour, fill in ((('front_piece', INK, metal if n == 'shield' else '#dfe2e6'), ('back_piece', INK, '#dfe2e6'), ('core', INK, '#9aa3ae'), ('array_board', '#1f7a4d', 'none'), ('carrier_board', '#1f7a4d', 'none'),
+                                   ('screen', FAINT, 'none'), ('screen_electronics', FAINT, 'none'), ('strap_left', FAINT, 'none'), ('strap_right', FAINT, 'none'), *sides)):
+            if not d.getObject(name):
+                continue
+            loops = [[(-q.x, -q.y) for q in w.discretize(Deflection=.05)] for w in d.getObject(name).Shape.slice(App.Vector(0, 0, 1), AT)]
+            if not loops:
+                continue
             codes = [c for p in loops for c in [Path.MOVETO] + [Path.LINETO] * (len(p) - 1)]
             ax.add_patch(PathPatch(Path([q for p in loops for q in p], codes), fc=fill, ec=colour, lw=.7))
-        whole = [d.getObject(k).Shape for k in ('front_piece', 'back_piece', 'core', 'keys')]
+        whole = [d.getObject(k).Shape for k in ('front_piece', 'back_piece', 'core', 'keys', 'guards', 'grip_left', 'grip_iron_left', 'grip_right', 'grip_iron_right') if d.getObject(k)]
         def at(x):
             b = App.BoundBox()
             for s in whole:
-                c = Part.makeLine(App.Vector(x, -5, 100), App.Vector(x, 60, 100)).common(s)
+                c = Part.makeLine(App.Vector(x, -5, AT), App.Vector(x, 60, AT)).common(s)
                 if c.Length:
                     b.add(c.BoundBox)
             return b.YMin, b.YMax
@@ -125,12 +132,12 @@ def shapes():
             ax.text(side * x, -(a + b) / 2, f'{b - a:.0f}', ha='center', va='center', bbox=dict(fc='white', ec='none', pad=1), zorder=9)
         ax.axhline(0, color='#d9601a', lw=.6, ls='--', zorder=0)
         ax.set_title(n, fontsize=12, loc='left')
-        ax.set_xlim(-162, 162)
+        ax.set_xlim(-172, 172)
         ax.set_ylim(-52, 24)
         ax.set_aspect('equal')
         ax.axis('off')
         App.closeDocument(d.Name)
-    fig.text(.5, .015, 'Cut at the hands (z 100), seen from above, front above, mm. Dashed line: the microphones\' plane. Circles: a finger of 16 mm, dotted with glove, at 100 mm from the middle. Grey: aluminium core.', ha='center')
+    fig.text(.5, .015, 'Cut at the hands (z 94), seen from above, front above, mm. Dashed line: the microphones\' plane. Circles: a finger of 16 mm, dotted with glove, at 100 mm from the middle. Grey: aluminium. Black: rubber.', ha='center')
     fig.subplots_adjust(left=.01, right=.99, top=.96, bottom=.04, wspace=.02, hspace=.12)
     fig.savefig(OUT, facecolor='white')
     sys.stdout.flush()
