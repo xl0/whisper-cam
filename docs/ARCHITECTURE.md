@@ -390,7 +390,7 @@ the anchors of a hand strap on each side, the tripod thread. The *back piece*, p
 each in a closed well of plastic for which the core is cut out, and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
 
 The model (`hardware/case/sandwich.py`) exists in four rugged shapes of this one layout; which one is open. With guards of rubber at the corners they measure
-256 x 172 x 43 mm. By calculation they weigh 1.75 to 1.85 kg, with a carrying handle 2.0. The centre of gravity lies in the middle between
+256 x 172 x 43 mm. By calculation they weigh 1.9 to 2.0 kg, with a carrying handle 2.15. The centre of gravity lies in the middle between
 the hands, 20 mm behind the front. The radio leaves through the plastic.
 
 In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
