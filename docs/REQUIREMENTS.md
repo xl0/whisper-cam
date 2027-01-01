@@ -248,4 +248,4 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-31 | Case in three layers: front piece of plastic with the microphone board, core of aluminium, back piece of plastic with the controls | One simple milled part; the front comes off as a whole |
 | 2026-12-31 | The video camera is a small head on the front of the core, on a flat cable | Thinner by 10 mm than with a USB camera, and firmly in place |
 | 2026-12-31 | The batteries lie at the bottom behind the core, with doors at the sides | Hands get the whole height; batteries can be changed on a table or tripod |
-| 2026-12-31 | The microphone board becomes a rectangle of the height of its disc, if a trial placement holds | The camera gets 40 mm lower |
+| 2026-12-31 | The microphone board becomes a rectangle of about 150 x 150 mm; a trial placement holds | The camera gets 40 mm lower |
