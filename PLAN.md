@@ -131,6 +131,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Microphone board as a rectangle: trial placement holds at **150 x 150 mm, corners cut by 6 mm**, all parts on it (`.local/trial/array`, not routed).
       Redraw after the small board has run (hole and microphone type may change too). First prove the FPGA's corner (lines a quarter denser than today)
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.
+      **Camera's build without T1** (4.4 mm high, in the way of the battery wells): 100 nF in series in each of the eight lines in its place keep up "no direct
+      current into the chip"; the carrier's T1001 remains the one transformer. Check with the PHY's data sheet and try it between two boards. T1 only with
+      the jack. Nothing higher than 2.2 mm behind the board then.
+      The FPGA lies before a battery well, where the core is cut out: no heat pad there. 1 W into the board's copper: calculate (limit 100 °C, grade I),
+      or put it in an upper corner, before the core.
       The screw at (-50.6, -44), seen from the front, would pierce the flat cable: to x -39 or less, or leave it out.
       Carrier: `J8` from x = -42 to about -55 (seen from the front, from the camera's axis), to line up.
 - [ ] Case, front: as modelled it can't be made well (`shield`: 2.2 mm of aluminium milled to 0.5 mm over 150 x 150 mm; `bevel`: a plastic edge of 0.9 mm).
