@@ -1,0 +1,62 @@
+# How thick must the aluminium core be?
+
+**Answer: a floor of 4 mm. Then the microphone board bows by 0.14 mm at most when somebody pushes on the front with 200 N, and by 0.07 when the camera is pushed on its tripod; 0.2 would act like a wrong focus. With 2.5 mm it was 0.26. Only a hard twist, 10 Nm with both hands, bows it more, by 0.40 mm. The core weighs 515 g.**
+
+![Bow and stress of six cores](highlight.png)
+
+## Why it matters
+
+The core carries everything: microphone board, camera, computer, screen, straps, tripod. The microphones must lie in one plane to some tenths of a millimetre: a board that bows mixes up the distances from which the sound comes. And the core must not stay bent after a fall.
+
+## The model
+
+The core as `hardware/case/sandwich.py` cuts it, filled with bricks of 2 x 2 mm and 0.5 to 3.5 mm through the depth, 39,000 to 47,000 of them (CalculiX, C3D8I), 6082-T6: 70 GPa, yields at 250 MPa. **The core alone**, without front sheet, back piece and screen, which all help.
+
+| Load | How it is held |
+|---|---|
+| Twist, 10 Nm: one hand pushes, the other pulls | free, the forces balance |
+| 200 N on the middle of the front | at both sides, by the hands |
+| 200 N outwards at one lower strap post | at the other side |
+| 50 N backwards at the upper edge | at the tripod's seat |
+| Fall from 1 m on an upper corner, 1.95 kg, rubber that gives way by 4 mm: 9.6 kN, static | free, the mass of the core pushes on |
+
+Bow: the largest distance of the floor behind the microphone board from its best plane; a tilt does no harm.
+
+## Results
+
+Bow, and highest stress; wanted are at most 0.2 mm and 125 MPa, half of yielding (the fall: 250 MPa, and its bow doesn't matter):
+
+| Floor, rim | Weight | Twist | Push on the front | Strap | Tripod | Fall |
+|---|---|---|---|---|---|---|
+| 2.5, 2.5 | 444 g | 0.58 mm, 59 MPa | 0.26 mm, 37 MPa | 0.08 mm, 94 MPa | 0.17 mm, 121 MPa | 0.89 mm, 383 MPa |
+| 2.5, 3.5 | 458 g | 0.55 mm, 63 MPa | 0.25 mm, 37 MPa | 0.07 mm, 94 MPa | 0.17 mm, 121 MPa | 0.83 mm, 353 MPa |
+| 2.5, 3.5, ribs of 3 mm | 474 g | 0.47 mm, 59 MPa | 0.18 mm, 55 MPa | 0.07 mm, 94 MPa | 0.14 mm, 123 MPa | 0.77 mm, 347 MPa |
+| 3, 3.5 | 478 g | 0.50 mm, 56 MPa | 0.20 mm, 34 MPa | 0.06 mm, 93 MPa | 0.13 mm, 100 MPa | 0.73 mm, 310 MPa |
+| 4, 2.5 | 502 g | 0.42 mm, 39 MPa | 0.14 mm, 26 MPa | 0.05 mm, 95 MPa | 0.07 mm, 69 MPa | 0.59 mm, 253 MPa |
+| **4, 3.5** | 515 g | 0.40 mm, 43 MPa | 0.14 mm, 26 MPa | 0.05 mm, 94 MPa | 0.07 mm, 69 MPa | 0.55 mm, 244 MPa |
+
+![Where it bends and where it is strained](map.png)
+
+## What it means
+
+- **The floor does it, not the rim.** A rim of 3.5 instead of 2.5 mm costs 13 g and brings next to nothing in stiffness. It is there for the heat and in a fall.
+- **Ribs of 3 mm on a thin floor do no better than the same weight of floor**, and are more work.
+- **Twist is the weak side**, as of any open tray. 0.2 mm are reached at about 5 Nm, that is 80 N with each hand against the other. Nobody measures like that; holding the camera takes a fraction of it. Front sheet and back piece close the tray and will help; by how much is not calculated.
+- **The margin of 2 holds for the stress in all four everyday loads, for the bow only on the tripod and at the strap.** Under 200 N on the front it is 1.5.
+- **After a fall on an upper corner the core is just at yielding, 244 of 250 MPa, without margin:** it may stay bent a little beside the eye in the top edge, where the rim is broken. With a floor of 2.5 mm it surely would (350 to 380). Thicker rubber there helps most: the force goes down as the way it gives grows.
+
+## Where it is weak
+
+- The loads are guesses, the fall most of all: all of the mass stopped by one corner, rubber as a spring, no other part giving way. The true force may be half or double.
+- Steps of the grid stand for round and slanting edges, so stresses at single corners are rough, perhaps by 30 %. Nodes where a load or a hand acts are left out.
+- The lowest third of the microphone board lies before the battery wells, where there is no core; what holds it flat there, wells and front piece, is not in it.
+- Screws, threads and the steel insert of the tripod are not in it.
+
+## What to check on hardware
+
+A straight edge and a feeler gauge across the front of the bare core, held at both sides, 10 kg on the middle: 0.07 mm of bow. Then the same with the camera closed, and a twist with both hands.
+
+## Run it
+
+`uv run --group docs python docs/simulations/core_strength/core_strength.py` (ten minutes; needs `freecadcmd` and CalculiX, `ccx`). It solves on one thread: on four, this version of CalculiX (2.21) now and then returned a wrong solution.
+First it bends a strip of 2.5 mm and compares it with the formula: 1.79 mm against 1.83.
