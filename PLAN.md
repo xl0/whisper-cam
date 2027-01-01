@@ -143,6 +143,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       to 60 kHz). The side facets got flat (11 degrees); 2.5 mm more depth changes little to the eye.
 - **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
   added in front, `#shield` and the like open the newest, older ones keep an address of their own (`hardware/viewer/README.md`). The page is public.
+- [ ] Weight: 1.89 kg (bevel) to 2.15 (exo), shield 1.95. Save in the back piece, guards and screen, not in the core (515 g, `docs/simulations/core_strength`).
+      More rubber at the upper corners: a fall from 1 m brings the core just to yielding.
+      The versions before counted the steel tripod block at 51 g, as if of aluminium: they would weigh some 100 g more than they say.
 - [ ] Case, next: the battery door carries a fall alone: hook it into the well's rim, ribs, a screw from the guard through the well into the core; contacts
       through the well's end wall; antennas behind the plastic back; hear a sample of the front sheet on the small board
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
