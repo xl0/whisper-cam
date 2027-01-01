@@ -108,10 +108,10 @@ The present layout of the keys is good enough to go on with and is not final (de
 
 | No. | Requirement | State |
 |---|---|---|
-| 7.1 | It is held by two side grips, each with a trigger. | decided |
-| 7.2 | The body is 45 to 50 mm deep. | decided |
+| 7.1 | It is held with both hands at its sides, like a tablet: the body itself is the grip, without handles. Whether each hand keeps a trigger is open (14.4). | decided |
+| 7.2 | The body is about 40 to 45 mm deep. | decided |
 | 7.3 | Its weight. No limit has been set; the reference weighs 1.5 kg, the present model 1.85 kg. | open |
-| 7.4 | It is no larger than about 270 x 190 mm seen from the front. | proposed |
+| 7.4 | It is no larger than about 240 x 160 mm seen from the front. | proposed |
 | 7.5 | Put down, it lies safely on its back. It either stands firmly or does not stand at all: standing barely is the worst of the three. | decided |
 | 7.6 | Laid on its back it rests on rubber corners; nothing else touches the table. | proposed |
 | 7.7 | It has an anchor for a strap on each side, and a tripod thread. | proposed |
@@ -205,8 +205,8 @@ Costs are counted at international prices, without import tax and shipping (deci
 
 1. **How weak a sound do the microphones hear above 20 kHz, and do they hear anything useful from 80 to 100 kHz?** Nobody knows; no maker says. Requirements
    3.1, 3.5 and 3.6 hang on it. The small board answers it.
-2. **The case and its weight.** The first model weighs 1.85 kg, the reference 1.5 kg; about 1.8 kg is probably acceptable. The owner has thoughts about the
-   case that are still to come.
+2. **The case and its weight.** The layout is decided (section 15), its model is being made. About 1.6 kg are expected, the reference weighs 1.5 kg; about
+   1.8 kg is probably acceptable.
 3. **Full band live, on the camera's own computer.** For tests and demonstrations the boards run at a laptop, which can do it. What the camera needs is decided
    when its computer is at hand.
 4. **Controls on two grips.** What there is, is provisional; it will be worked out later.
@@ -245,3 +245,7 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-31 | Standing firmly or not at all, never barely | A camera that seems to stand falls |
 | 2026-12-31 | Tests and demonstrations run at a laptop | The camera's computer need not be settled for them |
 | 2026-12-31 | Two holes and two microphone types on one small board, one thickness | One order answers both questions |
+| 2026-12-31 | Case in three layers: front piece of plastic with the microphone board, core of aluminium, back piece of plastic with the controls | One simple milled part; the front comes off as a whole |
+| 2026-12-31 | The video camera is a small head on the front of the core, on a flat cable | Thinner by 10 mm than with a USB camera, and firmly in place |
+| 2026-12-31 | The batteries lie at the bottom behind the core, with doors at the sides | Hands get the whole height; batteries can be changed on a table or tripod |
+| 2026-12-31 | The microphone board becomes a rectangle of the height of its disc, if a trial placement holds | The camera gets 40 mm lower |
