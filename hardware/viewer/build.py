@@ -13,8 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 WORK = f'{REPO}/.local/viewer'
 # version: revision, script, its STYLE
-THIN, THICK, SURFACE, STEP = 'db3794a', 'a0c220a', 'f43da87', 'c5c5659'
-VERSIONS = {**{s: (THIN, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')}, **{f'{s}43': (THICK, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
+CORE, THIN, THICK, SURFACE, STEP = 'b4d736c', 'db3794a', 'a0c220a', 'f43da87', 'c5c5659'
+VERSIONS = {**{s: (CORE, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')}, **{f'{s}37a': (THIN, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
+            **{f'{s}43': (THICK, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
             **{s: (SURFACE, 'sandwich.py', s) for s in ('pebble', 'facet', 'scoop', 'slab', 'taper')}, 'frame2': (SURFACE, 'sandwich.py', 'frame'),
             **{s: (STEP, 'sandwich.py', s) for s in ('disc', 'mono', 'palm', 'slim')}, 'rugged1': (STEP, 'sandwich.py', 'rugged'), 'frame1': (STEP, 'sandwich.py', 'frame'),
             'body': (THICK, 'body.py', None), 'pistol': (THICK, 'case.py', None)}

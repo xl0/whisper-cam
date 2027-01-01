@@ -8,7 +8,7 @@ models.json
   holes     [x, y, radius] in the front, a list for each pattern
   meshes    [file, vertices, triangles]
   files     {file: bytes}
-  versions  {name: {size [w, h, d], bare depth without guards, weight g, thick mm, holes which pattern, parts}}
+  versions  {name: {size [w, h, d], bare depth without guards, weight g, core and its tripod block g, thick mm, holes which pattern, parts}}
   parts     {n name, m mesh or null (microphones, sound holes: drawn by the page), c colour, f how far it goes when pulled apart, at middle, b half size}
 The other files: { number of the mesh: base64 }, a line each, of positions (int16, .01 mm, from the part's middle), corners (uint16), normals
 (int8 / 127). A mesh that several versions have is stored once: in common.json if three or more have it. JSON, as it is served to everybody
@@ -28,7 +28,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 WORK, DATA = f'{REPO}/.local/viewer', f'{HERE}/data'
 turn = lambda v: np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1)      # the model's frame to the page's
 ASUNDER = ('guards', 'corners', 'shoes', 'side_bars', 'screws', 'finger_rests', 'corner_pads', 'rubber_corners', 'battery_sheet')      # one part in the model, two sides: each goes its own way
-AWAY = dict(guards=(34, 0, 0), corners=(34, 0, 0), shoes=(34, 0, 0), side_bars=(60, 0, 0), port_cover=(0, 0, -30), finger_rests=(20, -25, 0))      # has no way in the model
+AWAY = dict(guards=(34, 0, 0), corners=(34, 0, 0), shoes=(34, 0, 0), side_bars=(60, 0, 0), port_cover=(0, 0, -30), tripod_insert=(0, 0, -55), finger_rests=(20, -25, 0))      # has no way in the model, or one through other parts
 
 
 def split(name, far, p, n, t):
@@ -66,7 +66,8 @@ def facts(name, log):
     """What the model's script prints about itself."""
     num = lambda pattern: (lambda m: [float(v) for v in m.groups()] if m else None)(re.search(pattern, log))
     size = num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm without') or (lambda v: v and [v[0], v[2], v[1]])(num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm'))
-    return dict(size=size, bare=(num(r'whole depth ([\d.]+)') or [43 if name.endswith('43') else None])[0], weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
+    core = num(r'(?m)^core: (\d+) g')
+    return dict(size=size, core=core and core[0], block=(num(r'(?m)^tripod block: (\d+) g') or [0])[0], bare=(num(r'whole depth ([\d.]+)') or [43 if name.endswith('43') else None])[0], weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
 
 
 def thickness_at(d, x, z):

@@ -27,7 +27,7 @@ for o in doc.Objects:
         e = f.BoundBox
         if o.Name == 'carrier_parts' and max(e.XLength, e.YLength, e.ZLength) < 1.3:
             continue
-        if o.Name in SIEVE and f.Surface.TypeId == 'Part::GeomCylinder' and f.Surface.Radius < SIEVE[o.Name]:
+        if o.Name in SIEVE and f.Surface.TypeId == 'Part::GeomCylinder' and f.Surface.Radius < SIEVE[o.Name] and abs(f.Surface.Axis.y) > .99:      # not the rounding of a fold
             if o.Name != 'array_board':              # the small holes, without their walls
                 holes[round(f.Surface.Center.x, 2), round(f.Surface.Center.z, 2)] = round(f.Surface.Radius, 2)
             continue

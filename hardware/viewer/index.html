@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Camera case versions</title>
-<meta name="claude:search" content="Interactive 3D viewer with every version of the case of a handheld acoustic camera: four rugged shapes and the eighteen before them. Turn, zoom and pan; pull the camera apart with a slider, cut it open, make parts see-through or hide them, compare two shapes side by side with one view, and go through changing a battery step by step. A product configurator on a plain studio ground.">
+<meta name="claude:search" content="Interactive 3D viewer with every version of the case of a handheld acoustic camera: four rugged shapes and the twenty-two before them. Turn, zoom and pan; pull the camera apart with a slider, cut it open, make parts see-through or hide them, look at the aluminium core alone, compare two shapes side by side with one view, and go through changing a battery step by step. A product configurator on a plain studio ground.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
@@ -75,9 +75,16 @@ input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 
 #note { margin: 0; font-size: 14px; color: var(--soft); grid-column: 1 / -1 }
 #strip { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin: 0 -24px; padding: 0 24px 4px }
 #strip section { flex: none }
-#strip h3 { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--soft); white-space: nowrap }
+#strip h3 { margin: 0 0 2px; font-size: 13px; font-weight: 500 }
+#strip h3 button { min-height: 24px; width: auto; min-width: 0; padding: 0 4px; color: var(--soft); text-align: left }
+#strip h3 button::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 2px 8px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(135deg) }
+#strip small { display: none; font-size: 13px; font-weight: 400 }
+#strip .shut div { display: none } #strip .shut h3 { margin: 0; height: 100% }
+#strip .shut h3 button { height: 100%; min-height: 76px; padding: 0 12px; border-color: var(--line); color: var(--ink) } #strip .shut small { display: block; color: var(--soft) }
+#strip .shut h3 button::after { transform: rotate(-45deg); margin-left: 0 }
 #strip div { display: flex; gap: 4px }
-#strip button { min-width: 72px; padding: 2px 3px 4px; font-size: 13px; line-height: 1.2; background: none; border-color: transparent; scroll-snap-align: center }
+#strip h3 button { background: none; border-color: transparent }
+#strip div button { min-width: 72px; padding: 2px 3px 4px; font-size: 13px; line-height: 1.2; background: none; border-color: transparent; scroll-snap-align: center }
 #strip button:hover { background: var(--panel) }
 #strip button[aria-pressed=true] { background: var(--panel); color: var(--ink); border-color: var(--on) }
 #strip img { display: block; width: 66px; height: 50px; margin: 0 auto; border-radius: 4px; object-fit: contain; background: light-dark(transparent, #6b7076) }
@@ -99,7 +106,7 @@ input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 
   nav button { flex: 1 1 auto; padding: 0 4px; font-size: 14px; min-height: 40px }
   footer { padding: 0 16px 8px; gap: 8px }
   #tools { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 4px 12px 10px }
-  #tools label { gap: 8px } #tools .pair { grid-column: 1 / -1 } #tools .pair button { flex: 1 }
+  #tools label { gap: 8px } #tools .pair { grid-column: 1 / -1; gap: 6px } #tools .pair button { flex: 1 1 0; padding: 0 4px; font-size: 14px; line-height: 1.15; white-space: normal }
   input[type=range] { width: 100%; height: 44px }
   #swap { width: 100%; padding: 6px 12px 10px; gap: 4px 12px }
   #said, #swap .pair { grid-column: 1 / -1 }
@@ -114,7 +121,7 @@ input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 
   #half::before { left: 0; right: 0; top: var(--split, 45%); bottom: auto; border: 0; border-top: 1px solid var(--line) }
   #half button:nth-child(1) { left: 16px; transform: none } #half button:nth-child(2) { left: 16px; top: calc(var(--split, 45%) + 8px); transform: none }
 }
-@media (max-height: 560px) { #strip h3, #why, h1 { display: none } #strip img { height: 34px } h2 { font-size: 24px } footer { gap: 6px } }
+@media (max-height: 560px) { #why, h1 { display: none } #strip img { height: 34px } h2 { font-size: 24px } footer { gap: 6px } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
 </head>
@@ -146,7 +153,7 @@ input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 
   <div id="tools">
     <label for="apart">Apart <input type="range" id="apart" min="0" max="100" step="0.5" value="0"></label>
     <label for="cut">Cut <input type="range" id="cut" min="0" max="100" step="0.5" value="0"></label>
-    <div class="pair"><button id="battery">Change a battery</button><button id="compare" aria-pressed="false">Compare two</button></div>
+    <div class="pair"><button id="battery">Change a battery</button><button id="core" aria-pressed="false">Show the core</button><button id="compare" aria-pressed="false">Compare two</button></div>
   </div>
   <div id="swap" role="group" aria-label="Changing a battery" hidden>
     <span id="count"></span><button id="s-close">Close</button>
@@ -170,11 +177,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ---- the versions, newest first. id: its name in data/models.json (data/models.json: see pack.py)
 const GROUPS = [
-  { title: 'Rugged, now', why: '36.5 to 37 mm deep without the guards: the camera head sits behind the core, the batteries in closed plastic wells. One of these four is to be chosen.', swap: 'side', items: [
+  { title: 'Rugged, now', why: 'The core is one piece now: a floor of 4 mm, thicker from the computer\'s chip to the rims, four bosses for the camera head, and the tripod thread in it. One of these four is to be chosen.', swap: 'side', items: [
     ['shield', 'Shield', 'The front is one folded sheet of aluminium, 1 mm, from the microphones to the sides, between two rubber brackets.'],
     ['bevel', 'Bevel', 'Plastic in flat planes; the corners are blocks of rubber that end in the same planes.'],
     ['exo', 'Exo', 'The aluminium shows: corners, side bars, doors and a carrying handle. Rubber only where it lands.'],
     ['armour', 'Armour', 'A jacket of rubber all round with a few broad lugs; the core is hardly seen.']] },
+  { title: 'Rugged, first core', why: 'Outside the same as now. The first core for this depth: a floor of 2.5 mm, and the tripod thread in a block of its own.', swap: 'side', items: [
+    ['shield37a', 'Shield, first core', 'The front is one folded sheet of aluminium, 1 mm, from the microphones to the sides, between two rubber brackets.'],
+    ['bevel37a', 'Bevel, first core', 'Plastic in flat planes; the corners are blocks of rubber that end in the same planes.'],
+    ['exo37a', 'Exo, first core', 'The aluminium shows: corners, side bars, doors and a carrying handle. Rubber only where it lands.'],
+    ['armour37a', 'Armour, first core', 'A jacket of rubber all round with a few broad lugs; the core is hardly seen.']] },
   { title: 'Rugged, thicker', why: 'The same four shapes, 43 mm deep without the guards: the camera head sits before the core, and the batteries have no wells.', swap: 'side', items: [
     ['shield43', 'Shield, 43 mm', 'The front is one folded aluminium plate, from the microphones to the sides, between two rubber brackets.'],
     ['bevel43', 'Bevel, 43 mm', 'Plastic in flat planes; the corners are blocks of rubber that end in the same planes.'],
@@ -390,11 +402,11 @@ orbit.addEventListener('change', () => { need = true; });
 // ---- layers, front to back: id, name, its parts, whether it is case ("Ghost the case")
 const LAYER = [
   ['front', 'Front', /^(front_|plate|mesh|ring|bright_edge|grip_iron)/, true], ['mics', 'Microphone board', /^(array_|sound_holes|microphones)/], ['foam', 'Foam', /^foam/], ['camera', 'Camera head', /^(camera(?!_sp)|lens)/],
-  ['core', 'Core', /^(core|frame)/, true], ['carrier', 'Computer and carrier', /^(carrier|computer|heat_pad|cable_plugs|flat_cable)/], ['battery', 'Batteries and contacts', /^(battery(?!_door|_sheet)|fresh)/],
+  ['core', 'Core', /^(core|frame|tripod)/, true], ['carrier', 'Computer and carrier', /^(carrier|computer|heat_pad|cable_plugs|flat_cable)/], ['battery', 'Batteries and contacts', /^(battery(?!_door|_sheet)|fresh)/],
   ['wells', 'Battery wells', /^well/], ['back', 'Back piece and keys', /^(back_(?!screws)|key|knobs|power_button|lights|battery_sheet)/, true], ['screen', 'Screen', /^screen/], ['guards', 'Guards, grips, doors', /^(guards|corner|shoes|side_bars|door|latch|battery_door|grip|handle|bumpers|rubber|finger)/, true],
   ['straps', 'Straps', /^strap/, true], ['small', 'Small things', /^/]].map(([id, name, parts, outer]) => ({ id, name, parts, outer }));
 // what belongs together when one part is tapped
-const UNITS = [/^(array_|sound_holes|microphones)/, /^(carrier)/, /^(screen(?!s))/, /^(door|latch|battery_door|well_seal)/, /^(key|knobs)/, /^(camera(?!_sp)|lens)/, /^(plate|ring|front_plate|mesh)/, /^strap(?!_ring)/, /^handle/];
+const UNITS = [/^(core|tripod)/, /^(array_|sound_holes|microphones)/, /^(carrier)/, /^(screen(?!s))/, /^(door|latch|battery_door|well_seal)/, /^(key|knobs)/, /^(camera(?!_sp)|lens)/, /^(plate|ring|front_plate|mesh)/, /^strap(?!_ring)/, /^handle/];
 const layerOf = name => LAYER.find(l => l.parts.test(name));
 const unitOf = name => { const i = UNITS.findIndex(u => u.test(name)); return i < 0 ? name.replace(/_(left|right|upper|lower)$/, '') : `unit ${i}`; };
 const GHOST = .15, LOOK = { solid: 1, ghost: GHOST, hidden: 0 };
@@ -459,6 +471,11 @@ function place() {
     }
     const tier = p.layer.outer ? 1 : .1;              // ghosts inside are drawn before the case's: one sees them through it
     if (p.skin) p.skin.renderOrder = tier;
+    if (coreBefore && p.mesh && p.layer.id === 'core' && !p.lines) {      // its steps and bosses are all one grey: thin lines along the edges
+      p.lines = new THREE.LineSegments(new THREE.EdgesGeometry(p.mesh.geometry, 28), new THREE.LineBasicMaterial({ color: 0x33373b, transparent: true, opacity: .55 }));
+      p.lines.raycast = () => {}; p.node.add(p.lines);
+    }
+    if (p.lines) { p.lines.visible = !!coreBefore; p.lines.material.clippingPlanes = planes; }
     for (const c of p.node.children) if (c !== p.skin) c.renderOrder = clear ? 2 * tier : 0;
     if (p.mesh) p.mesh.castShadow = a > .5;
   }
@@ -508,7 +525,7 @@ function fit(box, d, room = 1.12) {
 }
 const room = () => apart > .3 ? PAD() : 1.14;
 const PAD = () => narrow() ? 1.12 : 1.22;            // pulled apart there must be room for names
-const DIRS = { start: [34, 16], front: [0, 0], back: [180, 0], side: [90, 0], top: [0, 89.9], apart: [58, 20], tall: [28, 44] };      // degrees: to the camera's right, up
+const DIRS = { start: [34, 16], front: [0, 0], back: [180, 0], side: [90, 0], top: [0, 89.9], apart: [58, 20], tall: [28, 44], core: [205, 24] };      // degrees: to the camera's right, up
 const aim = ([a, e]) => { a *= Math.PI / 180; e *= Math.PI / 180; return V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); };
 const look = () => { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target)); return { a: s.theta, e: Math.PI / 2 - s.phi, d: s.radius, at: orbit.target.clone() }; };
 function setLook({ a, e, d, at }) {
@@ -735,6 +752,8 @@ function looksChanged() {
     row.classList.toggle('none', !here.size);
     for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', here.size === 1 && here.has(b.dataset.look));
   }
+  coreBefore = null; $('core').setAttribute('aria-pressed', false);      // whoever changes anything has left "Show the core"
+  $('core').hidden = !shown().every(m => m.parts.has('core'));
   const any = looks.layers.size || looks.units.size;
   $('p-solid').disabled = !any; $('v-parts').classList.toggle('some', !!any);
   closePick(); if (last && !swap && !pointer?.tap) pointer = last;
@@ -743,6 +762,18 @@ function looksChanged() {
 function setLayer(l, look) {
   for (const m of models.values()) for (const p of m.parts.values()) if (p.layer === l) looks.units.delete(p.unit);
   if (look === 'solid') looks.layers.delete(l.id); else looks.layers.set(l.id, look);
+}
+/** Only the core, seen from behind, with the guards and wells as ghosts to show where it sits; once more: all as it was. */
+let coreBefore = null;
+function putBack(was) { for (const k of ['layers', 'units']) { looks[k].clear(); for (const [n, look] of was[k]) looks[k].set(n, look); } }
+function showCore() {
+  const back = coreBefore, had = { layers: [...looks.layers], units: [...looks.units] };
+  looks.layers.clear(); looks.units.clear();
+  if (back) putBack(back);
+  else for (const l of LAYER) if (l.id !== 'core') looks.layers.set(l.id, l.id === 'guards' || l.id === 'wells' ? 'ghost' : 'hidden');
+  looksChanged();
+  coreBefore = back ? null : had; $('core').setAttribute('aria-pressed', !back); halves();
+  free = true; before = null; fly(back ? startDir() : DIRS.core, around());
 }
 function setUnit(part, look) { looks.units.set(part.unit, look); if ((looks.layers.get(part.layer.id) ?? 'solid') === look) looks.units.delete(part.unit); looksChanged(); }
 function allSolid() { looks.layers.clear(); looks.units.clear(); looksChanged(); }
@@ -894,7 +925,7 @@ function play(on) {
 // ---- two beside each other
 async function openCompare() {
   closeSwap();
-  const second = now.id.endsWith('43') ? now.id.slice(0, -2) : ALL.has(`${now.id}43`) ? `${now.id}43` : 'shield';      // the same shape in the other depth
+  const shape = now.id.replace(/(37a|43)$/, ''), second = !ALL.has(`${shape}37a`) ? 'shield' : shape === now.id ? `${shape}37a` : shape;      // the same shape before, or now
   const m = await load(second); waiting = null; progress();
   other = m; side = 1; m.group.visible = true;
   $('half').hidden = false; $('compare').setAttribute('aria-pressed', 'true'); document.body.dataset.mode = 'compare';
@@ -930,29 +961,43 @@ async function show(id) {
   else follow(old, around(), .12);                   // the same view; only if it is much larger or smaller, another distance
 }
 
+/** The names above two models; while the cores are shown, with their weight. */
+function halves() {
+  for (const [id, m] of [['first', now], ['second', other]]) if (m) {
+    const { core, block } = m.facts;
+    $(id).textContent = coreBefore && core ? `${m.name}, ${/core/.test(m.name) ? '' : 'core '}${core + block} g${block ? ' with tripod block' : ''}` : m.name;
+  }
+}
+
 function texts() {
   const m = other && side ? other : now, f = m.facts, [w, h, d] = f.size, mm = v => `${+v.toFixed(1)}`;
   $('name').textContent = m.name; $('line').textContent = m.line; $('why').textContent = m.why;
-  $('facts').replaceChildren(...[['Width, height', `${w} × ${h} mm`], ['Depth', f.bare ? `${mm(f.bare)} mm, over the guards ${mm(d)}` : `${mm(d)} mm`], ['Weight, about', `${(f.weight / 1000).toFixed(2)} kg`], ...f.thick ? [[m.id === 'body' ? 'Side grip, thick' : 'Under the fingers', `${f.thick} mm`]] : []].map(([t, d]) => {
+  $('facts').replaceChildren(...[['Width, height', `${w} × ${h} mm`], ['Depth', f.bare ? `${mm(f.bare)} mm, over the guards ${mm(d)}` : `${mm(d)} mm`], ['Weight, about', `${(f.weight / 1000).toFixed(2)} kg`], ...f.core ? [['Core', f.block ? `${f.core + f.block} g with tripod block` : `${f.core} g`]] : [], ...f.thick ? [[m.id === 'body' ? 'Side grip, thick' : 'Under the fingers', `${f.thick} mm`]] : []].map(([t, d]) => {
     const e = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = d; e.append(a, b); return e; }));
   $('signal').hidden = !/^(shield|bevel|exo|armour)/.test(m.id) || !!other;
   document.querySelector('header').hidden = !!other;
-  if (other) { $('first').textContent = now.name; $('second').textContent = other.name; $('first').setAttribute('aria-pressed', side === 0); $('second').setAttribute('aria-pressed', side === 1); }
-  looksChanged();
-  for (const b of document.querySelectorAll('#strip button')) { const on = b.dataset.id === m.id; b.setAttribute('aria-pressed', on); if (on) { const s = $('strip'), c = b.getBoundingClientRect(); s.scrollTo({ left: s.scrollLeft + c.left + c.width / 2 - innerWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }
+  halves();
+  if (other) { $('first').setAttribute('aria-pressed', side === 0); $('second').setAttribute('aria-pressed', side === 1); }
+  const core = coreBefore; looksChanged();
+  if (core && $('core').hidden) { putBack(core); looksChanged(); }      // this one has no such core
+  else if (core) { coreBefore = core; $('core').setAttribute('aria-pressed', true); halves(); }
+  for (const b of document.querySelectorAll('#strip div button')) { const on = b.dataset.id === m.id; b.setAttribute('aria-pressed', on); if (on) { fold(b.closest('section'), false); const s = $('strip'), c = b.getBoundingClientRect(); s.scrollTo({ left: s.scrollLeft + c.left + c.width / 2 - innerWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }
 }
 
 // ---- page
-$('strip').append(...GROUPS.map(g => {
-  const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div');
-  h.textContent = g.title;
+function fold(section, shut) { section.classList.toggle('shut', shut); section.querySelector('h3 button').setAttribute('aria-expanded', !shut); }
+$('strip').append(...GROUPS.map((g, n) => {
+  const s = document.createElement('section'), h = document.createElement('h3'), head = document.createElement('button'), count = document.createElement('small'), d = document.createElement('div');
+  count.textContent = `${g.items.length} versions`; head.append(g.title, count);
+  head.onclick = () => fold(s, !s.classList.contains('shut'));
+  h.append(head);
   d.append(...g.items.map(([id, name]) => {
     const b = document.createElement('button'), i = document.createElement('img');
     b.dataset.id = id; i.alt = ''; i.src = `data/${id}.png`; i.onerror = () => { i.style.visibility = 'hidden'; };
     b.append(i, name); b.onclick = () => show(id);
     return b;
   }));
-  s.append(h, d);
+  s.append(h, d); fold(s, n > 1);                    // the two newest groups are open
   return s;
 }));
 $('apart').oninput = e => { flight = null; setApart(e.target.value / 100); };
@@ -962,6 +1007,7 @@ $('s-close').onclick = closeSwap;
 $('s-next').onclick = () => { swap.playing = false; go(Math.min(swap.i + 1, swap.steps.length - 1)); };
 $('s-back').onclick = () => { swap.playing = false; go(Math.max(swap.i - 1, 0), true); };
 $('s-play').onclick = () => play(!swap.playing);
+$('core').onclick = showCore;
 $('compare').onclick = () => other ? closeCompare() : openCompare();
 $('first').onclick = () => { side = 0; texts(); };
 $('second').onclick = () => { side = 1; texts(); };
@@ -1052,7 +1098,7 @@ function wake() { if (!awake) { awake = true; requestAnimationFrame(frame); } }
 document.addEventListener('visibilitychange', wake);
 
 // for shots.mjs and hands.mjs
-globalThis.viewer = { ALL, view: look, partAt, lookOf, allSolid, ghostCase, openParts, setLayer(id, l) { setLayer(LAYER.find(q => q.id === id), l); looksChanged(); }, show, setApart, setCut, openSwap, closeSwap, openCompare, closeCompare, fly, around, aim, DIRS, get swap() { return swap; }, get now() { return now; }, get busy() { return !!(flight || moving || waiting || pointer || !now); }, go,
+globalThis.viewer = { showCore, ALL, view: look, partAt, lookOf, allSolid, ghostCase, openParts, setLayer(id, l) { setLayer(LAYER.find(q => q.id === id), l); looksChanged(); }, show, setApart, setCut, openSwap, closeSwap, openCompare, closeCompare, fly, around, aim, DIRS, get swap() { return swap; }, get now() { return now; }, get busy() { return !!(flight || moving || waiting || pointer || !now); }, go,
   finish() { for (let i = 0; i < 40 && (flight || moving); i++) { flight = step(flight, 1e15); const m = moving, l = step(m, 1e15); if (moving === m) moving = l; } orbit.update(); stale = true; found = 0; draw(); },
   thumbnail(w, h) {
     const on = [ground.visible, soft.visible]; ground.visible = soft.visible = false;

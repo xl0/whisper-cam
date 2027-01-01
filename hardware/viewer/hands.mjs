@@ -60,7 +60,7 @@ for (const s of ['apart', 'cut']) {
   const to = await state(); check(`${s} back to 0: the view of before`, await run(`return +document.querySelector('#${s}').value`) === 0 && Math.abs(to.a - from.a) < .01 && Math.abs(to.d / from.d - 1) < .01, `${from.d.toFixed(0)} -> ${to.d.toFixed(0)}`);
 }
 // solid, ghost, hidden
-const spot = [touch ? cx + 40 : cx, cy], look = n => run(`return viewer.lookOf(viewer.now.parts.get('${n}'))`), open2 = () => run('return !document.querySelector("#pick").hidden');
+const spot = [touch ? cx + 40 : cx, cy], look = n => run(`const p = viewer.now.parts.get('${n}'); return p && viewer.lookOf(p)`), open2 = () => run('return !document.querySelector("#pick").hidden');
 const tap = async (x, y) => { if (touch) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } else { await mouse('mouseMoved', x, y, { buttons: 0 }); await mouse('mousePressed', x, y, { buttons: 1 }); await mouse('mouseReleased', x, y); } await still(); };
 await run('viewer.fly(viewer.DIRS.front, viewer.around())'); await still();
 await tap(...spot); check('a tap opens the buttons of a part', await open2(), await run('return document.querySelector("#p-name").textContent'));
@@ -82,6 +82,14 @@ if (!touch) {
   await run('viewer.fly(viewer.DIRS.front, viewer.around())'); await still(); await mouse('mouseMoved', ...spot, { buttons: 0 }); await pause(300);
   await key('g'); check('key G', await look('plate') === 'ghost'); await key('a'); await key('h'); check('key H', await look('plate') === 'hidden'); await key('a');
 }
+await run('viewer.allSolid(); viewer.setLayer("foam", "ghost")'); await press('#core'); await still(); b = await state();
+check('Show the core', await look('core') === 'solid' && await look('back_piece') === 'hidden' && Math.abs(b.a) > 2);
+await press('#strip button[data-id=exo]'); await still(); check('the core view stays with another version', await look('back_piece') === 'hidden' && await run('return document.querySelector("#core").getAttribute("aria-pressed")') === 'true');
+await press('#core'); await still(); check('and gives back what was', await look('back_piece') === 'solid' && await look('foam') === 'ghost', `${await look('back_piece')} ${await look('foam')}`);
+await press('#core'); await still(); await run('location.hash = "#pistol"'); await pause(500); await still(); check('a version without such a core: all as it was', (await state()).now === 'pistol' && await look('front_shell') === 'solid' && await look('foam') !== 'hidden');
+await run('location.hash = "#mono"'); await pause(500); await still(); check('a link opens its group', (await state()).now === 'mono' && await run('const s = document.querySelector("#strip button[data-id=mono]").closest("section"); return !s.classList.contains("shut") && document.querySelectorAll("#strip section")[2].classList.contains("shut")'));
+await run('document.querySelector("#strip button[data-id=mono]").closest("section").querySelector("h3 button").click()'); check('a group folds up', await run('return document.querySelector("#strip button[data-id=mono]").offsetParent === null'));
+await press('#strip button[data-id=bevel]'); await still();
 await run('viewer.allSolid()'); await press('#v-reset'); await still();
 await press('#battery'); await still(); check('battery: step 1', (await state()).step === 0);
 await press('#s-next'); await still(); await press('#s-next'); await still(); check('Next twice', (await state()).step === 2);
@@ -93,7 +101,7 @@ let end = false;
 for (let i = 0; i < 400 && !end; i++) { await pause(200); end = await run('return viewer.swap.i === viewer.swap.steps.length - 1 && !viewer.swap.playing'); }
 check('Play goes to the end and stops', end);
 await press('#s-close'); await still(); check('Close: all in its place', await run('return [...viewer.now.parts.values()].every(p => p.move.length() < .01 && p.alpha === (p.fresh ? 0 : 1))'));
-await press('#compare'); await still(); check('compare: the same shape in the other depth', await run('return !document.querySelector("#half").hidden && document.querySelector("#second").textContent') === 'Bevel, 43 mm');
+await press('#compare'); await still(); check('compare: the same shape in the other depth', await run('return !document.querySelector("#half").hidden && document.querySelector("#second").textContent') === 'Bevel, first core');
 await press('#strip button[data-id=exo]'); await still(); check('the strip changes the second one', await run('return document.querySelector("#second").textContent') === 'Exo');
 await press('#compare'); await still(); check('compare closed', await run('return document.querySelector("#half").hidden && viewer.now.id') === 'bevel');
 await press('#lime'); check('signal colour', await run('return viewer.now.parts.get("latch_left").mats[0].color.g') > .6);
