@@ -34,7 +34,7 @@ A thin gasket does little harm. A 2 mm plate with 1.5 mm holes adds a second tub
 
 ## What it means for the boards
 
-- Array and small board: 1.0 mm thick, holes 0.8 mm, all alike.
+- Array: 1.0 mm thick, holes 0.8 mm. The small board is as thick and has holes of 0.6 and 0.8 mm, half and half, to test this.
 - An error of 0.05 mm in the drill moves the resonance by about 0.5 kHz, some 14 degrees of phase close to it. Every microphone has to be calibrated after assembly, in gain and in phase.
 
 ## Assumptions

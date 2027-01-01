@@ -56,7 +56,8 @@ board 60 MHz from the USB3320. PDM 4.8 MHz is
 After reset the PDM clock runs at 2.4 MHz for 100 ms (`MIC_START` periods, 240000: the
 microphones need 50 ms from their supply, which rises within 12), then at the
 configured rate: the SPH0641LU4H datasheet forbids powering up into its ultrasonic clock. Nothing
-is streamed until then. A microphone board powered or plugged in **later** needs the start again:
+is streamed until then. That type also wants a duty of 48 to 52 % above 2.4 MHz: 4.8 MHz has 50, 3.84 MHz
+(high for 12 of 25) exactly 48, no margin. A microphone board powered or plugged in **later** needs the start again:
 write register 0x02.
 
 ## Board interface, i5

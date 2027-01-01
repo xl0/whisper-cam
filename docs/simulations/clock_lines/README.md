@@ -51,6 +51,22 @@ A resistor makes every edge slower and helps little. The coil holds back only th
 | Lowest voltage (-0.3 V allowed) | -0.15 V | -0.36 V | **-0.42 V** |
 | Slowest edge | 5.4 ns | 5.0 ns | 4.8 ns |
 
+## The small board with two types of microphone
+
+Half of its microphones are SPH0641LU4H-1. That data sheet gives neither the capacitance of the clock input (the sister type SPH0641LM4H-1: 5 pF) nor the distance of the two thresholds; they lie
+between 0.3 and 0.7 of the supply. So its input was varied. The corners are those of the table above, but for the 5 pF, which the first type is not given here.
+
+| Input of the second type | Largest step back with 47 nH: typical, corners | With 0 ohm, typical: microphones above 90 mV | Lowest voltage in the corners, 47 nH | Slowest edge, 47 nH |
+|---|---|---|---|---|
+| 3 pF | 52, 48 mV | 12 of 32 | -0.53 V | 4.4 ns |
+| 5 pF | 33, 50 mV | 11 | -0.39 V | 4.4 ns |
+| 8 pF | 8, 45 mV | 6 | -0.28 V | 4.4 ns |
+| 15 pF | 0, 17 mV | 4 | -0.24 V | 5.1 ns |
+| 20 pF | 1, 35 mV | 3 | -0.24 V | 6.4 ns |
+
+**The coil is needed more than before, and it suffices**: below 90 mV everywhere. Whether 90 mV is harmless for the second type too, its data sheet does not say. With 5 pF or less the undershoot passes
+-0.3 V in the worst corners.
+
 ## What it means for the boards
 
 - **47 nH, low Q** (Sunlord SDCL1005C47NJTDF) at each of the 60 buffer outputs. A coil with high Q, as wire-wound ones have, would undershoot more.
@@ -74,5 +90,5 @@ If the edges are clean with 0 ohm, the coil can go.
 
 ## Run it again
 
-`uv run --group docs python docs/simulations/clock_lines/clock_lines.py` reads both boards, prints the first table and draws the pictures (10 s); `--corners` runs the corners for the three worst lines of each board (half a minute). `topology.py`
+`uv run --group docs python docs/simulations/clock_lines/clock_lines.py` reads both boards, prints the first table and draws the pictures (10 s); `--corners` runs the corners for the three worst lines of each board (half a minute), `--mixed` the small board with its two types. `topology.py`
 reads the lines from the board files. The table of the corners is from a run over all 60 lines, which takes minutes.

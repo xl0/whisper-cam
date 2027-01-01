@@ -2,6 +2,7 @@
 
     uv run --group docs python docs/simulations/clock_lines/clock_lines.py              (half a minute; reads the boards)
     ... clock_lines.py --corners    the coil over all corners, on the three worst nets of each board (a minute)
+    ... clock_lines.py --mixed      the small board with its two types of microphone, over what the second one's input may be (a minute)
 
 Every clock net of the small board (8) and of the array (52) is read from the KiCad files (topology.py) and driven with
 the 4.8 MHz clock, at the typical values and at corners of buffer, copper and microphone.
@@ -10,6 +11,7 @@ Model: buffer = voltage source with ramps behind ROUT; each piece of track = a l
 loss; each microphone = a capacitor. The circuit is linear, so it is solved harmonic by harmonic over one period of the
 clock (up to 20 GHz) and added up: from the far ends back to the buffer for the impedance, then forward for the volts.
 """
+import csv
 import itertools
 import pathlib
 import sys
@@ -30,7 +32,7 @@ F = np.fft.rfftfreq(N, 1 / CLOCK / N)
 W = 2j * np.pi * F
 W[0] = 1e3j
 # rout ohm; z ohm and ps/mm of the tracks; cap F a microphone; ramp s of the source behind rout; series ohm, coil H: the part
-# fitted in the place at the buffer's output (0402, now 0 ohm)
+# fitted in the place at the buffer's output (0402, now 0 ohm); of {microphone: F} where one differs from cap
 TYPICAL = dict(rout=60, z=50, cap=15e-12, ps=6.0, ramp=0.15e-9, series=0, coil=None)
 CORNERS = dict(rout=(40, 60, 80), z=(45, 50, 55), cap=(5e-12, 8e-12, 15e-12, 20e-12), ps=(6.0,), ramp=(0.3e-9, 0.6e-9, 1.2e-9),
                series=(0,), coil=(None,))
@@ -53,7 +55,7 @@ def simulate(net, p):
     kids = {}
     for a, b, mm, _ in net["edges"]:
         kids.setdefault(a, []).append((b, mm))
-    mic = set(net["mics"].values())
+    mic = {i: p.get("of", {}).get(m, p["cap"]) for m, i in net["mics"].items()}
     delay = p["ps"] * 1e-12
     per_mm = W * delay + 1e-3 * (COPPER / 8.686 * np.sqrt(F / 1e9)) + np.pi * F * TAND * delay
 
@@ -62,7 +64,7 @@ def simulate(net, p):
         return (y + g) / (1 + y * g) / p["z"]
 
     def at(i):                                # admittance of a node with all behind it
-        return (W * p["cap"] if i in mic else 0) + sum(seen(at(j), mm) for j, mm in kids.get(i, []))
+        return W * mic.get(i, 0) + sum(seen(at(j), mm) for j, mm in kids.get(i, []))
 
     volts = {}
 
@@ -83,7 +85,7 @@ def simulate(net, p):
     return {m: np.fft.irfft(volts[i], N) for m, i in net["mics"].items()}
 
 
-def judge(v):
+def judge(v, LOW=LOW, HIGH=HIGH):
     """The rising edge at one microphone (the falling one is the same, upside down).
     edge: from LOW to HIGH for good. back: how far the edge falls back between the two thresholds, V."""
     v = v[:N // 2]
@@ -164,7 +166,27 @@ def tell(word, nets, res):
               f"slowest edge {max(i[1] for i in x) * 1e9:.1f} ns; peak {max(i[2] for i in x) / VDD * 1.98:.2f} V at a supply of 1.98 V")
 
 
+def mixed():
+    """The small board as it is built: SPH0641LU4H-1 on half of the places. Its data sheet gives no input capacitance (its sister
+    SPH0641LM4H-1: 5 pF) and no hysteresis; it switches between 0.3 and 0.7 of the supply."""
+    rows = csv.DictReader(r for r in (ROOT / "docs/array-32.csv").read_text().splitlines() if r[0] != "#")
+    second = {f"MK{i}" for i, r in enumerate(rows, 1) if r["part"] == "SPH0641LU4H-1"}
+    nets = [n for b, _, n in read() if b == "small board"]
+    wide = dict(CORNERS, cap=(8e-12, 15e-12, 20e-12))
+    for pf in (3, 5, 8, 15, 20):
+        for c in ("0 ohm", CHOSEN):
+            some = dict(coil=COILS.get(c), of={m: pf * 1e-12 for m in second})
+            for word, ps in (("typical", [dict(TYPICAL, **some)]), ("corners", [dict(zip(wide, v)) | some for v in itertools.product(*wide.values())])):
+                x = [(j["back"], j["edge"], v.min(), v.max(), m) for n in nets for p in ps for m, v in simulate(n, p).items()
+                     for j in [judge(v, 0.3 * VDD, 0.7 * VDD) if m in second else judge(v)]]
+                print(f"second type {pf:2d} pF, {c}, {word}: falls back {max(x)[0] * 1e3:3.0f} mV at most ({max(x)[4]}), above 90 mV at "
+                      f"{len({i[4] for i in x if i[0] > HYST[0]})} of 32; slowest edge {max(i[1] for i in x) * 1e9:.1f} ns; "
+                      f"{min(i[2] for i in x) * 1.1:.2f} to {max(i[3] for i in x) * 1.1:.2f} V at a supply of 1.98 V")
+
+
 def main():
+    if "--mixed" in sys.argv:
+        return mixed()
     nets = read()
     before = study([TYPICAL], [n for *_, n in nets])
     after = study([dict(TYPICAL, coil=COILS[CHOSEN])], [n for *_, n in nets])
