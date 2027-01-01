@@ -44,7 +44,7 @@ f.legend(30, 668, [("BUS", "batteries, bus"), ("VM", "4.1 V"), ("5V", "5 V"), ("
 f.legend(200, 668, [("3V3", "3.3 V"), ("2V2", "2.3 V"), ("1V8", "1.8 V"), ("1V1", "1.1 V")], down=24)
 f.legend(30, 772, [("signal", "data"), ("option", "optional")], step=170)
 f.text(340, 640, "Open questions", weight="bold")
-for i, (n, t) in enumerate(((1, "How weak a sound is heard?"), (3, "Live map: 10 kHz or full band?"), (4, "Which control on which grip?"), (5, "Best hole, best thickness?"), (6, "How late may the picture be?"))):
+for i, (n, t) in enumerate(((1, "How weak a sound is heard?"), (3, "Live map: 10 kHz or full band?"), (4, "Which control on which grip?"), (5, "Best hole, best thickness?"), (6, "How fast does it start?"))):
     f.badge(352, 663 + 30 * i, n), f.text(372, 668 + 30 * i, t)
 for x, y, n in ((516, 238, 1), (488, 238, 5), (854, 138, 3), (1070, 468, 4), (1070, 142, 6)):
     f.badge(x, y, n)
