@@ -7399,6 +7399,10 @@
 		(uuid "5bcada8e-e923-4521-9ac8-d2064e85b115")
 	)
 	(no_connect
+		(at 81.28 161.29)
+		(uuid "5fa90dfc-2898-488b-b094-7c970b5a3e07")
+	)
+	(no_connect
 		(at 513.08 130.81)
 		(uuid "601f0ac2-84b4-45fd-9c87-713e1f7ff21b")
 	)
@@ -7517,10 +7521,6 @@
 	(no_connect
 		(at 513.08 148.59)
 		(uuid "88f93222-6ae4-4737-bdc6-454640134724")
-	)
-	(no_connect
-		(at 121.92 77.47)
-		(uuid "8a20a884-3eef-45f2-abd5-6756548540e1")
 	)
 	(no_connect
 		(at 513.08 54.61)
@@ -7701,10 +7701,6 @@
 	(no_connect
 		(at 325.12 52.07)
 		(uuid "e3dff1a2-deb7-42e4-b2f1-577bc7799d13")
-	)
-	(no_connect
-		(at 81.28 161.29)
-		(uuid "e6b8ec29-46dc-4ee7-b002-1265c0f4ae3d")
 	)
 	(no_connect
 		(at 121.92 148.59)
@@ -7895,6 +7891,16 @@
 			(type default)
 		)
 		(uuid "066d516a-5337-498e-b7ba-d4b8d458de21")
+	)
+	(wire
+		(pts
+			(xy 121.92 77.47) (xy 129.54 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "07a4f8c2-e712-40b0-8727-46a78b066c57")
 	)
 	(wire
 		(pts
@@ -9933,6 +9939,17 @@
 			(justify left)
 		)
 		(uuid "1d1bac09-3ff0-43fb-ac8e-7a2f51f79933")
+	)
+	(hierarchical_label "WIFI_OFF_L"
+		(shape output)
+		(at 129.54 77.47 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1e2e3566-f900-4a98-8bc9-fb44fa4107e0")
 	)
 	(hierarchical_label "UART_MOD_RX"
 		(shape input)

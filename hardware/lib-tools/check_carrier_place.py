@@ -23,7 +23,7 @@ HEIGHT = {
     'TI_RPW': 1.0, 'TI_RHL': 1.0, 'TSSOP-14': 1.2, 'TSOT-23-6': 1.0, 'QSOP-16': 1.75, 'SOIC-8': 1.75, 'SOT-363': 1.1,
     'SOT-23': 1.1, 'SOT-89': 1.6, 'D_SOD-523': 0.7, 'USON-10': 0.6, 'ST_UFQFPN': 0.6,
     'Crystal_SMD_3225': 0.8, 'Crystal_SMD_3215': 0.9,
-    'JST_GH': 4.25, 'JST_XH_S8B': 6.1, 'FFC_40P': 3.6, 'Transformer_CND_G2406S': 4.38, 'HDMI_A': 6.2, 'BoxHeader_2x05': 5.6, 'PinHeader_1x03': 0.0,
+    'JST_GH': 4.25, 'JST_XH_S8B': 6.1, 'FFC_40P': 3.6, 'FFC_22P': 1.0, 'VSSOP-8': 0.9, 'Transformer_CND_G2406S': 4.38, 'HDMI_A': 6.2, 'BoxHeader_2x05': 5.6, 'PinHeader_1x03': 0.0,
     'M.2_E': 3.2, 'SMT_Nut': 1.5, 'microSD_HRO': 1.9, 'BatteryHolder': 4.0, 'SW_Push': 1.5,
     'TestPoint_Keystone_5015': 1.8, 'TestPoint_Pad': 0.0, 'SolderJumper': 0.0, 'Fiducial': 0.0, 'MountingHole': 0.0,
     'CM5_Module_Outline': 0.0, 'DF40C': 1.5,
@@ -212,6 +212,13 @@ for i, a in enumerate(refs):
 ok(not clash, f'on each other: {", ".join(sorted(set(clash)))}')
 print(f'courtyards and through holes on each other: {len(set(clash))}')
 
+# the camera head's plug: on the back, mouth to the lower edge, pin 1 (ground) at the higher x. Turned or numbered the other way, a cable
+# from a Raspberry Pi would put 3.3 V on the head's ground
+j = [q for q in parts['J13']['pads'] if q['n'] != 'MP']
+tab = [q for q in parts['J13']['pads'] if q['n'] == 'MP']
+ok(parts['J13']['side'] == 'B' and min(q['at'][1] for q in tab) > max(q['at'][1] for q in j), 'J13: mouth not down on the back')
+ok(pad('J13', 1)['at'][0] > pad('J13', 22)['at'][0], 'J13: pin 1 is not at the higher x')
+
 # ---------------------------------------------------------------- screws
 screws = [(f'H{i}', parts[f'H{i}']['at']) for i in range(1, 7)] + [(f'MK1 hole {i + 1}', q['at']) for i, q in enumerate(parts['MK1']['pads'])]
 least = (99, '')
@@ -257,6 +264,7 @@ NEAR += [('C602', 'U601', 3, 3.0), ('C601', 'U601', 3, 4.0), ('C603', 'U601', 5,
          ('R1005', 'J8', 3, 4.0), ('C905', 'J901', 4, 6.0), ('C251', 'U201', 5, 3.0), ('C912', 'J901', 72, 3.0), ('C911', 'J901', 72, 6.0),
          ('C913', 'U901', 1, 5.0), ('C241', 'U204', 4, 3.0), ('R241', 'U204', 6, 3.0), ('R242', 'U204', 6, 3.0),
          ('C804', 'J4', 1, 4.0), ('C805', 'J6', 1, 4.0), ('C806', 'J7', 1, 4.0), ('C807', 'J9', 1, 5.0),
+         ('C1102', 'J13', 22, 3.0), ('C1103', 'J13', 22, 3.0), ('R1102', 'J13', 17, 3.0), ('C1101', 'U1101', 1, 3.0), ('C1104', 'U1102', 2, 3.0), ('C1105', 'U1102', 7, 3.0),
          ('C1008', 'J8', 17, 8.0), ('C1009', 'J8', 17, 3.0), ('C1010', 'J8', 22, 6.0), ('C1011', 'J8', 22, 4.0)]
 over, worst = [], {}
 for a, chip_, pin, limit in NEAR:
@@ -278,6 +286,9 @@ BUNDLES = {
     'PCIe (XB to the Wi-Fi socket)': dict(way=[(166, 67), (177, 71)], pairs={
         'TX': [('XB1', 122, 124), ('C901/C902',), ('J901', 35, 37)], 'RX': [('XB1', 116, 118), ('J901', 41, 43)],
         'CLK': [('XB1', 110, 112), ('J901', 47, 49)]}),
+    'camera head (XB to J13 on the back)': dict(way=[], pairs={
+        'D0': [('XB1', 117, 115), ('J13', 3, 2)], 'D1': [('XB1', 123, 121), ('J13', 6, 5)], 'CK': [('XB1', 129, 127), ('J13', 9, 8)],
+        'D2': [('XB1', 135, 133), ('J13', 12, 11)], 'D3': [('XB1', 141, 139), ('J13', 15, 14)]}),
     'Ethernet (XA, under the module, T1001, J8)': dict(way=[(150, 101.6), (126, 101.8), (110, 112)], pairs={
         'MDI0': [('XA1', 12, 10), ('T1001', 12, 11), ('T1001', 13, 14), ('J8', 2, 3)], 'MDI1': [('XA1', 4, 6), ('T1001', 9, 8), ('T1001', 16, 17), ('J8', 5, 6)],
         'MDI2': [('XA1', 11, 9), ('T1001', 6, 5), ('T1001', 19, 20), ('J8', 8, 9)], 'MDI3': [('XA1', 3, 5), ('T1001', 3, 2), ('T1001', 22, 23), ('J8', 11, 12)]}),

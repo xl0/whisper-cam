@@ -4797,6 +4797,17 @@
 		)
 		(uuid "7de921ef-e39e-4fc7-9c8b-ab1d64405a3a")
 	)
+	(text "XA 24 low: radio off. Open drain, or high only while 3V3W is on."
+		(exclude_from_sim no)
+		(at 147.32 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "8e7688a1-9eda-431e-b200-1340538fe927")
+	)
 	(text "Own 3.3 V (3V3W), switched by the module. Antennas behind the plastic back shell."
 		(exclude_from_sim no)
 		(at 17.78 22.86 0)
@@ -4935,6 +4946,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a7f7aedb-41a4-4740-8743-5ec69cc686e8")
+	)
+	(junction
+		(at 147.32 93.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "b2e8a120-05ce-46c6-9d95-23d5696dbecb")
 	)
 	(junction
 		(at 304.8 48.26)
@@ -5364,6 +5381,16 @@
 	)
 	(wire
 		(pts
+			(xy 147.32 93.98) (xy 154.94 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "317d66f2-402f-4698-8ba3-8aacf3dac559")
+	)
+	(wire
+		(pts
 			(xy 363.22 203.2) (xy 330.2 203.2)
 		)
 		(stroke
@@ -5674,6 +5701,16 @@
 	)
 	(wire
 		(pts
+			(xy 147.32 109.22) (xy 147.32 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9e6be770-08e7-4a63-9943-24921020c955")
+	)
+	(wire
+		(pts
 			(xy 66.04 78.74) (xy 83.82 78.74)
 		)
 		(stroke
@@ -5874,6 +5911,16 @@
 	)
 	(wire
 		(pts
+			(xy 147.32 93.98) (xy 147.32 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e506a817-514b-4f4a-b2b5-69a9ec6f137d")
+	)
+	(wire
+		(pts
 			(xy 25.4 83.82) (xy 83.82 83.82)
 		)
 		(stroke
@@ -5894,7 +5941,7 @@
 	)
 	(wire
 		(pts
-			(xy 134.62 93.98) (xy 154.94 93.98)
+			(xy 134.62 93.98) (xy 147.32 93.98)
 		)
 		(stroke
 			(width 0)
@@ -5941,6 +5988,16 @@
 			(type default)
 		)
 		(uuid "fc8db3b6-23c7-4044-a703-11be83a658ae")
+	)
+	(wire
+		(pts
+			(xy 147.32 111.76) (xy 152.4 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe416b8b-f669-4aae-96fe-0178b916a505")
 	)
 	(label "SD_CLK"
 		(at 299.72 101.6 0)
@@ -6393,6 +6450,17 @@
 		)
 		(uuid "a0ebfa25-ab22-441a-828d-0b79fbcd7830")
 	)
+	(hierarchical_label "WIFI_OFF_L"
+		(shape input)
+		(at 152.4 111.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "aeed75ae-8b51-48a7-896c-2ecf705e365e")
+	)
 	(hierarchical_label "PCIE_TX_P"
 		(shape input)
 		(at 25.4 73.66 180)
@@ -6589,6 +6657,99 @@
 			(project "carrier"
 				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/8f2e7cfc-2d90-46b9-bf42-4db0e8f5d82a"
 					(reference "R907")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 147.32 105.41 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "074df6c7-4bcb-444e-a68a-5f99e724ebbc")
+		(property "Reference" "R908"
+			(at 149.86 104.1399 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 149.86 106.6799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 147.32 105.41 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 147.32 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 147.32 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C11702"
+			(at 147.32 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7bdcf35f-1ed3-466a-bbcb-33bd84586ec6")
+		)
+		(pin "2"
+			(uuid "da51143d-6f8a-4717-91e3-564315992608")
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0/8f2e7cfc-2d90-46b9-bf42-4db0e8f5d82a"
+					(reference "R908")
 					(unit 1)
 				)
 			)

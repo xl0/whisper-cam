@@ -170,6 +170,16 @@
 	)
 	(wire
 		(pts
+			(xy 266.7 139.7) (xy 330.2 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f7867a4-c20a-4cd5-a74a-80d029dbdfde")
+	)
+	(wire
+		(pts
 			(xy 266.7 160.02) (xy 330.2 160.02)
 		)
 		(stroke
@@ -1718,6 +1728,16 @@
 		)
 		(uuid "c25b12c1-51b7-4b5d-8a84-4c4542285f95")
 	)
+	(label "WIFI_OFF_L"
+		(at 271.78 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c2d69b93-146d-451e-86f5-5343ff2df010")
+	)
 	(label "TMDS_D0_P"
 		(at 271.78 50.8 0)
 		(effects
@@ -2800,6 +2820,16 @@
 				(justify left)
 			)
 		)
+		(pin "WIFI_OFF_L" output
+			(at 266.7 139.7 0)
+			(uuid "445d2d08-ebcb-479f-92e5-b1cbcf9ca9c9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
 		(instances
 			(project "carrier"
 				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
@@ -3483,6 +3513,16 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(pin "WIFI_OFF_L" input
+			(at 330.2 139.7 180)
+			(uuid "141cd422-cbb0-4c00-8454-7e15bfb10213")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(instances

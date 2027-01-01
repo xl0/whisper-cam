@@ -153,6 +153,8 @@ XJ = lambda n: f"XJ1.{n}"
 # every pin the specification uses; all others, but supplies and ground, stay open
 USED = {XA(n) for n in (3, 4, 5, 6, 9, 10, 11, 12, 21, 28, 30, 31, 51, 55, 57, 61, 62, 63, 67, 69, 73, 75, 78, 92, 93, 99, 100)}
 USED |= {XA(56)}                                                # time marks from the FPGA
+USED |= {XA(n) for n in (24, 35, 36, 38)}                       # radio off; the camera head's I2C and switch
+USED |= {XB(n) for n in (115, 117, 121, 123, 127, 129, 133, 135, 139, 141)}    # the camera head's MIPI lanes
 USED |= {XB(n) for n in (102, 103, 105, 106, 109, 110, 112, 116, 118, 122, 124, 151, 153, 170, 172, 176, 178, 182, 184, 188, 190, 199, 200)}
 USED |= {XJ(n) for n in (18, 24, 26, 40, 45, 47, 63, 65, 69, 71, 74, 89)}
 for row in pins:
@@ -211,12 +213,42 @@ for m2 in (54, 56):
     between(net(f"J901.{m2}"), "3V3W", "10k", "W_DISABLE pull-up")
 for m2 in (2, 4, 72, 74):
     on(f"J901.{m2}", "3V3W", "M.2")
-caps("3V3W", "GND", ["22u 25V"] * 3 + ["10u 10V"] * 2 + ["100n 16V"] * 3, "3V3W: converter, both ends of the socket")
+series(XA(24), "1k", "J901.56", "radio off")
+caps("3V3W", "GND", ["22u 25V"] * 3 + ["10u 10V"] * 2 + ["100n 16V"] * 3 + ["1u 25V"], "3V3W: converter, both ends of the socket, the camera head's switch")
 caps("3V3_HOST", "GND", ["1u 25V", "10u 10V"], "3V3_HOST: clock chip, card switch")
 for conn in ("J4.1", "J6.1", "J7.1", "J9.1"):
     caps(net(conn), "GND", ["10u 10V"], f"behind the PTC of {conn}")
 for m2 in (1, 7, 18, 33, 39, 45, 51, 57, 63, 69, 75):
     on(f"J901.{m2}", "GND", "M.2")
+# the camera head, carrier.md 4: J13 numbered as on a Raspberry Pi 5. Lanes N, P; ground between; 17 switches the head's regulators
+for xb, j in {115: 2, 117: 3, 121: 5, 123: 6, 127: 8, 129: 9, 133: 11, 135: 12, 139: 14, 141: 15}.items():
+    same(XB(xb), f"J13.{j}", what="camera lane")
+    check(len(nets[net(f"J13.{j}")]) == 2, f"camera lane J13.{j}: something else on the wire")
+    row = next(r for r in pins if r["connector"] == "U13-B" and r["pin"] == str(xb))["radxa_cm5_signal"]
+    want = {2: "D0N", 3: "D0P", 5: "D1N", 6: "D1P", 8: "CLKN", 9: "CLKP", 11: "D2N", 12: "D2P", 14: "D3N", 15: "D3P"}[j]
+    check(row == f"MIPI_DPHY0_RX_{want}", f"J13.{j} should carry {want}, XB {xb} is {row}")
+for j in (1, 4, 7, 10, 13, 16, 19, "MP"):
+    on(f"J13.{j}", "GND", "camera head")
+check(net("J13.18") is None, "J13.18 stays open")
+on("J13.22", "CAM_3V3", "camera head")
+between("CAM_3V3", net("J13.17"), "10k", "the head's regulators on")
+same("U1101.6", "U1101.5", "J13.22", what="camera switch, output and discharge")
+on("U1101.1", "3V3W"), on("U1101.2", "GND")
+same(XA(38), "U1101.3", what="camera switch")
+between(net(XA(38)), "GND", "100k", "camera off while the module sleeps")
+caps("CAM_3V3", "GND", ["10u 10V", "100n 16V"], "at the camera head's plug")
+on("U1102.1", "GND"), on("U1102.2", "1V8_HOST")
+same("U1102.7", "U1102.8", what="PCA9306 VREF2 and EN")
+between("CAM_3V3", net("U1102.8"), "200k 1%", "PCA9306 EN: apart while the head is off")
+caps(net("U1102.8"), "GND", ["100n 16V"], "PCA9306 VREF2")
+caps("1V8_HOST", "GND", ["100n 16V"], "PCA9306 VREF1")
+for xa, low, high, j in ((35, 3, 6, 20), (36, 4, 5, 21)):
+    same(XA(xa), f"U1102.{low}", what="camera I2C, 1.8 V")
+    same(f"U1102.{high}", f"J13.{j}", what="camera I2C, 3.3 V")
+    between("1V8_HOST", net(XA(xa)), "4.7k", "camera I2C pull-up, 1.8 V")
+    between("CAM_3V3", net(f"J13.{j}"), "4.7k", "camera I2C pull-up, 3.3 V")
+for ref, lcsc in (("J13", "C2889325"), ("U1101", "C2149796"), ("U1102", "C33196")):
+    check(parts[ref]["lcsc"] == lcsc, f"{ref}: {parts[ref]['lcsc']}, specified {lcsc}")
 same(XB(103), "J2.7", what="USB flash D-")
 same(XB(105), "J2.8", what="USB flash D+")
 same(XJ(65), "J6.2", what="camera D-")
@@ -287,7 +319,7 @@ for node in (XA(92), XJ(26), XJ(18), XA(88), XA(84)):
     check(any(r.startswith("TP") for r, _ in nets.get(net(node), [])), f"no test pad on {node}")
 
 # ---------------------------------------------------------------- levels: nothing of 3.3 V or more on a 1.8 V pin
-RAILS = {"3V3_HOST", "3V3_MCU", "3V3W", "5V", "VM", "BUS", "SD_VDD", "VRTC"}
+RAILS = {"3V3_HOST", "3V3_MCU", "3V3W", "CAM_3V3", "5V", "VM", "BUS", "SD_VDD", "VRTC"}
 
 
 def reach(start):
@@ -302,7 +334,9 @@ def reach(start):
 
 
 # 1.8 V pins that have a net, and what else may sit on it: an input, a switch to ground, the module's own 1.8 V
-MAY = {XJ(24): {"U501.10"}, XJ(74): {"J902.9", XA(73)}, XA(93): {"SW701.1"}, XJ(26): set(), XA(88): {XA(90)}, XA(90): {XA(88)}, XA(73): {XJ(74), "J902.9"}}
+MAY = {XJ(24): {"U501.10"}, XJ(74): {"J902.9", XA(73)}, XA(93): {"SW701.1"}, XJ(26): set(), XA(73): {XJ(74), "J902.9"}, XA(38): {"U1101.3"}}
+HEAD = {"U1102.2", "U1102.3", "U1102.4", "C1104.1"} | {XA(n) for n in (35, 36, 88, 90)}          # 1.8 V out and, by its pull-ups, the camera head's I2C
+MAY |= {XA(n): HEAD for n in (35, 36, 88, 90)}
 for row in pins:
     node = f"{MODULE[row['connector']]}.{row['pin']}"
     if not row["voltage"].startswith("1.8") or net(node) is None:
@@ -494,7 +528,7 @@ for name in "ENA ENB ENM EN5 ENU IMA IMB IMU RAIL_FLT 3V3_HOST 1V8_HOST 3V3W SCL
 HOLD_60C = {"C135341": 1.06, "C269105": 0.53, "C269104": 0.33}          # A, from the makers' derating tables
 for ref, lcsc, need in (("F801", "C269104", 0), ("F802", "C135341", 1.0), ("F803", "C269105", 0.45), ("F804", "C269104", 0), ("F805", "C269104", 0)):
     check(parts[ref]["lcsc"] == lcsc and HOLD_60C[lcsc] >= need, f"{ref}: {parts[ref]['lcsc']}, holds {HOLD_60C.get(parts[ref]['lcsc'])} A at 60 C, want {need}")
-for name in ("SD_VDD", "HDMI_5V", "5V_J4", "5V_J6", "nJTAG_EN"):
+for name in ("SD_VDD", "HDMI_5V", "5V_J4", "5V_J6", "nJTAG_EN", "CAM_3V3"):
     check(any(r.startswith("TP") for r, _ in nets.get(name, [])), f"no pad on {name}")
 check((parts["Y801"]["value"], parts["Y801"]["lcsc"]) == ("12MHz 12pF", "C133337"), "hub crystal: 12 MHz, 12 pF")
 
