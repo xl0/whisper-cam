@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
-// Builds UDP payloads (at most 723 words; 637 at 208 microphones) in a ring of four 2 KiB slots,
-// read by the transmitter in another clock domain. Data format: ../README.md, "Stream packets".
+// Builds UDP payloads (at most 723 words; 637 at 208 microphones) in a ring of 2 KiB slots, four
+// for the network, read by the transmitter in another clock domain. Data format: ../README.md, "Stream packets".
 module packetizer #(
-    parameter N_MICS = 208
+    parameter N_MICS = 208,
+    parameter SLOT_BITS = 2          // 2^SLOT_BITS slots, a block RAM each
 ) (
     input  wire        clk,
     input  wire        rst,
@@ -16,6 +17,7 @@ module packetizer #(
     output reg  [5:0]  status_addr,
     input  wire [15:0] status_data,
     output reg  [15:0] overflows,    // packets dropped because the link was full
+    output reg  [5:0]  most,         // most slots in use at once; both counted since `clear`
     input  wire        clear,
     // words of one record at a time (all mics of one sample, or of one PDM period)
     input  wire        in_valid,
@@ -24,11 +26,12 @@ module packetizer #(
     input  wire [47:0] in_time,
     // transmitter side
     input  wire        tx_clk,
-    input  wire [11:0] tx_addr,      // {slot, word}; tx_data follows two clocks later
+    input  wire [SLOT_BITS+9:0] tx_addr,      // {slot, word}; tx_data follows two clocks later
     output reg  [15:0] tx_data,
-    output wire [2:0]  tx_wr_gray,   // slots committed
-    input  wire [2:0]  tx_rd_gray,   // slots released
-    output wire [43:0] tx_lengths    // payload bytes of each slot, 11 bits each
+    output wire [SLOT_BITS:0]   tx_wr_gray,   // slots committed
+    input  wire [SLOT_BITS:0]   tx_rd_gray,   // slots released
+    output wire [43:0] tx_lengths,   // payload bytes of the first four slots, 11 bits each
+    output wire [10:0] tx_length     // of the slot in tx_addr
 );
     localparam HDR = 13;                              // header words
     localparam RAW_W = (N_MICS / 2 + 7) / 8;
@@ -37,19 +40,28 @@ module packetizer #(
     localparam PCM_N = N_MICS * PCM_K;                // payload words per packet
     localparam RAW_N = RAW_W * RAW_K;
 
-    wire [9:0] pkt_words = raw ? RAW_N : PCM_N;
-    wire [9:0] rec_per_pkt = raw ? RAW_K : PCM_K;
+    // after a change of `raw` comes a restart, long enough for these
+    reg [9:0] pkt_words, last_at, rec_per_pkt;     // words with the header; address of the last
+    always @(posedge clk) begin
+        pkt_words   <= (raw ? RAW_N : PCM_N) + HDR;
+        last_at     <= pkt_words - 10'd1;
+        rec_per_pkt <= raw ? RAW_K : PCM_K;
+    end
 
-    reg [15:0] mem [0:4095];
+    localparam SLOTS = 1 << SLOT_BITS;
+    reg [15:0] mem [0:1024*SLOTS-1];
 
-    function [2:0] bin2gray(input [2:0] b);
-        bin2gray = b ^ (b >> 1);
-    endfunction
-
-    reg [2:0] wr_done, fill;           // slot counters, one extra bit
-    reg [2:0] wr_gray, rd_s1, rd_s2;
-    wire [2:0] rd_bin = {rd_s2[2], rd_s2[2] ^ rd_s2[1], rd_s2[2] ^ rd_s2[1] ^ rd_s2[0]};
-    wire       full = fill - rd_bin >= 3'd4;
+    reg  [SLOT_BITS:0] wr_done, fill;  // slot counters, one extra bit
+    reg  [SLOT_BITS:0] wr_gray, rd_s1, rd_s2;
+    wire [SLOT_BITS:0] rd_bin;
+    reg  [SLOT_BITS:0] used;           // a clock late: two packets never begin that close
+    wire               full = used[SLOT_BITS];
+    genvar             b;
+    generate
+        for (b = 0; b <= SLOT_BITS; b = b + 1) begin : gray
+            assign rd_bin[b] = ^rd_s2[SLOT_BITS:b];
+        end
+    endgenerate
     assign tx_wr_gray = wr_gray;
 
     reg [9:0]  pos;                    // buffer address of the next payload word
@@ -60,14 +72,15 @@ module packetizer #(
     // header of the packet waiting for it to be written
     reg        hdr_pending;
     reg [3:0]  hdr_idx;
-    reg [1:0]  hdr_slot;
+    reg [SLOT_BITS-1:0] hdr_slot;
     reg [31:0] pkt_seq, hdr_seq;
     reg [47:0] pkt_time, hdr_time;
     reg [9:0]  hdr_nrec;
     reg        pkt_raw, hdr_raw, pkt_rate, hdr_rate, pkt_over, hdr_over;
     reg [2:0]  pkt_gain, hdr_gain;
-    reg [10:0] len [0:3];
+    reg [10:0] len [0:SLOTS-1];
     assign tx_lengths = {len[3], len[2], len[1], len[0]};
+    assign tx_length  = len[tx_addr[SLOT_BITS+9:10]];
 
     reg [15:0] hdr_word;
     always @* case (hdr_idx)
@@ -91,24 +104,31 @@ module packetizer #(
     wire take = in_valid && (active || new_pkt);
     wire drop_now = new_pkt ? full : dropping;
     wire [9:0] cur = new_pkt ? HDR : pos;
-    wire last_word = take && cur == pkt_words + HDR - 10'd1;
+    wire last_word = take && cur == last_at;
 
     wire        data_we = take && !drop_now;
     wire        hdr_we = hdr_pending && !data_we;
-    wire [11:0] waddr = data_we ? {fill[1:0], cur} : {hdr_slot, 6'd0, hdr_idx};
+    wire [SLOT_BITS+9:0] waddr = data_we ? {fill[SLOT_BITS-1:0], cur} : {hdr_slot, 6'd0, hdr_idx};
     wire [15:0] wdata = data_we ? in_data : hdr_word;
 
+    reg                  mem_we;       // on its way to many block RAMs
+    reg  [SLOT_BITS+9:0] mem_waddr;
+    reg  [15:0]          mem_wdata;
     always @(posedge clk) begin
-        if (data_we || hdr_we) mem[waddr] <= wdata;
+        mem_we    <= data_we || hdr_we;
+        mem_waddr <= waddr;
+        mem_wdata <= wdata;
+        if (mem_we) mem[mem_waddr] <= mem_wdata;
+        used    <= fill - rd_bin;
         rd_s1   <= tx_rd_gray;
         rd_s2   <= rd_s1;
-        wr_gray <= bin2gray(wr_done);
+        wr_gray <= wr_done ^ (wr_done >> 1);
 
         if (hdr_we) begin
             hdr_idx <= hdr_idx + 4'd1;
             if (hdr_idx == HDR - 1) begin
                 hdr_pending <= 1'b0;
-                wr_done     <= wr_done + 3'd1;
+                wr_done     <= wr_done + 1'b1;
                 status_addr <= status_addr + 6'd1;
             end
         end
@@ -136,7 +156,7 @@ module packetizer #(
                 if (!drop_now) begin
                     hdr_pending  <= 1'b1;
                     hdr_idx      <= 4'd0;
-                    hdr_slot     <= fill[1:0];
+                    hdr_slot     <= fill[SLOT_BITS-1:0];
                     hdr_seq      <= pkt_seq;
                     hdr_time     <= pkt_time;
                     hdr_nrec     <= rec_per_pkt;
@@ -144,21 +164,23 @@ module packetizer #(
                     hdr_rate     <= pkt_rate;
                     hdr_gain     <= pkt_gain;
                     hdr_over     <= pkt_over;
-                    len[fill[1:0]] <= {pkt_words + HDR, 1'b0};
-                    fill         <= fill + 3'd1;
+                    len[fill[SLOT_BITS-1:0]] <= {pkt_words, 1'b0};
+                    fill         <= fill + 1'b1;
                 end
             end
         end
 
-        if (clear) overflows <= 16'd0;
+        if (used > most) most <= used;
+        if (clear) {overflows, most} <= 0;
         if (restart) active <= 1'b0;
         if (rst) begin
-            wr_done     <= 3'd0;
-            fill        <= 3'd0;
+            wr_done     <= 0;
+            fill        <= 0;
             active      <= 1'b0;
             hdr_pending <= 1'b0;
             seq         <= 32'd0;
             overflows   <= 16'd0;
+            most        <= 6'd0;
             over_flag   <= 1'b0;
             status_addr <= 6'd0;
         end

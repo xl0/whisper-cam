@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
-// The FPGA's side of a USB3320's bus (ULPI, 60 MHz from the chip): registers read and written, and
-// the bytes by which the chip tells the state of the USB lines. No packets yet. With its I/O cells.
+// The FPGA's side of a USB3320's bus (ULPI, 60 MHz from the chip), with its I/O cells: towards the USB
+// device (usb_device.v) it is a UTMI chip, towards the host's register 0x42 it reads and writes the chip's
+// registers. LUNA has such a translator too, but takes what the bus brings without registers in the pins.
 //
 // Who drives the bus is said by DIR; at each change there is one cycle in which nobody does. The
 // chip may take the bus at any time, also in the middle of an access: that is begun again.
@@ -26,25 +27,61 @@ module ulpi #(
     output reg  [7:0] rdata,
     // the chip's last RX CMD: 1:0 D- and D+, 3:2 VBUS (3 valid), 5:4 packet and error, 6 ID
     output reg        rxcmd_new,  // one clock
-    output reg  [7:0] rxcmd
+    output reg  [7:0] rxcmd,
+    // UTMI. The mode goes to the chip's function control register as soon as it changes, and before all else
+    input  wire [1:0] xcvr_select, // 0 high speed, 1 full speed
+    input  wire       term_select, // with full speed: the pull-up at D+; with high speed: chirp
+    input  wire [1:0] op_mode,     // 0 normal, 2 chirp
+    output wire       busy,        // the bus is in use, or the mode not there yet
+    input  wire [7:0] tx_data,     // a packet: its bytes without a gap while `tx_valid`, PID first
+    input  wire       tx_valid,
+    output wire       tx_ready,
+    output wire [7:0] rx_data,
+    output wire       rx_valid,
+    output wire       rx_active,
+    output wire [1:0] line_state
 );
-    localparam IDLE = 3'd0, CMD = 3'd1, DATA = 3'd2, STOP = 3'd3, TURN = 3'd4, READ = 3'd5, LAST = 3'd6;
+    localparam IDLE = 4'd0, CMD = 4'd1, DATA = 4'd2, STOP = 4'd3, TURN = 4'd4, READ = 4'd5, LAST = 4'd6,
+               TXCMD = 4'd7, TXDATA = 4'd8, TXSTOP = 4'd9;
 
     wire       dir_d, nxt_d;
     wire [7:0] in;                // the bus one clock ago
-    reg  [2:0] state;
-    reg        dir_q, pending, is_rxcmd;
+    reg  [3:0] state;
+    reg        dir_q, pending;
+    reg        is_rxcmd, is_start, is_data, is_off, active_q;      // what `in` is
+
+    // the access that is next or runs: our own writes go before the host's
+    reg        armed, own, a_write;
+    reg  [5:0] a_addr;
+    reg  [7:0] a_wdata;
+    reg        otg_ok;            // register 0x0A written: no pull-downs, they are a host's
+    reg  [7:0] func;              // what register 0x04 holds
+    wire [7:0] func_want = {3'b010, op_mode, term_select, xcvr_select};
+    wire       stale = !otg_ok || func != func_want;
+
+    // bytes to send, a ring of four. What hangs on NXT and DIR is late in the clock: as little as possible
+    reg  [7:0] q [0:3];
+    reg  [2:0] wp, rp;            // q[rp] is on the bus or goes there next
+    reg        drop, broken;      // the chip has broken a packet off: swallow the rest of it
+    wire [2:0] rp1 = rp + 3'd1;
+    wire       some = wp != rp;
+    wire       chirp = op_mode[1];
+    wire       more = wp != rp1 || (chirp && state == TXCMD);
+    wire [7:0] q0 = q[rp[1:0]], q1 = q[rp1[1:0]];
+    wire       may_pop = state == TXDATA || (state == TXCMD && !chirp);
+    wire       cancel = broken || (is_start && some);
+    assign     tx_ready = wp - rp != 3'd4;
 
     // what the bus carries in the next clock; combined with NXT, so not before a register
-    reg  [2:0] next;
+    reg  [3:0] next;
     reg  [7:0] out_next;
     always @* begin
         next     = state;
         out_next = 8'd0;
         case (state)
-            IDLE: if (pending && !dir_d && !dir_q) next = CMD;
+            IDLE: if (!dir_d && !dir_q)            next = some && !stale ? TXCMD : armed ? CMD : IDLE;
             CMD:  if (dir_d)                       next = IDLE;
-                  else if (nxt_d)                  next = write ? DATA : TURN;
+                  else if (nxt_d)                  next = a_write ? DATA : TURN;
             DATA: if (dir_d)                       next = IDLE;
                   else if (nxt_d)                  next = STOP;
             // taken in this very clock, was it written? Again, it does no harm
@@ -52,18 +89,39 @@ module ulpi #(
             // the chip takes the bus for its answer; with NXT it is a packet instead
             TURN:                                  next = dir_d && !nxt_d ? READ : IDLE;
             READ:                                  next = dir_d && !nxt_d ? LAST : IDLE;
+            TXCMD, TXDATA: if (dir_d)              next = IDLE;
+                  else if (nxt_d)                  next = more ? TXDATA : TXSTOP;
             default:                               next = IDLE;
         endcase
-        if (next == CMD)  out_next = {1'b1, !write, addr};
-        if (next == DATA) out_next = wdata;
+        case (next)
+            CMD:     out_next = {1'b1, !a_write, a_addr};
+            DATA:    out_next = a_wdata;
+            TXCMD:   out_next = {4'b0100, chirp ? 4'd0 : q0[3:0]};
+            TXDATA:  out_next = may_pop && nxt_d ? q1 : q0;
+            TXSTOP:  out_next = {8{chirp}};     // without bit stuffing this says "no CRC error": as LUNA does
+            default: ;
+        endcase
     end
+
+    wire active = is_start || (is_rxcmd ? in[4] : active_q && !is_off);
+    assign rx_data   = in;
+    assign rx_valid  = is_data && active;
+    assign rx_active = active;
+    // a packet at high speed: the chip need not say that the lines moved
+    assign line_state = active_q && xcvr_select == 2'd0 && !term_select ? 2'd1 : rxcmd[1:0];
+    assign busy = state != IDLE || armed || some || stale || dir_q;
 
     always @(posedge clk or posedge rst)
         if (rst) begin
             state     <= IDLE;
             dir_q     <= 1'b1;
             pending   <= 1'b0;
-            is_rxcmd  <= 1'b0;
+            {armed, own, a_write, a_addr, a_wdata} <= 0;
+            otg_ok    <= 1'b0;
+            func      <= 8'h41;
+            {wp, rp, drop, broken} <= 0;
+            {is_rxcmd, is_start, is_data, active_q} <= 0;
+            is_off    <= 1'b1;
             done      <= 1'b0;
             rdata     <= 8'd0;
             rxcmd_new <= 1'b0;
@@ -71,14 +129,49 @@ module ulpi #(
         end else begin
             state <= next;
             dir_q <= dir_d;
+
+            // ---- registers ----
             if (start) pending <= 1'b1;
-            if (state == LAST) pending <= 1'b0;
-            done <= state == LAST;
-            if (state == LAST) rdata <= in;
+            if (state == IDLE && !armed) begin
+                armed <= stale || pending;
+                own   <= stale;
+                {a_write, a_addr, a_wdata} <= !stale ? {write, addr, wdata} :
+                                              otg_ok ? {1'b1, 6'h04, func_want} : {1'b1, 6'h0A, 8'h00};
+            end
+            done <= 1'b0;
+            if (state == LAST) begin
+                armed <= 1'b0;
+                if (!own) begin
+                    pending <= 1'b0;
+                    done    <= 1'b1;
+                    rdata   <= in;
+                end else if (a_addr == 6'h04)
+                    func   <= a_wdata;
+                else
+                    otg_ok <= 1'b1;
+            end
+
+            // ---- to send ----
+            broken <= state == TXDATA && dir_d;
+            if (may_pop && nxt_d && !dir_d) rp <= rp1;
+            if (tx_valid && tx_ready && !drop) wp <= wp + 3'd1;
+            if (cancel) begin
+                rp   <= wp;
+                drop <= 1'b1;
+            end else if (!tx_valid)
+                drop <= 1'b0;
+
+            // ---- received ----
+            is_start  <= dir_d && !dir_q && nxt_d;
+            is_data   <= dir_d && dir_q && nxt_d;
             is_rxcmd  <= dir_d && dir_q && !nxt_d && state != READ;
+            is_off    <= !dir_d;
+            active_q  <= active;
             rxcmd_new <= is_rxcmd;
             if (is_rxcmd) rxcmd <= in;
         end
+
+    always @(posedge clk) if (tx_valid && tx_ready) q[wp[1:0]] <= tx_data;
 
     // off as soon as DIR rises and in reset, on one clock after DIR fell
     wire       off = dir_d || dir_q;
@@ -93,7 +186,7 @@ module ulpi #(
             OFS1P3DX tx (.D(out_next[i]), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(out[i]));
         end
     endgenerate
-    OFS1P3DX u_stp (.D(next == STOP), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(stp));
+    OFS1P3DX u_stp (.D(next == STOP || next == TXSTOP), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(stp));
     DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_dir (.A(dir), .Z(dir_d));
     DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_nxt (.A(nxt), .Z(nxt_d));
 endmodule

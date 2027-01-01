@@ -14,7 +14,9 @@ module io_ecp5 #(
     parameter RX_DELAY = 39,
     parameter [4:0] PHY_ADDR = 5'd1,  // see mdio.v
     parameter POLL_BITS = 24,
-    parameter COEF_DIR = "coef"
+    parameter COEF_DIR = "coef",
+    parameter USB_BITS = 0,           // see core.v
+    parameter USB_TOP = USB_BITS == 0 ? 1 : USB_BITS
 ) (
     input  wire              clk,         // 96 MHz
     input  wire              tx_clk,      // 125 MHz
@@ -40,7 +42,20 @@ module io_ecp5 #(
     output wire [2:0]        board_addr,
     input  wire [15:0]       board_status,
     output wire              no_link,
-    output wire              time_mark
+    output wire              time_mark,
+    input  wire              usb_ready,
+    input  wire              to_usb,
+    input  wire              to_both,
+    input  wire              stop,
+    input  wire [32:0]       usb_ctl,
+    output wire              usb_run,
+    output wire [5:0]        usb_most,
+    input  wire              usb_clk,
+    input  wire [USB_TOP+9:0] usb_addr,
+    output wire [15:0]       usb_data,
+    output wire [10:0]       usb_length,
+    output wire [USB_TOP:0]  usb_wr_gray,
+    input  wire [USB_TOP:0]  usb_rd_gray
 );
     // reset: held until the PLL locks, then released in each clock domain
     reg [3:0] rst_sys = 4'hf, rst_tx = 4'hf, rst_rx = 4'hf;
@@ -89,12 +104,14 @@ module io_ecp5 #(
     IDDRX1F u_rxctl (.D(rx_ctl_d), .SCLK(rgmii_rxc), .RST(1'b0), .Q0(rx_ctl[0]), .Q1(rx_ctl[1]));
 
     core #(.N_MICS(N_MICS), .MIC_START(MIC_START), .PHY_ADDR(PHY_ADDR),
-           .POLL_BITS(POLL_BITS), .COEF_DIR(COEF_DIR)) u_core (
+           .POLL_BITS(POLL_BITS), .COEF_DIR(COEF_DIR), .USB_BITS(USB_BITS)) u_core (
         .clk(clk), .rst(rst_sys[3]), .pdm_clk(pdm_clk_i), .q0(q0), .q1(q1),
         .tx_clk(tx_clk), .tx_rst(rst_tx[3]), .txd(txd), .tx_en(tx_en),
         .rx_clk(rgmii_rxc), .rx_rst(rst_rx[3]), .rxd(rxd), .rx_dv(rx_ctl[0]),
         .rx_err(rx_ctl[0] ^ rx_ctl[1]), .mdc(phy_mdc), .mdio_o(mdio_o), .mdio_oe(mdio_oe),
         .mdio_i(phy_mdio), .led(led), .phy_off(phy_off), .ctl_write(ctl_write), .wr_addr(ctl_addr),
         .wr_data(ctl_data), .board_addr(board_addr), .board_status(board_status), .no_link(no_link),
-        .time_mark(time_mark));
+        .time_mark(time_mark), .usb_ready(usb_ready), .to_usb(to_usb), .to_both(to_both), .stop(stop),
+        .usb_ctl(usb_ctl), .usb_run(usb_run), .usb_most(usb_most), .usb_clk(usb_clk), .usb_addr(usb_addr),
+        .usb_data(usb_data), .usb_length(usb_length), .usb_wr_gray(usb_wr_gray), .usb_rd_gray(usb_rd_gray));
 endmodule

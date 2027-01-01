@@ -53,7 +53,10 @@ module top #(
         .rgmii_rx_ctl(rgmii_rx_ctl), .phy_rst_n(phy_rst_n), .phy_mdc(phy_mdc),
         .phy_mdio(phy_mdio), .led(led),
         .phy_off(1'b0), .board_status(16'd0), .rst(rst), .ctl_write(), .ctl_addr(), .ctl_data(),
-        .board_addr(), .no_link(), .time_mark(time_mark));
+        .board_addr(), .no_link(), .time_mark(time_mark),
+        .usb_ready(1'b0), .to_usb(1'b0), .to_both(1'b0), .stop(1'b0), .usb_ctl(33'd0), .usb_run(),
+        .usb_most(), .usb_clk(1'b0), .usb_addr(11'd0), .usb_data(), .usb_length(), .usb_wr_gray(),
+        .usb_rd_gray(2'd0));
 
     // ---- plugs: sampled every 0.7 ms ----
     reg [15:0] tick;

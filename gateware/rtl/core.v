@@ -10,7 +10,10 @@ module core #(
     parameter POLL_BITS = 24,         // the PHY is polled every 2^POLL_BITS clocks
     parameter LINES = N_MICS / 2,
     parameter GROUPS = (LINES + 7) / 8,
-    parameter COEF_DIR = "coef"
+    parameter COEF_DIR = "coef",
+    // a second ring of 2^USB_BITS packets, read in usb_clk; 0: none
+    parameter USB_BITS = 0,
+    parameter USB_TOP = USB_BITS == 0 ? 1 : USB_BITS
 ) (
     input  wire             clk,
     input  wire             rst,
@@ -40,12 +43,28 @@ module core #(
     input  wire [15:0]      board_status,
     output wire             no_link,     // the PHY answers and has no link
     output wire             time_mark,   // bit 20 of the time stamps' counter: 45.8 Hz
+    // The stream over USB, and control writes from there. Each way has its own sequence numbers and its own
+    // count of dropped packets (status word 2), from 0 at each start of usb_run.
+    input  wire             usb_ready,   // a host has taken the board
+    input  wire             to_usb,      // the stream goes there, and by the network only with
+    input  wire             to_both,
+    input  wire             stop,        // stream off
+    input  wire [32:0]      usb_ctl,     // {toggles with each write, address, value}, in any clock
+    output reg              usb_run,
+    output wire [5:0]       usb_most,    // most packets that waited, since the start or register 0x01
+    input  wire             usb_clk,
+    input  wire [USB_TOP+9:0] usb_addr,  // as the packetizer's
+    output wire [15:0]      usb_data,
+    output wire [10:0]      usb_length,
+    output wire [USB_TOP:0] usb_wr_gray,
+    input  wire [USB_TOP:0] usb_rd_gray,
     // On while streaming; else blinks: fast, the PHY does not answer; slow, no link; short bursts,
     // a link below gigabit; off, ready.
     output reg              led
 );
     // ---- control: from the receiver to clk ----
     wire        ctl_toggle;
+    wire [15:0] net_addr, net_data;
     wire [47:0] src_mac;
     wire [31:0] src_ip;
     wire [15:0] src_port;
@@ -53,10 +72,14 @@ module core #(
     eth_rx u_rx (
         .clk(rx_clk), .rst(rx_rst), .rxd(rxd), .rx_dv(rx_dv), .rx_err(rx_err),
         .toggle(ctl_toggle), .src_mac(src_mac), .src_ip(src_ip), .src_port(src_port),
-        .wr_addr(wr_addr), .wr_data(wr_data));
+        .wr_addr(net_addr), .wr_data(net_data));
 
-    reg [2:0] ctl_sync;
-    assign    ctl_write = ctl_sync[2] ^ ctl_sync[1];   // wr_addr/wr_data are stable by now
+    // the addresses and values stand still long enough; one from USB waits while one from the network counts
+    reg  [2:0]  ctl_sync, usb_sync;
+    reg         usb_waits;
+    wire        net_write = ctl_sync[2] ^ ctl_sync[1];
+    assign      ctl_write = net_write || usb_waits;
+    assign      {wr_addr, wr_data} = net_write ? {net_addr, net_data} : usb_ctl[31:0];
 
     // ---- microphone start-up: 2.4 MHz (clk / 40), low half first; then a datapath restart ----
     reg [17:0] start_left;
@@ -107,7 +130,8 @@ module core #(
         .status(phy_status), .answered(phy_answered), .link(phy_link));
 
     always @(posedge clk)
-        led <= phy_answered && !phy_link ? now[26] :
+        led <= usb_run ? 1'b1 :
+               phy_answered && !phy_link ? now[26] :
                !rxc_fast ? now[26] && now[23] :
                enable || (!phy_answered && now[23]);
 
@@ -118,6 +142,8 @@ module core #(
     integer g;
     always @(posedge clk) begin
         ctl_sync <= {ctl_sync[1:0], ctl_toggle};
+        usb_sync <= {usb_sync[1:0], usb_ctl[32]};
+        usb_waits <= usb_sync[2] ^ usb_sync[1] || (usb_waits && net_write);
         now      <= now + 48'd1;
         rate     <= rate_reg | (raw && RAW_SLOW);
         clear    <= 1'b0;
@@ -135,6 +161,7 @@ module core #(
             for (g = 0; g < GROUPS; g = g + 1)
                 if (wr_addr == 16'h0010 + g) offsets[6*g +: 6] <= wr_data[5:0];
         end
+        if (stop) enable <= 1'b0;
         start_clk <= starting && start_div >= 6'd20;
         start_div <= !starting || start_div == 6'd39 ? 6'd0 : start_div + 6'd1;
         if (starting && start_div == 6'd39) begin
@@ -154,6 +181,8 @@ module core #(
         end
         if (rst) begin
             restart    <= 1'b0;
+            usb_sync   <= 3'd0;
+            usb_waits  <= 1'b0;
             start_left <= MIC_START;
             starting   <= MIC_START != 0;
             start_div  <= 6'd0;
@@ -201,7 +230,7 @@ module core #(
         .out_valid(pcm_valid), .out_first(pcm_first), .out_data(pcm_data), .out_time(pcm_time));
 
     // ---- packets ----
-    wire [15:0] overflows;
+    wire [15:0] overflows;               // of the ring whose turn it is to ask for a status word
     reg  [15:0] status_data;
     integer h;
     always @(posedge clk) begin
@@ -238,18 +267,60 @@ module core #(
     wire [43:0] lengths;
 
     reg send;                            // registered: the reset terms reach far
-    always @(posedge clk) send <= enable && !dp_rst && rxc_fast;
+    always @(posedge clk) send <= enable && !dp_rst && rxc_fast && (!to_usb || to_both);
+
+    wire        in_valid = raw ? raw_valid : pcm_valid;
+    wire        in_first = raw ? raw_first : pcm_first;
+    wire [15:0] in_data  = raw ? raw_word : pcm_data;
+    wire [47:0] in_time  = raw ? raw_time : pcm_time;
+    wire [15:0] status_word = status_is_board ? board_status : status_is_phy ? phy_status : status_data;
+    wire [5:0]  net_status_addr;
+    wire [15:0] net_status, net_overflows;
 
     packetizer #(.N_MICS(N_MICS)) u_packetizer (
         .clk(clk), .rst(rst), .restart(dp_rst), .enable(send), .raw(raw),
-        .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(status_addr),
-        .status_data(status_is_board ? board_status : status_is_phy ? phy_status : status_data), .overflows(overflows), .clear(clear),
-        .in_valid(raw ? raw_valid : pcm_valid),
-        .in_first(raw ? raw_first : pcm_first),
-        .in_data(raw ? raw_word : pcm_data),
-        .in_time(raw ? raw_time : pcm_time),
+        .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(net_status_addr),
+        .status_data(net_status), .overflows(net_overflows), .clear(clear),
+        .in_valid(in_valid), .in_first(in_first), .in_data(in_data), .in_time(in_time),
         .tx_clk(buf_clk), .tx_addr(buf_addr), .tx_data(buf_data), .tx_wr_gray(wr_gray),
-        .tx_rd_gray(rd_gray), .tx_lengths(lengths));
+        .tx_rd_gray(rd_gray), .tx_lengths(lengths), .tx_length(), .most());
+
+    generate
+        if (USB_BITS == 0) begin : no_usb
+            assign status_addr = net_status_addr;
+            assign net_status  = status_word;
+            assign overflows   = net_overflows;
+            assign {usb_most, usb_data, usb_length, usb_wr_gray} = 0;
+            always @(posedge clk) usb_run <= 1'b0;
+        end else begin : usb
+            reg usb_send;
+            always @(posedge clk) begin
+                usb_run  <= enable && to_usb && usb_ready && !stop;
+                usb_send <= usb_run && !dp_rst;
+            end
+
+            // the two rings take turns of 16 clocks at the status words
+            wire [5:0]  usb_status_addr;
+            wire [15:0] usb_overflows;
+            reg  [4:0]  turn;
+            reg  [15:0] net_word, usb_word;
+            assign status_addr = turn[4] ? usb_status_addr : net_status_addr;
+            assign overflows   = turn[4] ? usb_overflows : net_overflows;
+            assign net_status  = net_word;
+            always @(posedge clk) begin
+                turn <= rst ? 5'd0 : turn + 5'd1;
+                if (turn == 5'd15) net_word <= status_word;
+                if (turn == 5'd31) usb_word <= status_word;
+            end
+            packetizer #(.N_MICS(N_MICS), .SLOT_BITS(USB_BITS)) u_ring (
+                .clk(clk), .rst(rst || !usb_run), .restart(dp_rst), .enable(usb_send), .raw(raw),
+                .rate(rate), .gain(gain), .bad_count(bad_count), .status_addr(usb_status_addr),
+                .status_data(usb_word), .overflows(usb_overflows), .clear(clear), .most(usb_most),
+                .in_valid(in_valid), .in_first(in_first), .in_data(in_data), .in_time(in_time),
+                .tx_clk(usb_clk), .tx_addr(usb_addr), .tx_data(usb_data), .tx_wr_gray(usb_wr_gray),
+                .tx_rd_gray(usb_rd_gray), .tx_length(usb_length), .tx_lengths());
+        end
+    endgenerate
 
     // destination: copied from the receiver's clock to the transmitter's
     reg [2:0]  dst_sync;
