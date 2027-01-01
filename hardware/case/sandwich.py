@@ -17,7 +17,7 @@ Stack: plate from 0, mesh, gasket, board B0 to B1 with parts up to 5 behind it, 
 The front piece lies on the core's front, which is flat: all stand-offs and the spot for the computer's chip are milled from behind, in the one pocket.
 Beside the board the front folds back to the core's edge; under the fingers a wedge of aluminium ("grip iron") lies between, for the core's heat.
 Nothing stands before the microphones' plane but the four corners (up to LOW), on which the camera lies on its face.
-The camera head hangs upside down on the core's BACK; its lens reaches through the core and the hole of the microphone board. Only the microphone
+The tripod's thread is in an island of the core, with a steel insert. The camera head hangs upside down on four bosses on the core's BACK; its lens reaches through the core and the hole of the microphone board. Only the microphone
 board's flat cable passes the core (SLOT). Each battery lies in a
 closed well of plastic, open only to its door at the side; the core is cut out round it, floor and rim, with air between. Door, strap posts, eyes, top keys and the
 bottom fitting all sit in notches of the rim that are open to the back: the core needs no cut from the side. Plastic is 1.5 thick or more."""
@@ -44,16 +44,20 @@ PLATE = 1. if SHIELD else .5                         # before the microphones: t
 B0 = PLATE + .5                                      # microphone board: mesh and gasket before it
 B1 = B0 + 1
 F0 = B1 + (8 if DEEPER else 5.5)                     # the core's floor. 5.5 is for the foam and the look: the parts on the board are 2.2 high at most
-F1 = F0 + 2.5
+FLOOR, RIM = float(os.environ.get('FLOOR', 4)), float(os.environ.get('RIM', 3.5))      # the core's thickness; docs/simulations/core_strength tells why
+RIBS = os.environ.get('RIBS', '') == '1'             # a grid of ribs on the floor instead of thickness, for that comparison
+F1 = F0 + FLOOR
+CAM_Y = F0 + 2.5                                     # the camera head's board: four bosses carry it over a recess of the floor; its lens must not go back
+DEEP = F0 + 2.5                                      # floor of the pockets round the strap posts
 W, H, D = 244, 164, F0 + 29                          # the camera without guards, handle, straps, keys
 SIZE, YC = 16, F0 + 22.9                             # corners cut; seam between core and back piece
 LOW, HIGH = 3, D + 3.5                               # the corners: so far before the microphones, and the depth they reach behind
 ZC = H / 2                                           # camera's axis, middle of the microphones
 ZB = ZC + 21.5                                       # carrier's middle
 CHIP = 5.5                                           # from the carrier's back to the top of the module's chip, measured in carrier.brep
-YB = F1 + 9.5                                        # carrier's back. The camera's cable passes its highest part (4.3) with 1.6 to spare
+YB = F0 + 12                                         # carrier's back. The camera's cable passes its highest part (4.3) with 1.6 to spare
 BOARD_W, BOARD_H, BOARD_CUT = 150, 150, 6            # microphone board (trial placement of 2026-12-31), corners cut at 45 degrees
-RIM, WALL, GAP = 2.5, 2.2, .3
+WALL, GAP = 2.2, .3
 SKIN = PLATE if SHIELD else 1.6                      # the front's thickness beside the microphones
 JACKET = 2. if ARMOUR else 0                         # rubber over it
 ZS = H - 67.5                                        # screen's middle
@@ -230,12 +234,12 @@ def door_room(g=0.):
 anchors = [(z, xs(side, z, 20)) for z in POSTS]
 def anchor(z, x, what):
     """Strap post and its pocket, 4.2 mm free all round for a 4 mm cutter."""
-    return dict(wall=block(x - 12.6, 200, F0 + 1, 60, z - 8.5, z + 8.5), hole=block(x - 10.6, 200, F1, 60, z - 6.8, z + 6.8), post=pill(5.2, 5.2, 1.2, F0 + 1, TIP, x - 3.7, z))[what]
+    return dict(wall=block(x - 14, 200, F0 + 1, 60, z - 10, z + 10), hole=block(x - 10.6, 200, DEEP, 60, z - 6.8, z + 6.8), post=pill(5.2, 5.2, 1.2, F0 + 1, TIP, x - 3.7, z))[what]
 
 
 def eye(what):
     """The same in the top edge."""
-    return dict(wall=block(EYES - 8.5, EYES + 8.5, F0 + 1, 60, H - 12.6, 300), hole=block(EYES - 6.8, EYES + 6.8, F1, 60, H - 10.6, 300), post=pill(5.2, 5.2, 1.2, F0 + 1, TIP, EYES, H - 3.7))[what]
+    return dict(wall=block(EYES - 8.5, EYES + 8.5, F0 + 1, 60, H - 12.6, 300), hole=block(EYES - 6.8, EYES + 6.8, DEEP, 60, H - 10.6, 300), post=pill(5.2, 5.2, 1.2, F0 + 1, TIP, EYES, H - 3.7))[what]
 
 
 anchor_all = lambda what: [p for z, x in anchors for p in pair(anchor(z, x, what))] + ([] if EXO else pair(eye(what)))      # exo has its handle
@@ -243,23 +247,39 @@ BACK_SCREWS = both([(KEYX, ZS - 17), (KEYX, ZS + 17)])      # under the key caps
 LOW_SCREWS = [(0, KEYZ + 1)]                         # under the middle key of the row below
 BOARD_SCREWS = both([(82.5, 37.5), (82.5, -37.5), (23.5, -37.5)])
 MODULE = both([(24, 35.5), (24, 2.5)])
-TOPX, TOPY = 80, (F0 + 4, F0 + 18)                            # the two keys on the top edge, 20 wide
+TOPX, TOPY = 80, (F0 + 4.5, F0 + 18.5)                            # the two keys on the top edge, 20 wide
 room = prism(F1, 60, W / 2, H / 2, SIZE, t=RIM)
-stays = [cyl(3, F0 + 1, YC, *p) for p in BACK_SCREWS] + [w.common(core_outer) for w in anchor_all('wall')]
+stays = [cyl(3, F0 + 1, YC, *p) for p in BACK_SCREWS] + [w.common(core_outer) for w in anchor_all('wall') + pair(block(TOPX - 17, TOPX + 14, F0 + 1, 60, H - 12.6, 300))]      # walls where a pocket breaks the rim
 room = room.cut(stays)
 core = core_outer.cut(room)
 spot = (-3, 14.5, ZB + 14, ZB + 32)                  # the computer's chip: x, z
-plateau = block(-29, 41, F1 - .5, YB - CHIP - 1, ZC + 15.5, ZC + 74.5)      # raised wide round it, so that the heat spreads; 2 mm clear of the module's board
-core = core.fuse([plateau] + [cyl(3, F1 - .5, YB - 1.51, x, ZB + z) for x, z in BOARD_SCREWS] + [cyl(2.6, F1 - .5, YB - 1.51 - 2.8, x, ZB + z) for x, z in MODULE]).removeSplitter()
+TOP = YB - CHIP - 1                                  # raised from the chip to the top rim and both side rims, so that the heat gets there; 2 mm clear of the module's board
+raised = [*pair(block(13.8, 17, F1 - .5, TOP, 60, 98)), block(-29, 41, F1 - .5, TOP, ZC + 15.5, H - 1), block(-HW + 1, HW - 1, F1 - .5, TOP, 104, 141)]
+if RIBS:
+    raised += [block(x - 1.5, x + 1.5, F1 - .5, TOP, CUT_Z, 142) for x in (-95, -70, -30, 30, 70, 95)] + [block(-HW + 1, HW - 1, F1 - .5, TOP, z - 1.5, z + 1.5) for z in (68, 86)]
+    raised = [r.cut(pill(30, 48, 3, 0, 60, 0, 73)) for r in raised]
+raised = [r.cut(w).common(core_outer) for r in raised for w in [Part.makeCompound(anchor_all('wall'))]]
+core = core.fuse(raised + [cyl(3, F1 - .5, YB - 1.51, x, ZB + z) for x, z in BOARD_SCREWS] + [cyl(2.6, F1 - .5, YB - 1.51 - 2.8, x, ZB + z) for x, z in MODULE]).removeSplitter()
 TOP_ROOM = lambda g, x: block(x - 10 - g, x + 10 + g, TOPY[0] - g, 60, H - 9, H + 9)
 USB_HOLE = block(USB_X - 6.3, USB_X + 6.3, F1, 60, -1, RIM + .1)
-FIT = block(-16.3, 16.3, F1, 60, -1, 9)              # tripod block
-core = core.cut(pair(block(CUT_X, 200, 0, 60, -1, CUT_Z)) + anchor_all('hole') + [pill(12.4, 12.4, 2, 0, 30, 0, ZC), block(-5.2, 5.2, F1 - 1, 30, ZC + 5, ZC + 13.2), block(CABLE_X - 11.5, CABLE_X + 11.5, 0, 30, *SLOT), USB_HOLE, FIT] +
+FIT = block(-16.3, 16.3, F1, 60, -1, 27)             # room in the back piece for the tripod's island
+island = [block(-16, 16, F1 - .5, F0 + 22.7, 0, 16), block(-6, 6, F1 - .5, F0 + 22.7, 15, 26.5)] + pair(block(13, 16, F1 - .5, F0 + 13, 15, 61))      # with two ribs up the tongue
+gone = block(CUT_X, 300, 0, 60, -100, CUT_Z)         # cut out round the wells
+gone = gone.makeFillet(3.1, [e for e in gone.Edges if e.BoundBox.YLength > 59 and e.BoundBox.XMax < CUT_X + 1 and e.BoundBox.ZMin > 0])
+CAM_BOSS = both([(10.5, 12.4), (10.5, -.1)])
+recess = pill(27, 25.4, 3.1, CAM_Y - .8, 30, 0, ZC + 2.4).cut([cyl(2.3, 0, CAM_Y, x, ZC + z) for x, z in CAM_BOSS])
+if F1 > F0 + 3:                                      # the camera's cable leaves downwards
+    recess = recess.fuse(pill(19, 30, 3.1, F0 + 3, 30, 0, 66))
+core = core.cut(pair(gone) + anchor_all('hole') + [pill(12.4, 12.4, 2, 0, 30, 0, ZC), recess, block(CABLE_X - 11.5, CABLE_X + 11.5, 0, 30, CUT_Z - 1, SLOT[1]), USB_HOLE] +
                 pair(TOP_ROOM(.25, TOPX)) +
-                [cyl(1.1, 0, F1 + 1, *p) for p in NOSE_SCREWS + STANDS] + [cyl(1.25, F1 + 2, 60, *p) for p in BACK_SCREWS] + [cyl(1.25, F0 + .8, F1 + 1, *p) for p in LOW_SCREWS] +
-                [cyl(1.05, F0 + 1, 60, x, ZB + z) for x, z in BOARD_SCREWS + MODULE] + [cyl(.8, F0 + .6, F1, x, ZC + z) for x, z in both([(10.5, 12.4), (10.5, -.1)])])
-ribs = pair(block(20, 23, F1 - .5, F0 + 13, 12.5, 61))      # stiffen the tongue that carries the tripod thread
-core = core.cut([cyl(1, F0 + .8, F1, x, z) for x, z in both([(36, 51), (89.5, 52)])]).fuse([p.common(body) for p in anchor_all('post')] + ribs).removeSplitter()
+                [cyl(1.1, 0, TOP + 1, *p) for p in NOSE_SCREWS + STANDS] + [cyl(1.25, F1 + 2, 60, *p) for p in BACK_SCREWS] +
+                [cyl(1.05, F0 + 1, 60, x, ZB + z) for x, z in BOARD_SCREWS + MODULE] + [cyl(.8, F0 + .5, CAM_Y, x, ZC + z) for x, z in CAM_BOSS])
+core = core.cut([cyl(1, F0 + .8, F1, x, z) for x, z in both([(36, 51), (89.5, 52)])]).fuse([p.common(body) for p in anchor_all('post')] + island)
+core = core.cut([Part.makeCylinder(4, 16, V(0, F0 + 13, -1))] + [cyl(1.25, F0 + 12, 60, *p) for p in LOW_SCREWS]).removeSplitter()
+if 'CORE' in os.environ:                             # only the core, for docs/simulations/core_strength
+    core.exportBrep(os.environ['CORE'])
+    sys.stdout.flush()
+    os._exit(0)
 step('core')
 
 # ---- battery wells, with the case's bottom under them; two ears above screw them to the core
@@ -281,7 +301,7 @@ FRAME_UP = 2.2                                       # the frame round the scree
 GLASS = lambda g, y0, y1: pill(194 + 2 * g, 119 + 2 * g, 2 + g, y0, y1, 0, ZS)
 back = back_full.cut(back_outer(WALL))
 lip = prism(YC - 1.5, YC + 1.5, HW, HH, SIZE, t=RIM + .15).fuse(prism(YC + .05, YC + 1.5, HW, HH, SIZE, t=1.2)).cut(prism(YC - 2, YC + 2, HW, HH, SIZE, t=RIM + 1.7))
-lip = lip.cut([*pair(door_room(1).fuse(block(DOOR_X - 1, 200, 0, 60, -1, 12))), *anchor_all('wall'), block(-17, 32, 0, 60, -1, 9), *pair(block(TOPX - 11, TOPX + 11, 0, 60, H - 9, H)),
+lip = lip.cut([*pair(door_room(1).fuse(block(DOOR_X - 1, 200, 0, 60, -1, 12))), *anchor_all('wall'), block(-17, 32, 0, 60, -1, 9), *pair(block(TOPX - 17.1, TOPX + 14.1, 0, 60, H - 12.7, H)),
                *[cyl(3.6, 0, 60, *p) for p in BACK_SCREWS + NOSE_SCREWS]])
 back = back.fuse(lip)
 add = [prism(D - 4, D - 1, 99, 62, 2, zc=ZS).common(back_full)]
@@ -319,8 +339,8 @@ def strap(off, thick, pts, a=0, b=1):
 
 (za, xa), (zb, xb) = anchors
 LINE = [(xa - 3.2, za + 1), (xa + 7, za + 5), (xa + 23, 72), (xa + 35, (za + zb) / 2), (xa + 23, 127 + zb - 146), (xb + 9, zb - 6), (xb - 3.2, zb - 1)]
-web = strap(0, 1.6, LINE).extrude(V(0, TIP - F1 - .6, 0))
-web.translate(V(0, F1 + .4, 0))
+web = strap(0, 1.6, LINE).extrude(V(0, TIP - DEEP - .6, 0))
+web.translate(V(0, DEEP + .4, 0))
 web = web.cut([anchor(z, x, 'post') for z, x in anchors])
 cushion = strap(1.65, 4, LINE, .24, .76).extrude(V(0, 27, 0))
 cushion.translate(V(0, F0 + 1, 0))
@@ -370,7 +390,7 @@ guard = [upper, upside(lump)]
 if SHIELD:                                           # corner to corner in one bracket; the fingers reach over its edge into the window
     edge = keep(keep(hull(), (115, bevel(115), 0), (1, .6, 0)), (FLAT, -2.2, 0), (-math.sin(SLOPE), math.cos(SLOPE), 0))
     edge = edge.common(block(112, 200, -9, 60, 0, H))
-    window = [V(HW, y, z) for y, z in ((F1 - .2, 59), (F1 - .2, 145), (F1 + 6, 151), (TIP - 6, 151), (TIP - .2, 145), (TIP - .2, 59), (TIP - 6, 52), (F1 + 6, 52), (F1 - .2, 59))]
+    window = [V(HW, y, z) for y, z in ((DEEP - .2, 59), (DEEP - .2, 145), (DEEP + 6, 151), (TIP - 6, 151), (TIP - .2, 145), (TIP - .2, 59), (TIP - 6, 52), (DEEP + 6, 52), (DEEP - .2, 59))]
     guard = [guard[0].fuse(guard[1]).fuse(edge.cut(Part.Face(Part.makePolygon(window)).extrude(V(20, 0, 0))))]
 gate = block(DOOR_X - .3, 200, F0 - .3, DOOR_Y + .3, -20, DOOR_Z + .3)      # where the door is
 if ARMOUR:                                           # in pieces: fused they make an invalid solid
@@ -420,7 +440,7 @@ if grip:
     grip = grip.cut(door_room(GAP))
 step('grips')
 
-METALS = ['core', 'tripod block', 'grip iron left', 'grip iron right']
+METALS = ['core', 'grip iron left', 'grip iron right']
 DRESS = []                                           # (name, shape, colour, grams)
 heads = []
 def bolt(x, y, z, r=3.2):
@@ -506,18 +526,18 @@ array = array.cut([cyl(1.1, 0, 3, *p) for p in STANDS]).cut(Part.makeCompound([c
 rings = Part.makeCompound([cyl(.9, B0 - .03, B0, x, z).cut(cyl(.4, 0, 2, x, z)) for x, z in mics])
 FPGA = (50, 64, ZC - 62, ZC - 48)
 chips = [block(*FPGA[:2], B1, B1 + 1.8, *FPGA[2:]), block(CABLE_X - 12, CABLE_X + 12, B1, B1 + 2.2, ZC - 61.8, ZC - 56.8)]
-LENS = F1 - 8.3                                      # where the camera's lens ends
-cam = [block(-12.5, 12.5, F1, F1 + 1.12, ZC - 9.46, ZC + 14.4).cut([cyl(1.1, 5, 15, x, ZC + z) for x, z in both([(10.5, 12.4), (10.5, -.1)])]), block(-5.4, 5.4, F1 - 4.07, F1, ZC - 5.4, ZC + 5.4),
-       Part.makeCone(3.475, 3.2, 4.23, V(0, F1 - 4.07, ZC), V(0, -1, 0)).cut(cyl(2.5, 0, LENS + .6, 0, ZC)), block(-9.8, 9.8, F1 + 1.12, F1 + 3.87, ZC - 9.46, ZC - 3.75), block(-4.45, 4.45, F1 - .68, F1, ZC + 5.4, ZC + 12.7)]
+LENS = CAM_Y - 8.3                                      # where the camera's lens ends
+cam = [block(-12.5, 12.5, CAM_Y, CAM_Y + 1.12, ZC - 9.46, ZC + 14.4).cut([cyl(1.1, 5, 15, x, ZC + z) for x, z in both([(10.5, 12.4), (10.5, -.1)])]), block(-5.4, 5.4, CAM_Y - 4.07, CAM_Y, ZC - 5.4, ZC + 5.4),
+       Part.makeCone(3.475, 3.2, 4.23, V(0, CAM_Y - 4.07, ZC), V(0, -1, 0)).cut(cyl(2.5, 0, LENS + .6, 0, ZC)), block(-9.8, 9.8, CAM_Y + 1.12, CAM_Y + 3.87, ZC - 9.46, ZC - 3.75), block(-4.45, 4.45, CAM_Y - .68, CAM_Y, ZC + 5.4, ZC + 12.7)]
 camera = cam[0].fuse(cam[1:])
 lens_ring = cyl(7.3, .1, LENS + 4, 0, ZC).cut([Part.makeCone(6.5, 3.9, LENS + .4, V(0, .1, ZC), V(0, 1, 0)), cyl(3.9, 0, 9, 0, ZC)])
 foam = prism(F0 - 3.1, F0 - .1, 74, 74, 6).cut([cyl(9, 0, 20, 0, ZC), block(CABLE_X - 13, CABLE_X + 13, 0, 20, 10, SLOT[1] + 2), *[cyl(2.6, 0, 20, *p) for p in STANDS], *pair(block(WELL_X - .5, 200, WELL_Y - .1, 20, 0, WELL_Z + .5)), *pair(cyl(3, 0, 20, 69, ZC - 69))])
 PT = ZB + 36
-cam_cable = [block(-8, 8, F1 + 1.9, F1 + 2.1, SLOT[0] + 2, ZC - 9.5), block(-8, 8, F1 + 1.9, YB + 1.6, SLOT[0] + 1.8, SLOT[0] + 2), block(-5.8, 5.8, YB + 1.4, YB + 1.6, SLOT[0] + 2, PT)]
+cam_cable = [block(-8, 8, CAM_Y + 1.9, CAM_Y + 2.1, SLOT[0] + 2, ZC - 9.5), block(-8, 8, CAM_Y + 1.9, YB + 1.6, SLOT[0] + 1.8, SLOT[0] + 2), block(-5.8, 5.8, YB + 1.4, YB + 1.6, SLOT[0] + 2, PT)]
 ffc = [block(CABLE_X - 10.2, CABLE_X + 10.2, *s) for s in ((B1 + 2.5, B1 + 2.8, ZC - 64, SLOT[0] + 2), (B1 + 2.5, YB - 3.6, SLOT[0] + 2, SLOT[0] + 2.3), (YB - 3.9, YB - 3.6, SLOT[0] + 2.3, ZB - 41.2))]
 cell = pill(CELL[0], CELL[2], 2, BY, BY + CELL[1], BX - CELL[0] / 2, BZ + CELL[2] / 2)
 ctc = [block(28.8, BX - CELL[0] - .2, F0 + 1, F0 + 20, 13.5, 42), other(block(28.8, BX - CELL[0] - .2, F0 + 1, F0 + 20, 13.5, 42))]
-fitting = block(-16, 16, F1 + .1, F0 + 22.7, 0, 9.5).fuse(block(-19, 19, F1 + .1, F0 + 22.7, 11, 27)).fuse(block(-16, 16, F1 + .1, F0 + 22.7, 9, 12)).cut([Part.makeCylinder(3.1, 15, V(0, F0 + 13, -1)), *[cyl(1.25, 0, 60, *p) for p in LOW_SCREWS]])
+insert = Part.makeCylinder(4, 14, V(0, F0 + 13, .3)).cut(Part.makeCylinder(3.1, 20, V(0, F0 + 13, -1)))      # steel, 1/4-20 inside
 top = [prism(*TOPY, HW, HH, SIZE, t=-1.6).common(block(s * TOPX - 10, s * TOPX + 10, *TOPY, H - 7, H + 9)) for s in (1, -1)]
 raised = back_full.copy()                            # key caps: the back's own surface, higher
 raised.translate(V(0, CAP, 0))
@@ -532,7 +552,7 @@ P = [('front piece', front, FRONT, None), ('core', core, ALU, None), ('back piec
      ('microphones', Part.makeCompound([box(2.65, 1, 3.5, x, 2, z - 1.75) for x, z in mics]), (.9, .9, .88), 8), ('array chips', Part.makeCompound(chips), DARK, 12),
      ('camera', camera, (.05, .12, .07), 4), ('spacers', Part.makeCompound([cyl(2, B1, F0, *p).cut(cyl(1.1, 0, 20, *p)) for p in STANDS]), GOLD, 4), ('lens', cyl(2.5, LENS + .3, LENS + .5, 0, ZC), (.05, .05, .15), 0), ('lens ring', lens_ring, BLACK, 1),
      ('foam', foam, (.17, .17, .18), 4), ('camera cable', Part.makeCompound(cam_cable), (.9, .9, .88), 2), ('flat cable', Part.makeCompound(ffc), (.9, .9, .88), 3),
-     ('heat pad', block(*spot[:2], YB - CHIP - 1, YB - CHIP, *spot[2:]), (.85, .55, .65), 1), ('tripod block', fitting, STEEL, None),
+     ('heat pad', block(*spot[:2], YB - CHIP - 1, YB - CHIP, *spot[2:]), (.85, .55, .65), 1), ('tripod insert', insert, STEEL, 3),
      ('screen', GLASS(0, D - 1.3, D - .2).fuse(prism(D - 5, D - 1.3, 92.03, 57.33, 1, zc=ZS)), BLACK, 290), ('screen picture', block(-86.1, 86.1, D - .2, D - .15, ZS - 53.8, ZS + 53.8), (.1, .16, .3), 0),
      ('screen electronics', screen_el, DARK, 116), ('cable plugs', Part.makeCompound(plugs), BLACK, 20),
      ('keys', Part.makeCompound(keys), CAPS, 14), ('key board', Part.makeCompound(keyboard), GREEN, 18), ('key freeze', top[0], CAPS, 2), ('key capture', top[1], ORANGE, 2)]
@@ -548,7 +568,7 @@ if SHIELD:
 # ---- pulled apart
 FAR = {'plate': (0, -262, 0), 'ring': (0, -262, 0), 'mesh': (0, -240, 0), 'front piece': (0, -200, 0), 'array board': (0, -145, 0), 'sound holes': (0, -145, 0), 'microphones': (0, -145, 0), 'array chips': (0, -145, 0),
        'foam': (0, -108, 0), 'lens ring': (0, -76, 0), 'lens': (0, 20, 0), 'camera': (0, 20, 0), 'spacers': (0, -20, 0), 'front frame': (0, -175, 0), 'camera cable': (0, 30, 0), 'flat cable': (0, 20, 0), 'heat pad': (0, 25, 0),
-       'computer module': (0, 50, 0), 'carrier board': (0, 75, 0), 'carrier parts': (0, 75, 0), 'tripod block': (0, 60, 0), 'cable plugs': (0, 110, 0), 'key board': (0, 120, 0), 'keys': (0, 135, 0),
+       'computer module': (0, 50, 0), 'carrier board': (0, 75, 0), 'carrier parts': (0, 75, 0), 'tripod insert': (0, 60, 0), 'cable plugs': (0, 110, 0), 'key board': (0, 120, 0), 'keys': (0, 135, 0),
        'key freeze': (0, 0, 35), 'key capture': (0, 0, 35), 'handle': (0, 0, 60), 'handle sleeve': (0, 0, 60), 'screws': (0, -262, 0), 'back piece': (0, 170, 0), 'screen electronics': (0, 225, 0), 'screen': (0, 235, 0), 'screen picture': (0, 235, 0)}
 for s, x in (('left', 1), ('right', -1)):
     FAR |= {f'door {s}': (x * 120, 0, 0), f'battery {s}': (x * 95, 0, 0), f'battery contacts {s}': (0, 40, 0), f'well {s}': (x * 25, 60, 0), f'well seal {s}': (x * 105, 0, 0), f'strap {s}': (x * 45, 0, 0), f'strap pad {s}': (x * 45, 0, 0),
@@ -574,7 +594,7 @@ for s in ('left', 'right'):                          # the battery on its way ou
             print(f'! battery {s} cannot leave: {n}, {v:.0f} mm3')
 step('collisions')
 DRESSED = [n for n, *_ in DRESS]
-mass, cg = balance(solid, METALS, (*MADE, *DRESSED, 'tripod block'))
+mass, cg = balance(solid, METALS, (*MADE, *DRESSED, 'tripod insert'))
 extra = 60                                           # cables, screws, small boards [E]
 print(f'RESULT {STYLE}: weight {mass + extra:.0f} g with {extra} g for cables and screws; centre of gravity x {cg.x:.1f} y {cg.y:.1f} z {cg.z:.1f}')
 hard = Part.makeCompound([s for n, s, *_ in solid if 'strap ' not in n])
@@ -590,7 +610,7 @@ print(f'RESULT {STYLE}: front / back / thickness beside the microphones: ' + '; 
 hull = lambda f, g: sum(math.dist(p, q) for p, q in zip(f, f[1:])) + sum(math.dist(p, q) for p, q in zip(g, g[1:]))
 xr = [95 + 27 * k / 60 for k in range(60)]
 fr, bk = [(x, cutline(x)[0]) for x in xr], [(x, cutline(x)[1]) for x in xr]
-print(f'RESULT {STYLE}: way round the side from x 95 in front to x 95 behind: {hull(fr, bk) + bk[-1][1] - fr[-1][1]:.0f} mm; strap webbing {TIP - F1 - .6:.0f} mm wide')
+print(f'RESULT {STYLE}: way round the side from x 95 in front to x 95 behind: {hull(fr, bk) + bk[-1][1] - fr[-1][1]:.0f} mm; strap webbing {TIP - DEEP - .6:.0f} mm wide')
 print(f'RESULT {STYLE}: strap posts {POSTS[1] - POSTS[0]:.0f} mm apart')
 if EXO:
     print(f'RESULT {STYLE}: hangs from the handle (y {F0 + 11:.0f}) turned by {math.degrees(math.atan((cg.y - F0 - 11) / (H + 40 - cg.z))):.1f} degrees')

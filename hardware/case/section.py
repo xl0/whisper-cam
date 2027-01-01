@@ -38,7 +38,7 @@ def section(ax, normal, at, place):
                 verts += p + [p[0]]
                 codes += [Path.MOVETO] + [Path.LINETO] * (len(p) - 1) + [Path.CLOSEPOLY]
         if verts:
-            metal = o.Name in ('front_half', 'back_half', 'core', 'tripod_block')
+            metal = o.Name in ('front_half', 'back_half', 'core', 'tripod_insert')
             ax.add_patch(PathPatch(Path(verts, codes), fc=tuple(o.Paint[:3]) if not metal else '#aeb4bd', ec=INK, lw=.35, hatch='////' if metal else None, zorder=2 if metal else 3))
     ax.set_aspect('equal')
     ax.axis('off')
@@ -66,17 +66,17 @@ def layers():
         section(ax, (1, 0, 0), x, lambda p: (p.y, p.z))
         ax.set_ylim(-16, top + 12)
         ax.set_title(text, fontsize=11)
-    middle.set_xlim(-62, 92)
+    middle.set_xlim(-68, 92)
     cell.set_xlim(-22, 66)
     measure(middle, (0, -8), (deep, -8), f'{deep:.1f}')
-    measure(middle, (-54, 0), (-54, core.ZMax), f'{core.ZMax:.0f}')
+    measure(middle, (-60, 0), (-60, core.ZMax), f'{core.ZMax:.0f}')
     measure(cell, (0, -8), (core.YMin, -8), f'{core.YMin:.1f}', (0, -5))
     b = box('battery_left')
     measure(cell, (b.YMin, -8), (b.YMax, -8), f'{b.YLength:.1f}')
     for y, z, tz, text in ((.3, 150, 158, 'front plate'), (board.YMax - .5, 140, 146, 'microphone board'), (core.YMin - 1.5, 120, 128, 'foam, 3 mm'), (core.YMin - 2, 82, 82, 'camera, from behind'), (core.YMin + 1, 66, 62, 'core')):
         name(middle, (y, z), (-12, tz), text, 'right')
     for y, z, tz, text in ((glass.YMax - .5, 145, 156, '8 in screen'), (carrier.YMax - .8, 138, 140, 'carrier'), (carrier.YMin - 1.5, 125, 126, 'computer module'), (box('heat_pad').YMin + .5, 118, 112, 'pad, 1 mm'),
-                           (core.YMin + 4, 102, 98, 'raised spot, 70 x 59'), (glass.YMax - 8, 90, 84, "screen's electronics"), (core.YMin + 14, 20, 20, 'tripod block 1/4-20')):
+                           (core.YMin + 4, 102, 98, 'raised, to the rims'), (glass.YMax - 8, 90, 84, "screen's electronics"), (core.YMin + 9.5, 8, 20, 'steel insert, 1/4-20')):
         name(middle, (y, z), (50, tz), text)
     section(hands, (0, 0, 1), 94, lambda p: (-p.x, -p.y))
     hands.set_title('From above, at the hands (z 94; the user is below)', fontsize=11)
@@ -105,7 +105,7 @@ def shapes():
             ax = axes[row][i] if len(cuts) > 1 else axes.flat[i]
             for name, colour, fill in ((('front_piece', INK, metal if 'shield' in file else plastic), ('front_frame', INK, plastic), ('back_piece', INK, plastic), ('core', INK, metal), ('array_board', '#1f7a4d', 'none'), ('carrier_board', '#1f7a4d', 'none'),
                                         ('screen', FAINT, 'none'), ('screen_electronics', FAINT, 'none'), *both('strap', 'none'), *both('grip_iron', metal), *both('grip', black), *both('strap_pad', black), ('guards', INK, black), ('corners', INK, metal), ('shoes', INK, black),
-                                        ('side_bars', INK, metal), ('keys', INK, '#c9ccd1'), ('tripod_block', INK, metal), *both('door', metal if 'exo' in file else plastic), *both('door_guard', black), *both('latch', '#ed5408'), *both('well_seal', black), *both('battery', '#f3e3b0'), *both('well', '#f2b58c'))):
+                                        ('side_bars', INK, metal), ('keys', INK, '#c9ccd1'), ('tripod_insert', INK, '#ffffff'), *both('door', metal if 'exo' in file else plastic), *both('door_guard', black), *both('latch', '#ed5408'), *both('well_seal', black), *both('battery', '#f3e3b0'), *both('well', '#f2b58c'))):
                 if not d.getObject(name):
                     continue
                 for solid in d.getObject(name).Shape.Solids:

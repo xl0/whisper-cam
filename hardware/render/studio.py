@@ -5,7 +5,7 @@
                                                 [--stand [--close]] [--grey] [--signal R,G,B] [--hands] [--sling]
 
 DIR: case/*.stl and case/parts.json (meshes.py, from case.FCStd; body/ with --model body), array.glb, carrier.glb (kicad-cli pcb export glb), screen.png.
---stand: on a ground, every model at the same scale (the styles of sandwich.py), with --close each as large as it goes; --grey: shape only; --signal: another colour for what is orange; --no: leaves out parts whose name begins so.
+--stand: on a ground, every model at the same scale (the styles of sandwich.py), with --close each as large as it goes; --grey: shape only; --signal: another colour for what is orange; --no: leaves out parts whose name begins so; --only: all others.
 SHOT: front, back, above, top (straight from above), apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
 import json
 import math
@@ -53,10 +53,11 @@ OF = dict(front_shell='shell', back_shell='shell', battery_door='dark', frame='a
           batteries='dark', battery_contacts='gold', tripod_thread='gold', USB_C='chip', strap_ring_left='steel', strap_ring_right='steel', carrier_board='pcb',
           computer_module='blue', carrier_parts='chip',
           front_half='alu', back_half='alu', grip='dark', rubber_corners='rubber', battery='chip', antenna='gold', strap_ring='steel', camera_holder='dark', flat_cable='shell',
-          cable_plugs='chip', tripod_block='steel', feet='rubber')
+          cable_plugs='chip', tripod_block='steel', tripod_insert='steel', feet='rubber')
 PARTS = {p['name']: p for p in json.load(open(f'{DIR}/{MODEL}/parts.json'))}
 APART = SHOT == 'apart'
 STAND, GREY, WITHOUT = '--stand' in A, '--grey' in A, tuple(opt('--no', '').split(',')) if '--no' in A else ()
+ONLY = tuple(opt('--only', '').split(',')) if '--only' in A else ()
 LAYERS = 'core' in PARTS                                  # a model of sandwich.py: it brings its plastics' colours itself
 
 
@@ -167,14 +168,15 @@ def extent(objs):
 
 if SHOT in ('front', 'back', 'above', 'top', 'apart'):
     for n, p in PARTS.items():
-        if n == 'screen_picture' or WITHOUT and n.startswith(WITHOUT) or REAL and not LAYERS and n in ('array_board', 'microphones', 'array_connectors', 'array_chips') or REAL and n in ('carrier_board', 'carrier_parts', 'computer_module'):
+        if n == 'screen_picture' or ONLY and not n.startswith(ONLY) or WITHOUT and n.startswith(WITHOUT) or REAL and not LAYERS and n in ('array_board', 'microphones', 'array_connectors', 'array_chips') or REAL and n in ('carrier_board', 'carrier_parts', 'computer_module'):
             continue
         bpy.ops.wm.stl_import(filepath=f'{DIR}/{MODEL}/{n}.stl', global_scale=S)
         o = bpy.context.object; o.name = n; o.data.materials.append(material(n)); o.location = far(n)
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(13 if LAYERS else 28))
         if n.startswith('strap_pad'):
             e = o.modifiers.new('soft', 'BEVEL'); e.width, e.segments, e.limit_method, e.angle_limit = .022, 4, 'ANGLE', math.radians(40)
-    screen_picture()
+    if not ONLY:
+        screen_picture()
     if REAL:
         for n, block in (('array', 'array_board'), ('carrier', 'carrier_board'))[LAYERS:]:
             top, ms = board(n, block)
