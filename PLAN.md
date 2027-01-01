@@ -126,6 +126,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Microphone board as a rectangle: trial placement holds at **150 x 150 mm, corners cut by 6 mm**, all parts on it (`.local/trial/array`, not routed).
       Redraw after the small board has run (hole and microphone type may change too). First prove the FPGA's corner (lines a quarter denser than today)
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.
+      The screw at (-50.6, -44), seen from the front, would pierce the flat cable: to x -39 or less, or leave it out.
       Carrier: `J8` from x = -42 to about -55 (seen from the front, from the camera's axis), to line up.
 - [ ] Case: first model of the milled body with side grips is there (`hardware/case/body.py`), waits for the owner's judgement: 1.85 kg, batteries in the grips' feet; battery contact board becomes two small ones
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
