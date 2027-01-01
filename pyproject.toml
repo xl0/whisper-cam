@@ -17,6 +17,23 @@ research = [
     "secretstorage==3.5.0",
     "yt-dlp[default]==2026.12.12",
 ]
+usb = [
+    "amaranth==0.5.10",
+    "construct==2.10.70",
+    "jinja2==3.1.6",
+    "jschon==0.11.1",
+    "luna-usb==0.2.3",
+    "markupsafe==3.0.4",
+    "pyvcd==0.4.2",
+    "rfc3986==2.0.0",
+    "usb-protocol==0.9.2",
+]
 
 [tool.uv]
 package = false
+# luna-usb asks for these to load and talk to boards; making Verilog does not need them
+override-dependencies = [
+    "libusb1 ; sys_platform == 'never'",
+    "pyserial ; sys_platform == 'never'",
+    "pyusb ; sys_platform == 'never'",
+]

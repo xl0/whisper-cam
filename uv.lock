@@ -11,6 +11,27 @@ resolution-markers = [
     "python_full_version < '3.13'",
 ]
 
+[manifest]
+overrides = [
+    { name = "libusb1", marker = "sys_platform == 'never'" },
+    { name = "pyserial", marker = "sys_platform == 'never'" },
+    { name = "pyusb", marker = "sys_platform == 'never'" },
+]
+
+[[package]]
+name = "amaranth"
+version = "0.5.10"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jinja2" },
+    { name = "jschon" },
+    { name = "pyvcd" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5b/ca/8097439b693a2bfc8d89c00a67da5819a39147d37163a7e9bad66c403a1f/amaranth-0.5.10.tar.gz", hash = "sha256:204a2994ba61c470e22f3351e474e71f53fa7f216e8891b9a85a6ee5d5a91634", size = 227409, upload-time = "2026-09-10T15:17:53.638Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bd/7f/ca474415d96722639095d3f4544632715b0fb523100f22f190cc3026ee16/amaranth-0.5.10-py3-none-any.whl", hash = "sha256:f6423258fcb6ea645f27702731a8bbbe6f8f8ec244f4e076a412c0b4f6107157", size = 254445, upload-time = "2026-09-10T15:17:51.968Z" },
+]
+
 [[package]]
 name = "anyio"
 version = "4.17.0"
@@ -484,6 +505,15 @@ wheels = [
 ]
 
 [[package]]
+name = "construct"
+version = "2.10.70"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/02/77/8c84b98eca70d245a2a956452f21d57930d22ab88cbeed9290ca630cf03f/construct-2.10.70.tar.gz", hash = "sha256:4d2472f9684731e58cc9c56c463be63baa1447d674e0d66aeb5627b22f512c29", size = 86337, upload-time = "2023-11-29T08:44:49.545Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b2/fb/08b3f4bf05da99aba8ffea52a558758def16e8516bc75ca94ff73587e7d3/construct-2.10.70-py3-none-any.whl", hash = "sha256:c80be81ef595a1a821ec69dc16099550ed22197615f4320b57cc9ce2a672cb30", size = 63020, upload-time = "2023-11-29T08:44:46.876Z" },
+]
+
+[[package]]
 name = "contourpy"
 version = "1.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -927,6 +957,18 @@ wheels = [
 ]
 
 [[package]]
+name = "jschon"
+version = "0.11.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "rfc3986" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7b/8b/5cbfbb4751533027ba97a59dfe4c9e694fbceaf549fa9cd7cb9a6066bd60/jschon-0.11.1.tar.gz", hash = "sha256:c0ca0beab1f1694a03d726b91ed75ec604a7787af3ae91ead765f78215bf149f", size = 69411, upload-time = "2023-10-22T11:38:58.897Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ce/b1/31f454a2ac0d23b0a47283d115f0af4abe2a1ea391f5ccb223e02d685b82/jschon-0.11.1-py3-none-any.whl", hash = "sha256:2350e8b6747b17358022960f91208bea70de448b914827af3184d30e20500f0f", size = 66971, upload-time = "2023-10-22T11:38:57.475Z" },
+]
+
+[[package]]
 name = "json5"
 version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1268,6 +1310,32 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/da/34/28fff3ab31ccff1fd4f6c7c7b0ceb2b6968d8ea4950663eadcb5720591a0/lark-1.3.1.tar.gz", hash = "sha256:b426a7a6d6d53189d318f2b6236ab5d6429eaf09259f1ca33eb716eed10d2905", size = 382732, upload-time = "2025-10-27T18:25:56.653Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/82/3d/14ce75ef66813643812f3093ab17e46d3a206942ce7376d31ec2d36229e7/lark-1.3.1-py3-none-any.whl", hash = "sha256:c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12", size = 113151, upload-time = "2025-10-27T18:25:54.882Z" },
+]
+
+[[package]]
+name = "libusb1"
+version = "3.4.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/35/f9d2a990d092d647b47540cd229e1d68432c0f51183484ca189612a4824c/libusb1-3.4.0.tar.gz", hash = "sha256:9cf5638506d54f21bf36550d97ea63189111a23c4d8078f630103a2052135f45", size = 91206, upload-time = "2026-05-16T20:59:19.315Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/64/d4b59444e4d3b6979aa5eb58840634465a24b41a9ab03dcf8434c9b89551/libusb1-3.4.0-py3-none-any.whl", hash = "sha256:e83d034e44c3efe1c4599c6281d34bca50a38c12cab3b7b6217d583161a01ffd", size = 67373, upload-time = "2026-05-16T20:59:13.142Z" },
+]
+
+[[package]]
+name = "luna-usb"
+version = "0.2.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "amaranth" },
+    { name = "libusb1", marker = "sys_platform == 'never'" },
+    { name = "pyserial", marker = "sys_platform == 'never'" },
+    { name = "pyusb", marker = "sys_platform == 'never'" },
+    { name = "pyvcd" },
+    { name = "usb-protocol" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b0/83/0aeb777fec24301dfd17a0d777cdeee7c1d56b41f5f766f95055e4095755/luna_usb-0.2.3.tar.gz", hash = "sha256:32958b5e97481d2eb8ce9c8adc784cb44e59f9f07ca860a103272230822c8285", size = 297494, upload-time = "2025-08-22T10:10:40.708Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/53/aa/1368ad076cd09ffa7b773f6feab9897cc361facb6b0df33fcceb64b5f116/luna_usb-0.2.3-py3-none-any.whl", hash = "sha256:9daa98063acdfb5d42edc7f1cd274b8d72f35a5734ccd8ce9cc78a8a011f9100", size = 341530, upload-time = "2025-08-22T10:10:39.033Z" },
 ]
 
 [[package]]
@@ -1877,6 +1945,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyserial"
+version = "3.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/7d/ae3f0a63f41e4d2f6cb66a5b57197850f919f59e558159a4dd3a818f5082/pyserial-3.5.tar.gz", hash = "sha256:3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb", size = 159125, upload-time = "2020-11-23T03:59:15.045Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl", hash = "sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0", size = 90585, upload-time = "2020-11-23T03:59:13.41Z" },
+]
+
+[[package]]
 name = "python-dateutil"
 version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1895,6 +1972,24 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/21/25/5473e46b179f8e8b4ad3aeeb36773d1701b7770eaf5e5bc2025c7303b598/python_json_logger-4.2.0.tar.gz", hash = "sha256:e371ebe22ec01e289850102091a2b1f6fc9e655c7f1f5f29073936756c290afa", size = 18211, upload-time = "2026-08-15T11:36:38.232Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/dc/55/6467fde553886cb293e41538f3a8b4e4fd4688c6df242cf982162d8367fb/python_json_logger-4.2.0-py3-none-any.whl", hash = "sha256:158a52126fcd6869e09574d2b66272666f3dc8f468c62637ef9a1fa883719cb9", size = 14988, upload-time = "2026-08-15T11:36:36.821Z" },
+]
+
+[[package]]
+name = "pyusb"
+version = "1.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/00/6b/ce3727395e52b7b76dfcf0c665e37d223b680b9becc60710d4bc08b7b7cb/pyusb-1.3.1.tar.gz", hash = "sha256:3af070b607467c1c164f49d5b0caabe8ac78dbed9298d703a8dbf9df4052d17e", size = 77281, upload-time = "2025-01-08T23:45:01.866Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/28/b8/27e6312e86408a44fe16bd28ee12dd98608b39f7e7e57884a24e8f29b573/pyusb-1.3.1-py3-none-any.whl", hash = "sha256:bf9b754557af4717fe80c2b07cc2b923a9151f5c08d17bdb5345dac09d6a0430", size = 58465, upload-time = "2025-01-08T23:45:00.029Z" },
+]
+
+[[package]]
+name = "pyvcd"
+version = "0.4.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/c4/4d546818f276c0762490c6cef48f9bbcf7f13a4664fe18a1728d2720ea2c/pyvcd-0.4.2.tar.gz", hash = "sha256:49d69fdd8483b7c38ba61ceee0bf598193d649fabcead0a9bcba93c388a9e101", size = 42371, upload-time = "2026-08-10T02:35:29.934Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6e/0a/05da8b352ed6462fb7be2d66fb1143594ad8f4caf411d387c1844b8b149f/pyvcd-0.4.2-py3-none-any.whl", hash = "sha256:d73a034dacac7d5bb6b842009289c8ae456d51f062fc802cd8d914768e4b331f", size = 24444, upload-time = "2026-08-10T02:35:29.012Z" },
 ]
 
 [[package]]
@@ -2074,6 +2169,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/28/ea/a9387748e2d111c3c2b275ba970b735e04e15cdb1eb30693b6b5708c4dbd/rfc3339_validator-0.1.4.tar.gz", hash = "sha256:138a2abdf93304ad60530167e51d2dfb9549521a836871b88d7f4695d0022f6b", size = 5513, upload-time = "2021-05-12T16:37:54.178Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7b/44/4e421b96b67b2daff264473f7465db72fbdf36a07e05494f50300cc7b0c6/rfc3339_validator-0.1.4-py2.py3-none-any.whl", hash = "sha256:24f6ec1eda14ef823da9e36ec7113124b39c04d50a4d3d3a3c2859577e7791fa", size = 3490, upload-time = "2021-05-12T16:37:52.536Z" },
+]
+
+[[package]]
+name = "rfc3986"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/85/40/1520d68bfa07ab5a6f065a186815fb6610c86fe957bc065754e47f7b0840/rfc3986-2.0.0.tar.gz", hash = "sha256:97aacf9dbd4bfd829baad6e6309fa6573aaf1be3f6fa735c8ab05e46cecb261c", size = 49026, upload-time = "2022-01-10T00:52:30.832Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ff/9a/9afaade874b2fa6c752c36f1548f718b5b83af81ed9b76628329dab81c1b/rfc3986-2.0.0-py2.py3-none-any.whl", hash = "sha256:50b1502b60e289cb37883f3dfd34532b8873c7de9f49bb546641ce9cbd256ebd", size = 31326, upload-time = "2022-01-10T00:52:29.594Z" },
 ]
 
 [[package]]
@@ -2429,6 +2533,18 @@ wheels = [
 ]
 
 [[package]]
+name = "usb-protocol"
+version = "0.9.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "construct" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/6f/f61b043c97a701e7cc66c4019483aa2a825977850d210dc4a5550fffc9a6/usb_protocol-0.9.2.tar.gz", hash = "sha256:c6dea77582b104c837a562b23197f8523b1e27d5c474c9ebfb1c89f6a18b713a", size = 42483, upload-time = "2025-08-20T07:53:48.748Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/3b/2d0e6ea7fa0f44d90cedb15330a6670c9af236f8a4bfbe52bdf9269fa912/usb_protocol-0.9.2-py3-none-any.whl", hash = "sha256:45fc53e2b6880f0f8f1987ef68a1495610ef04bf01e07aad66aa646dfc9a3ee0", size = 53888, upload-time = "2025-08-20T07:53:46.224Z" },
+]
+
+[[package]]
 name = "wcwidth"
 version = "0.9.7"
 source = { registry = "https://pypi.org/simple" }
@@ -2634,6 +2750,17 @@ research = [
     { name = "secretstorage" },
     { name = "yt-dlp", extra = ["default"] },
 ]
+usb = [
+    { name = "amaranth" },
+    { name = "construct" },
+    { name = "jinja2" },
+    { name = "jschon" },
+    { name = "luna-usb" },
+    { name = "markupsafe" },
+    { name = "pyvcd" },
+    { name = "rfc3986" },
+    { name = "usb-protocol" },
+]
 
 [package.metadata]
 
@@ -2648,6 +2775,17 @@ docs = [
 research = [
     { name = "secretstorage", specifier = "==3.5.0" },
     { name = "yt-dlp", extras = ["default"], specifier = "==2026.12.12" },
+]
+usb = [
+    { name = "amaranth", specifier = "==0.5.10" },
+    { name = "construct", specifier = "==2.10.70" },
+    { name = "jinja2", specifier = "==3.1.6" },
+    { name = "jschon", specifier = "==0.11.1" },
+    { name = "luna-usb", specifier = "==0.2.3" },
+    { name = "markupsafe", specifier = "==3.0.4" },
+    { name = "pyvcd", specifier = "==0.4.2" },
+    { name = "rfc3986", specifier = "==2.0.0" },
+    { name = "usb-protocol", specifier = "==0.9.2" },
 ]
 
 [[package]]
