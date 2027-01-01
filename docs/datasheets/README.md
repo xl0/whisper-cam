@@ -10,9 +10,11 @@ them. "In use" means on a board or in the camera as designed now; the others wer
 | FPGA and its memory | [ECP5 LFE5U-25F](ECP5-hardware.md) | [PG2L50H](PG2L50H.md) (reference), [W25Q256JV](W25Q256JV.md) (reference) |
 | Network | [RTL8211F](RTL8211F.md) | [HR911130C](HR911130C.md) (jack, bench board) |
 | Buffer that stays open without supply | [74LVC125A](74LVC125A.md) | |
+| Level shifter for I2C | [PCA9306](PCA9306.md) | |
+| Plug for the camera head's flat cable | [FH34SRJ](FH34SRJ.md) | |
 | Temperature | [TMP102](TMP102.md) | |
 | Computer | [RK3588](RK3588.md), [RK3588 modules](RK3588-modules.md) | [Dragon Q6A headers](Q6A-headers.md) (development, fallback) |
-| Switches and protection of supplies | [TPS259470A](TPS25947.md) | [TPS26600](TPS2660.md), [TPS2121](TPS2121.md), [NCE6050KA](NCE6050KA.md) |
+| Switches and protection of supplies | [TPS259470A](TPS25947.md), [TPS22919](TPS22919.md) | [TPS26600](TPS2660.md), [TPS2121](TPS2121.md), [NCE6050KA](NCE6050KA.md) |
 | Converters | [TPS54620](TPS54620.md), [TPS62A02A](TPS62A02.md) | [TPS62933F](TPS62933.md), [RT6365](RT6365.md) (reference) |
 | Linear regulators | [TPS7A2018](TPS7A20.md), [TLV757, TLV758](TLV75x.md), [LD39100](LD39100.md) | [TPS7B8133](TPS7B81.md) |
 | USB-C power | [HUSB238](HUSB238.md) | [HUSB311](HUSB311.md) (reference) |

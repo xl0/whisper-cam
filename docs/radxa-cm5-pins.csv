@@ -33,8 +33,8 @@ U13-A,31,SPIO_CS0M1,AT15 GPIO4_B2,3.3,GPIO12,yes,3.3 V GPIO; alternate functions
 U13-A,32,GND,,0,GND,yes,
 U13-A,33,GND,,0,GND,yes,
 U13-A,34,I2S0_SDO0,P41 GPIO1_C7,1.8,GPIO5,partly,1.8 V ONLY on Radxa
-U13-A,35,I2C8_SCL_M2_CAM,L37 GPIO1_D6,1.8,ID_SC,no,
-U13-A,36,I2C8_SDA_M2_CAM,G38 GPIO1_D7,1.8,ID_SD,no,
+U13-A,35,I2C8_SCL_M2_CAM,L37 GPIO1_D6,1.8,ID_SC,no,1.8 V ONLY on Radxa; places for 2.2k pull-ups on the module are not fitted
+U13-A,36,I2C8_SDA_M2_CAM,G38 GPIO1_D7,1.8,ID_SD,no,1.8 V ONLY on Radxa; places for 2.2k pull-ups on the module are not fitted
 U13-A,37,TP_INT_L,D40 GPIO1_B5,1.8,GPIO7,partly,1.8 V ONLY on Radxa
 U13-A,38,MIPI_CAM2_RST_L,M37 GPIO1_B3,1.8,GPIO11,partly,1.8 V ONLY on Radxa
 U13-A,39,TP_RST_L,M39 GPIO1_B4,1.8,GPIO8,partly,1.8 V ONLY on Radxa
