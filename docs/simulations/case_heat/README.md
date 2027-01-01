@@ -1,6 +1,6 @@
 # How warm do batteries and computer get in the closed case?
 
-**Answer: with the computer at its typical 5 W the batteries run about 21 K above the air, at a steady 12 W about 37. Most batteries of this kind must not be used above 60 °C. So the camera can work in air up to some 39 °C in typical use, and not up to the 60 that were wished for. If the core touched its skin at the sides, or lay bare, it would be 43.**
+**Answer: in the layout as decided, with the batteries in plastic wells and the core cut out round them, they run about 11 K above the air, at full load 16. Batteries of this kind must not be used above 60 °C, so the camera can work in air up to some 49 °C. With the batteries against the core, as first drawn, it was 39 to 43 °C: the picture and the first table show that one.**
 
 ![Highest air temperature](highlight.png)
 
