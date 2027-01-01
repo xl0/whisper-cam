@@ -40,11 +40,34 @@ What shape is it, and what must stay free?
 
 ## Microphones and positions
 
-- **32 x SPH0655LM4H-1**, holes of 0.8 mm, not plated, ground ring 1.2 mm inside (the maker draws 1.025). All alike: two types or holes on
-  one board would blur the picture. The SPH0641LU4H-1 fits the same places (field `LCSC_alt`); boards with it are a separate order.
-- They stand irregularly within a circle of 80 mm. Calculated: a spot of 12 degrees at 20 kHz and 6 at 40 kHz, the strongest ghost at -10 dB
+- **Two types of microphone and two sound holes, 2 x 2**, eight microphones each: SPH0655LM4H-1 (C22376158) and SPH0641LU4H-1 (C2879853), holes
+  of 0.6 and 0.8 mm, not plated, ground ring 1.2 mm inside (the maker draws 1.025). Pads, ring, paste and courtyard are the same for all
+  four; only the drill differs. So one board answers which of them the array gets ([TEST_PLAN.md](../TEST_PLAN.md) 5).
+
+| Data lines (MK = 2 x line + 1, + 2) | Microphone | Hole |
+|---|---|---|
+| 0, 3, 4, 10 | SPH0655LM4H-1 | 0.8 mm |
+| 2, 9, 11, 13 | SPH0655LM4H-1 | 0.6 mm |
+| 5, 8, 14, 15 | SPH0641LU4H-1 | 0.8 mm |
+| 1, 6, 7, 12 | SPH0641LU4H-1 | 0.6 mm |
+
+- The two of a data line are alike. Each group is spread round the whole ring, its middle within 4.4 mm of the board's. Chosen and judged by
+  `agent-loop/array/mix.py`. **Half a board still makes a map, but a poor one** [C]:
+
+| Microphones | Spot at 20 / 40 kHz | Strongest ghost at 20 / 40 kHz, source straight ahead |
+|---|---|---|
+| all 32 | 12.1 / 6.0 degrees | -11.2 / -10.2 dB |
+| 16 SPH0655LM4H-1 | 11.9 / 5.9 | -4.6 / -4.1 |
+| 16 SPH0641LU4H-1 | 12.3 / 6.2 | -4.2 / -4.0 |
+| 16 holes of 0.8 mm | 12.0 / 6.0 | -4.4 / -4.4 |
+| 16 holes of 0.6 mm | 12.3 / 6.2 | -5.6 / -5.0 |
+
+- A half finds one source, not a second one 4 dB weaker; a group of eight makes no map (ghosts at -1 dB). The numbers for all 32 hold
+  once the types are brought to one level and phase: the second type is 11 dB louder, and between 15 and 35 kHz their phases are far
+  apart. A calibration file for each channel does that; a first one comes from the data sheets ([host/README.md](../../host/README.md), "Calibration").
+- The microphones stand irregularly within a circle of 80 mm. Calculated: a spot of 12 degrees at 20 kHz and 6 at 40 kHz, the strongest ghost at -10 dB
   up to 60 kHz. The nearest port is 14.9 mm from the middle; ports are 7.4 mm or more apart.
-- Places, data lines, clock nets and SELECT are in `docs/array-32.csv`, MK1 to MK32 in its order, seen from the side of the sound; KiCad x =
+- Places, data lines, clock nets, SELECT, type and hole are in `docs/array-32.csv`, MK1 to MK32 in its order, seen from the side of the sound; KiCad x =
   150 - x, y = 100 - y. The routing may exchange lines, not places.
 - The footprint's origin is the port, the factory's library counts from elsewhere: use `hardware/lib-tools/fab.py`, not KiCad's position
   file.
@@ -71,6 +94,20 @@ The circuit of one pair is drawn in [ARCHITECTURE.md](../ARCHITECTURE.md) 4.
   wire-wound one rings. With 0 ohm the simulation shows that double clock edges are possible at the microphones ([clock lines](../simulations/clock_lines));
   0 ohm is the thing to try if the measured edges are clean. The slowest edges are up to 4.8 ns in the worst corner [C]; the data sheet's
   test condition is 3 ns. 33 ohm in each line from the FPGA (R17, R18), at the FPGA.
+- **The two types, electrically**: nothing on the board has to differ.
+
+| | SPH0655LM4H-1 | SPH0641LU4H-1 [S] | At this board |
+|---|---|---|---|
+| Supply | 1.65 to 3.6 V | 1.62 to 3.6 V | 1.8 V |
+| Current at 4.8 MHz | 1.85 mA | not given; 0.85 at 3.07 MHz | planned with 2 mA |
+| Duty of the clock | 40 to 60 % | **48 to 52 %** | 50 % at 4.8 MHz; **48 % at 3.84 MHz, no margin** |
+| Clock's thresholds | 0.35, 0.65 of the supply | 0.3, 0.7 | |
+| Clock input | 15 pF | **not given** (its sister SPH0641LM4H-1: 5) | with the coil clean from 3 to 20 pF [C] ([clock lines](../simulations/clock_lines)) |
+| Data driven after the edge | 18 to 35 ns | 18 to 40 ns | the instant of reading is set for 8 lines at once, both types among them: search for one that suits both |
+| Data let go | 5 to 16 ns | 3 to 16 ns | |
+| SELECT high | drives after the rising edge | the same | |
+| Start | 35 ms, any clock from 1.1 MHz | 50 ms, **not above 2.475 MHz**, then 10 ms to change | 2.4 MHz for 100 ms suits both |
+
 - **Data**: one short track for each pair, straight to its ball; no resistor, no pull.
 - **VMIC**, 1.8 V, from a TPS7A9001 fed by 2.2 V through a ferrite, estimated under 30 uV rms from 10 Hz to 100 kHz. Through a ferrite
   (`1V8_LOG`) it also feeds the FPGA's banks 0 and 1, so that microphones and banks rise together. It must rise by **0.1 V/ms or more**, or
@@ -183,7 +220,8 @@ What must a later change keep?
 - The behaviour of the CH347F's port and U34 while VBUS rises: measure.
 - Whether the network chip takes as little when switched off as assumed (0.03 A with the flash [E]).
 - The USB device in the gateware: [gateware/README.md](../../gateware/README.md), "USB device: what it will take".
-- The start-up clock of 2.4 MHz that the SPH0641LU4H-1 needs is in the gateware; it was never tried on the part.
+- The start-up clock of 2.4 MHz that the SPH0641LU4H-1 needs is in the gateware; it was never tried on the part. Its first 10 ms after the
+  change to 4.8 MHz may be wrong.
 
 Left out on purpose: battery, screen, analog or reference microphones, footprints for other makers' microphones.
 

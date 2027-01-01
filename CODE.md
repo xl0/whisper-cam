@@ -24,7 +24,8 @@ Design stage: no boards built. Gateware and host software run in simulation.
 
 - `array-208.csv`: positions, build each belongs to, line, clock, SELECT. `array-208-wiring.csv` is made by `gateware/scripts/wiring.py`
   from it and `array-208-balls.csv` (balls as routed). `array-208-placement.csv`: parts among the microphones.
-- `array-32.csv`: the small board. `radxa-cm5-pins.csv`, `radxa-cm5-footprint.csv`: the module's pins and pads.
+- `array-32.csv`: the small board, with type and sound hole of each microphone (2 x 2 groups, `agent-loop/array/mix.py`).
+  `radxa-cm5-pins.csv`, `radxa-cm5-footprint.csv`: the module's pins and pads.
 - `cry8124-array-from-render.csv`: the reference's 208 holes, measured off a render (mm, about 3 %).
 - `docs/research/teardown/img/`, `docs/research/fcc/img/`: other people's pictures. Ignored by git, so new ones need `git add -f`.
 

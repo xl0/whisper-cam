@@ -18,9 +18,8 @@ Marks: **[S]** from a source, **[C]** calculated, **[E]** estimated.
 
 Three things make the tests cheap:
 
-- **Most questions need no calibrated microphone.** With five equal boards the mean over the boards at each place takes out the source, the
-  room and the bending of sound at the board's edge. What is left is the difference between microphones. This takes about USD 130 of
-  equipment [E].
+- **Most questions need no calibrated microphone.** Types of microphone and sound holes are compared on one board, which hears one source in
+  one room; what all groups share drops out of their differences (section 5). This takes about USD 130 of equipment [E].
 - **To point at a source, the microphones need only match each other.** A response that all share does not move a source. It only leaves
   levels in dB SPL unknown. Those need a reference microphone, about USD 1,500 to 1,900 with its supply and converter [E].
 - **The finished array can calibrate itself** with a hissing needle at a dozen places.
@@ -89,8 +88,8 @@ What has to be kept in mind when one measures ultrasound on a table?
   not on the bench.
 - **Temperature** changes the speed of sound by 0.18 % a degree. Straight ahead it hardly matters; at 45 degrees across the whole array 1
   degree is about 10 degrees of phase at 100 kHz [C]. Write it down, and fit the speed.
-- **The board's own edges** bend the sound: about ±1 dB and ±6 degrees, different from place to place [E]. The mean over five boards takes
-  it out.
+- **The board's own edges** bend the sound: about ±1 dB and ±6 degrees, different from place to place [E]. The mean over a
+  group of eight, spread round the ring, and over several directions of the source makes it small; a second board of the same kind does not.
 
 ## 4. Which channel is which
 
@@ -109,24 +108,44 @@ source straight ahead looks right even then. So this test comes first, on every 
 
 **Clock edges, on the first small board**: probe `MCLK6` at MK22 and MK23, then `MCLK1` at MK3, for a step in the rising edge between 0.6 and 1.2 V.
 
-The small board as drawn has 32 microphones of one type, holes of 0.8 mm and a thickness of 1.0 mm. Five boards give 160 microphones. **It
-therefore cannot compare** holes of 0.6 mm, boards of 1.6 mm or the second type of microphone. For the second type an order of its own with
-the same files is prepared; the others would need another board. Whether that is needed is an open question
-([REQUIREMENTS.md](REQUIREMENTS.md) 14).
+**What is compared with what?** Every small board carries two types of microphone and two sound holes, 2 x 2, in four groups of eight spread
+round the ring ([small board](boards/small-board.md), "Microphones and positions"). Two boards give 64 microphones, 16 in each group.
+
+| Question | Compare | Free of |
+|---|---|---|
+| Which hole? | 0.6 against 0.8 mm, **within each type**: two answers that should agree | the type |
+| Which microphone? | SPH0655LM4H-1 against SPH0641LU4H-1, **within each hole** | the hole |
+| Does the best hole depend on the type? | the difference of the two differences | both |
+| How alike are they? | each microphone against the mean of its own group | type and hole |
+
+**How**: one board, one source, one recording of all 32 channels. Divide the spectrum of each channel by that of a source that fits the
+phases, for the distance from it; then take the mean of each group, and the differences between groups. Source, room and air drop out, and
+**the two boards need not be alike**: compare groups only within a board, then see whether the second board says the same. Repeat with the
+source straight ahead and from four sides 30 degrees aside, for the board's edge bends the sound differently at each place.
+
+- *Uncertainty* of a difference between two groups [E]: about ±0.5 dB and ±3 degrees from the board's edge (±1 dB and ±6 degrees at each place, eight
+  places), plus the spread of the microphones divided by 2 (by 2.8 with both boards). A difference smaller than that is no answer.
+- *Not compared*: another thickness than 1.0 mm. That would be an order of its own.
+- **Order**: section 4 first, and the instant of reading (5.4). Levels of the two types differ by 11 dB; without a calibration file
+  maps of all 32 are wrong between 15 and 35 kHz. Comparing groups needs none.
 
 ### 5.1 Response, and resonance through the hole
 
 - *Measure*: needle or sweep, 10 to 100 kHz, the reference where the board's middle was; fit frequency and sharpness of the resonance for
   each microphone.
 - *Uncertainty* [E]: resonance ±0.3 kHz, level ±2.5 dB up to 80 kHz and ±4 above. Without reference ±1 kHz.
-- *Confirms*: resonance at 30 to 36 kHz, and no dip of more than 6 dB below the level at 1 kHz from 20 to 80 kHz. 30 or 36 also tells how
+- *Expected* from the model, 0.6 / 0.8 mm [C]: SPH0655LM4H-1 26.8 / 29.5 kHz, SPH0641LU4H-1 19.0 / 21.0, if the makers' curves are those of the bare
+  microphone. The wider hole should lie 2 to 3 kHz higher with both types; that difference needs no reference.
+- *Decides the hole*: 0.8 mm stays, unless 0.6 mm is at least as good in response, in how alike the microphones are (5.2), and with plate
+  and mesh (5.6).
+- *Confirms*, for SPH0655LM4H-1 at 0.8 mm: resonance at 30 to 36 kHz, and no dip of more than 6 dB below the level at 1 kHz from 20 to 80 kHz. 30 or 36 also tells how
   the maker measured its curve.
 - *Refutes*: resonance below 26 kHz, or further ones. Then the model (`docs/simulations/sound_port/`) is fitted again, and the array gets a thinner
   board, a wider hole and ring, or a countersink.
 
 ### 5.2 How alike are the microphones
 
-- *Measure*: response of all against each other, the mean for each place over the five boards taken off. Again after a week, after a second
+- *Measure*: response of each against the mean of its own group. Again after a week, after a second
   soldering of one board, and at about 0 and 40 °C.
 - *Uncertainty* [E]: ±3 degrees at 40 kHz, ±6 at 80.
 - *Confirms*: the resonances spread by 3 % rms or less, and a stored table for each microphone still holds to 10 degrees after time and
@@ -143,9 +162,11 @@ the same files is prepared; the others would need another board. Whether that is
 
 ### 5.4 Reading the bits
 
-- *Measure*: raw data of all 16 lines; step the instant of reading by 5.2 ns at 4.8 and at 3.84 MHz, and watch the noise and what one
+- *Measure*: raw data of all 16 lines, those of the two types apart (each half of the lines that share one setting has both); step the instant of reading by 5.2 ns at 4.8 and at 3.84 MHz, and watch the noise and what one
   microphone of a pair shows of the other. Look at the test points with a scope.
 - *Confirms*: at 4.8 MHz a window of 15 ns or more that all lines and boards share.
+- At 3.84 MHz the clock is high for 48 % of the time, the least the SPH0641LU4H-1 allows: if only that type errs there, it is the clock, not the
+  reading.
 - *Refutes*: run at 3.84 MHz; if that too has less than 15 ns, one microphone a line on the array. **Repeat it on the array**, where the
   tracks are longer.
 
@@ -179,12 +200,12 @@ the same files is prepared; the others would need another board. Whether that is
 ### 5.7 How many fail in assembly
 
 - *Measure*: the gateware's flags for stuck lines, then every microphone with the needle. Faulty is what is silent or 6 dB off the median.
-- *Confirms*: 0 or 1 of 160. No fault means a rate under 1.9 % at 95 % certainty [C].
-- *Refutes*: over 2 %. Find the cause (ring, stencil), make the array in parts, or order spares.
+- *Confirms*: 0 of 64. That means a rate under 4.6 % at 95 % certainty [C]; to show 2 % takes some 150 microphones, which two boards have not.
+- *Refutes*: 2 or more of 64. Find the cause (ring, stencil), make the array in parts, or order spares.
 
-### 5.8 The second type of microphone, if it is ordered
+### 5.8 Which type of microphone
 
-- *Measure*: signal against noise of the same source on boards with either type, for each band. No reference is needed.
+- *Measure*: signal against noise of the same source, groups of either type with the same hole, for each band. No reference is needed.
 - *Confirms the present choice*: the SPH0641LU4H-1 is less than 6 dB better at 60 and 80 kHz, and question 5.2 passed. *Refutes*: fit it on
   the array, about USD 350 more for 208.
 

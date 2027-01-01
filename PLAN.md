@@ -118,7 +118,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] **Decided 2026-12-30: the FPGA stays on each microphone board**, and each runs alone at a PC: USB-C for supply and programming, network jack.
       - [ ] 32-microphone board, first (`docs/boards/small-board.md`): **two USB-C ports**, "Program" (CH347F, supply) and "Data" (USB3320, supply, for PC or
             phone), a power switch between them, no hub; **and the array's flat cable plug**, so that it runs at the carrier too;
-            camera hole 20 mm, 32 microphones of one type on an 80 mm circle. Done and reviewed; **ready to order, waits for the owner's word**, about $630 for five
+            camera hole 20 mm, 32 microphones on an 80 mm circle, two types and two sound holes 2 x 2. Done and reviewed;
+            **ready to order, waits for the owner's word**, about $480 for two
       - [x] Array: USB-C, jack and transformer beside the flat cable, reviewed, 145 x 184.5 mm; gateware knows it. Order it only after the small board has run
       - [x] Gateware: a top for the small board, pins checked against both boards' files, timing holds, host knows the 32 positions
       - [ ] Sound data over USB: LUNA recommended (Python packages `luna-usb`, `usb-protocol`: the owner's yes needed), network chip off while USB streams; host:

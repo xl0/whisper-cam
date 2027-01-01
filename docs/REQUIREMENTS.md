@@ -172,7 +172,7 @@ later a microphone board in front of a smartphone.
 | 12.1.1 | It runs alone at a PC: one USB-C cable for supply and programming, and a network cable for the sound. | decided |
 | 12.1.2 | It has a second USB-C port that carries supply and sound together, for a PC or a phone. | decided |
 | 12.1.3 | It can take the array's place in the camera, with the same cable. | decided |
-| 12.1.4 | A camera looks through a hole of 18 to 20 mm in its middle.  | decided |
+| 12.1.4 | A camera looks through a hole of 18 to 20 mm in its middle. The first boards carry two types of microphone and two sizes of sound hole, half and half, to choose between them. | decided |
 | 12.1.5 | It locates sources with a spot of 12 degrees at 20 kHz and 6 at 40 kHz, the strongest ghost 10 dB down up to 60 kHz. | proposed |
 | 12.1.6 | A phone can lie flat on the side with the parts, its camera over the hole. | proposed |
 | 12.1.7 | Fed by a phone, it draws no more than 0.5 A at 5 V. | proposed |
@@ -239,7 +239,7 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-26 | Costs without import tax and shipping | They differ from country to country |
 | 2026-12-27 | The RK3588 is settled for the carrier without waiting for a trial | With the closed driver the load should fit; an open one that is fast enough is preferred |
 | 2026-12-30 | The FPGA stays on each microphone board, and each board runs alone at a PC | Boards can be tested and used one by one |
-| 2026-12-31 | The small board has two USB-C ports, the array's plug, a hole of 20 mm, and one type of microphone on a circle of 80 mm | It serves as test board, as a product, and in the camera |
+| 2026-12-31 | The small board has two USB-C ports, the array's plug, a hole of 20 mm, and its microphones on a circle of 80 mm | It serves as test board, as a product, and in the camera |
 | 2026-12-31 | The body is milled aluminium in two halves with two side grips; no fan, no vents | Flat, stiff, and it carries the heat away |
 | 2026-12-31 | 0 to 60 °C to begin with | The users will say what they need |
 | 2026-12-31 | Standing firmly or not at all, never barely | A camera that seems to stand falls |

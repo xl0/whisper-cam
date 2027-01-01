@@ -19,38 +19,38 @@
 <circle cx="499.0" cy="507.3" r="4.6" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
 <circle cx="386.9" cy="792.3" r="6.2" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
 <circle cx="649.1" cy="487.5" r="6.2" fill="none" stroke="#9aa0a6" stroke-width="1.5"/>
-<circle cx="705.7" cy="369.7" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="426.9" cy="408.2" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="487.4" cy="463.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="508.1" cy="407.5" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="392.6" cy="360.6" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="420.8" cy="337.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="475.9" cy="370.2" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="484.8" cy="336.6" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="446.8" cy="215.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="409.9" cy="221.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="457.9" cy="278.5" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="720.3" cy="307.3" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="405.4" cy="272.7" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="542.2" cy="205.8" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="499.8" cy="154.6" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="559.8" cy="239.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="525.7" cy="237.7" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="566.5" cy="164.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="634.6" cy="165.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="637.0" cy="219.1" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="681.9" cy="241.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="619.4" cy="277.4" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="634.7" cy="432.5" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="651.8" cy="267.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="630.5" cy="331.9" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="675.2" cy="345.5" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="647.8" cy="390.1" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="553.7" cy="447.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="576.8" cy="485.7" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="602.2" cy="404.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="541.6" cy="385.3" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
-<circle cx="430.0" cy="443.1" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974"/>
+<circle cx="705.7" cy="369.7" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="720.3" cy="307.3" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="553.7" cy="447.0" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="576.8" cy="485.7" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="602.2" cy="404.0" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="541.6" cy="385.3" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="430.0" cy="443.1" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="426.9" cy="408.2" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="457.9" cy="278.5" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="405.4" cy="272.7" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="542.2" cy="205.8" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="499.8" cy="154.6" r="6.2" fill="#ccb974" fill-opacity="0.6" stroke="#ccb974" stroke-width="2"/>
+<circle cx="559.8" cy="239.4" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="525.7" cy="237.7" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="637.0" cy="219.1" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="681.9" cy="241.4" r="6.2" fill="#ccb974" fill-opacity="0" stroke="#ccb974" stroke-width="2"/>
+<circle cx="634.7" cy="432.5" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="647.8" cy="390.1" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="487.4" cy="463.4" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="508.1" cy="407.5" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="392.6" cy="360.6" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="420.8" cy="337.0" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="475.9" cy="370.2" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="484.8" cy="336.6" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="446.8" cy="215.0" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="409.9" cy="221.4" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="566.5" cy="164.4" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="634.6" cy="165.0" r="6.2" fill="#c44e52" fill-opacity="0" stroke="#c44e52" stroke-width="2"/>
+<circle cx="619.4" cy="277.4" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="651.8" cy="267.0" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="630.5" cy="331.9" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
+<circle cx="675.2" cy="345.5" r="6.2" fill="#c44e52" fill-opacity="0.6" stroke="#c44e52" stroke-width="2"/>
 <path d="M570.2,416.9 L549.9,416.9 L549.9,403.1 L570.2,403.1 Z" fill="#ccb974" stroke="#ccb974" stroke-width="1.5" stroke-linejoin="round" opacity="0.8"/>
 <path d="M566.5,248.9 L586.7,248.9 L586.7,262.7 L566.5,262.7 Z" fill="#ccb974" stroke="#ccb974" stroke-width="1.5" stroke-linejoin="round" opacity="0.8"/>
 <path d="M453.6,530.1 L518.0,530.1 L518.0,594.5 L453.6,594.5 Z" fill="#8f7cc3" stroke="#8f7cc3" stroke-width="1.5" stroke-linejoin="round" opacity="0.8"/>
@@ -109,44 +109,49 @@
 <text id="t13" x="300" y="800.89" text-anchor="end" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">USB-C, Program</text>
 <path d="M720.251,307.322 L794.378,284.322" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="720.251" cy="307.322" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t14" x="800.378" y="289.322" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">32 microphones</text>
-<text id="t15" x="800.378" y="308.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the hole in the middle is</text>
-<text id="t16" x="800.378" y="327.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">for a camera</text>
+<text id="t14" x="800.378" y="289.322" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">16 x SPH0655LM4H-1</text>
+<text id="t15" x="800.378" y="308.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">full: sound hole 0.8 mm,</text>
+<text id="t16" x="800.378" y="327.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">hollow: 0.6 mm</text>
+<path d="M675.171,345.548 L794.378,350.322" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
+<circle cx="675.171" cy="345.548" r="2.5" fill="#e6e6e6" stroke="none"/>
+<text id="t17" x="800.378" y="355.322" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">16 x SPH0641LU4H-1</text>
+<text id="t18" x="800.378" y="374.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">full and hollow as above;</text>
+<text id="t19" x="800.378" y="393.322" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">large hole: for a camera</text>
 <path d="M658.749,543.9 L794.378,472" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="658.749" cy="543.9" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t17" x="800.378" y="477" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Switches</text>
-<text id="t18" x="800.378" y="496" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">carrier first</text>
+<text id="t20" x="800.378" y="477" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Switches</text>
+<text id="t21" x="800.378" y="496" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">carrier first</text>
 <path d="M592.509,548.5 L794.378,519" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="592.509" cy="548.5" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t19" x="800.378" y="524" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 1.8 V</text>
-<text id="t20" x="800.378" y="543" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">for the microphones</text>
+<text id="t22" x="800.378" y="524" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 1.8 V</text>
+<text id="t23" x="800.378" y="543" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">for the microphones</text>
 <path d="M711.189,595.236 L794.378,566" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="711.189" cy="595.236" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t21" x="800.378" y="571" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Laboratory supply</text>
+<text id="t24" x="800.378" y="571" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Laboratory supply</text>
 <path d="M644.949,606.46 L794.378,594" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="644.949" cy="606.46" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t22" x="800.378" y="599" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">eFuses</text>
-<text id="t23" x="800.378" y="618" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">one for each source</text>
+<text id="t25" x="800.378" y="599" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">eFuses</text>
+<text id="t26" x="800.378" y="618" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">one for each source</text>
 <path d="M646.789,646.94 L794.378,641" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="646.789" cy="646.94" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t24" x="800.378" y="646" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 2.3 V</text>
-<text id="t25" x="800.378" y="665" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the only one here that switches</text>
+<text id="t27" x="800.378" y="646" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 2.3 V</text>
+<text id="t28" x="800.378" y="665" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">the only one here that switches</text>
 <path d="M572.269,672.47 L794.378,688" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="572.269" cy="672.47" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t26" x="800.378" y="693" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 3.3 V</text>
+<text id="t29" x="800.378" y="693" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 3.3 V</text>
 <path d="M522.589,700.3 L794.378,716" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="522.589" cy="700.3" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t27" x="800.378" y="721" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Network chip</text>
+<text id="t30" x="800.378" y="721" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Network chip</text>
 <path d="M699.344,719.436 L794.378,744" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="699.344" cy="719.436" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t28" x="800.378" y="749" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Network jack</text>
+<text id="t31" x="800.378" y="749" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Network jack</text>
 <path d="M578.249,741.7 L794.378,772" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="578.249" cy="741.7" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t29" x="800.378" y="777" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Transformer</text>
+<text id="t32" x="800.378" y="777" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Transformer</text>
 <path d="M674.389,792.3 L794.378,800" fill="none" stroke="#e6e6e6" stroke-width="1.2" stroke-opacity="0.7"/>
 <circle cx="674.389" cy="792.3" r="2.5" fill="#e6e6e6" stroke="none"/>
-<text id="t30" x="800.378" y="805" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Flat cable</text>
-<text id="t31" x="800.378" y="824" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">to the carrier</text>
+<text id="t33" x="800.378" y="805" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Flat cable</text>
+<text id="t34" x="800.378" y="824" text-anchor="start" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">to the carrier</text>
 <path d="M334,841 L766.378,841" fill="none" stroke="#9aa0a6" stroke-width="1.5" marker-end="url(#ah9aa0a6)" marker-start="url(#ah9aa0a6)"/>
-<text id="t32" x="550.189" y="861" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">94 x 155.5 mm, seen from the side with the parts. White bar: where the cable goes in.</text>
+<text id="t35" x="550.189" y="861" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">94 x 155.5 mm, seen from the side with the parts. White bar: where the cable goes in.</text>
 </svg>

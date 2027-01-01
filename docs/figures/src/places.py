@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 """small-board-places.svg, array-places.svg, carrier-places.svg: where things are, read from the KiCad boards on every run."""
+import csv
 import math
 import sys
 from pathlib import Path
@@ -11,6 +12,9 @@ sys.path.insert(0, str(ROOT / "agent-loop/board"))
 from look import Board, every, get, nums, parse  # noqa: E402
 
 R = RAIL
+SMALL = {f"MK{i}": (r["part"], r["hole"]) for i, r in enumerate(csv.DictReader(
+    r for r in (ROOT / "docs/array-32.csv").read_text().splitlines() if r[0] != "#"), 1)}       # the small board's microphones: type, hole
+OF = lambda part: " ".join(m for m, (p, _) in SMALL.items() if p == part)
 
 
 def bodies(path):
@@ -71,9 +75,9 @@ def draw(name, folder, width, scale, x0, title, sub, blocks, mm, ways={}):
     for refs, color, side, head, *more in blocks:
         centres = []
         for ref in [r for want in refs.split() for r in sorted(body) if r == want.strip("()") or want[-1] == "*" and r.startswith(want[:-1])]:
-            if refs == "MK*":                                    # a microphone: its sound port is the footprint's origin
+            if folder != "carrier" and ref[:2] == "MK":          # a microphone: its sound port is the footprint's origin; hollow: hole of 0.6 mm
                 x, y = next(at(a, b) for a, b, r, _ in board.refs if r == ref)
-                f.raw(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.35 * scale:.1f}" fill="{color}" fill-opacity="0.6" stroke="{color}"/>')
+                f.raw(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.35 * scale:.1f}" fill="{color}" fill-opacity="{0 if folder == "tile" and SMALL[ref][1] == "0.6" else 0.6}" stroke="{color}"{' stroke-width="2"' if folder == "tile" else ""}/>')
                 centres.append((x, y))
                 continue
             corners, layer = body[ref]
@@ -110,7 +114,8 @@ def draw(name, folder, width, scale, x0, title, sub, blocks, mm, ways={}):
 
 
 draw("small-board-places", "tile", 1100, 4.6, 334, "Where things are on the small board", "Quiet at the top, loud at the bottom: the microphones stand far from everything that switches.", (
-    ("MK*", R["1V8"], "r", "32 microphones", "the hole in the middle is", "for a camera"), ("U1 U2", R["1V8"], "l", "Clock buffers", "among the microphones"),
+    (OF("SPH0655LM4H-1"), R["1V8"], "r", "16 x SPH0655LM4H-1", "full: sound hole 0.8 mm,", "hollow: 0.6 mm"),
+    (OF("SPH0641LU4H-1"), R["VM"], "r", "16 x SPH0641LU4H-1", "full and hollow as above;", "large hole: for a camera"), ("U1 U2", R["1V8"], "l", "Clock buffers", "among the microphones"),
     ("U20", R["1V1"], "l", "FPGA", "microphone lines come from above"), ("U3", R["2V2"], "r", "Regulator 1.8 V", "for the microphones"),
     ("U40", R["1V8"], "l", "USB chip for the sound"), ("J6", R["USB"], "l", "USB-C, Data"), ("U21", R["3V3"], "l", "Flash"), ("J4", GREY, "l", "Pin row", "JTAG, serial line"),
     ("U33 U34", R["USB"], "l", "USB chip to program"), ("J1", R["USB"], "l", "USB-C, Program"), ("U31 U36 U37", R["5V"], "r", "eFuses", "one for each source"),

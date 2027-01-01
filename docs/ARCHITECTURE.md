@@ -152,7 +152,8 @@ maps, list, times: [host/README.md](../host/README.md). Filters: [gateware/FIT.m
 maker publishes a curve up to 80 kHz, because it takes a clock of 4.8 MHz, and because it stands 132 dB SPL. Its weak side is a sharp
 resonance at 36 kHz, in the middle of the band where leaks are loud: there it is 17 dB more sensitive, and small differences between two
 microphones turn into differences of phase. Nobody publishes how much they differ. The software can correct each microphone, but only after
-it has been measured. A second type (SPH0641LU4H-1) fits the same pads, costs four to five times as much and is flatter; it is the way out.
+it has been measured. A second type (SPH0641LU4H-1) fits the same pads, costs four to five times as much and is flatter; it is the way out. The small board
+carries both, half and half, to compare them.
 
 **Sound comes through the board.** The microphone's opening is on its underside. It is soldered to the back of the board and listens through
 a hole of 0.8 mm. The front of the board stays bare and flat, which is what the sound wants. The hole is part of the instrument: with the
@@ -459,7 +460,7 @@ In the order of what they would cost.
 |---|---|---|---|
 | 1 | Resonance, spread or noise of the microphones above 20 kHz are worse than assumed | narrower band, other microphone, or a new array board | small board |
 | 2 | Bits cannot be read safely at 4.8 MHz | 3.84 MHz with more noise, or one microphone a line and a new board | scan on the small board, again on the array |
-| 3 | Too many of 208 microphones fail in assembly | repair, spare boards, an array in parts | small board: 160 microphones |
+| 3 | Too many of 208 microphones fail in assembly | repair, spare boards, an array in parts | two small boards: 64 microphones |
 | 4 | The computer is too slow or too hungry | narrower band, shorter run time, other module | our software timed on an RK3588 |
 | 5 | Screen, USB or packets are heard | filters, other brightness control, other packet rhythm | small board beside them |
 | 6 | Plate and mesh cost more than calculated | weaker protection | samples on the small board |
