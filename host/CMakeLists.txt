@@ -33,6 +33,11 @@ foreach(name direct blocks combine)
 endforeach()
 shader(resample resample 32)
 
+find_package(PkgConfig)
+if(PKG_CONFIG_FOUND)
+    pkg_check_modules(USB IMPORTED_TARGET libusb-1.0)     # the small board at USB; left out if not there
+endif()
+
 add_library(wcam_engine STATIC
     src/engine/engine.cpp src/engine/beam.cpp src/engine/dsp.cpp src/engine/array.cpp
     src/engine/vk.cpp src/engine/listen.cpp src/engine/sources.cpp src/engine/platform_linux.cpp ${SPV})
@@ -40,6 +45,15 @@ target_include_directories(wcam_engine PUBLIC src/engine PRIVATE ${CMAKE_BINARY_
 target_link_libraries(wcam_engine PRIVATE Vulkan::Vulkan OpenMP::OpenMP_CXX Threads::Threads)
 target_compile_options(wcam_engine PRIVATE -O3 -ffp-contract=fast -fno-math-errno -Wall -Wextra
     -Wno-missing-field-initializers)
+if(USB_FOUND)
+    target_sources(wcam_engine PRIVATE src/engine/usb.cpp)
+    target_link_libraries(wcam_engine PRIVATE PkgConfig::USB)
+    target_compile_definitions(wcam_engine PUBLIC WCAM_USB)
+    add_library(fakeusb SHARED EXCLUDE_FROM_ALL fakeusb.cpp)      # for test.py
+    target_include_directories(fakeusb PRIVATE src/engine ${USB_INCLUDE_DIRS})
+else()
+    message(STATUS "libusb-1.0 not found: without the small board at USB")
+endif()
 if(WCAM_NATIVE)
     target_compile_options(wcam_engine PRIVATE -march=native)
 endif()

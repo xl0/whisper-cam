@@ -15,6 +15,9 @@
 #include "packet.h"
 #include "platform.h"
 #include "timebase.h"
+#ifdef WCAM_USB
+#include "usb.h"
+#endif
 
 namespace {
 constexpr size_t RING = 1 << 17;     // samples, 0.55 s
@@ -26,11 +29,29 @@ using Clock = std::chrono::steady_clock;
 double seconds_now() { return std::chrono::duration<double>(Clock::now().time_since_epoch()).count(); }
 }
 
+#ifdef WCAM_USB
+static std::unique_ptr<Receiver> open_usb() { return std::make_unique<Usb>(); }
+#else
+static std::unique_ptr<Receiver> open_usb() { fail("built without USB: libusb-1.0 and its headers were not there"); }
+#endif
+
+struct Network : Receiver {
+    Udp udp;
+    std::string fpga;
+    Network(int port, const std::string& fpga) : udp(port, Udp::SPREAD), fpga(fpga) {}
+    bool receive(Datagrams& d, int timeout_ms) override { return udp.receive(d, timeout_ms); }
+    void stream(bool on) override {
+        if (fpga.empty()) return;
+        const uint8_t c[6] = {'W', 'C', 0, 0, on, 0};
+        udp.send(fpga, CONTROL_PORT, c, sizeof c);
+    }
+};
+
 struct Engine::Impl {
     Config cfg;
     Array  array;
     std::unique_ptr<Beamformer> beam;
-    std::unique_ptr<Udp> udp;
+    std::unique_ptr<Receiver> receiver;
 
     std::vector<int16_t> ring;
     std::atomic<uint64_t> head{0};       // samples written, by index from the first packet
@@ -141,18 +162,18 @@ bool Engine::Impl::file_packet(double arrived) {
 void Engine::Impl::receive_loop() {
     name_thread("wcam-receive", true);
     Datagrams d(MAX_PACKET);
-    auto control = [&](uint16_t value) {
-        if (cfg.fpga.empty()) return;
-        const uint8_t c[6] = {'W', 'C', 0, 0, uint8_t(value), uint8_t(value >> 8)};
-        udp->send(cfg.fpga, CONTROL_PORT, c, sizeof c);
-    };
-    control(1);
+    receiver->stream(true);
     while (running) {
-        if (!udp->receive(d, 100)) { control(1); continue; }
+        if (!receiver->receive(d, 100)) { receiver->stream(true); continue; }
         const double arrived = seconds_now();
+        if (d.restarted && started) {
+            started = false;
+            std::lock_guard<std::mutex> lock(m);
+            st.restarts++;
+        }
         for (int i = 0; i < d.count; i++) ingest(d.at(i), size_t(d.size[i]), arrived);
     }
-    control(0);
+    receiver->stream(false);
 }
 
 void Engine::Impl::play_loop() {         // a file at the array's own pace, over and over
@@ -440,7 +461,8 @@ Engine::Engine(const Config& c) : p(new Impl) {
         f.read(reinterpret_cast<char*>(p->file.data()), std::streamsize(p->file.size()));
     } else {
         if (!c.realtime) fail("only a file can be processed unpaced");
-        p->udp.reset(new Udp(c.port, Udp::SPREAD));
+        if (c.usb) p->receiver = open_usb();
+        else p->receiver.reset(new Network(c.port, c.fpga));
     }
 }
 
@@ -459,7 +481,7 @@ void Engine::start() {
             }
         });
     };
-    if (p->udp) p->source = guarded(&Impl::receive_loop);
+    if (p->receiver) p->source = guarded(&Impl::receive_loop);
     else if (p->cfg.realtime) p->source = guarded(&Impl::play_loop);
     p->worker = guarded(&Impl::work_loop);
     if (p->cfg.realtime) p->sound = guarded(&Impl::listen_loop);

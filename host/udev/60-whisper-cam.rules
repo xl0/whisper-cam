@@ -1,0 +1,8 @@
+# Lets who sits at this computer open the small board at USB without being root.
+#   sudo cp 60-whisper-cam.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# Then plug it in again. 1209:0001 is pid.codes' number for tests, not ours: others use it too, hence the name.
+# When the board gets its own number, change it here, in src/engine/usb.cpp and in ../gateware/usb/device.py.
+# The name must stay below 73, whose rule acts on "uaccess".
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1209", ATTR{idProduct}=="0001", ATTR{product}=="Whisper Cam*", TAG+="uaccess"
+# A computer without logind: a group instead
+# SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1209", ATTR{idProduct}=="0001", ATTR{product}=="Whisper Cam*", MODE="0660", GROUP="plugdev"

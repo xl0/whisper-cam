@@ -13,7 +13,8 @@ the reference simulator they are checked against.
 
 ## Build and run
 
-Needs g++ 13, CMake, Vulkan headers and loader, `glslangValidator`, SDL2 (viewer), Python with numpy.
+Needs g++ 13, CMake, Vulkan headers and loader, `glslangValidator`, SDL2 (viewer), Python with numpy. For the small board
+at USB libusb 1.0 with its headers; without it everything else is built.
 
 ```
 cmake -S . -B build -G Ninja && cmake --build build -j4     # -DWCAM_VIEWER=OFF: without SDL2
@@ -41,10 +42,19 @@ build/wcam live --history 10 --freeze 5 --again 20 30 --out /tmp/m     # freeze,
 
 With the hardware: host at `192.168.77.1/24`, `--fpga 192.168.77.2`. `wcam` alone lists all options.
 
+**The small board at USB**, its socket "Data" (never tried with a real one):
+
+```
+sudo cp udev/60-whisper-cam.rules /etc/udev/rules.d/ && sudo udevadm control --reload   # once; then plug it in
+build/wcam usb                                              # who it is, cable test, what it says of itself
+build/wcam live --usb --mics 32                             # as with the network; also view, record, listen
+```
+
 | Check | Command |
 |---|---|
 | maps against the reference simulator, source lists, self-check, sound | `python3 test.py` (some minutes; give it cases by name) |
 | saving, freeze, pre-trigger, latency, host times, over loopback | `python3 test.py save freeze pretrigger latency time` (80 s) |
+| the board at USB, pretended by `fakeusb.cpp`: loss, plug pulled and put in again, what is said if it is absent | `cmake --build build --target fakeusb && python3 test.py usb` |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
 | time per map | `python3 bench.py` |
 | distances: spread, bias, what is claimed | `python3 ranges.py` (some minutes) |
@@ -61,6 +71,7 @@ src/engine/   library wcam_engine: no window system, no SDL
   array.cpp   positions, calibration       vk.cpp       Vulkan compute
   platform_linux.cpp   sockets and thread priority: all that is Linux
   packet.h    the gateware's packet
+  usb.cpp     the small board at USB, by libusb
 src/app/      clients: main.cpp (headless commands, sender), view.cpp, camera.cpp (V4L2)
 shaders/      direct | blocks + combine, then resample
 sim.py        scenes -> recordings        test.py, bench.py, echoes.py, ranges.py
@@ -432,6 +443,22 @@ than that: 1-8 % loss. The receiver therefore opens 16 sockets on the port (`SO_
 spreads the packets over them by sequence number with a three-instruction BPF program, which needs no
 privilege. Measured on loopback at load 17-28: no loss in 10 runs, up to 915 Mbit/s. The array's own
 cable and network card are untested; on the device also raise `net.core.rmem_max`.
+
+## The small board at USB
+
+`Usb` (`usb.h`) and the network are two `Receiver`s (`platform.h`); behind them all is the same, since a USB transfer is one
+packet as by network ([gateware/README.md](../gateware/README.md), "USB device").
+
+- 256 transfers of 1536 bytes lie with the system, 23 ms of the stream; the board's own ring holds 2.9 ms more, for the time in which
+  the system does not ask. Packets lost in the board show as gaps in the numbers, as by network.
+- Unplugged, the program waits and looks three times a second; plugged in again, the stream starts anew and `restarts` counts.
+  The past in memory stays. The gap itself is not in the samples: time jumps there.
+- While it streams, the board's network chip is off.
+- It is found by the number 1209:0001, which is only for tests, and by the name "Whisper Cam".
+- **For Android** (not begun): `usb.cpp` stays but for the search in `open()`. There the system opens the device after asking the user
+  (`UsbManager`) and gives a file descriptor, which `libusb_wrap_sys_device` takes; no udev rule and no root. libusb (LGPL 2.1) goes in as a
+  shared library. The engine needs Vulkan 1.2 and OpenMP, both there; `platform_linux.cpp` should need little. To write: the app, its
+  camera and screen; to measure: whether the phone keeps 11,000 transfers a second while the GPU works, and its current.
 
 ## Measured
 

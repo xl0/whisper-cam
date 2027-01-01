@@ -38,6 +38,7 @@ struct Config {
     bool        realtime = true;  // false (files only): consecutive windows, one per next()
     int         port = 0;         // UDP port to receive on; 0 = any
     std::string fpga;             // address to send start and stop to; empty = send nothing
+    bool        usb = false;      // receive from the small board at USB instead
     Settings    settings;
 };
 
@@ -120,6 +121,7 @@ struct Status {
     int      channels = 0;
     uint64_t packets = 0, lost = 0, rejected = 0;
     uint64_t fpga_dropped = 0;
+    uint64_t restarts = 0;        // times the board at USB was plugged in anew, or began again
     uint64_t skipped = 0;         // map periods that passed without a map
     std::vector<int> bad;         // channels the array reports as bad; left out of the maps
     bool     ended = false;       // unpaced playback reached the end

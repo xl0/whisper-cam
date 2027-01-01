@@ -13,8 +13,16 @@ struct Datagrams {
     std::vector<uint8_t> data;
     std::vector<int>     size;      // of those received or to be sent
     int count = 0;
+    bool restarted = false;         // the stream began anew with the first of these
     explicit Datagrams(size_t stride) : stride(stride), data(stride * COUNT), size(COUNT) {}
     uint8_t* at(int i) { return data.data() + i * stride; }
+};
+
+// Where the array's stream comes from, one packet to a datagram: the network (engine.cpp) or USB (usb.h).
+struct Receiver {
+    virtual ~Receiver() = default;
+    virtual bool receive(Datagrams& d, int timeout_ms) = 0;    // false: nothing came
+    virtual void stream(bool on) = 0;                          // repeated while nothing comes
 };
 
 // Bound to all interfaces. Several sockets on the one port multiply the kernel's buffering without

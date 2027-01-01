@@ -603,6 +603,32 @@ def saving(name, _, tmp, wcam, extra, fp16):
     return text, [name] if lost or took < 1.4 or size != 80000 * 1274 else []
 
 
+def usb(name, _, tmp, wcam, extra, fp16):
+    """A pretended board at USB (fakeusb.cpp, put before libusb): 24 packets dropped in it, pulled out for half a second,
+    put in again; and what is said if it is absent, at a slow socket, or not ours to open."""
+    rec = tmp / "scene.wcr"
+    run(sys.executable, HERE / "sim.py", rec, "--mics", 32, "--seconds", 0.2, "--source", "tone,20,-12,2,-40,40000")
+    fake = pathlib.Path(wcam).parent / "libfakeusb.so"
+
+    def live(options, *args):
+        env = dict(os.environ, LD_PRELOAD=str(fake), WCAM_FAKE_USB=f"{rec},{options}")
+        r = subprocess.run([str(c) for c in (wcam, *args, "--mics", 32, *extra)], capture_output=True, text=True, env=env)
+        return r.returncode, r.stdout + r.stderr
+    code, out = live("gap=0.5,unplug=1,plug=1.5", "live", "--usb", "--seconds", 3, "--out", tmp / "m")
+    if code:
+        return f"\n{name}: {out}", [name]
+    number = lambda what: int(re.search(what + r" (\d+)", out)[1])
+    got = [number(w) for w in ("packets", "lost", "rejected", "FPGA dropped", "began again")]
+    p = json.load(open(str(tmp / "m.json")))["peaks"]
+    az, el = np.degrees(np.arcsin([p[0]["ux"], p[0]["uy"]])) if p else (0, 0)
+    wrong = {"unplug=0": "no board at USB", "slow=1": "12 Mbit/s", "refuse=1": "may not open"}
+    says = [(c == 1 and text in o) for text, (c, o) in ((t, live(o, "live", "--usb", "--seconds", 1)) for o, t in wrong.items())]
+    text = (f"\n{name}: {got[0]} packets in about 2.5 s, lost {got[1]} of 24 dropped, rejected {got[2]}, began again {got[4]} time;"
+            f" source at {az:.1f}, {el:.1f} (true 20, -12); absent, slow, forbidden told: {says}")
+    fine = got[0] > 20000 and got[1] == 24 and got[2] == 0 and got[4] == 1 and abs(az - 20) < 1 and abs(el + 12) < 1 and all(says)
+    return text, [] if fine else [name]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("cases", nargs="*")
@@ -617,7 +643,7 @@ def main():
                                         (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]
     # these measure time: one after another, after the rest
-    timed = [(name, f, None) for name, f in (("save", saving), ("freeze", freeze), ("pretrigger", pretrigger),
+    timed = [(name, f, None) for name, f in (("usb", usb), ("save", saving), ("freeze", freeze), ("pretrigger", pretrigger),
                                              ("latency", latency), ("time", clock))
              if not args.cases or name in args.cases]
     failed = []

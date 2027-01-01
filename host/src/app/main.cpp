@@ -11,6 +11,9 @@
 #include "app.h"
 #include "packet.h"
 #include "platform.h"
+#ifdef WCAM_USB
+#include "usb.h"
+#endif
 
 static const char* USAGE = R"(wcam <command> [options]
 
@@ -33,10 +36,13 @@ static const char* USAGE = R"(wcam <command> [options]
                               --speed X, 0 = as fast as possible; --loss P; --wait: only after
                               the receiver's start packet, to its sender; --jitter MS: each packet
                               is held back by up to MS after it was captured)
+  usb                         the small board at USB: who it is, then its counter for --seconds S (default 2),
+                              which tries cable and computer without the microphones, then what it says of itself
   view                        the viewer (--file FILE or --port; --camera /dev/videoN, --hfov DEG,
                               --screenshot OUT.ppm after --maps N)
 
 Source:  --file FILE | --port N (default 5000)   --fpga IP (send start/stop there)
+         --usb (the small board at its socket "Data"; its network chip sleeps meanwhile)
 Array:   --mics N (default 208; 32: the small board)  --array CSV (positions, else those in docs/)  --cal CSV
 Maps:    --band LO HI (kHz)  --focus auto|M (0 = far; default auto)  --functional  --nu X  --snaps K  --direct  --exact
          --fp16  --check  --device NAME  --threads N
@@ -60,6 +66,7 @@ static Options parse(int argc, char** argv) {
         if (a == "--file") o.config.file = value();
         else if (a == "--port") o.config.port = int(num());
         else if (a == "--fpga") o.config.fpga = value();
+        else if (a == "--usb") o.config.usb = true;
         else if (a == "--array") o.config.array_csv = value();
         else if (a == "--mics") o.config.mics = int(num());
         else if (a == "--cal") o.config.calibration = value();
@@ -183,6 +190,7 @@ static void report(const Result& r, const Status& s, const Times& t) {
            Times::at(t.cpu, 0.5) * 1e3);
     printf("%.3f GMAC per map: %.1f GMAC/s needed for 25 maps/s, %.0f GMAC/s achieved in the fastest beam stage\n",
            r.gmac, r.gmac * 25, r.gmac / Times::at(t.beam, 0));
+    if (s.restarts) printf("the stream began again %llu times\n", (unsigned long long)s.restarts);
     printf("packets %llu, lost %llu, rejected %llu, FPGA dropped %llu, map periods skipped %llu, bad mics %zu\n",
            (unsigned long long)s.packets, (unsigned long long)s.lost, (unsigned long long)s.rejected,
            (unsigned long long)s.fpga_dropped, (unsigned long long)s.skipped, s.bad.size());
@@ -467,6 +475,47 @@ static int play(const Options& o) {
     return 0;
 }
 
+#ifdef WCAM_USB
+// The first steps with a board at USB (gateware/README.md).
+static int try_usb(const Options& o) {
+    {
+        Usb usb(16384);
+        printf("%s\n", usb.describe().c_str()), fflush(stdout);
+        const auto c = usb.count(o.seconds > 0 ? o.seconds : 2);
+        printf("counter: %.0f Mbit/s, %llu errors in %.1f MB (the sound needs 125)\n", 8e-6 * double(c.bytes) / c.seconds,
+               (unsigned long long)c.wrong, 1e-6 * double(c.bytes));
+        fflush(stdout);
+    }
+    Usb usb;
+    usb.stream(true);
+    Datagrams d(MAX_PACKET);
+    int word[64], packets = 0, lost = 0, bad = 0;
+    std::fill(word, word + 64, -1);
+    uint32_t next = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    while (std::chrono::steady_clock::now() - t0 < std::chrono::milliseconds(500)) {
+        if (!packets) usb.write(0x42, 0);           // read register 0 of the USB chip, its maker's number
+        if (!usb.receive(d, 100)) continue;
+        for (int i = 0; i < d.count; i++) {
+            PacketHeader h;
+            memcpy(&h, d.at(i), sizeof h);
+            if (packets++) lost += int(h.seq - next);
+            next = h.seq + 1, bad = h.bad_count;
+            if (h.status_addr < 64) word[h.status_addr] = h.status_data;
+        }
+    }
+    usb.stream(false);
+    if (!packets) throw std::runtime_error("the counter comes, and no sound");
+    printf("sound: %d packets in 0.5 s, %d lost, %d of 32 microphones bad\n", packets, lost, bad);
+    printf("the board: network chip %s, carrier %s, at most %d of 32 packets waited\n", word[56] & 4 ? "asleep" : "awake",
+           word[56] & 2 ? "feeds" : "absent", word[60]);
+    printf("USB chip: number 0x%02x (0x24 is right), clock %.2f MHz (60)\n", word[57] & 255, word[59] / 65536. * 96 * 8);
+    return 0;
+}
+#else
+static int try_usb(const Options&) { throw std::runtime_error("built without USB"); }
+#endif
+
 int main(int argc, char** argv) {
     try {
         const Options o = parse(argc, argv);
@@ -474,6 +523,7 @@ int main(int argc, char** argv) {
             for (auto& d : Engine::devices()) printf("%s\n", d.c_str());
             return 0;
         }
+        if (o.command == "usb") return try_usb(o);
         if (o.command == "play") return play(o);
         if (o.command == "listen") return run_listen(o);
         if (o.command == "maps" || o.command == "live" || o.command == "record") return run_engine(o);
