@@ -1,6 +1,6 @@
 # Viewer of the case
 
-`index.html`: a page with every version of the case in 3D: turn, pull apart, cut open, compare two, change a battery step by step.
+`index.html`: a page with every version of the case in 3D: turn, pull apart, cut open, make parts ghosts or hide them, compare two, change a battery step by step.
 It needs `data/` beside it (not in git) and fetches three.js from cdn.jsdelivr.net. Plain files, no build of the page itself.
 
     python3 build.py                       meshes of all versions from FreeCAD 0.21 -> data/; what is done already is kept in .local/viewer/
