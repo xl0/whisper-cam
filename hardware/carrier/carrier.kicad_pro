@@ -1081,6 +1081,10 @@
     [
       "434aabac-90fe-40d8-850d-6ebc39f2eb32",
       "Buck_3V3W"
+    ],
+    [
+      "13cc23eb-e187-449e-9ff6-7b84769e25ff",
+      "Camera"
     ]
   ],
   "text_variables": {},

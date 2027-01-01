@@ -67,7 +67,7 @@
 		)
 		(uuid "d4ce1fe5-f3c2-4314-8893-89fbc8046763")
 	)
-	(text "3V3W (Wi-Fi), 2V2 (array). MCU, always on: enables, currents, converter clock. Module: XA, XB, XJ."
+	(text "3V3W (Wi-Fi, camera head), 2V2 (array). MCU, always on: enables, currents, converter clock. Module: XA, XB, XJ."
 		(exclude_from_sim no)
 		(at 38.1 213.36 0)
 		(effects
@@ -230,6 +230,16 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 96.52) (xy 228.6 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35cf9665-72db-49da-a82e-12c60b550dad")
+	)
+	(wire
+		(pts
 			(xy 368.3 73.66) (xy 388.62 73.66)
 		)
 		(stroke
@@ -320,6 +330,16 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 119.38) (xy 228.6 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4d275844-645e-49e9-b8ba-e22338b8c6e6")
+	)
+	(wire
+		(pts
 			(xy 266.7 187.96) (xy 330.2 187.96)
 		)
 		(stroke
@@ -400,6 +420,16 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 116.84) (xy 228.6 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60bf427a-a6e4-4c1d-af11-c0dadb751ea7")
+	)
+	(wire
+		(pts
 			(xy 266.7 48.26) (xy 330.2 48.26)
 		)
 		(stroke
@@ -427,6 +457,16 @@
 			(type default)
 		)
 		(uuid "64e559f9-2d9c-4673-a1ee-c7fb2a97de68")
+	)
+	(wire
+		(pts
+			(xy 208.28 91.44) (xy 228.6 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "65325304-df85-40ba-89b6-2b84b2714e66")
 	)
 	(wire
 		(pts
@@ -467,6 +507,16 @@
 			(type default)
 		)
 		(uuid "789230fd-73f5-48a7-8d94-a2c0f8564bb2")
+	)
+	(wire
+		(pts
+			(xy 208.28 104.14) (xy 228.6 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7966737f-6614-4b69-8fdf-f4a32929859e")
 	)
 	(wire
 		(pts
@@ -540,6 +590,16 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 111.76) (xy 228.6 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ceb1856-cbb1-4981-aa62-e83f554e6ae4")
+	)
+	(wire
+		(pts
 			(xy 266.7 119.38) (xy 330.2 119.38)
 		)
 		(stroke
@@ -610,6 +670,26 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 106.68) (xy 228.6 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a312e8c0-cbaa-4f37-b147-bec37c21e6e0")
+	)
+	(wire
+		(pts
+			(xy 208.28 109.22) (xy 228.6 109.22)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a38b986a-6d93-46b7-9fed-c37e565431f3")
+	)
+	(wire
+		(pts
 			(xy 203.2 190.5) (xy 203.2 172.72)
 		)
 		(stroke
@@ -617,6 +697,16 @@
 			(type default)
 		)
 		(uuid "a43acb00-55ba-4932-b6ee-479beb1a6dbe")
+	)
+	(wire
+		(pts
+			(xy 208.28 121.92) (xy 228.6 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a46c1df0-cc7b-4a2b-99d3-ad11e7c83e5b")
 	)
 	(wire
 		(pts
@@ -647,6 +737,16 @@
 			(type default)
 		)
 		(uuid "a89a82e8-b39d-4a23-adcd-422f669c6da6")
+	)
+	(wire
+		(pts
+			(xy 208.28 93.98) (xy 228.6 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a992be75-a801-4b62-979a-8a514928d9e5")
 	)
 	(wire
 		(pts
@@ -737,6 +837,16 @@
 			(type default)
 		)
 		(uuid "bf368013-d0f2-4e08-8f9a-984bbc7b6cff")
+	)
+	(wire
+		(pts
+			(xy 208.28 88.9) (xy 228.6 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c096131d-da92-44be-95fb-ea96a52c365e")
 	)
 	(wire
 		(pts
@@ -860,6 +970,16 @@
 	)
 	(wire
 		(pts
+			(xy 208.28 101.6) (xy 228.6 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f94aa5cb-d134-46b2-8d16-361b7738ffb4")
+	)
+	(wire
+		(pts
 			(xy 266.7 50.8) (xy 330.2 50.8)
 		)
 		(stroke
@@ -867,6 +987,16 @@
 			(type default)
 		)
 		(uuid "f9671caf-3945-42fc-a9d3-90b7ff02021d")
+	)
+	(wire
+		(pts
+			(xy 208.28 99.06) (xy 228.6 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb75e8a0-09b9-4e96-a9ff-77477202a475")
 	)
 	(wire
 		(pts
@@ -927,6 +1057,16 @@
 			(justify left bottom)
 		)
 		(uuid "06598b9f-8c56-4185-8985-e415649f7607")
+	)
+	(label "CAM_D1_N"
+		(at 213.36 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "0883c4a0-429c-499d-b09d-528bd0791c31")
 	)
 	(label "OFF_B"
 		(at 81.28 66.04 0)
@@ -1008,6 +1148,16 @@
 		)
 		(uuid "1de8ac34-78dd-454a-b21a-271717a796dc")
 	)
+	(label "CAM_D0_P"
+		(at 213.36 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "20268f54-148b-48ce-93c5-f50d34bdba76")
+	)
 	(label "HDMI_CEC"
 		(at 271.78 60.96 0)
 		(effects
@@ -1067,6 +1217,16 @@
 			(justify left bottom)
 		)
 		(uuid "35eb9c40-738b-4a9c-920b-3a0ff1285ef8")
+	)
+	(label "CAM_CK_P"
+		(at 213.36 101.6 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "446f716e-5016-4341-aa7b-2692c426eb9d")
 	)
 	(label "HDMI_SDA"
 		(at 271.78 66.04 0)
@@ -1168,6 +1328,16 @@
 		)
 		(uuid "5ee12a51-b2e9-4d84-9533-2eca27d3599b")
 	)
+	(label "CAM_D3_P"
+		(at 213.36 111.76 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5f29a29f-b51b-4606-9a77-acbf42ce655f")
+	)
 	(label "CLK_OEn"
 		(at 81.28 127 0)
 		(effects
@@ -1218,6 +1388,16 @@
 		)
 		(uuid "69c7c4ca-b493-4bbe-9b8d-91cee078365e")
 	)
+	(label "CAM_SCL18"
+		(at 213.36 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6a06c6d3-2579-46ed-adbd-1292780f247a")
+	)
 	(label "USB1_DP"
 		(at 271.78 76.2 0)
 		(effects
@@ -1257,6 +1437,16 @@
 			(justify left bottom)
 		)
 		(uuid "7a5d31e6-49e8-45e6-bf37-a4781f65ee22")
+	)
+	(label "CAM_CK_N"
+		(at 213.36 99.06 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7ba630cb-e582-48a4-bb05-8424c515cd90")
 	)
 	(label "OFF_U"
 		(at 81.28 68.58 0)
@@ -1317,6 +1507,16 @@
 			(justify left bottom)
 		)
 		(uuid "8aa94381-b7d4-445b-9e2f-405db9e20f3f")
+	)
+	(label "CAM_PWR_EN"
+		(at 213.36 121.92 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8c7a83ba-40bc-44d4-9d60-f7a5f919431e")
 	)
 	(label "SD_D3"
 		(at 271.78 124.46 0)
@@ -1388,6 +1588,16 @@
 		)
 		(uuid "9a99c9c5-2aa0-416b-b6a2-d2f7e88c29c0")
 	)
+	(label "CAM_D2_P"
+		(at 213.36 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9bb8507c-42d2-4b66-9622-4db0dc59728a")
+	)
 	(label "USB1_DN"
 		(at 271.78 78.74 0)
 		(effects
@@ -1437,6 +1647,16 @@
 			(justify left bottom)
 		)
 		(uuid "a8e4f5ca-c161-4d83-83fa-209c2789ed3e")
+	)
+	(label "CAM_D2_N"
+		(at 213.36 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ab0a5545-b8a6-4e03-84d8-ae9081d743b5")
 	)
 	(label "MDI1_N"
 		(at 271.78 182.88 0)
@@ -1518,6 +1738,16 @@
 		)
 		(uuid "c4853f34-5e82-4c6e-8e96-9f22ceab9acd")
 	)
+	(label "CAM_D3_N"
+		(at 213.36 109.22 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c8d1f206-4853-408a-879e-afa784fd5c7b")
+	)
 	(label "M2_USB_DN"
 		(at 370.84 76.2 0)
 		(effects
@@ -1528,6 +1758,16 @@
 		)
 		(uuid "d177c234-52ba-49f2-ade2-f823d4e5fcc0")
 	)
+	(label "CAM_SDA18"
+		(at 213.36 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1e083b0-42e4-42f9-9344-c6b858d3d92f")
+	)
 	(label "TMDS_D2_P"
 		(at 271.78 40.64 0)
 		(effects
@@ -1537,6 +1777,16 @@
 			(justify left bottom)
 		)
 		(uuid "d65401b5-8b19-461c-9ab0-0993471a02f6")
+	)
+	(label "CAM_D0_N"
+		(at 213.36 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dbbda78e-d8a0-450e-9920-dd839528480f")
 	)
 	(label "RESET_L"
 		(at 170.18 63.5 0)
@@ -1577,6 +1827,16 @@
 			(justify left bottom)
 		)
 		(uuid "eb7aecac-19f9-411d-b02e-396213b4f4a9")
+	)
+	(label "CAM_D1_P"
+		(at 213.36 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ec643bb4-ed2c-40da-aa99-d59bb5935407")
 	)
 	(label "TMDS_D0_N"
 		(at 271.78 53.34 0)
@@ -1637,6 +1897,181 @@
 			(justify left bottom)
 		)
 		(uuid "fd63826c-db01-4db5-8f88-123d6c6615cb")
+	)
+	(sheet
+		(at 180.34 81.28)
+		(size 27.94 43.18)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "13cc23eb-e187-449e-9ff6-7b84769e25ff")
+		(property "Sheetname" "Camera"
+			(at 180.34 80.52 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "camera.kicad_sch"
+			(at 180.34 125.73 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "CAM_D0_N" output
+			(at 208.28 88.9 0)
+			(uuid "b1ea76a1-ee77-4db7-94e9-e05f748752de")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D0_P" output
+			(at 208.28 91.44 0)
+			(uuid "c119adbd-acc1-43e1-96b8-946bbc3e84f8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D1_N" output
+			(at 208.28 93.98 0)
+			(uuid "da9cbd65-a7c8-427f-ba1e-53e07bcbdf2e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D1_P" output
+			(at 208.28 96.52 0)
+			(uuid "a893be13-f149-4b18-8a67-89fe33f9a411")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_CK_N" output
+			(at 208.28 99.06 0)
+			(uuid "dab76961-1d80-47a3-857e-c8e1073fa1c4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_CK_P" output
+			(at 208.28 101.6 0)
+			(uuid "996aab13-5af8-4028-ad57-3dbe8a2ae9cb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D2_N" output
+			(at 208.28 104.14 0)
+			(uuid "e56c4183-1ef2-4622-94d3-f1752cb0ffd7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D2_P" output
+			(at 208.28 106.68 0)
+			(uuid "4daf6158-bc83-4b8e-96e2-40f9dd7849db")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D3_N" output
+			(at 208.28 109.22 0)
+			(uuid "f3cd0d1c-a628-4df2-93bb-cc0820788691")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_D3_P" output
+			(at 208.28 111.76 0)
+			(uuid "d70d729b-a74d-45c5-b040-fb780123ee2e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_SCL18" input
+			(at 208.28 116.84 0)
+			(uuid "61d27fdf-ed2d-4190-8d66-ef8b5651f231")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_SDA18" bidirectional
+			(at 208.28 119.38 0)
+			(uuid "2feb5430-78df-46e7-bd15-aabb3b95646c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "CAM_PWR_EN" input
+			(at 208.28 121.92 0)
+			(uuid "95a76853-1249-480e-9039-ed343b1347a2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "carrier"
+				(path "/486d0f3c-6a11-43c9-9feb-937984b7ceb0"
+					(page "12")
+				)
+			)
+		)
 	)
 	(sheet
 		(at 228.6 35.56)
@@ -2233,6 +2668,136 @@
 					(size 1.27 1.27)
 				)
 				(justify right)
+			)
+		)
+		(pin "CAM_D0_N" input
+			(at 228.6 88.9 180)
+			(uuid "f5f63301-c427-4d6e-9ab6-98ccd3a41d01")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D0_P" input
+			(at 228.6 91.44 180)
+			(uuid "9e9915f9-c4c4-415b-b7e7-c59e212cda63")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D1_N" input
+			(at 228.6 93.98 180)
+			(uuid "eb799a91-ae55-4fff-a78b-1ff1e09ac5fd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D1_P" input
+			(at 228.6 96.52 180)
+			(uuid "5afb3316-d6d6-41bf-a615-0517dcac94a3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_CK_N" input
+			(at 228.6 99.06 180)
+			(uuid "d746eeb8-e122-4adb-8b7f-fe8c1f171e6c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_CK_P" input
+			(at 228.6 101.6 180)
+			(uuid "0db88e7b-da7f-4061-98f6-304c58690725")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D2_N" input
+			(at 228.6 104.14 180)
+			(uuid "d3b559a9-1b12-4749-a9dd-8410f675c58e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D2_P" input
+			(at 228.6 106.68 180)
+			(uuid "a164f1d7-be7d-4722-acae-5a634f26cbfe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D3_N" input
+			(at 228.6 109.22 180)
+			(uuid "f6202575-b0e3-4c4e-9945-6f09a1b3a026")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_D3_P" input
+			(at 228.6 111.76 180)
+			(uuid "7b60e55e-7f63-4898-8bf9-386979e8c55a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_SCL18" output
+			(at 228.6 116.84 180)
+			(uuid "b68e0f43-253e-41f1-8b95-e67c3cd7ec19")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_SDA18" bidirectional
+			(at 228.6 119.38 180)
+			(uuid "cea524fc-c8ba-4fe9-a9b7-68416bb8d55a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CAM_PWR_EN" output
+			(at 228.6 121.92 180)
+			(uuid "ccc6263b-58d6-4e07-855c-e94a509f62f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
 			)
 		)
 		(instances

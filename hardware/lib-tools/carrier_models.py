@@ -92,4 +92,8 @@ leads = [box(-5.5 + i - 0.2, s * 4.0 - 0.5 if s > 0 else -5.0, -5.5 + i + 0.2, 5
          .fuse(box(-5.5 + i - 0.2, 3.55 if s > 0 else -4.0, -5.5 + i + 0.2, 4.0 if s > 0 else -3.55, 1.1, 1.4))
          for i in range(12) for s in (-1, 1)]
 save("Transformer_CND_G2406S", (body, BLACK), (many(leads), GOLD), (cyl(-6.6, 2.6, 0.8, 4.0, 4.01), METAL))
+# Hirose FH34SRJ-22S-0.5SH: 13 x 3.8 x 1.0, mouth at +y
+body = box(-6.5, -0.4, 6.5, 3.03, 0, 1.0).cut(box(-5.8, 0.9, 5.8, 3.1, 0.3, 0.75))
+save("FFC_22P_0.5mm_FH34SRJ", (body, BEIGE), (box(-6.4, -0.77, 6.4, 0.7, 0.55, 1.0), BLACK),
+     (many([box(-5.4 + 0.5 * i, -0.3, -5.1 + 0.5 * i, 0.1, 0, 0.2) for i in range(22)]), GOLD))
 os._exit(0)

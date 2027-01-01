@@ -7060,7 +7060,7 @@
 		)
 		(uuid "1a6630b4-f2b1-4599-b2a5-61b3971cb452")
 	)
-	(text "Pin names are the module's signals (docs/radxa-cm5-pins.csv). Pins left open: not used. 1.8 V GPIO1 pins: all open but HPD."
+	(text "Pin names are the module's signals (docs/radxa-cm5-pins.csv). Pins left open: not used. 1.8 V GPIO1 pins: open but HPD and the camera head's I2C8 and switch."
 		(exclude_from_sim no)
 		(at 25.4 22.86 0)
 		(effects
@@ -7227,10 +7227,6 @@
 		(uuid "04a8e4ce-c89e-4105-a15a-0008cf543f26")
 	)
 	(no_connect
-		(at 121.92 95.25)
-		(uuid "078b75a8-06d3-40f2-b943-68ffe4a57690")
-	)
-	(no_connect
 		(at 264.16 105.41)
 		(uuid "0886a9ce-549f-47b8-9aae-728fedab320a")
 	)
@@ -7269,10 +7265,6 @@
 	(no_connect
 		(at 264.16 130.81)
 		(uuid "173308a5-5d39-4858-b07d-e57ec00658c8")
-	)
-	(no_connect
-		(at 264.16 82.55)
-		(uuid "1c078e47-e040-475c-8573-9cf52df283f8")
 	)
 	(no_connect
 		(at 462.28 158.75)
@@ -7375,10 +7367,6 @@
 		(uuid "4d3f8c9c-acfb-4c6a-903c-b5b270eaf75d")
 	)
 	(no_connect
-		(at 264.16 74.93)
-		(uuid "4e39c205-96e1-49d7-bbda-5562d7c08066")
-	)
-	(no_connect
 		(at 513.08 113.03)
 		(uuid "4ef6e495-b9c0-44c5-b2ef-ab4fd43e997c")
 	)
@@ -7441,10 +7429,6 @@
 	(no_connect
 		(at 121.92 69.85)
 		(uuid "6854b51c-7e47-4788-904c-780accd6e426")
-	)
-	(no_connect
-		(at 121.92 92.71)
-		(uuid "6c102e3f-c489-4b4b-9e9f-c9f255de5fbe")
 	)
 	(no_connect
 		(at 513.08 110.49)
@@ -7539,24 +7523,12 @@
 		(uuid "8a20a884-3eef-45f2-abd5-6756548540e1")
 	)
 	(no_connect
-		(at 81.28 92.71)
-		(uuid "8acdcc57-cfea-46af-8db1-5fa52f7edc99")
-	)
-	(no_connect
-		(at 264.16 100.33)
-		(uuid "8b6291a4-f314-441e-bfae-6e28565a64d1")
-	)
-	(no_connect
 		(at 513.08 54.61)
 		(uuid "8d4df145-8d31-4e59-b276-cce9b5a8ebc6")
 	)
 	(no_connect
 		(at 513.08 57.15)
 		(uuid "8db5365b-62d9-4005-a8fc-858658b11cfe")
-	)
-	(no_connect
-		(at 264.16 90.17)
-		(uuid "8dbf0847-10f7-4146-976b-8650a0448ef0")
 	)
 	(no_connect
 		(at 121.92 115.57)
@@ -7627,20 +7599,12 @@
 		(uuid "b0613897-7318-4af4-85d7-1e017c87a5e2")
 	)
 	(no_connect
-		(at 264.16 85.09)
-		(uuid "b2004b0c-fe41-4875-a0f5-baba99e91ec3")
-	)
-	(no_connect
 		(at 325.12 85.09)
 		(uuid "b21348a1-a70a-46e7-9c6d-b334d7bc3606")
 	)
 	(no_connect
 		(at 325.12 123.19)
 		(uuid "b233c873-0def-496d-825c-1e314d1deb8b")
-	)
-	(no_connect
-		(at 264.16 92.71)
-		(uuid "b3d1fee1-f518-462f-80d7-ec3fabd32ec3")
 	)
 	(no_connect
 		(at 513.08 151.13)
@@ -7691,14 +7655,6 @@
 		(uuid "c8a438cb-fecf-483e-b1cd-168e0e121c16")
 	)
 	(no_connect
-		(at 264.16 67.31)
-		(uuid "cb4c6678-6a9d-431b-8c37-02a678c069cc")
-	)
-	(no_connect
-		(at 264.16 97.79)
-		(uuid "cd269d25-e5e4-4651-b894-3ec7dde8ba9e")
-	)
-	(no_connect
 		(at 513.08 168.91)
 		(uuid "ce9a0cec-eff7-4e58-b2e5-0b97f4b534ab")
 	)
@@ -7713,10 +7669,6 @@
 	(no_connect
 		(at 513.08 153.67)
 		(uuid "d46072d5-0654-435e-b73e-83dbf7569738")
-	)
-	(no_connect
-		(at 264.16 69.85)
-		(uuid "d51fa5ee-5b69-4c87-ab8a-7b204e5958ae")
 	)
 	(no_connect
 		(at 462.28 77.47)
@@ -7761,10 +7713,6 @@
 	(no_connect
 		(at 513.08 67.31)
 		(uuid "e8174137-cbf3-4214-86e7-13f7e028777a")
-	)
-	(no_connect
-		(at 264.16 77.47)
-		(uuid "e9fa40ce-825f-486b-9fe7-2d95a3cd7958")
 	)
 	(no_connect
 		(at 462.28 166.37)
@@ -7817,6 +7765,16 @@
 	(no_connect
 		(at 121.92 151.13)
 		(uuid "fda3907e-0d7a-472e-b3dd-b4a9b1649158")
+	)
+	(wire
+		(pts
+			(xy 121.92 92.71) (xy 129.54 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "006c4c3f-0eb1-4dfd-9c9d-e4ed0a3b7a09")
 	)
 	(wire
 		(pts
@@ -7917,6 +7875,16 @@
 			(type default)
 		)
 		(uuid "05d0e0f4-b7fb-4abe-ba8d-9a49047e8e0f")
+	)
+	(wire
+		(pts
+			(xy 121.92 95.25) (xy 129.54 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0660beec-dd30-4d4a-a98c-6149df119629")
 	)
 	(wire
 		(pts
@@ -8030,6 +7998,16 @@
 	)
 	(wire
 		(pts
+			(xy 264.16 82.55) (xy 259.08 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "132202f0-1951-489a-862c-37c4b8c94ec1")
+	)
+	(wire
+		(pts
 			(xy 513.08 173.99) (xy 515.62 173.99)
 		)
 		(stroke
@@ -8037,6 +8015,16 @@
 			(type default)
 		)
 		(uuid "160e006c-0bd4-4585-9045-1216498de139")
+	)
+	(wire
+		(pts
+			(xy 264.16 74.93) (xy 259.08 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19ec8b3f-22f4-4460-9f9f-b3a73ba4adb9")
 	)
 	(wire
 		(pts
@@ -8067,6 +8055,26 @@
 			(type default)
 		)
 		(uuid "1e7a7804-f233-4851-8613-b8d2732e6854")
+	)
+	(wire
+		(pts
+			(xy 264.16 100.33) (xy 259.08 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "231049f3-6f9d-4578-accc-906fd4de900c")
+	)
+	(wire
+		(pts
+			(xy 264.16 92.71) (xy 259.08 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "23ae1917-aa6e-4513-b8cf-ad1efe7bb1a3")
 	)
 	(wire
 		(pts
@@ -8247,6 +8255,26 @@
 			(type default)
 		)
 		(uuid "4865db0e-aafd-4ba3-95a4-868f5f654591")
+	)
+	(wire
+		(pts
+			(xy 264.16 85.09) (xy 259.08 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48fe3b66-9b2e-4348-8c66-633ac6d843a7")
+	)
+	(wire
+		(pts
+			(xy 264.16 77.47) (xy 259.08 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4dd0b08f-78b9-4ef0-9115-298c74d9daa1")
 	)
 	(wire
 		(pts
@@ -8540,6 +8568,16 @@
 	)
 	(wire
 		(pts
+			(xy 264.16 67.31) (xy 259.08 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "72ba3524-975a-462d-b517-96829156a461")
+	)
+	(wire
+		(pts
 			(xy 462.28 110.49) (xy 459.74 110.49)
 		)
 		(stroke
@@ -8790,6 +8828,16 @@
 	)
 	(wire
 		(pts
+			(xy 81.28 92.71) (xy 76.2 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "955b570c-fbf8-4285-9a6f-cac3cc032649")
+	)
+	(wire
+		(pts
 			(xy 325.12 138.43) (xy 330.2 138.43)
 		)
 		(stroke
@@ -8817,6 +8865,16 @@
 			(type default)
 		)
 		(uuid "9a0f926c-6afa-499c-8ed8-ad002cfe3eda")
+	)
+	(wire
+		(pts
+			(xy 264.16 69.85) (xy 259.08 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9be80063-91e7-478d-b7aa-a88b4e0ca13d")
 	)
 	(wire
 		(pts
@@ -8920,6 +8978,16 @@
 	)
 	(wire
 		(pts
+			(xy 264.16 97.79) (xy 259.08 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b5a3c080-b233-48c2-b497-8796dfc062a6")
+	)
+	(wire
+		(pts
 			(xy 325.12 74.93) (xy 330.2 74.93)
 		)
 		(stroke
@@ -8957,6 +9025,16 @@
 			(type default)
 		)
 		(uuid "b89f86a5-e779-415c-b317-a3f5f1888f64")
+	)
+	(wire
+		(pts
+			(xy 264.16 90.17) (xy 259.08 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8de657c-d0aa-426d-8836-234c39c6a984")
 	)
 	(wire
 		(pts
@@ -9867,6 +9945,17 @@
 		)
 		(uuid "24065046-3a8c-4f36-9387-d796028bd0c9")
 	)
+	(hierarchical_label "CAM_D2_N"
+		(shape input)
+		(at 259.08 90.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2c175b6c-1406-4a08-a98d-4db0420f8e93")
+	)
 	(hierarchical_label "MDI0_N"
 		(shape output)
 		(at 127 59.69 0)
@@ -9888,6 +9977,28 @@
 			(justify right)
 		)
 		(uuid "34a26683-d73c-4792-9601-59b2cef7e022")
+	)
+	(hierarchical_label "CAM_D0_P"
+		(shape input)
+		(at 259.08 69.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "40881eab-5ca3-4afc-adc8-c132a62ead86")
+	)
+	(hierarchical_label "CAM_PWR_EN"
+		(shape output)
+		(at 129.54 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4fb4ac8f-5219-4c0f-adbc-9b4676103c42")
 	)
 	(hierarchical_label "USB_OTG_DN"
 		(shape bidirectional)
@@ -10054,6 +10165,17 @@
 		)
 		(uuid "8ca33aeb-75d9-42cd-aa6c-36eab2a289e6")
 	)
+	(hierarchical_label "CAM_D1_N"
+		(shape input)
+		(at 259.08 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "8e7f1532-b6e3-4437-83c4-a421aeed155b")
+	)
 	(hierarchical_label "UART_MOD_TX"
 		(shape output)
 		(at 518.16 97.79 0)
@@ -10064,6 +10186,17 @@
 			(justify left)
 		)
 		(uuid "918e9578-967c-47a4-a193-31d321d23632")
+	)
+	(hierarchical_label "CAM_CK_N"
+		(shape input)
+		(at 259.08 82.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "92e33a6e-1643-4298-b829-598d9ab47439")
 	)
 	(hierarchical_label "TMDS_D1_P"
 		(shape output)
@@ -10098,6 +10231,17 @@
 		)
 		(uuid "a33efe4e-78b2-403b-bfa3-b217b3492334")
 	)
+	(hierarchical_label "CAM_D3_P"
+		(shape input)
+		(at 259.08 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ab874823-79d0-41cb-ad8d-8b5e0eae6306")
+	)
 	(hierarchical_label "USB_OTG_DP"
 		(shape bidirectional)
 		(at 259.08 54.61 180)
@@ -10120,6 +10264,17 @@
 		)
 		(uuid "b4ad6f1a-44ae-4138-8b50-1550532bb5da")
 	)
+	(hierarchical_label "CAM_SCL18"
+		(shape output)
+		(at 76.2 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b6b32c6f-8964-41cc-8cf5-e81d164760f7")
+	)
 	(hierarchical_label "MDI3_P"
 		(shape output)
 		(at 76.2 52.07 180)
@@ -10141,6 +10296,28 @@
 			(justify left)
 		)
 		(uuid "bda9caf4-e861-4b9c-98b9-94b155f03578")
+	)
+	(hierarchical_label "CAM_CK_P"
+		(shape input)
+		(at 259.08 85.09 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c2639d35-346d-43a0-9490-7e8dd2b5e58a")
+	)
+	(hierarchical_label "CAM_D0_N"
+		(shape input)
+		(at 259.08 67.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "c79a1ebc-6bcd-4ec3-b6aa-7032a3c71305")
 	)
 	(hierarchical_label "RTC_SCL"
 		(shape output)
@@ -10174,6 +10351,17 @@
 			(justify left)
 		)
 		(uuid "cce95bd7-eaff-4795-9cc6-c409ade3d9fd")
+	)
+	(hierarchical_label "CAM_SDA18"
+		(shape bidirectional)
+		(at 129.54 92.71 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "cff2d466-3ba4-4112-951f-63a4fb4e0324")
 	)
 	(hierarchical_label "HDMI_HPD"
 		(shape input)
@@ -10263,6 +10451,17 @@
 		)
 		(uuid "e3a150e3-96c5-4489-8045-52a18a8c5234")
 	)
+	(hierarchical_label "CAM_D1_P"
+		(shape input)
+		(at 259.08 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e47b0534-0ebb-470d-8d01-7e836cc0ad3f")
+	)
 	(hierarchical_label "SD_CMD"
 		(shape bidirectional)
 		(at 127 125.73 0)
@@ -10318,6 +10517,17 @@
 		)
 		(uuid "f2c3dd6b-3efa-4d00-8e19-107fd1633332")
 	)
+	(hierarchical_label "CAM_D3_N"
+		(shape input)
+		(at 259.08 97.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f3c70850-f0b7-4122-b49a-adc63d33e779")
+	)
 	(hierarchical_label "VCCIO_FLASH"
 		(shape output)
 		(at 76.2 140.97 180)
@@ -10350,6 +10560,17 @@
 			(justify left)
 		)
 		(uuid "f883c6ee-8d40-4aa2-99dd-4bc4d48cadd5")
+	)
+	(hierarchical_label "CAM_D2_P"
+		(shape input)
+		(at 259.08 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fa8cf2f9-d0aa-44cc-b437-84252c529768")
 	)
 	(hierarchical_label "MDI0_P"
 		(shape output)

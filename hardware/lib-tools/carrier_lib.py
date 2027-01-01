@@ -335,6 +335,21 @@ lines(fp, L.BL_F_SilkS, 0.12, [(-5.3, 11.9), (-5.3, 14.9), (9.7, 14.9), (9.7, 11
 model(fp, 'microSD_HRO_TF-01A')
 save(fp, -1.9, 6.0)
 
+# --- the camera head's FFC socket Hirose FH34SRJ-22S-0.5SH (C2889325): land of its data sheet; contacts above and below, mouth at +y.
+# Numbered as the Raspberry Pi counts the cable's wires with its contacts UP, away from this board: 1 left. Hirose's contact 1 is our 22.
+fp = fp_new('FFC_22P_0.5mm_FH34SRJ_contacts-up')
+for i in range(22):
+    smd(fp, i + 1, -5.25 + 0.5 * i, 0, 0.3, 0.8)
+for x in (-6.25, 6.25):
+    smd(fp, 'MP', x, 2.5, 0.4, 0.8)
+lines(fp, L.BL_F_Fab, 0.1, rect(-6.5, -0.77, 6.5, 3.03))
+lines(fp, L.BL_F_CrtYd, 0.05, rect(-6.75, -1.0, 6.75, 3.3))
+for s in (-1, 1):
+    lines(fp, L.BL_F_SilkS, 0.12, [(s * 5.75, -0.9), (s * 6.62, -0.9), (s * 6.62, 1.8)])
+lines(fp, L.BL_F_SilkS, 0.12, [(-6.95, 0.0), (-7.45, -0.3), (-7.45, 0.3), (-6.95, 0.0)])
+model(fp, 'FFC_22P_0.5mm_FH34SRJ')
+save(fp, -2.0, 1.2)
+
 # --- Keystone 5015 test loop and the SWD box header: KiCad's lands, our models
 fp = client.get_library_footprint('TestPoint:TestPoint_Keystone_5015_Micro_Mini', pcb.api.document)
 fp.proto.id.library_nickname, fp.proto.id.entry_name = 'wcam', 'TestPoint_Keystone_5015'
