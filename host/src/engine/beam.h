@@ -50,6 +50,7 @@ private:
     std::vector<float> wide_levels, wide_functional;   // filled: not yet looked at
     std::vector<Peak>  outside;                  // the sources found there last time
     int                maps = 0;
+    float    span_x, span_y;                   // of the map, direction cosines
     int      out_nx, out_ny;
     Geometry geo;
     int      lo = 0, hi = NBINS;               // the band, in bins

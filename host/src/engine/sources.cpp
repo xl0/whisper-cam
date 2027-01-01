@@ -117,7 +117,10 @@ std::vector<Peak> candidates(const Result& r, const std::vector<Peak>& outside, 
         bool near = (x == 0 || x == w - 1 || y == 0 || y == h - 1) && db(level) < loudest;
         for (auto& q : outside) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
         for (auto& q : out) near |= std::hypot(p.ux - q.ux, p.uy - q.uy) < 0.04f;
-        if (near) continue;
+        // of a map of everything, the corners are no directions; a source at its rim may peak just beyond
+        const float over = std::hypot(p.ux, p.uy);
+        if (near || over > 1.02f) continue;
+        if (over > 1) p.ux /= over, p.uy /= over;
         out.push_back(p);
         if (int(out.size()) == CANDIDATES) break;
     }
@@ -310,7 +313,10 @@ void Beamformer::find_sources(Result& r, const std::vector<float>& focus, const 
     // bin, about twice that for the sum, since the Hann window ties neighbouring bins together.
     double variance = 0;
     for (int b = lo; b < hi; b++) variance += 2.0 * noise[b] * noise[b] / (double(n) * (n - 1) * k);
-    std::vector<float> levels = r.levels;
+    std::vector<float> levels;
+    for (int y = 0; y < r.ny; y++)
+        for (int x = 0; x < r.nx; x++)
+            if (std::hypot(r.span_x * (2.f * x / (r.nx - 1) - 1), r.span_y * (2.f * y / (r.ny - 1) - 1)) <= 1) levels.push_back(r.levels[size_t(y) * r.nx + x]);
     std::nth_element(levels.begin(), levels.begin() + levels.size() / 2, levels.end());
     const float floor = std::max(levels[levels.size() / 2], 0.f);
     r.threshold = float(K_NOISE * std::sqrt(variance)) + 2 * floor;

@@ -40,7 +40,10 @@ static const char* USAGE = R"(wcam <command> [options]
                               is held back by up to MS after it was captured)
   usb                         the small board at USB: who it is, then its counter for --seconds S (default 2),
                               which tries cable and computer without the microphones, then what it says of itself
-  view                        the viewer (--file FILE or --port; --camera /dev/videoN, --hfov DEG,
+  view                        the viewer (--file FILE or --port; --camera /dev/videoN or --picture FILE.ppm,
+                              --lens pinhole|fisheye (ideal, --hfov DEG over the picture's width) or
+                              --lens FILE (measured, README "Lenses"); --wide: begin with the whole
+                              picture as it is, --width DEG: of the straightened view;
                               --screenshot OUT.ppm after --maps N; --learn S: learn at once, for S seconds)
 
 Source:  --file FILE | --port N (default 5000)   --fpga IP (send start/stop there)
@@ -49,6 +52,7 @@ Array:   --mics N (default 208; 32: the small board)  --array CSV (positions, el
 Maps:    --band LO HI (kHz)  --focus auto|M (0 = far; default auto)  --functional  --nu X  --snaps K  --direct  --exact
          --exclude LO HI (kHz, leave out; any number of times)  --slices FILE (the same, kept: lines lo_hz,hi_hz;
          default CAL.slices beside the calibration, if there; the viewer writes it)
+         --whole (the map spans all directions in front, not +-47 x +-38 deg)
          --fp16  --check  --device NAME  --threads N
 )";
 
@@ -123,6 +127,11 @@ static Options parse(int argc, char** argv) {
         else if (a == "--wait") o.wait = true;
         else if (a == "--camera") o.camera = value();
         else if (a == "--hfov") o.hfov = num();
+        else if (a == "--picture") o.picture = value();
+        else if (a == "--lens") o.lens = value();
+        else if (a == "--width") o.width = num();
+        else if (a == "--wide") o.wide = true;
+        else if (a == "--whole") s.whole = true;
         else if (a == "--screenshot") o.screenshot = value();
         else if (a[0] != '-' && o.config.file.empty()) o.config.file = a;
         else throw std::runtime_error("unknown option " + a);

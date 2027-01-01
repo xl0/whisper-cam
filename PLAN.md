@@ -123,6 +123,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - [x] Gateware: a top for the small board, pins checked against both boards' files, timing holds, host knows the 32 positions
       - [x] Sound data over USB, in simulation: LUNA's device, network chip off while USB streams, `wcam live --usb`
       - [ ] The same on the board (`gateware/README.md`, "First steps with USB"); a vendor and product number of our own; later an app for Android
+- [x] Host: the camera's own noise left out by frequency, learned while the camera is swung; lenses (pinhole, fisheye), normal and wide view
+- [ ] The same in the operator interface `app/`; press its keys in the viewer by hand once (only tried without a display)
 - [ ] Microphone board as a rectangle: trial placement holds at **150 x 150 mm, corners cut by 6 mm**, all parts on it (`.local/trial/array`, not routed).
       Redraw after the small board has run (hole and microphone type may change too). First prove the FPGA's corner (lines a quarter denser than today)
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.

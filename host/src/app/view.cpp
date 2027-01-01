@@ -7,20 +7,21 @@
 #include "app.h"
 #include "camera.h"
 #include "canvas.h"
+#include "lens.h"
 
 namespace {
 constexpr int   W = 1280, H = 800, VW = 880, VH = 640;    // window; picture with the map
-constexpr float FOCAL = 410;                              // px: the picture spans +-47 x +-38 degrees
 constexpr float FOCI[] = {-1, 0, 5, 2, 1, 0.75f, 0.5f, 0.35f};   // metres, 0 = far, -1 = automatic
 constexpr float FTOP = 100000;                            // right end of the spectrum, Hz
 
 struct Button { int x, y, w, h; const char* label; char key; };
 const Button BUTTONS[] = {
-    {896, 484, 180, 54, "MAP", 'm'},        {1084, 484, 180, 54, "SELF CHECK", 'c'},
-    {896, 546, 180, 54, "RANGE -", '-'},    {1084, 546, 180, 54, "RANGE +", '+'},
-    {896, 608, 180, 54, "FOCUS NEARER", 'n'}, {1084, 608, 180, 54, "FARTHER", 'f'},
-    {896, 670, 180, 54, "FULL BAND", 'a'},  {1084, 670, 180, 54, "PAUSE", ' '},
-    {896, 732, 180, 54, "LEARN NOISE", 'l'}, {1084, 732, 180, 54, "LEAVE OUT", 'x'},
+    {896, 482, 180, 46, "MAP", 'm'}, {1084, 482, 180, 46, "SELF CHECK", 'c'},
+    {896, 534, 180, 46, "RANGE -", '-'}, {1084, 534, 180, 46, "RANGE +", '+'},
+    {896, 586, 180, 46, "FOCUS NEARER", 'n'}, {1084, 586, 180, 46, "FARTHER", 'f'},
+    {896, 638, 180, 46, "FULL BAND", 'a'}, {1084, 638, 180, 46, "PAUSE", ' '},
+    {896, 690, 180, 46, "LEARN NOISE", 'l'}, {1084, 690, 180, 46, "LEAVE OUT", 'x'},
+    {896, 742, 368, 46, "WIDE VIEW", 'w'},
 };
 
 std::string fmt(const char* f, double a, double b = 0) {
@@ -46,7 +47,7 @@ struct Viewer {
     int   focus = 0;
     std::vector<uint32_t> camera;       // latest frame
     int   cw = 0, ch = 0;
-    double hfov = 70, rate = 0;
+    double rate = 0;
     std::string slices;                 // file they are kept in; empty: none
     float learn = 8;                    // seconds
     std::vector<Slice> proposed;        // learnt, waiting for yes or no
@@ -71,27 +72,85 @@ struct Viewer {
         s.learn = false;
     }
 
+    // Two views of the camera's picture: straightened, `width` degrees across, or whole and as it is.
+    Lens  lens;
+    bool  wide = false;
+    double width = 94;
+    std::vector<Direction> towards;     // of each pixel of the view
+    std::vector<int> from;              // the camera's pixel shown there, -1 = none
+    std::vector<double> built;          // what the two are for
+
+    double straight() const { return VW / 2 / std::tan(width * M_PI / 360); }
+    // The size in which the whole picture fits the view
+    double fit() const { return std::min(VW / lens.w, VH / lens.h); }
+
+    // Where a direction is in the view; false: not in it.
+    bool place(const Direction& d, int& x, int& y) const {
+        double px = 0, py = 0;
+        if (wide) {
+            if (!lens.project(d, px, py) || px < 0 || py < 0 || px > lens.w - 1 || py > lens.h - 1) return false;
+            px = VW / 2 + (px - (lens.w - 1) / 2) * fit();
+            py = VH / 2 + (py - (lens.h - 1) / 2) * fit();
+        } else {
+            if (d.z < 1e-3) return false;
+            px = VW / 2 + d.x / d.z * straight();
+            py = VH / 2 - d.y / d.z * straight();
+        }
+        if (std::fabs(px) > 1e6 || std::fabs(py) > 1e6) return false;
+        x = int(std::lround(px));
+        y = int(std::lround(py));
+        return x >= 0 && y >= 0 && x < VW && y < VH;
+    }
+
+    void build() {
+        const std::vector<double> now{double(wide), double(cw), double(ch)};
+        if (built == now) return;
+        built = now;
+        towards.assign(size_t(VW) * VH, {});
+        from.assign(size_t(VW) * VH, -1);
+        for (int y = 0; y < VH; y++)
+            for (int x = 0; x < VW; x++) {
+                Direction& d = towards[size_t(y) * VW + x];
+                double px = (x - VW / 2) / fit() + (lens.w - 1) / 2, py = (y - VH / 2) / fit() + (lens.h - 1) / 2;
+                bool seen = true;
+                if (wide) d = lens.direction(px, py);
+                else {
+                    const double tx = (x - VW / 2) / straight(), ty = (VH / 2 - y) / straight(), n = 1 / std::sqrt(1 + tx * tx + ty * ty);
+                    d = {tx * n, ty * n, n};
+                    seen = lens.project(d, px, py);
+                }
+                // the lens may have been measured in another size of the same picture
+                const int i = int(std::lround((px + 0.5) * cw / lens.w - 0.5)), j = int(std::lround((py + 0.5) * ch / lens.h - 0.5));
+                if (wide && (px < -0.5 || py < -0.5 || px > lens.w - 0.5 || py > lens.h - 0.5)) d = {};
+                if (seen && i >= 0 && j >= 0 && i < cw && j < ch) from[size_t(y) * VW + x] = j * cw + i;
+            }
+    }
+
     void test_picture() {
         for (int y = 0; y < VH; y++) c.rect(0, y, VW, 1, Canvas::mix(0x303844, 0x14161a, float(y) / VH));
-        for (int a = -45; a <= 45; a += 15) {
-            const float t = std::tan(a * float(M_PI) / 180);
-            const int x = VW / 2 + int(t * FOCAL), y = VH / 2 - int(t * FOCAL);
-            c.line(x, 0, x, VH - 1, 0x505a68);
-            c.text(x + 3, VH - 18, fmt("%.0f", a), 0x8090a0);
-            if (y >= 0 && y < VH && a >= -30 && a <= 30) {
-                c.line(0, y, VW - 1, y, 0x505a68);
-                c.text(4, y - 18, fmt("%.0f", a), 0x8090a0);
+        for (int a = -90; a <= 90; a += 15)
+            for (int upright = 0; upright < 2; upright++) {
+                const double side = std::sin(a * M_PI / 180), ahead = std::cos(a * M_PI / 180);
+                int x = 0, y = 0, lx = 0, ly = 0;
+                bool last = false;
+                for (int e = -89; e <= 89; e++) {          // straight lines in space, whatever the lens makes of them
+                    const double along = std::sin(e * M_PI / 180), rest = std::cos(e * M_PI / 180);
+                    const bool in = place(upright ? Direction{side * rest, along, ahead * rest}
+                                                  : Direction{along, side * rest, ahead * rest}, x, y);
+                    if (in && last) c.line(lx, ly, x, y, 0x505a68);
+                    last = in, lx = x, ly = y;
+                }
+                if (place(upright ? Direction{side, 0, ahead} : Direction{0, side, ahead}, x, y) && (a || upright))
+                    c.text(x + 3, y + 3, fmt("%.0f", a), 0x8090a0);
             }
-        }
         c.text(8, 8, "TEST PICTURE (NO CAMERA)", 0x8090a0);
     }
 
     void camera_picture() {
-        const float f = float(cw / 2 / std::tan(hfov * M_PI / 360));
         for (int y = 0; y < VH; y++)
             for (int x = 0; x < VW; x++) {
-                const int i = int(cw / 2 + (x - VW / 2) / FOCAL * f), j = int(ch / 2 + (y - VH / 2) / FOCAL * f);
-                c.px[size_t(y) * W + x] = i >= 0 && j >= 0 && i < cw && j < ch ? camera[size_t(j) * cw + i] : 0;
+                const int i = from[size_t(y) * VW + x];
+                c.px[size_t(y) * W + x] = i < 0 ? 0 : camera[i];
             }
     }
 
@@ -107,9 +166,9 @@ struct Viewer {
         const float floor = top - range[functional];
         for (int y = 0; y < VH; y++)
             for (int x = 0; x < VW; x++) {
-                const float tx = (x - VW / 2) / FOCAL, ty = (VH / 2 - y) / FOCAL;
-                const float n = 1 / std::sqrt(1 + tx * tx + ty * ty);
-                const float fx = (tx * n / r.span_x + 1) / 2 * (r.nx - 1), fy = (ty * n / r.span_y + 1) / 2 * (r.ny - 1);
+                const Direction& u = towards[size_t(y) * VW + x];
+                if (!(u.z > 0)) continue;            // none, or behind the array
+                const float fx = float((u.x / r.span_x + 1) / 2 * (r.nx - 1)), fy = float((u.y / r.span_y + 1) / 2 * (r.ny - 1));
                 if (fx < 0 || fy < 0 || fx >= r.nx - 1 || fy >= r.ny - 1) continue;
                 const int i = int(fx), j = int(fy);
                 const float a = fx - i, b = fy - j;
@@ -139,10 +198,9 @@ struct Viewer {
     void markers(const std::vector<Peak>& peaks) {
         for (size_t n : shown(peaks)) {
             const Peak& p = peaks[n];
-            const float uz = std::sqrt(std::max(1 - p.ux * p.ux - p.uy * p.uy, 0.01f));
-            int x = VW / 2 + int(p.ux / uz * FOCAL), y = VH / 2 - int(p.uy / uz * FOCAL);
+            int x = 0, y = 0;
             // not in the picture: a marker at its edge, on the side the source is, with a line outwards
-            const bool off = p.outside || x < 0 || x >= VW || y < 0 || y >= VH;
+            const bool off = !place({p.ux, p.uy, std::sqrt(std::max(1 - p.ux * p.ux - p.uy * p.uy, 0.f))}, x, y);
             if (off) {
                 const float s = std::min((VW / 2 - 60) / std::max(std::fabs(p.ux), 1e-6f),
                                          (VH / 2 - 30) / std::max(std::fabs(p.uy), 1e-6f));
@@ -244,7 +302,7 @@ struct Viewer {
         else if (picking) line("DRAG TO LEAVE OUT, TAP TO", 0xf0a030), line("TAKE BACK", 0xf0a030);
         for (const auto& b : BUTTONS) {
             const bool on = (b.key == 'c' && s.check) || (b.key == ' ' && paused) || (b.key == 'm' && functional) ||
-                            (b.key == 'l' && s.learn) || (b.key == 'x' && picking);
+                            (b.key == 'l' && s.learn) || (b.key == 'x' && picking) || (b.key == 'w' && wide);
             const std::string label = proposed.empty() ? b.label : b.key == 'l' ? "ACCEPT" : b.key == 'x' ? "DISCARD" : b.label;
             c.rect(b.x, b.y, b.w, b.h, on ? 0x2a6090 : label != b.label ? 0x705010 : 0x333a46);
             c.text(b.x + (b.w - 12 * int(label.size())) / 2, b.y + b.h / 2 - 7, label, 0xffffff);
@@ -252,6 +310,7 @@ struct Viewer {
     }
 
     void draw(const Result& r, const Status& st) {
+        build();
         if (camera.empty()) test_picture();
         else camera_picture();
         overlay(r);
@@ -265,6 +324,7 @@ struct Viewer {
         none = false;
         if (k == 'q') quit = true;
         if (k == 'm') functional = !functional;
+        if (k == 'w') wide = !wide;
         if (k == 'c') s.check = !s.check;
         if (k == '-') g = std::max(g - 5, 5.f);
         if (k == '+' || k == '=') g = std::min(g + 5, 60.f);
@@ -289,17 +349,39 @@ int view(const Options& o) {
     Config config = o.config;
     if (shot) config.realtime = config.file.empty();    // from a file: consecutive windows
     config.settings.learn = o.learn > 0;
-    Engine engine(config);
     Viewer v;
+    std::unique_ptr<Camera> camera;
+    if (!o.camera.empty()) camera.reset(new Camera(o.camera));
+    v.cw = camera ? camera->width : 640, v.ch = camera ? camera->height : 480;
+    if (!o.picture.empty()) {                            // in place of a camera: binary PPM, 8 bit
+        std::ifstream f(o.picture, std::ios::binary);
+        std::string magic;
+        int most = 0;
+        f >> magic >> v.cw >> v.ch >> most;
+        if (!f || magic != "P6" || most != 255 || v.cw < 1 || v.ch < 1) throw std::runtime_error("no 8 bit P6 picture: " + o.picture);
+        f.get();
+        for (size_t i = 0; i < size_t(v.cw) * v.ch; i++) {
+            const int red = f.get(), green = f.get();
+            v.camera.push_back(uint32_t(red << 16 | green << 8 | f.get()));
+        }
+        if (!f) throw std::runtime_error("cut short: " + o.picture);
+    }
+    const bool ideal = o.lens == "fisheye" || o.lens == "pinhole";
+    const Lens lens = v.lens = ideal ? Lens::ideal(o.lens == "fisheye", o.hfov, v.cw, v.ch) : Lens::load(o.lens);
+    if (std::fabs(lens.w * v.ch / (lens.h * v.cw) - 1) > 0.01) throw std::runtime_error("the picture has another shape than the lens file says");
+    if (!(o.width > 0 && o.width < 170)) throw std::runtime_error("--width: more than 0, less than 170");
+    // a picture that reaches well beyond the usual map needs the one of everything
+    const Direction side = lens.direction(0, lens.cy), up = lens.direction(lens.cx, 0);
+    if (side.z <= 0.63 || up.z <= 0.74) config.settings.whole = true;
+    Engine engine(config);
     v.s = config.settings;
     v.functional = o.functional;
-    v.hfov = o.hfov;
+    v.wide = o.wide;
+    v.width = o.width;
     v.slices = o.slices;
     if (o.learn > 0) v.learn = float(o.learn);
     for (int i = 0; i < int(std::size(FOCI)); i++)
         if (FOCI[i] == v.s.focus) v.focus = i;
-    std::unique_ptr<Camera> camera;
-    if (!o.camera.empty()) camera.reset(new Camera(o.camera));
     Result r;
     engine.start();
     auto check = [&] {

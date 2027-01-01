@@ -37,6 +37,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   (`usb.cpp`; `fakeusb.cpp` pretends one); `sim.py` makes scenes as recordings in the
   gateware's packet format; `test.py` checks maps against `agent-loop/array/sim.py`. The camera's own noise
   is left out by frequency (`Settings::exclude`), learned while the camera is swung (`Beamformer::learn`).
+  The viewer places everything by the direction of each pixel (`lens.h`: pinhole, or OpenCV's fisheye); wide lenses turn on `Settings::whole`.
 - `gateware/`: Verilog for the ECP5: PDM capture, two FIR stages to 240 kS/s, UDP over gigabit
   Ethernet. Same core for the array and the small board (`--board tile`; with a USB device behind its USB3320, made by
   LUNA from `usb/device.py` into `rtl/usb_device.v`, never by hand; `sim/usb_host.h` is the PC in its tests).

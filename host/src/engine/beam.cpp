@@ -59,9 +59,11 @@ Beamformer::Beamformer(const Array& a, const Settings& s, const std::string& cal
     if (cfg.snaps % 4 || cfg.snaps < 4 || cfg.snaps > MAX_SNAPS) fail("snapshots: 4 to 32, a multiple of 4");
     if (cfg.fp16 && !vk->fp16) fail(vk->name + " has no FP16 arithmetic and storage");
     if (cfg.exact_grid) cfg.two_stage = false;
+    span_x = cfg.whole ? 1 : SPAN_X;
+    span_y = cfg.whole ? 1 : SPAN_Y;
     const double d = array.diameter(), top = BIN_HI * BIN_HZ;
-    out_nx = points(top, SPAN_X, d, 1);
-    out_ny = points(top, SPAN_Y, d, 1);
+    out_nx = points(top, span_x, d, 1);
+    out_ny = points(top, span_y, d, 1);
     // bins of one sixth of an octave share a grid, sized for the highest of them
     nx.resize(NBINS);
     ny.resize(NBINS);
@@ -70,8 +72,8 @@ Beamformer::Beamformer(const Array& a, const Settings& s, const std::string& cal
         if (g != group) {
             group = g;
             int mult = cfg.two_stage ? TILE : 1;
-            gx = points((b + BIN_LO) * BIN_HZ, SPAN_X, d, mult);
-            gy = points((b + BIN_LO) * BIN_HZ, SPAN_Y, d, mult);
+            gx = points((b + BIN_LO) * BIN_HZ, span_x, d, mult);
+            gy = points((b + BIN_LO) * BIN_HZ, span_y, d, mult);
         }
         nx[b] = cfg.exact_grid ? out_nx : gx;
         ny[b] = cfg.exact_grid ? out_ny : gy;
@@ -239,7 +241,7 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
 
     double mac = 0;
     const float inv_focus = cfg.focus > 0 ? 1 / cfg.focus : 0;
-    const std::vector<double> times = beams(nx, ny, SPAN_X, SPAN_Y, out_nx, out_ny, inv_focus, cfg.check, &mac);
+    const std::vector<double> times = beams(nx, ny, span_x, span_y, out_nx, out_ny, inv_focus, cfg.check, &mac);
     out.gpu_beam_s = times[0];
     out.gpu_s = times[0] + times[1];
     out.bin0_hz = float(BIN_LO * BIN_HZ);
@@ -249,8 +251,8 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
 
     out.nx = out_nx;
     out.ny = out_ny;
-    out.span_x = SPAN_X;
-    out.span_y = SPAN_Y;
+    out.span_x = span_x;
+    out.span_y = span_y;
     out.levels.resize(size_t(out_nx) * out_ny);
     out.functional.resize(out.levels.size());
     const float* r = static_cast<const float*>(r_out.map);
@@ -262,7 +264,7 @@ void Beamformer::process(const int16_t* window, const std::vector<bool>& dead, R
     out.check_bins = 0;
     if (cfg.check) self_check(u, lambda, out);
     wide_levels.clear();
-    if (maps++ % WIDE_EVERY == 0) {
+    if (!cfg.whole && maps++ % WIDE_EVERY == 0) {
         // focused at 1 m, whatever the map's focus: the least lost from 0.5 m to far
         const std::vector<double> wide = beams(wide_nx, wide_ny, 1, 1, wide_out, wide_out, 1, false, &mac);
         out.gpu_s += wide[0] + wide[1];
@@ -348,7 +350,7 @@ void Beamformer::self_check(const std::vector<cf>& u, const std::vector<float>& 
         float fx = float(ix), fy = float(iy);
         if (ix > 0 && ix < w - 1) fx += vertex(p[2 * (best - 1)], p[2 * best], p[2 * (best + 1)]);
         if (iy > 0 && iy < h - 1) fy += vertex(p[2 * (best - w)], p[2 * best], p[2 * (best + w)]);
-        const float ux = SPAN_X * (2 * fx / (w - 1) - 1), uy = SPAN_Y * (2 * fy / (h - 1) - 1);
+        const float ux = span_x * (2 * fx / (w - 1) - 1), uy = span_y * (2 * fy / (h - 1) - 1);
         // whatever the map's focus, the phases are compared at the distance that fits them best
         std::vector<cf> r(n), tried(n);
         cf sum = 0;

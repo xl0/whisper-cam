@@ -121,6 +121,9 @@ electrically and as sound. That rules much of the power design ([section 9](#9-n
 made in turn for five distances, from 0.33 m to 3 m; the last also serves everything beyond. Each direction shows the best of the five. The
 curvature also tells the distance, but only near by: to within a third up to 6 m at 40 kHz.
 
+**Over the picture.** The program knows the lens, ordinary or fisheye, and puts map and marks where each pixel looks. For a fisheye the map can span
+everything in front; to the side it blurs: a spot of 4 degrees at 40 kHz is 6 at 45 degrees off the axis, 8 at 60 and 12 at 70.
+
 **What the camera should see**, simulated for ideal microphones in free air:
 
 | | 10 kHz | 40 kHz | 100 kHz | |

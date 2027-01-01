@@ -108,6 +108,14 @@ OWN = {
     "own lines, swung": (OWN_LINES, ["tone,0,0,inf,-45,40000", "tone,0,0,inf,-50,6000", "tone,15,5,inf,-50,60000"], 30),
     "own lines, held still": (OWN_LINES, ["tone,15,0,inf,-45,40000", "tone,0,89,inf,-50,30000"], 0),
 }
+# Lenses: (fisheye or not, focal length in pixels, k1-k4, picture's size and centre). Dots painted at known
+# directions by the formula here must come out where they belong in both views, and the marks of the sources,
+# which are at two of the dots, on them.
+LENSES = {
+    "fisheye 180 deg": (True, 390, (-0.02, 0.003, -0.001, 0.0001), (1280, 960), (645, 470)),
+    "fisheye 120 deg across": (True, 611, (0, 0, 0, 0), (1280, 720), (639.5, 359.5)),
+    "pinhole": (False, 537, None, (1280, 720), (639.5, 359.5)),
+}
 # swapped channels: the self-check must name them and nothing else
 SWAPS = {"swap across": [10, 150], "swap in pair": [20, 21]}
 
@@ -359,6 +367,57 @@ def own_noise(name, case, tmp, wcam, extra, fp16):
             f"{100 * info['left_out']:.0f} % of the band; missed {missed}, wrong {wrong}; in silence lists (az, dB) "
             f"{heard[0]}, with them left out {heard[1]}")
     return text, [name] if missed or wrong or heard[1] or not heard[0] else []
+
+
+def lenses(name, case, tmp, wcam, extra, fp16):
+    fisheye, focal, k, (w, h), (cx, cy) = case
+    (tmp / "lens").write_text(f"model {'fisheye' if fisheye else 'pinhole'}\nsize {w} {h}\nfocal {focal} {focal}\n"
+                              f"centre {cx} {cy}\n" + (f"k {' '.join(map(str, k))}\n" if k else ""))
+
+    def picture(d):                                    # direction -> pixel of the camera
+        r, t = np.hypot(d[0], d[1]), np.arctan2(np.hypot(d[0], d[1]), d[2])
+        out = focal * (t * (1 + sum(c * t ** (2 * i + 2) for i, c in enumerate(k))) if fisheye else r / d[2]) / max(r, 1e-9)
+        return np.array([cx + out * d[0], cy - out * d[1]])
+
+    scale = min(880 / w, 640 / h)
+    views = {"wide": lambda d: np.array([440, 320]) + (picture(d) - [(w - 1) / 2, (h - 1) / 2]) * scale,
+             "normal": lambda d: np.array([440 + 440 / np.tan(np.radians(47)) * d[0] / d[2],
+                                           320 - 440 / np.tan(np.radians(47)) * d[1] / d[2]])}
+    at = [(20, -12), (-62, 20) if focal == 390 else (-38, 10)]                    # the sources'
+    dots = [np.array([*(u := scene.direction(*a)), np.sqrt(1 - u @ u)]) for a in
+            at + [(0, 0), (10, 20), (30, 15), (-20, -20), (44, -10), (-5, -33), (50, 2), (65, -15), (80, 3), (0, 60), (-50, -35)]]
+    image = np.full((h, w, 3), 60, np.uint8)
+    y, x = np.mgrid[:h, :w]
+    for d in dots:
+        px, py = picture(d)
+        image[np.hypot(x - px, y - py) < 7] = 255, 0, 255
+    (tmp / "dots.ppm").write_bytes(b"P6\n%d %d\n255\n" % (w, h) + image.tobytes())
+    rec = scene_of(tmp, seconds=0.2, sources=[f"noise,{a},{e},inf,-40,30000,60000" for a, e in at])
+    text, bad = f"\n{name}:", False
+    ring = {(round(12 * np.cos(a)), round(12 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 96)}
+    for view, where in views.items():
+        run(wcam, "view", "--file", rec, "--lens", tmp / "lens", "--picture", tmp / "dots.ppm", "--maps", 5,
+            "--screenshot", tmp / "v.ppm", *(["--wide"] if view == "wide" else []), *extra)
+        shot = np.frombuffer((tmp / "v.ppm").read_bytes()[-1280 * 800 * 3:], np.uint8).reshape(800, 1280, 3)[:640, :880].astype(int)
+        inside = [(i, p) for i, p in enumerate(where(d) for d in dots) if 20 < p[0] < 820 and 20 < p[1] < 620 and
+                  (view == "wide" or np.all((picture(dots[i]) > 10) & (picture(dots[i]) < [w - 10, h - 10])))]
+        # the test needs dots in front of the pinhole, and not those the mark and its colours lie over
+        off_dot, off_mark = [], []
+        white = (shot > 250).all(2)
+        pink = (shot[..., 0] > 250) & (shot[..., 1] < 5) & (shot[..., 2] > 250)
+        for i, (px, py) in inside:
+            X, Y = round(px), round(py)
+            if i < 2:
+                best = max(((sum(white[Y + b + q, X + a + p] for p, q in ring), -np.hypot(a, b), a, b)
+                            for a in range(-7, 8) for b in range(-7, 8)))
+                off_mark.append(np.hypot(X + best[2] - px, Y + best[3] - py) if best[0] > 0.9 * len(ring) else 99)
+            elif (found := np.argwhere(pink[Y - 18:Y + 19, X - 18:X + 19])).size:
+                off_dot.append(np.hypot(*(found.mean(0) + [Y - 18 - py, X - 18 - px])))
+            else:
+                off_dot.append(99)
+        text += f"  {view}: {len(off_dot)} dots off by up to {max(off_dot):.1f} px, {len(off_mark)} marks by up to {max(off_mark):.1f}."
+        bad |= max(off_dot) > 1.5 or max(off_mark) > 2 or len(off_dot) < 4
+    return text, [name] if bad else []
 
 
 def swapped(name, channels, tmp, wcam, extra, fp16):
@@ -664,10 +723,11 @@ def main():
     ap.add_argument("--wcam", default=HERE / "build/wcam")
     ap.add_argument("--device", default="")
     ap.add_argument("--fp16", action="store_true")
+    ap.add_argument("-j", "--jobs", type=int, default=2, help="cases at a time, two threads each; those that measure time stay alone")
     args = ap.parse_args()
     extra = ["--threads", "2"] + (["--device", args.device] if args.device else []) + \
         (["--fp16"] if args.fp16 else [])
-    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (distances, DISTANCES), (swapped, SWAPS), (own_noise, OWN), (echoes, ECHOES),
+    jobs = [(name, f, v) for f, cases in ((kernels, CASES), (listed, LISTS), (distances, DISTANCES), (swapped, SWAPS), (own_noise, OWN), (lenses, LENSES), (echoes, ECHOES),
                                         (comb, {"two paths": None}), (restart, {"restart": None}),
                                         (tone, {"tone": None}), (steady, {"gain": None}), (reject, {"reject": None}), (change, {"change": None}))
             for name, v in cases.items() if not args.cases or name in args.cases]
@@ -682,7 +742,7 @@ def main():
             where = pathlib.Path(tmp) / name.replace(" ", "-")
             where.mkdir()
             return f(name, value, where, args.wcam, extra, args.fp16)
-        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
             for text, bad in pool.map(job, jobs):
                 print(text, flush=True)
                 failed += bad

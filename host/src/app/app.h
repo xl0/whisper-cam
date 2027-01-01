@@ -10,10 +10,10 @@ struct Change { double at; Listen to; };         // --then
 
 struct Options {
     Config      config;
-    std::string command, out, dest = "127.0.0.1:5000", screenshot, camera, save;
-    double      seconds = 0, speed = 1, loss = 0, hfov = 70, record = 0;
+    std::string command, out, dest = "127.0.0.1:5000", screenshot, camera, save, picture, lens = "pinhole";
+    double      seconds = 0, speed = 1, loss = 0, hfov = 70, width = 94, record = 0;
     int         count = 0, maps = 25;
-    bool        functional = false, wait = false;
+    bool        functional = false, wait = false, wide = false;
     Listen      listen;
     std::vector<Change> then;
     double      at = 0, before = 0, freeze = 0, ago = 0, jitter = -1;

@@ -40,6 +40,7 @@ struct Settings {
     // Look for the camera's own lines, in live maps or a file, and propose slices: see Result::own. The
     // camera must be swung meanwhile, 30 degrees and more to all sides: what turns with it is its own.
     bool  learn = false;
+    bool  whole = false;          // maps of all directions in front, not +-47 x +-38 degrees; fixed at the start
     int   threads = 4;            // CPU side
     std::string device;           // Vulkan: index or part of the name; empty = best
 };

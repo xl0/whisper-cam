@@ -52,7 +52,7 @@ build/wcam live --usb --mics 32                             # as with the networ
 
 | Check | Command |
 |---|---|
-| maps against the reference simulator, source lists, self-check, sound | `python3 test.py` (some minutes; give it cases by name) |
+| maps against the reference simulator, source lists, self-check, sound | `python3 test.py` (some minutes; give it cases by name; `-j 8` on a machine with many cores) |
 | saving, freeze, pre-trigger, latency, host times, over loopback | `python3 test.py save freeze pretrigger latency time` (80 s) |
 | the board at USB, pretended by `fakeusb.cpp`: loss, plug pulled and put in again, what is said if it is absent | `cmake --build build --target fakeusb && python3 test.py usb` |
 | the same on the CPU driver, some cases | `python3 test.py --device llvmpipe one weak` |
@@ -73,7 +73,7 @@ src/engine/   library wcam_engine: no window system, no SDL
   platform_linux.cpp   sockets and thread priority: all that is Linux
   packet.h    the gateware's packet
   usb.cpp     the small board at USB, by libusb
-src/app/      clients: main.cpp (headless commands, sender), view.cpp, camera.cpp (V4L2)
+src/app/      clients: main.cpp (headless commands, sender), view.cpp, lens.h, camera.cpp (V4L2)
 shaders/      direct | blocks + combine, then resample
 sim.py        scenes -> recordings        test.py, bench.py, echoes.py, ranges.py, own.py
 ```
@@ -416,7 +416,7 @@ spectrum is taken. The spectrum shows them grey.
   `CAL.slices` beside the calibration `CAL`); in the viewer LEARN NOISE, or LEAVE OUT and a drag across the spectrum (a tap takes one
   back). The viewer writes the file.
 - **Price**: a faint line takes 3 bins (1.4 kHz), one 25 dB over the noise 6, one 40 dB over it 10. Levels lack what was in them. The share of the
-  band is told. Seven lines, the packets' harmonics and the screen, took 13 %.
+  band is told. Seven lines, the packets' harmonics and the screen's, 7 to 29 dB over the noise, took 16 %.
 - **Not in the sound of one direction**: its filter's edges are 2 kHz wide, a notch would need a longer one.
 
 **Learning** (`live` or `maps` with `--learn S`, or the viewer): in a quiet place, swinging the camera all the time by 30 degrees and more
@@ -458,6 +458,41 @@ Share of one pattern, simulated, 208 microphones, 4 s:
 Left out is the only one that does not depend on what nobody has measured, how steady the coupling is. The learned pattern is the next
 step if the slices cost too much of the band, or a real tone falls into one: it is known already (`own_sum`), only the file would have
 to hold it. A source straight ahead loses 1 to 2 dB to it, and 2 to 3 to the common part.
+
+## Lenses
+
+`--lens pinhole` (default) and `--lens fisheye` are ideal lenses, the fisheye equidistant, with `--hfov` degrees over the picture's width.
+`--lens FILE` is a measured one. Its numbers are those of OpenCV (`calibrateCamera` without distortion, `fisheye::calibrate`); OpenCV itself
+is not needed here:
+
+```
+model fisheye            # or pinhole, then without the line k
+size 1280 960            # of the pictures it was measured with; others must have the same shape
+focal 390.0 390.0
+centre 645.0 470.0       # whole numbers are pixel centres, y down
+k -0.02 0.003 -0.001 0.0001
+```
+
+Two views, switched by `w` or the button: **normal**, straightened, `--width` degrees across (94), and **wide**, the camera's whole picture as
+it is. Map and marks go through the direction of each pixel in both. `test.py` paints dots at known directions through a formula of its
+own: they come out within 0.6 pixels, marks within 0.9 (fisheye of 180 and 120 degrees, pinhole).
+
+**Reach.** The usual map spans +-47 x +-38 degrees. That does for a fisheye of 120 degrees diagonal at 4:3 (+-48 x +-36), not for one at 16:9 or
+beyond that. If the picture reaches more than 51 degrees to the side or 42 up, the viewer asks for the **map of everything in front**
+(`Settings::whole`, `--whole`): 1.8 times the GPU time and 2.2 times the arithmetic. Sources "out of view" then are in the map. No false
+alarm in 40 maps each of microphone noise and of diffuse sound.
+
+**Sharpness to the sides.** In direction cosines the beam is as wide everywhere; in degrees it grows with 1 / cos, towards the side only.
+Width at -3 dB, level map, 2 kHz of noise, simulated, 208 microphones:
+
+| Degrees off axis | 0 | 45 | 60 | 70 |
+|---|---|---|---|---|
+| 20 kHz | 7.9 | 11 | 17 | reaches past 90 |
+| 40 kHz | 4.1 | 5.7 | 8.1 | 12 |
+| 80 kHz | 1.9 | 2.9 | 4.0 | 6.0 |
+
+Up to 70 degrees sources were listed within 0.5 degrees and 0.3 dB of each other; at 80 within 2 at 40 kHz, and 10 off at 20 kHz. What the
+microphones, the plate and the case lose at such angles is not in it. Beyond 90 degrees the picture has no map.
 
 ## Two tones
 
@@ -564,6 +599,7 @@ error at a block's rim, times nu. Levels never come from the sharpened map.
 - The receive thread's work on the history is not measured by itself.
 - Nothing has run on hardware. The camera code has never seen a camera, and the viewer's touch input
   has not been exercised (its loop ran on SDL's dummy driver; pictures come from `--screenshot`).
-- Raw PDM. Camera-to-array registration (field of view is `--hfov`, parallax ignored).
+- Raw PDM. Camera-to-array registration: the lens is known ("Lenses"), but the camera is taken to sit at the array's centre and to look
+  straight ahead; parallax is ignored. A pinhole lens has no distortion. No real lens has been measured.
 - Speed of sound is fixed at 343 m/s. Calibration files are applied but nothing measures them.
 - Lost packets leave zeros in the window.
