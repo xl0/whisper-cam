@@ -248,8 +248,9 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-31 | Tests and demonstrations run at a laptop | The camera's computer need not be settled for them |
 | 2026-12-31 | Two holes and two microphone types on one small board, one thickness | One order answers both questions |
 | 2026-12-31 | Case in three layers: front piece of plastic with the microphone board, core of aluminium, back piece of plastic with the controls | One simple milled part; the front comes off as a whole |
-| 2026-12-31 | The video camera is a small head on the front of the core, on a flat cable | Thinner by 10 mm than with a USB camera, and firmly in place |
+| 2026-12-31 | The video camera is a small head on the core, on a flat cable | Thinner by 10 mm than with a USB camera, and firmly in place |
 | 2026-12-31 | The batteries lie at the bottom behind the core, with doors at the sides | Hands get the whole height; batteries can be changed on a table or tripod |
 | 2026-12-31 | The microphone board becomes a rectangle of about 150 x 150 mm; a trial placement holds | The camera gets 40 mm lower |
 | 2027-01-01 | The front of the case is one surface; the microphone field does not stick forward | It looked stuck on |
 | 2027-01-01 | The case is a rugged field tool: flat facets and guards, no smooth consumer look | It is used in the field, with gloves, and it falls |
+| 2027-01-01 | The camera head sits behind the core and looks through it; the microphone board lies close to the core | About 6 mm thinner, and the core's front stays flat: milled from behind alone |
