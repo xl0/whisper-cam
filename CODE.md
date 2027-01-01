@@ -69,7 +69,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   after every change. The FPGA lies at (0, -84), turned 45 degrees. Its balls come from the routing:
   `docs/array-208-balls.csv` goes through `wiring.py` into the tables and `pins.py`; changing a ball means
   schematic, sync and tracks too. The RGMII bundle on the parts' side is laid by hand: keep it.
-- `hardware/carrier/`: schematic of the carrier board (computer module's socket, power, Wi-Fi, USB, HDMI; 11 sheets, `buck.kicad_sch` used three
+- `hardware/carrier/`: schematic of the carrier board (computer module's socket, power, Wi-Fi, USB, HDMI, camera head; 12 sheets, `buck.kicad_sch` used three
   times), routed, reviewed, its finds mended. The KiCad files are the truth; `lib-tools/carrier_lib.py`, `carrier_models.py` made its library.
   After every change, in its folder: `kc export netlist -o OUT && python3 ../lib-tools/check_carrier.py OUT/carrier.net` (pins, voltages,
   thresholds, order numbers against `docs/boards/carrier.md`, `docs/boards/power.md`), and `check_carrier_place.py` on the board

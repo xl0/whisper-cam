@@ -72,49 +72,55 @@
 <path d="M452,428 L528,428" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <path d="M256,280 L528,280" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <text id="t35" x="520" y="271" text-anchor="end" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">USB data</text>
-<rect x="716" y="238" width="90" height="176" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t36" x="728" y="322.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB hub</text>
-<text id="t37" x="728" y="341.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4 ports</text>
-<path d="M662,332 L714,332" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<rect x="856" y="132" width="74" height="42" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t38" x="868" y="159" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J3</text>
-<rect x="956" y="132" width="130" height="42" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
-<text id="t39" x="968" y="159" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Screen</text>
-<path d="M660,153 L854,153" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
-<path d="M930,153 L956,153" fill="none" stroke="#e6e6e6" stroke-width="2"/>
-<rect x="856" y="188" width="74" height="42" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t40" x="868" y="215" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J6</text>
-<rect x="956" y="188" width="130" height="42" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
-<text id="t41" x="968" y="215" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Video camera</text>
-<path d="M662,209 L854,209" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<path d="M930,209 L956,209" fill="none" stroke="#e6e6e6" stroke-width="2"/>
-<rect x="856" y="244" width="74" height="42" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t42" x="868" y="271" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J4</text>
-<rect x="956" y="244" width="130" height="42" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
-<text id="t43" x="968" y="271" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Screen</text>
-<path d="M808,265 L854,265" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<path d="M930,265 L956,265" fill="none" stroke="#e6e6e6" stroke-width="2"/>
-<rect x="856" y="300" width="74" height="42" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t44" x="868" y="327" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J7</text>
-<rect x="956" y="300" width="130" height="42" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
-<text id="t45" x="968" y="327" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Key board</text>
-<path d="M808,321 L854,321" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<path d="M930,321 L956,321" fill="none" stroke="#e6e6e6" stroke-width="2"/>
-<rect x="856" y="356" width="74" height="42" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t46" x="868" y="383" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J9</text>
-<rect x="956" y="356" width="130" height="42" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
-<text id="t47" x="968" y="383" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Spare</text>
-<path d="M808,377 L854,377" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<path d="M930,377 L956,377" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="716" y="262" width="90" height="150" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t36" x="728" y="333.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB hub</text>
+<text id="t37" x="728" y="352.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">4 ports</text>
+<path d="M662,337 L714,337" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<rect x="856" y="122" width="74" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t38" x="868" y="147" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J3</text>
+<rect x="956" y="122" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t39" x="968" y="147" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Screen</text>
+<path d="M660,141 L854,141" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)"/>
+<path d="M930,141 L956,141" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="856" y="171" width="74" height="38" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t40" x="868" y="196" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J13</text>
+<rect x="956" y="171" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t41" x="968" y="196" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Camera head</text>
+<path d="M662,190 L854,190" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M930,190 L956,190" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="856" y="220" width="74" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t42" x="868" y="245" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J6</text>
+<rect x="956" y="220" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t43" x="968" y="245" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB camera</text>
+<path d="M662,239 L854,239" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M930,239 L956,239" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="856" y="269" width="74" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t44" x="868" y="294" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J4</text>
+<rect x="956" y="269" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t45" x="968" y="294" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Screen</text>
+<path d="M808,288 L854,288" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M930,288 L956,288" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="856" y="318" width="74" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t46" x="868" y="343" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J7</text>
+<rect x="956" y="318" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t47" x="968" y="343" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Key board</text>
+<path d="M808,337 L854,337" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M930,337 L956,337" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+<rect x="856" y="367" width="74" height="38" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
+<text id="t48" x="868" y="392" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J9</text>
+<rect x="956" y="367" width="130" height="38" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
+<text id="t49" x="968" y="392" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Spare</text>
+<path d="M808,386 L854,386" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M930,386 L956,386" fill="none" stroke="#e6e6e6" stroke-width="2"/>
 <rect x="716" y="436" width="160" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
-<text id="t48" x="728" y="461" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
-<text id="t49" x="728" y="480" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">M.2 socket</text>
+<text id="t50" x="728" y="461" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
+<text id="t51" x="728" y="480" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">M.2 socket</text>
 <path d="M662,464 L714,464" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <rect x="716" y="510" width="160" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
-<text id="t50" x="728" y="535" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">microSD, clock</text>
-<text id="t51" x="728" y="554" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">with a coin cell</text>
+<text id="t52" x="728" y="535" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">microSD, clock</text>
+<text id="t53" x="728" y="554" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">with a coin cell</text>
 <path d="M662,538 L714,538" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <rect x="956" y="440" width="130" height="50" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="7 5"/>
-<text id="t52" x="968" y="471" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Phone</text>
+<text id="t54" x="968" y="471" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Phone</text>
 <path d="M878,464 L954,464" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 </svg>

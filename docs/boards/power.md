@@ -19,7 +19,7 @@ chip has never run. Marks: **[S]** from a source, **[C]** calculated, **[E]** es
 - **No voltage above 9.5 V anywhere.** If a converter fails short, an eFuse of its own keeps the load within its limits [C].
 - One chip, the TPS259470A, does five jobs: three inputs and two outputs. It also reports its current.
 - Supplies: **VM, 4.1 V**, for the computer module (5.0 V by two solder links); **5 V** for screen, video camera, USB and array; **3.3 V**
-  for the Wi-Fi card; **2.2 V** for the array, set to 2.32.
+  for the Wi-Fi card and the camera head; **2.2 V** for the array, set to 2.32.
 - **Three equal converters on one clock** of 914 kHz: they cannot mix into tones that the microphones hear, and none skips pulses.
 - **No charging in the camera.**
 
@@ -91,7 +91,7 @@ more offer. A source without that leaves 5 V, the channel stays off, and the bat
 |---|---|---|---|---|
 | VM | 41.2 k | 4.10 V, 4.0 at the module | 1.3 / 3 A | 3 x 22 uF 25 V, eFuse, **2 x 330 uF** |
 | 5 V | 52.3 k | 4.98 V | 1.6 / 2.5 A | 3 x 22 uF 25 V, eFuse, 330 uF |
-| 3V3W | 31.6 k | 3.33 V | 0.1 / 1 A | 3 x 22 uF 25 V |
+| 3V3W | 31.6 k | 3.33 V | 0.3 / 1.5 A | 3 x 22 uF 25 V |
 
 - Each: `COMP` 5.1 k in series with 10 nF, 47 pF beside them; 2.2 uH (FXL0630-2R2, 9.5 A; ripple 0.6 to 1.2 A); `BOOT` 100 nF; `SS` 22 nF (8
   ms); input 2 x 10 uF 50 V + 0.1 uF at `PVIN`, 0.1 uF at `VIN`; `PWRGD` to a test pad.

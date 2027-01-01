@@ -60,7 +60,7 @@
 <path d="M590,354 L620,354" fill="none" stroke="#55a868" stroke-width="6"/>
 <rect x="420" y="684" width="170" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
 <text id="t27" x="432" y="709" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 3.3 V</text>
-<text id="t28" x="432" y="728" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.1 A, peak 1</text>
+<text id="t28" x="432" y="728" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.3 A, peak 1.5</text>
 <path d="M420,712 L407,704 L407,720 Z" fill="#dd8452" stroke="none"/>
 <path d="M380,712 L410,712" fill="none" stroke="#dd8452" stroke-width="6"/>
 <path d="M800,154 L787,146 L787,162 Z" fill="#c44e52" stroke="none"/>
@@ -76,7 +76,7 @@
 <path d="M800,250 L787,242 L787,258 Z" fill="#55a868" stroke="none"/>
 <path d="M760,250 L790,250" fill="none" stroke="#55a868" stroke-width="6"/>
 <rect x="800" y="298" width="270" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t33" x="812" y="323" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Video camera</text>
+<text id="t33" x="812" y="323" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB camera, in place of the head</text>
 <text id="t34" x="812" y="342" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">1.0 W, peak 1.5</text>
 <path d="M800,326 L787,318 L787,334 Z" fill="#55a868" stroke="none"/>
 <path d="M760,326 L790,326" fill="none" stroke="#55a868" stroke-width="6"/>
@@ -102,7 +102,7 @@
 <path d="M800,594 L787,586 L787,602 Z" fill="#64b5cd" stroke="none"/>
 <path d="M720,594 L790,594" fill="none" stroke="#64b5cd" stroke-width="6"/>
 <rect x="800" y="684" width="270" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
-<text id="t44" x="812" y="709" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
+<text id="t44" x="812" y="709" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card, camera head</text>
 <text id="t45" x="812" y="728" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switched on by the computer</text>
 <path d="M800,712 L787,704 L787,720 Z" fill="#4c72b0" stroke="none"/>
 <path d="M590,712 L790,712" fill="none" stroke="#4c72b0" stroke-width="6"/>

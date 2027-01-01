@@ -59,7 +59,7 @@
 <path d="M590,332 L612,332" fill="none" stroke="#55a868" stroke-width="6"/>
 <rect x="434" y="648" width="156" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
 <text id="t28" x="446" y="673" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Converter 3.3 V</text>
-<text id="t29" x="446" y="692" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.1 A, peak 1</text>
+<text id="t29" x="446" y="692" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.3 A, peak 1.5</text>
 <path d="M434,676 L421,668 L421,684 Z" fill="#dd8452" stroke="none"/>
 <path d="M404,676 L424,676" fill="none" stroke="#dd8452" stroke-width="6"/>
 <path d="M850,132 L837,124 L837,140 Z" fill="#c44e52" stroke="none"/>
@@ -80,7 +80,7 @@
 <path d="M850,294 L837,286 L837,302 Z" fill="#55a868" stroke="none"/>
 <path d="M806,294 L840,294" fill="none" stroke="#55a868" stroke-width="6"/>
 <rect x="850" y="332" width="230" height="57" rx="8" fill="#55a868" fill-opacity="0.34" stroke="#55a868" stroke-width="2"/>
-<text id="t36" x="862" y="357" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J6: video camera</text>
+<text id="t36" x="862" y="357" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J6: USB camera</text>
 <text id="t37" x="862" y="376" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.3 A, fuse 0.75 A</text>
 <path d="M850,360 L837,352 L837,368 Z" fill="#55a868" stroke="none"/>
 <path d="M806,360 L840,360" fill="none" stroke="#55a868" stroke-width="6"/>
@@ -113,24 +113,29 @@
 <rect x="850" y="678" width="230" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
 <text id="t47" x="862" y="703" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Wi-Fi card</text>
 <text id="t48" x="862" y="722" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">on when the module says so</text>
+<path d="M850,772 L837,764 L837,780 Z" fill="#4c72b0" stroke="none"/>
+<path d="M806,706 L806,772 L840,772" fill="none" stroke="#4c72b0" stroke-width="6"/>
+<rect x="850" y="744" width="230" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
+<text id="t49" x="862" y="769" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">J13: camera head</text>
+<text id="t50" x="862" y="788" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">0.35 A, a switch of its own</text>
 <rect x="24" y="460" width="350" height="57" rx="8" fill="#dd8452" fill-opacity="0.34" stroke="#dd8452" stroke-width="2"/>
-<text id="t49" x="36" y="485" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 3.3 V, HT7533</text>
-<text id="t50" x="36" y="504" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">from all three sources, by diodes</text>
+<text id="t51" x="36" y="485" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Regulator 3.3 V, HT7533</text>
+<text id="t52" x="36" y="504" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">from all three sources, by diodes</text>
 <path d="M102,460 L110,447 L94,447 Z" fill="#dd8452" stroke="none"/>
 <path d="M102,380 L102,450" fill="none" stroke="#dd8452" stroke-width="6"/>
 <rect x="24" y="560" width="350" height="76" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
-<text id="t51" x="36" y="585" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Controller, STM32G031</text>
-<text id="t52" x="36" y="604" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switches inputs, 4.1 V and 5 V; one clock for the</text>
-<text id="t53" x="36" y="623" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">three converters; reads currents and voltages</text>
+<text id="t53" x="36" y="585" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Controller, STM32G031</text>
+<text id="t54" x="36" y="604" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">switches inputs, 4.1 V and 5 V; one clock for the</text>
+<text id="t55" x="36" y="623" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">three converters; reads currents and voltages</text>
 <path d="M102,560 L110,547 L94,547 Z" fill="#4c72b0" stroke="none"/>
 <path d="M102,517 L102,550" fill="none" stroke="#4c72b0" stroke-width="6"/>
-<text id="t54" x="24" y="690" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Live when?</text>
-<text id="t55" x="24" y="720" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Off, asleep</text>
-<text id="t56" x="190" y="720" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">regulator and controller only, 30 µA from each battery</text>
-<text id="t57" x="24" y="744" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Power key</text>
-<text id="t58" x="190" y="744" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">inputs on, clock on, 5 V, 0.1 s later 4.1 V; the Wi-Fi card when the computer runs</text>
-<text id="t59" x="24" y="768" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Shut down</text>
-<text id="t60" x="190" y="768" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">the computer halts first, then 4.1 V, 5 V and the inputs go off</text>
-<text id="t61" x="24" y="792" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">A battery taken out</text>
-<text id="t62" x="190" y="792" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">the other source carries on; the bus capacitors bridge the 50 µs</text>
+<text id="t56" x="24" y="690" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Live when?</text>
+<text id="t57" x="24" y="720" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Off, asleep</text>
+<text id="t58" x="190" y="720" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">regulator and controller only, 30 µA from each battery</text>
+<text id="t59" x="24" y="744" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Power key</text>
+<text id="t60" x="190" y="744" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">inputs on, clock on, 5 V, 0.1 s later 4.1 V; the Wi-Fi card when the computer runs</text>
+<text id="t61" x="24" y="768" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Shut down</text>
+<text id="t62" x="190" y="768" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">the computer halts first, then 4.1 V, 5 V and the inputs go off</text>
+<text id="t63" x="24" y="792" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">A battery taken out</text>
+<text id="t64" x="190" y="792" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">the other source carries on; the bus capacitors bridge the 50 µs</text>
 </svg>

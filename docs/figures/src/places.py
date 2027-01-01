@@ -132,6 +132,6 @@ draw("array-places", "array", 1100, 4.0, 260, "Where things are on the array", "
 draw("carrier-places", "carrier", 1100, 3.7, 232, "Where things are on the carrier", "The module lies over the middle; what switches large currents stands at the right end.", (
     ("MK1 (XA1) (XB1) (XJ1)", R["VM"], "l", "Computer module", "on three connectors"), ("J3", GREY, "l", "J3: HDMI", "on the back"), ("U801", R["5V"], "l", "USB hub"), ("U902", R["3V3"], "l", "Clock chip"),
     ("J902", R["3V3"], "l", "microSD", "on the back"), ("J7", R["5V"], "l", "J7: key board"), ("J10", GREY, "l", "J10: power key"), ("J2", R["USB"], "l", "J2: port board"),
-    ("J8", R["5V"], "l", "J8: flat cable"), ("T1001", GREY, "l", "Transformer"), ("J901", R["3V3"], "r", "Wi-Fi card"), ("U301 U401 U501 L301 L401 L501", R["BUS"], "r", "Three converters", "with their coils"),
+    ("J8", R["5V"], "l", "J8: flat cable"), ("T1001", GREY, "l", "Transformer"), ("J13", R["3V3"], "r", "J13: camera head", "on the back"), ("J901", R["3V3"], "r", "Wi-Fi card"), ("U301 U401 U501 L301 L401 L501", R["BUS"], "r", "Three converters", "with their coils"),
     ("U204 L201", R["5V"], "r", "Converter 2.3 V"), ("U201 U202", R["5V"], "r", "Output eFuses"), ("U11 U12 U13", R["BUS"], "r", "Input eFuses"), ("J1", R["BUS"], "r", "J1: batteries", "on the back"),
-    ("U601", R["3V3"], "r", "Controller"), ("J4 J6 J9", R["5V"], "r", "J4, J6, J9", "screen, camera, spare")), "White bar: where the cable goes in. Faint: on the back.", {"J901": (1, 0)})
+    ("U601", R["3V3"], "r", "Controller"), ("J4 J6 J9", R["5V"], "r", "J4, J6, J9", "screen, USB camera, spare")), "White bar: where the cable goes in. Faint: on the back.", {"J901": (1, 0), "J13": (0, 1)})
