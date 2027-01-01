@@ -19,9 +19,9 @@ BOARD, RIM = .150, .016                                    # side of the microph
 SCREEN, CARRIER, ARRAY = 4.0, 1.5, 2.4                     # W, estimates: 8 in screen, converters and hub, microphone board at 0.47 A
 INSIDE = 5.0                                               # W/m2K from the core across the inner air to boards, screen and back: air and radiation
 BATTERY = (.005, .046, .035, .114)                         # z from, to; |x| from, to
-SKINS = {"bare aluminium beside the board (slim, rugged, frame)": 0.0, "plastic lying on it (disc, mono, palm)": .0025 / .2,
-         "plastic with 1 mm of air under it": .0025 / .2 + .001 / .026}
-SHORT = ["bare aluminium", "plastic on it", "plastic, 1 mm air"]
+# front skin beside the microphone board. Hollow: 12 mm of still air conduct 2 W/m2K, radiation across it brings 4 (estimates)
+SKINS = {"bare aluminium": 0.0, "plastic lying on it": .0025 / .2, "hollow plastic shell, as modelled": .0025 / .2 + 1 / 6}
+SHORT = ["bare aluminium", "plastic lying on it", "hollow plastic shell, as modelled"]
 
 
 def solve(module, skin, film=10.0, k=K_ALU):
@@ -71,7 +71,7 @@ if __name__ == "__main__":
     far = [battery(*solve(8, skin, k=1e-9 + K_ALU * f)[:3]) for skin in (.0125,) for f in (.5, 1, 2)]
     print("aluminium conducting half, as is, double:", np.round(far, 1))
 
-    fig, ax = style.figure("In typical use the batteries run 17 K above the air: the camera can work in air up to about 43 °C, not 60",
+    fig, ax = style.figure("In typical use the batteries run 21 K above the air: the camera can work in air up to about 39 °C, not 60",
                            "Highest air temperature at which the batteries stay below 60 °C, by power of the computer module. Bars: poor to good cooling by still air", height=5.2)
     for s, (name, short) in enumerate(zip(SKINS, SHORT)):
         for m, module in enumerate((5, 8, 12)):
@@ -85,9 +85,9 @@ if __name__ == "__main__":
     ax.legend(frameon=False, loc="lower left")
     fig.savefig(HERE / "highlight.png", dpi=180)
 
-    x, z, plate, back, chip = solve(8, SKINS["plastic lying on it (disc, mono, palm)"])
-    fig, ax = style.figure("The heat collects above and spreads down to the batteries: 23 K over the air there, at 8 W",
-                           "Rise of the aluminium core over the air, K; computer module at 8 W, plastic on the core; seen from the front", height=6.4)
+    x, z, plate, back, chip = solve(8, SKINS["hollow plastic shell, as modelled"])
+    fig, ax = style.figure("The heat collects above and spreads down to the batteries: 28 K over the air there, at 8 W",
+                           "Rise of the aluminium core over the air, K; computer module at 8 W, hollow shell at the sides; seen from the front", height=6.4)
     im = ax.imshow(plate, origin="lower", extent=(-W * 500, W * 500, 0, H * 1000), cmap="YlOrRd", interpolation="bilinear")
     ax.grid(False); fig.colorbar(im, ax=ax, label="K over the air", shrink=.8)
     for s in (-1, 1):

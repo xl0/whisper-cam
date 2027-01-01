@@ -84,9 +84,10 @@ Design stage: no boards built. Gateware and host software run in simulation.
   `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
-- `hardware/case/sandwich.py`: **the case as decided**: three layers (front piece, aluminium core, back piece), one layout, `STYLE=mono|palm|slim|rugged|disc|discsilver|frame`.
+- `hardware/case/sandwich.py`: **the case as decided**: three layers (front piece, aluminium core, back piece), one layout, `STYLE=slab|pebble|facet|scoop|taper|frame`,
+  shapes and fit only; the front is one surface, the microphones don't stand out.
   Writes `out/sandwich-STYLE.FCStd` and a STEP file of the made pieces (not in git), prints collisions, the battery's way out, weight, balance, room for fingers;
-  `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-disc freecadcmd section.py` cuts it open, `meshes.py` and
+  `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-slab freecadcmd section.py` cuts it open (`MODEL=shapes`: all side by side), `meshes.py` and
   `studio.py --model` take the same name. Here the code itself counts X to the user's left.
   The microphone plate's small holes are blind and only fill the pattern; 208 larger ones lie over microphones.
 - `hardware/case/body.py`: the case before it, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared

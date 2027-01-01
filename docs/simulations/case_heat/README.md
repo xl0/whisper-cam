@@ -1,6 +1,6 @@
 # How warm do batteries and computer get in the closed case?
 
-**Answer: with the computer at its typical 5 W the batteries run about 17 K above the air, at a steady 12 W about 31. Most batteries of this kind must not be used above 60 °C. So the camera can work in air up to some 43 °C in typical use, and not up to the 60 that were wished for.**
+**Answer: with the computer at its typical 5 W the batteries run about 21 K above the air, at a steady 12 W about 37. Most batteries of this kind must not be used above 60 °C. So the camera can work in air up to some 39 °C in typical use, and not up to the 60 that were wished for. If the core touched its skin at the sides, or lay bare, it would be 43.**
 
 ![Highest air temperature](highlight.png)
 
@@ -20,21 +20,22 @@ From every surface to still air 10 W/m²K are taken, radiation included; the bar
 
 ## Results
 
-Kelvin above the air, at 10 W/m²K:
+Kelvin above the air, at 10 W/m²K, with the sides of the front piece as hollow shells, as modelled; in brackets with plastic lying on the core:
 
 | Computer module | Batteries | The computer's chip, its case | Highest air for batteries of 60 °C |
 |---|---|---|---|
-| 5 W | 16 to 18 | 29 to 31 | 42 to 44 °C |
-| 8 W | 22 to 25 | 42 to 45 | 35 to 38 °C |
-| 12 W | 30 to 33 | 60 to 63 | 27 to 30 °C |
+| 5 W | 21 (17) | 33 (30) | 39 °C (43) |
+| 8 W | 28 (23) | 48 (43) | 32 °C (37) |
+| 12 W | 37 (31) | 67 (61) | 23 °C (29) |
 
 ![Map of the core](map.png)
 
 ## What it means
 
-- **The style of the case hardly matters**: plastic that lies on the core costs 1 K against bare aluminium, a gap of 1 mm under it 2 to 4. What counts is the surface, and that is the same for all.
+- **Let the sides touch.** The air under a hollow front piece costs 4 to 7 K. If the core comes forward there, or the shell is filled with something that conducts heat,
+  that is won back; bare aluminium brings less than 1 K more. Where the shape is thinnest, at the outer edge, it is easiest.
 - **Thicker aluminium doesn't help the batteries**: twice the conductivity makes them 0.6 K warmer, since the heat reaches them better.
-- What would help, in this order: less power (computer, brightness of the screen), batteries kept off the core by foam and left to the cooler back, or batteries for higher temperatures.
+- What else would help, in this order: less power (computer, brightness of the screen), batteries kept off the core by foam and left to the cooler back, or batteries for higher temperatures.
 - The program should read the temperature near the batteries, and slow the computer down or warn before 60 °C.
 
 ## Where it is weak

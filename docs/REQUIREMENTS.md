@@ -218,7 +218,7 @@ Costs are counted at international prices, without import tax and shipping (deci
 9. Phones with the small board: if it becomes a product, a board in a box with brackets for a few popular phones. Not before the board has run.
 10. Must absolute levels in dB SPL be right, and how well? It needs a reference microphone of some USD 1,500 to 1,900 with its equipment. Cannot be
     answered yet.
-11. **How warm may the air be?** 0 to 60 °C are wished for (9.1). By calculation the batteries reach their limit of 60 °C at 43 °C of air in typical use.
+11. **How warm may the air be?** 0 to 60 °C are wished for (9.1). By calculation the batteries reach their limit of 60 °C at 39 to 43 °C of air in typical use.
     Accept about 0 to 40 °C, save power when it is hot, or use other batteries?
 
 ## 15. Decisions
@@ -251,3 +251,4 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-31 | The video camera is a small head on the front of the core, on a flat cable | Thinner by 10 mm than with a USB camera, and firmly in place |
 | 2026-12-31 | The batteries lie at the bottom behind the core, with doors at the sides | Hands get the whole height; batteries can be changed on a table or tripod |
 | 2026-12-31 | The microphone board becomes a rectangle of about 150 x 150 mm; a trial placement holds | The camera gets 40 mm lower |
+| 2027-01-01 | The front of the case is one surface; the microphone field does not stick forward | It looked stuck on |

@@ -370,8 +370,8 @@ Most of the heat is made by the computer module, 5 W typically and 12 W for shor
 floor of the core, a wall of aluminium between array and carrier. The core spreads it; rim, front piece and back piece give it to the air and
 the hands. There are no fins, no vents and no fan, and no more is spent on it than this.
 
-**Calculated, in still air**: the batteries, which lie against the core, run about 17 K above the air with the computer at 5 W and 31 at a steady 12 W.
-They must not be used above 60 °C, so they set the limit: about 43 °C of air in typical use
+**Calculated, in still air**: the batteries, which lie against the core, run about 21 K above the air with the computer at 5 W and 37 at a steady 12 W.
+They must not be used above 60 °C, so they set the limit: about 39 °C of air in typical use, 43 if the core touches the skin at the sides
 ([case_heat](simulations/case_heat/README.md)). Warm air in front of the microphones would bend the sound, one more reason to give the heat off at the
 rim and the back.
 
