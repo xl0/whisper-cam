@@ -102,6 +102,8 @@ Design stage: no boards built. Gateware and host software run in simulation.
   files. The microphone footprint's origin is the sound port, so it is placed at its coordinate.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
   array, carrier; `--stand` puts it on a ground, `--signal` changes the signal colour, `--hands` and `--sling` add hands or a hook; its head tells the input files), `sheet.py` (several shapes on one sheet).
+- `hardware/viewer/`: page with every version of the case in 3D (apart, cut, two side by side, changing a battery); its README says how to rebuild and test.
+  `build.py` runs the scripts of `hardware/case/` as they were in the revision of each version; `data/` is generated, not in git.
 - `.local/` (not in git): datasheet PDFs in `datasheets/`, the video and all its frames in
   `teardown/`. PDFs stay out because their redistribution terms vary; the extracts say
   where to fetch them.
