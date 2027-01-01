@@ -141,6 +141,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Case, thin layout in all four rugged shapes: 36.5 mm deep, 43 over the guards; camera behind the core, its front flat and milled from behind alone;
       batteries in wells; shield's front one folded sheet of 1.0 mm (`docs/simulations/sound_port`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up
       to 60 kHz). The side facets got flat (11 degrees); 2.5 mm more depth changes little to the eye.
+- **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
+  added in front, `#shield` and the like open the newest, older ones keep an address of their own (`hardware/viewer/README.md`). The page is public.
 - [ ] Case, next: the battery door carries a fall alone: hook it into the well's rim, ribs, a screw from the guard through the well into the core; contacts
       through the well's end wall; antennas behind the plastic back; hear a sample of the front sheet on the small board
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the

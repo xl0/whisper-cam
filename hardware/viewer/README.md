@@ -14,3 +14,6 @@ from the scripts as they were in its revision, so commit the case first. `pack.p
 have none in the model (guards). Steps of a battery change: `steps()` in `index.html`.
 
 To publish: `index.html` and everything in `data/`.
+
+**Every iteration stays** on the page. A new state of a shape is a new version, never a replacement: the one before gets an address of its own (`#shield43`), the
+plain name goes to the newest. If the strip of versions gets too long, older groups fold up.
