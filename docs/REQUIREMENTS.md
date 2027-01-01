@@ -252,3 +252,4 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2026-12-31 | The batteries lie at the bottom behind the core, with doors at the sides | Hands get the whole height; batteries can be changed on a table or tripod |
 | 2026-12-31 | The microphone board becomes a rectangle of about 150 x 150 mm; a trial placement holds | The camera gets 40 mm lower |
 | 2027-01-01 | The front of the case is one surface; the microphone field does not stick forward | It looked stuck on |
+| 2027-01-01 | The case is a rugged field tool: flat facets and guards, no smooth consumer look | It is used in the field, with gloves, and it falls |

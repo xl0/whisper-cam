@@ -26,7 +26,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   from behind), back piece (plastic, controls). Camera head (Pi Camera 3 Wide or the like) on the core's front, cable through a slot to the carrier's
   back. Two NP-F550 lie at the bottom behind the core, doors at the sides, USB-C and tripod thread between. No handles, a hand strap on each side.
   Owner, 2027-01-01: the front is **one surface**, the microphone field must not stick forward. Six shapes, 244 x 160 x 43 mm, 1.5 to 1.8 kg
-  (`hardware/case/sandwich.py`): the owner chooses; details after that.
+  (`hardware/case/sandwich.py`). Then: **facet and rugged combined, more towards rugged**, a tool for the field, no smooth look; new round in work.
 - USB number: pid.codes' test number until a small board works; before boards are given away the owner asks pid.codes for one (free).
 - Heat: chip - 1 mm pad - raised spot on the front half's floor (between array and carrier) - body. No fan, no vents; nothing more is spent on it.
 - The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
