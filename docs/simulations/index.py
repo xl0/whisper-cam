@@ -11,7 +11,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 ORDER = {"converter_stability": "loop.py --plots", "converter_fails_short": "buck_short.py --worst --plot",
          "audible_interference": "beats.py --plot", "sound_port": "port.py --plot", "supply_changeover": "supply_changeover.py",
-         "clock_lines": "clock_lines.py", "voltage_drop": "voltage_drop.py", "heat": "heat.py"}
+         "clock_lines": "clock_lines.py", "voltage_drop": "voltage_drop.py", "heat": "heat.py",
+         "case_heat": "case_heat.py"}
 HEAD = """# Simulations
 
 This camera listens for sounds between 2 and 100 kHz that are far weaker than speech, with up to 208 microphones on the same boards as switching converters, a fast network link and a computer.

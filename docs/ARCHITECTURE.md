@@ -370,10 +370,10 @@ Most of the heat is made by the computer module, 5 W typically and 12 W for shor
 floor of the core, a wall of aluminium between array and carrier. The core spreads it; rim, front piece and back piece give it to the air and
 the hands. There are no fins, no vents and no fan, and no more is spent on it than this.
 
-**This has not been calculated for the present case.** For an earlier one, with one aluminium frame of 250 cm² in the air, about 3.5 K/W came out:
-18 degrees above the air at 5 W and 42 at a steady 12 W. Now some 1,100 cm² are in the air, most of it plastic over the metal. Two millimetres of
-plastic that lie on the metal add little, an air gap between them more. The batteries lie against the core and are the first to get too warm: most
-may not be used above 60 °C. Warm air in front of the microphones would bend the sound, one more reason to give the heat off at the rim and the back.
+**Calculated, in still air**: the batteries, which lie against the core, run about 17 K above the air with the computer at 5 W and 31 at a steady 12 W.
+They must not be used above 60 °C, so they set the limit: about 43 °C of air in typical use
+([case_heat](simulations/case_heat/README.md)). Warm air in front of the microphones would bend the sound, one more reason to give the heat off at the
+rim and the back.
 
 The hottest single part on the array board is its 3.3 V regulator, 0.5 W typically: it needs copper around it
 ([boards/array.md](boards/array.md) 6).
