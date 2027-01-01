@@ -138,10 +138,11 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       or put it in an upper corner, before the core.
       The screw at (-50.6, -44), seen from the front, would pierce the flat cable: to x -39 or less, or leave it out.
       Carrier: `J8` from x = -42 to about -55 (seen from the front, from the camera's axis), to line up.
-- [ ] Case, front: as modelled it can't be made well (`shield`: 2.2 mm of aluminium milled to 0.5 mm over 150 x 150 mm; `bevel`: a plastic edge of 0.9 mm).
-      Shield: **one folded sheet of 1.0 mm, the same thickness all over**, holes 2.5 mm cut by laser, held by a frame behind it. Calculated with
-      `docs/simulations/sound_port/port.py`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up to 60 kHz; 1.5 mm would be 26 kHz, 2 mm 23. Bevel: edge 1.5 mm
-      or more, its own steel plate of 0.5 mm stays. Hear a sample of both plates on the small board.
+- [x] Case, thin layout in all four rugged shapes: 36.5 mm deep, 43 over the guards; camera behind the core, its front flat and milled from behind alone;
+      batteries in wells; shield's front one folded sheet of 1.0 mm (`docs/simulations/sound_port`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up
+      to 60 kHz). The side facets got flat (11 degrees); 2.5 mm more depth changes little to the eye.
+- [ ] Case, next: the battery door carries a fall alone: hook it into the well's rim, ribs, a screw from the guard through the well into the core; contacts
+      through the well's end wall; antennas behind the plastic back; hear a sample of the front sheet on the small board
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
       screen and slows the computer from some 50 °C and stops at the cells' limit. Wells of plastic, core cut out round them with 1.5 mm of air (in the model: in work)
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat

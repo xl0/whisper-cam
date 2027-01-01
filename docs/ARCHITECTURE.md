@@ -384,20 +384,21 @@ The hottest single part on the array board is its 3.3 V regulator, 0.5 W typical
 
 The [section through the case](#1-the-camera-in-four-pictures) is in section 1.
 
-**The case** has three layers and measures about 244 x 160 x 43 mm. The *front piece*, plastic, holds the microphone board, its plate and the foam, and
-comes off as a whole. The *core*, aluminium, is cut from behind in one pocket; it carries everything: camera head in front, computer and carrier behind,
-the anchors of a hand strap on each side, the tripod thread. The *back piece*, plastic, holds screen and keys. Two batteries lie at the bottom behind
-the core and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
+**The case** has three layers and measures about 244 x 164 x 37 mm. The *front piece*, plastic, holds the microphone board, its plate and the foam, and
+comes off as a whole. The *core*, aluminium, is cut from behind in one pocket; its front is flat. It carries everything: microphone board in front, camera head, computer and carrier behind,
+the anchors of a hand strap on each side, the tripod thread. The *back piece*, plastic, holds screen and keys. Two batteries lie at the bottom,
+each in a closed well of plastic for which the core is cut out, and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
 
 The model (`hardware/case/sandwich.py`) exists in four rugged shapes of this one layout; which one is open. With guards of rubber at the corners they measure
-256 x 172 x 50 mm. By calculation they weigh 1.7 to 1.8 kg, with a carrying handle 2.0. The centre of gravity lies in the middle between the hands, 26 mm behind the front. The radio leaves through the plastic.
+256 x 172 x 43 mm. By calculation they weigh 1.75 to 1.85 kg, with a carrying handle 2.0. The centre of gravity lies in the middle between
+the hands, 20 mm behind the front. The radio leaves through the plastic.
 
 In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
 each microphone, so that no shared cavity forms. They are clamped together with the board: a board that bows by 0.5 mm acts like a wrong
 focus. No membrane against water is used, because none with a published loss at ultrasound was found. So splashes are fine, and no IP class
 is claimed.
 
-**The video camera** is a small head with a view of 120 degrees over the diagonal, 12 mm deep, screwed to the front of the core. A flat cable brings
+**The video camera** is a small head with a view of 120 degrees over the diagonal, 12 mm deep, screwed to the back of the core; its lens looks through core and microphone board. A flat cable brings
 its picture to the carrier's back. At a laptop a USB camera takes its place. It looks through the middle of the disc, because from
 beside it the picture would not match the sound at short distance: 75 mm beside the middle are 4 degrees of error at 1 m, more than the
 width of the beam.
