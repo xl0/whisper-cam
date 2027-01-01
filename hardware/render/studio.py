@@ -6,7 +6,7 @@
 
 DIR: case/*.stl and case/parts.json (meshes.py, from case.FCStd; body/ with --model body), array.glb, carrier.glb (kicad-cli pcb export glb), screen.png.
 --stand: on a ground, every model at the same scale (the styles of sandwich.py), with --close each as large as it goes; --grey: shape only; --no: leaves out parts whose name begins so.
-SHOT: front, back, above, apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
+SHOT: front, back, above, top (straight from above), apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
 import json
 import math
 import sys
@@ -73,7 +73,7 @@ if LAYERS:
     M['window'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .12
     M['grey'] = mat('grey', (.42, .43, .44), .2)
     OF |= dict(core=None, bright_edge='bright', back_screws='steel', finger_rests='rubber', ring='bright', plate=None, keys=None, mesh='rubber', sound_holes='gold', camera_spacers='gold', spacers='gold', lens='window', lens_ring='rubber', foam='chip', camera_cable='sheet',
-               flat_cable='sheet', battery_sheet='sheet', strap=None, strap_pad=None, corner_pads=None,  key_capture='orange', camera='chip')
+               flat_cable='sheet', battery_sheet='sheet', strap=None, strap_pad=None, corner_pads=None,  camera='chip')
 
 
 def material(n):
@@ -140,7 +140,7 @@ def extent(objs):
     return Vector([min(q[i] for q in p) for i in range(3)]), Vector([max(q[i] for q in p) for i in range(3)])
 
 
-if SHOT in ('front', 'back', 'above', 'apart'):
+if SHOT in ('front', 'back', 'above', 'top', 'apart'):
     for n, p in PARTS.items():
         if n == 'screen_picture' or WITHOUT and n.startswith(WITHOUT) or REAL and not LAYERS and n in ('array_board', 'microphones', 'array_connectors', 'array_chips') or REAL and n in ('carrier_board', 'carrier_parts', 'computer_module'):
             continue
@@ -230,7 +230,7 @@ if STAND:
         lo, hi = Vector((-1.35, 0, 0)), Vector((1.35, .45, 2.02))  # one frame for all
 mid = (lo + hi) / 2; size = (hi - lo).length
 world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True
-world.node_tree.nodes['Background'].inputs[0].default_value = (.97, .98, 1, 1); world.node_tree.nodes['Background'].inputs[1].default_value = .56 if STAND else .72
+world.node_tree.nodes['Background'].inputs[0].default_value = (.97, .98, 1, 1); world.node_tree.nodes['Background'].inputs[1].default_value = .42 if SHOT == 'top' else .56 if STAND else .72
 
 
 def lamp(at, look, w, h, power, rgb=(1, 1, 1), gloss=True):
@@ -240,7 +240,7 @@ def lamp(at, look, w, h, power, rgb=(1, 1, 1), gloss=True):
     o.location = mid + Vector(at) * size; o.rotation_euler = (look - o.location).to_track_quat('-Z', 'Y').to_euler()
 
 
-VIEW = dict(front=((-.62, -1, .28), 50), back=((.5, 1, .30), 50), above=((0, -.4, 1), 60), apart=((-1.0, .62, .30), 75), array=((-.28, -.72, .75), 60), carrier=((.45, -.75, .72), 60))
+VIEW = dict(front=((-.62, -1, .28), 50), back=((.5, 1, .30), 50), above=((0, -.4, 1), 60), apart=((-1.0, .62, .30), 75), top=((0, .0005, 1), 60), array=((-.28, -.72, .75), 60), carrier=((.45, -.75, .72), 60))
 way, lens = VIEW.get(SHOT, VIEW['array'])
 way = Vector(way).normalized()
 nt = world.node_tree                                    # a plain light ground for the camera
@@ -250,7 +250,7 @@ nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(bg.outputs
 nt.links.new(mx.outputs[0], nt.nodes['World Output'].inputs[0])
 side = way.cross(Vector((0, 0, 1))).normalized()
 key = way * .7 + side * .9 + Vector((0, 0, .9))
-lamp(key + Vector((0, 0, .5)), mid, 1.4, 1.4, 30 if STAND else 26)              # one wide soft lamp gives the shapes, the rest is light from all sides
+lamp(key + Vector((0, 0, .5)), mid, 1.4, 1.4, 9 if SHOT == 'top' else 30 if STAND else 26)              # one wide soft lamp gives the shapes, the rest is light from all sides
 cam = bpy.data.cameras.new('c'); cam.lens = lens; co = bpy.data.objects.new('c', cam); scene.collection.objects.link(co); scene.camera = co
 W = opt('--width', 2400); H = W * (9 if APART else 11) // (20 if APART else 16)
 scene.render.resolution_x, scene.render.resolution_y = W, H
@@ -273,7 +273,8 @@ if STAND:
 at, _ = co.camera_fit_coords(dg, [v for p in pts for v in p]); co.location = at + way * size * (.10 if APART or STAND and '--close' in A else 0 if STAND else .16)
 
 if STAND:                                                # a long lamp behind and above: a line of light along the upper edges
-    lamp(-way * .9 - side * .5 + Vector((0, 0, 1.5)), mid, 1.6, .5, 14)
+    if SHOT != 'top':
+        lamp(-way * .9 - side * .5 + Vector((0, 0, 1.5)), mid, 1.6, .5, 14)
 
 # ---- render
 scene.render.engine = 'CYCLES'; cy = scene.cycles
