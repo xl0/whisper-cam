@@ -84,10 +84,11 @@ Design stage: no boards built. Gateware and host software run in simulation.
   `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
-- `hardware/case/sandwich.py`: **the case as decided**: three layers (front piece, aluminium core, back piece), one layout, `STYLE=slab|pebble|facet|scoop|taper|frame`,
-  shapes and fit only; the front is one surface, the microphones don't stand out.
+- `hardware/case/sandwich.py`: **the case as decided**: three layers (front piece, aluminium core, back piece), one layout, four rugged shapes `STYLE=bevel|armour|exo|shield`,
+  shapes and fit only; the front is one surface in planes, only the four corner guards stand before the microphones. Guards are cut from one block
+  (`hull`, `horn`) one cut after the other (`less`): with many coinciding planes a single cut with a list of tools goes wrong without a word.
   Writes `out/sandwich-STYLE.FCStd` and a STEP file of the made pieces (not in git), prints collisions, the battery's way out, weight, balance, room for fingers;
-  `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-slab freecadcmd section.py` cuts it open (`MODEL=shapes`: all side by side), `meshes.py` and
+  `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-bevel freecadcmd section.py` cuts it open (`MODEL=shapes`: all side by side), `meshes.py` and
   `studio.py --model` take the same name. Here the code itself counts X to the user's left.
   The microphone plate's small holes are blind and only fill the pattern; 208 larger ones lie over microphones.
 - `hardware/case/body.py`: the case before it, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared
@@ -100,7 +101,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   Library `wcam` comes from `lib-tools/wcam_lib.py`, the microphone's 3D model from `mic_model.py`; `fab.py` turns KiCad's export into the fab's
   files. The microphone footprint's origin is the sound port, so it is placed at its coordinate.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
-  array, carrier; `--stand` puts it on a ground, `--hands` and `--sling` add hands or a hook; its head tells the input files).
+  array, carrier; `--stand` puts it on a ground, `--signal` changes the signal colour, `--hands` and `--sling` add hands or a hook; its head tells the input files), `sheet.py` (several shapes on one sheet).
 - `.local/` (not in git): datasheet PDFs in `datasheets/`, the video and all its frames in
   `teardown/`. PDFs stay out because their redistribution terms vary; the extracts say
   where to fetch them.

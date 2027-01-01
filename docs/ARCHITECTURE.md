@@ -389,8 +389,8 @@ comes off as a whole. The *core*, aluminium, is cut from behind in one pocket; i
 the anchors of a hand strap on each side, the tripod thread. The *back piece*, plastic, holds screen and keys. Two batteries lie at the bottom behind
 the core and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
 
-The model (`hardware/case/sandwich.py`) exists in six styles of this one layout; which one is open. By calculation it weighs 1.5 to 1.6 kg, with a
-carrying handle 1.8. Its centre of gravity lies in the middle between the hands, 27 mm behind the front. The radio leaves through the plastic.
+The model (`hardware/case/sandwich.py`) exists in four rugged shapes of this one layout; which one is open. With guards of rubber at the corners they measure
+256 x 172 x 50 mm. By calculation they weigh 1.7 to 1.8 kg, with a carrying handle 2.0. The centre of gravity lies in the middle between the hands, 26 mm behind the front. The radio leaves through the plastic.
 
 In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
 each microphone, so that no shared cavity forms. They are clamped together with the board: a board that bows by 0.5 mm acts like a wrong
