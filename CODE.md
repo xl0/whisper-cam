@@ -84,7 +84,12 @@ Design stage: no boards built. Gateware and host software run in simulation.
   `inventor.py` sets any FreeCAD's mouse and keys as in Autodesk Inventor. `apart.py` draws the exploded picture with names.
   **In the model +X is the user's left** (FreeCAD is right-handed; Y points to the user). The carrier board is the real one:
   `boards.py` takes KiCad's STEP into `carrier.brep`, run it after the board changed. The rest are blocks of true size; screw bosses, seams and cables are missing.
-- `hardware/case/body.py`: the newer case, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared
+- `hardware/case/sandwich.py`: **the case as decided**: three layers (front piece, aluminium core, back piece), one layout, `STYLE=mono|palm|slim|rugged|disc|discsilver|frame`.
+  Writes `out/sandwich-STYLE.FCStd` and a STEP file of the made pieces (not in git), prints collisions, the battery's way out, weight, balance, room for fingers;
+  `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-disc freecadcmd section.py` cuts it open, `meshes.py` and
+  `studio.py --model` take the same name. Here the code itself counts X to the user's left.
+  The microphone plate's small holes are blind and only fill the pattern; 208 larger ones lie over microphones.
+- `hardware/case/body.py`: the case before it, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared
   helpers in `shapes.py`; `section.py` cuts it open; `apart.py`, `live.py`, `../render/meshes.py` take `MODEL=body`, `studio.py --model body`.
 - `hardware/lib-tools/colours.py`: KiCad's colours as in `docs/img/*-copper.png` (theme `whisper`, faint areas, a colour per data line); for closed projects.
 - `hardware/tile/`: the small board: 32 microphones round a camera hole (`docs/array-32.csv`), own FPGA, two USB-C ports ("Program", "Data" with sound data), network
@@ -94,7 +99,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   Library `wcam` comes from `lib-tools/wcam_lib.py`, the microphone's 3D model from `mic_model.py`; `fab.py` turns KiCad's export into the fab's
   files. The microphone footprint's origin is the sound port, so it is placed at its coordinate.
 - `hardware/render/`: pictures in Blender (5.3.1 in `.local/blender/`): `meshes.py` (case to meshes), `studio.py` (matte, light from all sides; shots front, back, apart,
-  array, carrier; its head tells the input files).
+  array, carrier; `--stand` puts it on a ground, `--hands` and `--sling` add hands or a hook; its head tells the input files).
 - `.local/` (not in git): datasheet PDFs in `datasheets/`, the video and all its frames in
   `teardown/`. PDFs stay out because their redistribution terms vary; the extracts say
   where to fetch them.

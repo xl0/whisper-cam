@@ -24,7 +24,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   Two camcorder batteries NP-F550, which ordinary shops sell nearly everywhere.
 - Case (decided 2026-12-31): **three layers**, about 232 x 151 x 43 mm: front piece (plastic, holds the microphone board), core (aluminium, one pocket
   from behind), back piece (plastic, controls). Camera head (Pi Camera 3 Wide or the like) on the core's front, cable through a slot to the carrier's
-  back. Two NP-F550 lie at the bottom behind the core, doors at the sides, USB-C and tripod thread between. No handles. Model in three styles: in work.
+  back. Two NP-F550 lie at the bottom behind the core, doors at the sides, USB-C and tripod thread between. No handles, a hand strap on each side.
+  Modelled in six styles, 244 x 160 x 43 mm, 1.5 to 1.8 kg (`hardware/case/sandwich.py`): the owner chooses.
 - USB number: pid.codes' test number until a small board works; before boards are given away the owner asks pid.codes for one (free).
 - Heat: chip - 1 mm pad - raised spot on the front half's floor (between array and carrier) - body. No fan, no vents; nothing more is spent on it.
 - The computer is a module in a socket on our carrier board: first a bought Radxa CM5 (RK3588S2), then one of
@@ -130,7 +131,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.
       The screw at (-50.6, -44), seen from the front, would pierce the flat cable: to x -39 or less, or leave it out.
       Carrier: `J8` from x = -42 to about -55 (seen from the front, from the camera's axis), to line up.
-- [ ] Case: first model of the milled body with side grips is there (`hardware/case/body.py`), waits for the owner's judgement: 1.85 kg, batteries in the grips' feet; battery contact board becomes two small ones
+- [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
+      (batteries against the core: 60 °C at most), two battery contact boards, a real NP-F550 measured, a sample of the plate with its blind holes heard
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
   rest (holder and calibration per phone; hole 18-20 mm)
 - [ ] Test board with 32 microphones (proposed): spread of the resonance between units, anything above

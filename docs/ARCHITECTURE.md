@@ -366,13 +366,14 @@ The final judge is the array itself. Every noisy part can be switched off in tur
 
 *Where do 13 W go without a fan?*
 
-Most of the heat is made by the computer module, 5 W typically and 12 W for short times. Its chip presses through a soft pad of 1 mm on a
-raised spot of the front half of the body, a wall of aluminium between array and carrier. The body spreads it and gives it to the air and
+Most of the heat is made by the computer module, 5 W typically and 12 W for short times. Its chip presses through a soft pad of 1 mm on the
+floor of the core, a wall of aluminium between array and carrier. The core spreads it; rim, front piece and back piece give it to the air and
 the hands. There are no fins, no vents and no fan, and no more is spent on it than this.
 
-For the case before the present one, with one aluminium frame of 250 cm² in the air, about 3.5 K/W were calculated: 18 degrees above the air
-at 5 W and 42 at a steady 12 W. The milled body has more surface; **its value has not been calculated.** Warm air in front of the
-microphones would bend the sound, one more reason to give the heat off at the rim and the back.
+**This has not been calculated for the present case.** For an earlier one, with one aluminium frame of 250 cm² in the air, about 3.5 K/W came out:
+18 degrees above the air at 5 W and 42 at a steady 12 W. Now some 1,100 cm² are in the air, most of it plastic over the metal. Two millimetres of
+plastic that lie on the metal add little, an air gap between them more. The batteries lie against the core and are the first to get too warm: most
+may not be used above 60 °C. Warm air in front of the microphones would bend the sound, one more reason to give the heat off at the rim and the back.
 
 The hottest single part on the array board is its 3.3 V regulator, 0.5 W typically: it needs copper around it
 ([boards/array.md](boards/array.md) 6).
@@ -383,18 +384,21 @@ The hottest single part on the array board is its 3.3 V regulator, 0.5 W typical
 
 The [section through the case](#1-the-camera-in-four-pictures) is in section 1.
 
-**The case** is a flat body of milled aluminium, 232 x 180 x 49 mm, in two halves, with a printed nylon grip on each side. Each grip holds
-one battery in its foot, a trigger, and the way out for the radio, which does not pass through aluminium. The first model
-(`hardware/case/body.py`) measures 270 x 56 x 190 mm over all and weighs 1.85 kg by calculation: the front half 371 g, the screen 405 with
-its electronics, the back half 182, the batteries 200. It stands on its feet and tips at 11 degrees backwards and 15 forwards; laid on its
-back it rests on rubber corners.
+**The case** has three layers and measures about 244 x 160 x 43 mm. The *front piece*, plastic, holds the microphone board, its plate and the foam, and
+comes off as a whole. The *core*, aluminium, is cut from behind in one pocket; it carries everything: camera head in front, computer and carrier behind,
+the anchors of a hand strap on each side, the tripod thread. The *back piece*, plastic, holds screen and keys. Two batteries lie at the bottom behind
+the core and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
+
+The model (`hardware/case/sandwich.py`) exists in six styles of this one layout; which one is open. By calculation it weighs 1.5 to 1.6 kg, with a
+carrying handle 1.8. Its centre of gravity lies in the middle between the hands, 27 mm behind the front. The radio leaves through the plastic.
 
 In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
 each microphone, so that no shared cavity forms. They are clamped together with the board: a board that bows by 0.5 mm acts like a wrong
 focus. No membrane against water is used, because none with a published loss at ultrasound was found. So splashes are fine, and no IP class
 is claimed.
 
-**The video camera** is a USB module with a view of 120 degrees over the diagonal. It looks through the middle of the disc, because from
+**The video camera** is a small head with a view of 120 degrees over the diagonal, 12 mm deep, screwed to the front of the core. A flat cable brings
+its picture to the carrier's back. At a laptop a USB camera takes its place. It looks through the middle of the disc, because from
 beside it the picture would not match the sound at short distance: 75 mm beside the middle are 4 degrees of error at 1 m, more than the
 width of the beam.
 
@@ -403,8 +407,8 @@ picture area fits.
 
 **The controls** follow the cockpit of an aircraft: 15 keys round the screen whose meaning stands beside them on the screen, two knobs, a
 trigger with two stages (freeze, capture) and a thumb stick. The hand at the grip can find, choose, freeze and capture without letting go.
-The reason is use with gloves and in bad light. The keys were laid out for the earlier case with one grip in the middle; how they are shared
-between two grips is open.
+The reason is use with gloves and in bad light. **All this was laid out for an earlier case with a grip, and is provisional**: the present one has five
+keys on each side of the screen, a row below it, and a button on the upper edge at each index finger.
 
 Pictures of the first shape, with that one grip, are in the [README](../README.md).
 
@@ -454,7 +458,8 @@ The tests are in [TEST_PLAN.md](TEST_PLAN.md).
 | 12 V on the boards | Not needed since the batteries give 6 to 8.4 V; no voltage above 9.5 V is easier to protect |
 | x86 board, Raspberry Pi CM5, Jetson | Price and power; too slow a graphics processor; closed software and price |
 | Android | The engine would stay the same, but upkeep and control over the hardware are harder |
-| Case printed, with a pistol grip | Replaced by the milled body: flatter, stiffer, and it carries the heat away |
+| Case printed, with a pistol grip | Replaced by an aluminium core: flatter, stiffer, and it carries the heat away |
+| Body milled in two halves, batteries in side grips | Two costly parts, 270 mm wide, 1.85 kg |
 | Waterproof membrane over the microphones | The losses found are 5 to 12 dB for a film of 5 g/m² (calculated), and no maker publishes better |
 
 *Reasons at length: [architecture options](research/architecture-options.md), [host options](research/host-options.md),
@@ -472,7 +477,7 @@ In the order of what they would cost.
 | 4 | The computer is too slow or too hungry | narrower band, shorter run time, other module | our software timed on an RK3588 |
 | 5 | Screen, USB or packets are heard | filters, other brightness control, other packet rhythm | small board beside them |
 | 6 | Plate and mesh cost more than calculated | weaker protection | samples on the small board |
-| 7 | The video camera does not fit the hole of 16 mm; its lens holder is not documented | change of the layout | buy one and measure it |
+| 7 | No driver for the camera head on this computer; its picture needs the chip's own image processing | another head on the same plug, or a USB camera | try one on a module |
 | 8 | Hard walls: a tone can show ghosts 10 to 16 dB down | a note to the user | recordings near walls |
 | 9 | No calibrated microphone at hand | levels stay relative | buy or borrow one |
 
@@ -480,7 +485,7 @@ Open decisions of the owner are listed in [REQUIREMENTS.md](REQUIREMENTS.md#14-o
 
 - The small board at USB needs a vendor and product number of its own; now it has one that is only for tests.
 - The case was modelled for an array board 12 mm shorter than the present one, which leaves 1.5 mm below it.
-- The board for the battery contacts becomes two, one in each grip. It, the port board and the key board are not drawn.
+- The board for the battery contacts becomes two, one for each battery. It, the port board and the key board are not drawn.
 - What is still open on the carrier is in [boards/carrier.md](boards/carrier.md) 9.
 
 **Order of work**: the small board is ordered and measured first; beside it our software is timed on an RK3588. The array follows when the
