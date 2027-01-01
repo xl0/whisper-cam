@@ -2,10 +2,10 @@
 """Pictures of the camera in Blender (Cycles, graphics card):
 
     blender -b --factory-startup -P studio.py -- DIR OUT.png SHOT [--model body] [--samples 200] [--width 2400] [--fast] [--no strap,guards]
-                                                [--stand [--close]] [--grey] [--hands] [--sling]
+                                                [--stand [--close]] [--grey] [--signal R,G,B] [--hands] [--sling]
 
 DIR: case/*.stl and case/parts.json (meshes.py, from case.FCStd; body/ with --model body), array.glb, carrier.glb (kicad-cli pcb export glb), screen.png.
---stand: on a ground, every model at the same scale (the styles of sandwich.py), with --close each as large as it goes; --grey: shape only; --no: leaves out parts whose name begins so.
+--stand: on a ground, every model at the same scale (the styles of sandwich.py), with --close each as large as it goes; --grey: shape only; --signal: another colour for what is orange; --no: leaves out parts whose name begins so.
 SHOT: front, back, above, top (straight from above), apart, array, carrier. 1 unit = 100 mm; the model's X points to the user's left, Y to the user, Z up."""
 import json
 import math
@@ -60,6 +60,18 @@ STAND, GREY, WITHOUT = '--stand' in A, '--grey' in A, tuple(opt('--no', '').spli
 LAYERS = 'core' in PARTS                                  # a model of sandwich.py: it brings its plastics' colours itself
 
 
+def grain(m, size, deep):
+    """A fine roughness on top of the bevelled normal: moulded plastic, rubber, blasted metal. size, deep: mm."""
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b, t, u, c = n['Principled BSDF'], n.new('ShaderNodeTexNoise'), n.new('ShaderNodeBump'), n.new('ShaderNodeTexCoord')
+    t.inputs['Scale'].default_value, u.inputs['Distance'].default_value, u.inputs['Strength'].default_value = 1 / (size * S), deep * S, 1
+    l.new(c.outputs['Object'], t.inputs['Vector']); l.new(t.outputs[0], u.inputs['Height'])
+    if b.inputs['Normal'].links:
+        l.new(b.inputs['Normal'].links[0].from_socket, u.inputs['Normal'])
+    l.new(u.outputs[0], b.inputs['Normal'])
+    return m
+
+
 def metal(name, rgb, rough, bevel=.1):
     m = mat(name, rgb, bevel)
     b = m.node_tree.nodes['Principled BSDF']
@@ -68,26 +80,39 @@ def metal(name, rgb, rough, bevel=.1):
 
 
 if LAYERS:
-    M |= dict(core=metal('core', (.70, .71, .725), .45), bright=metal('bright', (.90, .91, .92), .16, 0), web=mat('web', (.020, .020, .022), .3), cushion=mat('cushion', (.030, .030, .033), 1.2),
+    M |= dict(core=metal('core', (.70, .71, .725), .45), web=mat('web', (.020, .020, .022), .3), cushion=mat('cushion', (.030, .030, .033), 1.2),
               window=mat('window', (.004, .004, .010), 0), sheet=mat('sheet', (.55, .55, .53), 0))
     M['window'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .12
+    M |= dict(guard=grain(mat('guard', (.020, .020, .021), .7), .9, .05), dull=grain(metal('dull', (.30, .305, .31), .42, .2), .5, .012), anodised=grain(metal('anodised', (.13, .137, .145), .40, .2), .5, .012))
+    M['guard'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .7
+    M['guard'].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = .35
+    M['glass'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .3
+    OF |= dict(handle=None) | {n: 'guard' for n in ('guards', 'shoes', 'door_guard', 'grip', 'port_cover', 'handle_sleeve')}
     M['grey'] = mat('grey', (.42, .43, .44), .2)
-    OF |= dict(core=None, bright_edge='bright', back_screws='steel', finger_rests='rubber', ring='bright', plate=None, keys=None, mesh='rubber', sound_holes='gold', camera_spacers='gold', spacers='gold', lens='window', lens_ring='rubber', foam='chip', camera_cable='sheet',
+    OF |= dict(core=None, back_screws='steel', finger_rests='rubber', plate=None, keys=None, mesh='rubber', sound_holes='gold', camera_spacers='gold', spacers='gold', lens='window', lens_ring='rubber', foam='chip', camera_cable='sheet',
                flat_cable='sheet', battery_sheet='sheet', strap=None, strap_pad=None, corner_pads=None,  camera='chip')
 
 
 def material(n):
     k = n if n in OF else n.rsplit('_', 1)[0]            # grip_left is a grip
-    if GREY and n not in ('screen', 'screen_picture', 'bright_edge', 'mesh', 'key_capture'):
+    if GREY and n not in ('screen', 'screen_picture', 'mesh', 'key_capture'):
         return M['grey']
-    if OF.get(k) and not (k == 'bright_edge' and PARTS[n]['paint'][0] < .5):
+    if OF.get(k):
         return M[OF[k]]
     rgb = PARTS[n]['paint'][:3]                          # as seen on a screen
+    if '--signal' in A and [round(v, 2) for v in rgb] == [.93, .33, .03]:
+        rgb = [float(v) for v in opt('--signal', '').split(',')]
+    own = {(.60, .61, .62): 'dull', (.36, .38, .39): 'anodised'}.get(tuple(round(v + 1e-6, 2) for v in rgb))
+    if own:                                              # sandwich.py's two other metals: blasted aluminium, dark anodised
+        return M[own]
     if [round(v, 2) for v in rgb] == [.70, .71, .73]:    # aluminium itself
         return M['core']
-    if k == 'core' or k == 'bright_edge':                # anodised dark
-        return M.setdefault(f'metal {rgb}', metal('own', [v ** 2.2 * 1.3 for v in rgb], .38))
-    return M.setdefault(f'own {rgb}', mat('own', [(v / 12.92 if v < .04 else ((v + .055) / 1.055) ** 2.4) for v in rgb], .25))
+    if f'own {rgb}' in M:
+        return M[f'own {rgb}']
+    M[f'own {rgb}'] = m = grain(mat('own', [(v / 12.92 if v < .04 else ((v + .055) / 1.055) ** 2.4) for v in rgb], .25), .7, .02)
+    b = m.node_tree.nodes['Principled BSDF']             # satin: planes at an angle differ
+    b.inputs['Roughness'].default_value, b.inputs['Specular IOR Level'].default_value = .55, .4
+    return m
 
 
 REAL = APART                                             # the real boards in place of the model's blocks
@@ -146,11 +171,9 @@ if SHOT in ('front', 'back', 'above', 'top', 'apart'):
             continue
         bpy.ops.wm.stl_import(filepath=f'{DIR}/{MODEL}/{n}.stl', global_scale=S)
         o = bpy.context.object; o.name = n; o.data.materials.append(material(n)); o.location = far(n)
-        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(28))
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(13 if LAYERS else 28))
         if n.startswith('strap_pad'):
             e = o.modifiers.new('soft', 'BEVEL'); e.width, e.segments, e.limit_method, e.angle_limit = .022, 4, 'ANGLE', math.radians(40)
-        if n == 'bright_edge':                           # lies on the core's own faces
-            d = o.modifiers.new('off', 'DISPLACE'); d.strength, d.mid_level = .02 * S, 0
     screen_picture()
     if REAL:
         for n, block in (('array', 'array_board'), ('carrier', 'carrier_board'))[LAYERS:]:
@@ -223,11 +246,11 @@ if '--hands' in A:
 
 # ---- light and camera
 bpy.context.view_layer.update()
-lo, hi = extent([o for o in scene.objects if o.type == 'MESH' and not o.name.startswith(('hand', 'hang'))])
+lo, hi = extent([o for o in scene.objects if o.type == 'MESH' and o.name.split('.')[0] not in ('hand', 'hang')])
 if STAND:
     low = lo.z
     if '--close' not in A:
-        lo, hi = Vector((-1.35, 0, 0)), Vector((1.35, .45, 2.02))  # one frame for all
+        lo, hi = Vector((-1.35, 0, 0)), Vector((1.35, .45, 2.24 if LAYERS else 2.02))  # one frame for all
 mid = (lo + hi) / 2; size = (hi - lo).length
 world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True
 world.node_tree.nodes['Background'].inputs[0].default_value = (.97, .98, 1, 1); world.node_tree.nodes['Background'].inputs[1].default_value = .42 if SHOT == 'top' else .56 if STAND else .72
@@ -247,10 +270,17 @@ nt = world.node_tree                                    # a plain light ground f
 lp, mx, bg, bk = nt.nodes.new('ShaderNodeLightPath'), nt.nodes.new('ShaderNodeMixShader'), nt.nodes['Background'], nt.nodes.new('ShaderNodeBackground')
 bk.inputs[0].default_value = (*((.86, .87, .885) if SHOT not in ('front', 'back', 'apart', 'above') else (.62, .65, .69)), 1)
 nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(bk.outputs[0], mx.inputs[2])
+if STAND and LAYERS and SHOT != 'top':                   # brighter from one side and above, so that planes can be told apart
+    bg.inputs[1].default_value = 1
+    tc, dot, rng = nt.nodes.new('ShaderNodeTexCoord'), nt.nodes.new('ShaderNodeVectorMath'), nt.nodes.new('ShaderNodeMapRange')
+    dot.operation = 'DOT_PRODUCT'
+    dot.inputs[1].default_value = (way.cross(Vector((0, 0, 1))).normalized() * .8 + Vector((0, 0, .6)))
+    rng.inputs['From Min'].default_value, rng.inputs['From Max'].default_value, rng.inputs['To Min'].default_value, rng.inputs['To Max'].default_value = -.6, 1, .05, .62
+    nt.links.new(tc.outputs['Generated'], dot.inputs[0]); nt.links.new(dot.outputs['Value'], rng.inputs['Value']); nt.links.new(rng.outputs[0], bg.inputs[1])
 nt.links.new(mx.outputs[0], nt.nodes['World Output'].inputs[0])
 side = way.cross(Vector((0, 0, 1))).normalized()
 key = way * .7 + side * .9 + Vector((0, 0, .9))
-lamp(key + Vector((0, 0, .5)), mid, 1.4, 1.4, 9 if SHOT == 'top' else 30 if STAND else 26)              # one wide soft lamp gives the shapes, the rest is light from all sides
+lamp(key + Vector((0, 0, .5)), mid, 1.4, 1.4, 9 if SHOT == 'top' else 44 if STAND and LAYERS else 30 if STAND else 26)              # one wide soft lamp gives the shapes, the rest is light from all sides
 cam = bpy.data.cameras.new('c'); cam.lens = lens; co = bpy.data.objects.new('c', cam); scene.collection.objects.link(co); scene.camera = co
 W = opt('--width', 2400); H = W * (9 if APART else 11) // (20 if APART else 16)
 scene.render.resolution_x, scene.render.resolution_y = W, H
@@ -267,7 +297,7 @@ if STAND:                                                # ground and wall in on
     for f in me.polygons:
         f.use_smooth = True
 dg = bpy.context.evaluated_depsgraph_get()
-pts = [c for o in scene.objects if o.type == 'MESH' and not o.name.startswith(('Plane', 'hand', 'hang')) for c in [tuple(o.matrix_world @ Vector(b)) for b in o.bound_box]]
+pts = [c for o in scene.objects if o.type == 'MESH' and o.name.split('.')[0] not in ('Plane', 'hand', 'hang') for c in [tuple(o.matrix_world @ Vector(b)) for b in o.bound_box]]
 if STAND:
     pts = [(x, y, z) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
 at, _ = co.camera_fit_coords(dg, [v for p in pts for v in p]); co.location = at + way * size * (.10 if APART or STAND and '--close' in A else 0 if STAND else .16)
