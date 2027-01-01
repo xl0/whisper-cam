@@ -50,7 +50,7 @@ phase of the mains, inputs for external sensors, lights, satellite positioning a
 |---|---|---|
 | 3.1 | It records sound from 2 to 100 kHz, flat in its own signal processing (simulated: within 0.01 dB). What the microphones deliver above 80 kHz is not known (14.1). | proposed |
 | 3.2 | It shows a live map of a band about 10 kHz wide, placed anywhere from 2 to 100 kHz. | decided |
-| 3.3 | It shows a live map of the full band at once. | open |
+| 3.3 | It shows a live map of the full band at once. At a laptop of the kind it is developed on, the small board and the array must do so; for the camera's own computer it is still open (14.3). | open |
 | 3.4 | A tone or a noise of a few kHz width is shown at its place from about 5 kHz upwards. Below that the picture is too blurred to point at a thing (4.2). | proposed |
 | 3.5 | The weakest sound it lists, straight ahead, in a band of 2 kHz and within 0.1 s, is no louder than -5 dB SPL at 20 to 35 kHz, -2 at 50, 10 at 80 and 17 at 100 kHz. These values rest on an assumed noise of the microphones. | open |
 | 3.6 | It finds a leak of air at 5.6 bar through a hole of 10 micrometres (0.005 L/min) from 0.5 m and from 10 m; and tries 5 micrometres (0.0012 L/min). | open |
@@ -69,7 +69,7 @@ phase of the mains, inputs for external sensors, lights, satellite positioning a
 | 4.5 | The direction of a source is right within 0.5 degrees rms, video and map together. | proposed |
 | 4.6 | New maps come 25 times a second, new video pictures 30 times. | proposed |
 | 4.7 | Picture and map on the screen belong to the same moment. | proposed |
-| 4.8 | The delay from a sound to its mark on the screen. No value has been set. | open |
+| 4.8 | The delay from a sound to its mark on the screen is as short as physics and parts that can be bought allow. Forecast: about 0.1 s, of which 40 ms are the sound itself; the video picture needs 80 to 130 ms by itself. | proposed |
 | 4.9 | A source outside the picture is not drawn as a source inside it, but marked at the edge on its side. | proposed |
 | 4.10 | A sound that is only a reflection of a listed source is marked as a possible reflection. | proposed |
 | 4.11 | Focus is found by itself, and can be set by hand. | proposed |
@@ -112,7 +112,7 @@ The present layout of the keys is good enough to go on with and is not final (de
 | 7.2 | The body is 45 to 50 mm deep. | decided |
 | 7.3 | Its weight. No limit has been set; the reference weighs 1.5 kg, the present model 1.85 kg. | open |
 | 7.4 | It is no larger than about 270 x 190 mm seen from the front. | proposed |
-| 7.5 | Put down, it either stands safely or lies on its back; no position looks stable and is not. | proposed |
+| 7.5 | Put down, it lies safely on its back. It either stands firmly or does not stand at all: standing barely is the worst of the three. | decided |
 | 7.6 | Laid on its back it rests on rubber corners; nothing else touches the table. | proposed |
 | 7.7 | It has an anchor for a strap on each side, and a tripod thread. | proposed |
 | 7.8 | Its balance point lies near the hands: held level it does not tip. No value has been set. | open |
@@ -135,7 +135,7 @@ The present layout of the keys is good enough to go on with and is not final (de
 
 | No. | Requirement | State |
 |---|---|---|
-| 9.1 | The temperatures it works in. No range has been set; the reference allows -20 to 50 °C, the normal screen 0 to 60. | open |
+| 9.1 | It works from 0 to 60 °C. A wider range follows if the people who use it ask for one. | decided |
 | 9.2 | It stands splashes and dust in daily use. No IP class and no height of fall is claimed. | proposed |
 | 9.3 | It has no fan and no vents. | decided |
 | 9.4 | Its own electronics are not heard by its microphones. It is checked by switching off each part in turn; how much change is allowed has not been set. | open |
@@ -172,7 +172,7 @@ later a microphone board in front of a smartphone.
 | 12.1.1 | It runs alone at a PC: one USB-C cable for supply and programming, and a network cable for the sound. | decided |
 | 12.1.2 | It has a second USB-C port that carries supply and sound together, for a PC or a phone. | decided |
 | 12.1.3 | It can take the array's place in the camera, with the same cable. | decided |
-| 12.1.4 | A camera looks through a hole of 18 to 20 mm in its middle. All microphones are of one type. | decided |
+| 12.1.4 | A camera looks through a hole of 18 to 20 mm in its middle.  | decided |
 | 12.1.5 | It locates sources with a spot of 12 degrees at 20 kHz and 6 at 40 kHz, the strongest ghost 10 dB down up to 60 kHz. | proposed |
 | 12.1.6 | A phone can lie flat on the side with the parts, its camera over the hole. | proposed |
 | 12.1.7 | Fed by a phone, it draws no more than 0.5 A at 5 V. | proposed |
@@ -203,24 +203,21 @@ Costs are counted at international prices, without import tax and shipping (deci
 
 ## 14. Open questions
 
-The first five weigh most.
-
-1. **How weak a sound do the microphones hear above 20 kHz, and do they hear anything useful from 80 to 100 kHz?** Requirements 3.1, 3.5 and
-   3.6 hang on it. The small board answers it.
-2. **Weight.** The present model weighs 1.85 kg, the reference 1.5 kg. Is that accepted, or must the case become lighter?
-3. **Speed of the computer.** Is the live map of the full band (3.3) required, or is a band of 10 kHz enough for good? The answer decides
-   how much the graphics driver matters.
-4. **Controls on two grips.** The keys were laid out for one grip in the middle. Where do stick and select key sit, are they on both sides,
-   and what does the second trigger do?
-5. **Hole and thickness of the microphone boards.** The test plan wanted holes of 0.6 and 0.8 mm and boards of 1.0 and 1.6 mm compared, and
-   two types of microphone. The small board as drawn has one of each. Is that enough before the array is ordered?
-6. What delay from sound to screen is acceptable (4.8), and what time from power key to picture (6.8)?
-7. Which temperatures must it stand (9.1)? The normal screen is specified from 0 to 60 °C.
-8. Must it stand by itself (7.5)? The present model does, and tips at 11 degrees backwards; the case before it was made not to stand, on
-   purpose.
-9. Which cost is the limit (13.1)? The sum has to be made anew.
-10. How is the phone held at the small board, and which phones? The idea is prepared for, not decided.
-11. Must absolute levels in dB SPL be right, and how well? It needs a reference microphone of some USD 1,500 to 1,900 with its equipment.
+1. **How weak a sound do the microphones hear above 20 kHz, and do they hear anything useful from 80 to 100 kHz?** Nobody knows; no maker says. Requirements
+   3.1, 3.5 and 3.6 hang on it. The small board answers it.
+2. **The case and its weight.** The first model weighs 1.85 kg, the reference 1.5 kg; about 1.8 kg is probably acceptable. The owner has thoughts about the
+   case that are still to come.
+3. **Full band live, on the camera's own computer.** For tests and demonstrations the boards run at a laptop, which can do it. What the camera needs is decided
+   when its computer is at hand.
+4. **Controls on two grips.** What there is, is provisional; it will be worked out later.
+5. **Hole and microphone.** Both holes (0.6 and 0.8 mm) and both types of microphone are compared on one small board, half and half, before the array is
+   ordered. The thickness stays 1.0 mm everywhere: another one would be an order of its own.
+6. Time from the power key to a live picture (6.8): 6 to 12 s are guessed.
+7. Should it stand at all (7.5)?
+8. **Cost.** No limit is set; lower is better, within physics and the market. The sum has to be made anew with the milled case and the present boards (13.1).
+9. Phones with the small board: if it becomes a product, a board in a box with brackets for a few popular phones. Not before the board has run.
+10. Must absolute levels in dB SPL be right, and how well? It needs a reference microphone of some USD 1,500 to 1,900 with its equipment. Cannot be
+    answered yet.
 
 ## 15. Decisions
 
@@ -244,3 +241,7 @@ The first five weigh most.
 | 2026-12-30 | The FPGA stays on each microphone board, and each board runs alone at a PC | Boards can be tested and used one by one |
 | 2026-12-31 | The small board has two USB-C ports, the array's plug, a hole of 20 mm, and one type of microphone on a circle of 80 mm | It serves as test board, as a product, and in the camera |
 | 2026-12-31 | The body is milled aluminium in two halves with two side grips; no fan, no vents | Flat, stiff, and it carries the heat away |
+| 2026-12-31 | 0 to 60 °C to begin with | The users will say what they need |
+| 2026-12-31 | Standing firmly or not at all, never barely | A camera that seems to stand falls |
+| 2026-12-31 | Tests and demonstrations run at a laptop | The camera's computer need not be settled for them |
+| 2026-12-31 | Two holes and two microphone types on one small board, one thickness | One order answers both questions |
