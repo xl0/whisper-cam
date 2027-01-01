@@ -11,8 +11,8 @@ import numpy as np
 import Part
 
 FINE = {'microphones': None, 'sound_holes': None, 'carrier_parts': .4, 'computer_module': .3, 'carrier_board': .5}      # mm; None: drawn by the page
-SIEVE = dict(plate=1.06, front_piece=1.06, front_plate=1.3, array_board=.5)      # have hundreds of holes up to this radius
 doc = App.openDocument(os.environ['MODEL'])
+SIEVE = dict(plate=1.3, front_plate=1.3, array_board=.5) | ({} if doc.getObject('plate') else dict(front_piece=1.3))      # have hundreds of holes up to this radius
 out, parts, holes = {}, [], {}
 for o in doc.Objects:
     if not hasattr(o, 'Shape') or o.Shape.isNull():
@@ -44,7 +44,7 @@ for o in doc.Objects:
         p, t = np.array([tuple(q) for q in p]), np.array(t)
         flat = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
         if flip:                                     # a new face may look the other way: outwards is away from the part's middle plane
-            want = -1 if p[:, 1].mean() < (b.YMin + .3 if o.Name != 'array_board' else 1.5) else 1
+            want = -1 if p[:, 1].mean() < (b.YMin + .3 if o.Name != 'array_board' else (b.YMin + b.YMax) / 2) else 1
             if flat[:, 1].sum() * want < 0:
                 t, flat = t[:, ::-1], -flat
         if f.Surface.TypeId == 'Part::GeomPlane':

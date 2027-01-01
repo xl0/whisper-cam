@@ -8,7 +8,7 @@ models.json
   holes     [x, y, radius] in the front, a list for each pattern
   meshes    [file, vertices, triangles]
   files     {file: bytes}
-  versions  {name: {size [w, h, d], weight g, thick mm, holes which pattern, parts}}
+  versions  {name: {size [w, h, d], bare depth without guards, weight g, thick mm, holes which pattern, parts}}
   parts     {n name, m mesh or null (microphones, sound holes: drawn by the page), c colour, f how far it goes when pulled apart, at middle, b half size}
 The other files: { number of the mesh: base64 }, a line each, of positions (int16, .01 mm, from the part's middle), corners (uint16), normals
 (int8 / 127). A mesh that several versions have is stored once: in common.json if three or more have it. JSON, as it is served to everybody
@@ -62,11 +62,11 @@ def pack_mesh(p, n, t):
     return data, len(both), len(t), middle, (p.max(0) - p.min(0)) / 2
 
 
-def facts(log):
+def facts(name, log):
     """What the model's script prints about itself."""
     num = lambda pattern: (lambda m: [float(v) for v in m.groups()] if m else None)(re.search(pattern, log))
     size = num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm without') or (lambda v: v and [v[0], v[2], v[1]])(num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm'))
-    return dict(size=size, weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
+    return dict(size=size, bare=(num(r'whole depth ([\d.]+)') or [43 if name.endswith('43') else None])[0], weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
 
 
 def thickness_at(d, x, z):
@@ -89,10 +89,13 @@ for path in sorted(glob.glob(f'{WORK}/*.npz')):
     name = os.path.basename(path)[:-4]
     d = np.load(path)
     parts = []
+    thin = 'well_left/p' in d                        # the camera head behind the core: more room there when pulled apart, or nobody sees it
     for part in json.loads(str(d['parts'])):
         k = part['name']
+        if thin and part['far'][1] > 0 and not k.startswith(('well', 'battery', 'flat')):
+            part['far'][1] += 70
         if f'{k}/p' in d and 'plate/p' not in d and 'core/p' in d:      # shield: its front is one piece; the rubber lies on it, the mesh behind it
-            part['far'] = [0, -228, 0] if k.startswith('grip_') and 'iron' not in k else [0, -175, 0] if k == 'mesh' else part['far']
+            part['far'] = [0, -228, 0] if k.startswith('grip_') and 'iron' not in k else [0, -188, 0] if k == 'mesh' else part['far']
         if k + '/p' not in d:
             b = turn(np.array(part['box']).reshape(2, 3))
             parts.append(dict(n=k, m=None, c=part['paint'], f=turn(np.array(part['far'])).tolist(), at=((b[0] + b[1]) / 2).round(2).tolist(), b=(abs(b[1] - b[0]) / 2).round(2).tolist()))
@@ -105,7 +108,7 @@ for path in sorted(glob.glob(f'{WORK}/*.npz')):
     mine = [[round(x, 1), round(y, 1), r] for x, y, r in json.loads(str(d['holes']))]
     if mine not in holes:
         holes.append(mine)
-    versions[name] = dict(facts(open(f'{WORK}/{name}.log').read()), thick=None if name == 'pistol' else round(max(thickness_at(d, 117 if name == 'body' else 105.013, z + .017) for z in range(94, 110, 3))), holes=holes.index(mine), parts=parts)
+    versions[name] = dict(facts(name, open(f'{WORK}/{name}.log').read()), thick=None if name == 'pistol' else round(max(thickness_at(d, 117 if name == 'body' else 105.013, z + .017) for z in range(94, 110, 3))), holes=holes.index(mine), parts=parts)
 
 os.makedirs(DATA, exist_ok=True)
 for old in glob.glob(f'{DATA}/*.json') + glob.glob(f'{DATA}/*.bin'):

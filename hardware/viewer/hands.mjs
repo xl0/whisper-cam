@@ -12,6 +12,7 @@ const still = async () => { for (let i = 0; i < 300 && await run('return viewer.
 const centre = id => run(`const r = document.querySelector('${id}').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.left, r.width]`);
 const mouse = (type, x, y, more = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseMoved' ? 1 : 0, clickCount: 1, ...more });
 async function press(id) {
+  if (id.startsWith('#strip')) { await run(`document.querySelector('${id}').scrollIntoView({ inline: 'center', behavior: 'instant' })`); await pause(200); }
   const [x, y] = await centre(id);
   if (touch) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   else { await mouse('mousePressed', x, y); await mouse('mouseReleased', x, y); }
@@ -74,7 +75,7 @@ check('Ghost the case', await look('core') === 'ghost' && await look('front_piec
 await press('#layers li[data-id=foam] button[data-look=hidden]'); check('a layer hidden in the list', await look('foam') === 'hidden');
 await press('#p-close'); await press('#strip button[data-id=exo]'); await still(); check('another version keeps it', await look('foam') === 'hidden' && await look('core') === 'ghost');
 await press('#strip button[data-id=bevel]'); await still();
-await press('#battery'); await still(); check('the battery mode has its own', await run('const p = viewer.now.parts; return p.get("battery_left").seenAs === 1 && p.get("foam").seenAs < .01 && p.get("core").seenAs > .1'));
+await press('#battery'); await still(); check('the battery mode has its own', await run('const p = viewer.now.parts; return p.get("battery_left").seenAs === 1 && p.get("foam").seenAs < .01 && p.get("core").seenAs > .1 && p.get("well_left").seenAs > .2'));
 await press('#s-close'); await still(); check('and gives back what was', await run('const p = viewer.now.parts; return p.get("core").seenAs < .2 && p.get("foam").seenAs === 0 && p.get("carrier_board").seenAs === 1'));
 if (!touch) {
   await key('a'); check('key A', await look('core') === 'solid');
@@ -92,7 +93,7 @@ let end = false;
 for (let i = 0; i < 400 && !end; i++) { await pause(200); end = await run('return viewer.swap.i === viewer.swap.steps.length - 1 && !viewer.swap.playing'); }
 check('Play goes to the end and stops', end);
 await press('#s-close'); await still(); check('Close: all in its place', await run('return [...viewer.now.parts.values()].every(p => p.move.length() < .01 && p.alpha === (p.fresh ? 0 : 1))'));
-await press('#compare'); await still(); check('compare', await run('return !document.querySelector("#half").hidden'));
+await press('#compare'); await still(); check('compare: the same shape in the other depth', await run('return !document.querySelector("#half").hidden && document.querySelector("#second").textContent') === 'Bevel, 43 mm');
 await press('#strip button[data-id=exo]'); await still(); check('the strip changes the second one', await run('return document.querySelector("#second").textContent') === 'Exo');
 await press('#compare'); await still(); check('compare closed', await run('return document.querySelector("#half").hidden && viewer.now.id') === 'bevel');
 await press('#lime'); check('signal colour', await run('return viewer.now.parts.get("latch_left").mats[0].color.g') > .6);
