@@ -20,7 +20,7 @@ them. "In use" means on a board or in the camera as designed now; the others wer
 | USB-C power | [HUSB238](HUSB238.md) | [HUSB311](HUSB311.md) (reference) |
 | Batteries and charging | | [BQ25756](BQ25756.md), [BQ25798](BQ25798.md), [BQ77915](BQ77915.md), [RRC2057](RRC2057.md), [SC8886](SC8886.md) (reference) |
 | Screen | [8DP-CAPLCD](8DP-CAPLCD.md); for the sun [4DHDMI-80](4DHDMI-80.md) | [RVT70HSHNWC00](RVT70HSHNWC00.md) |
-| Video camera | [B0201](B0201.md) | |
+| Video camera | [Camera Module 3 Wide](camera-module-3-wide.md) | [B0201](B0201.md) |
 | Sound, analog, radio in the reference | | [ES8388](ES8388.md), [OPA2197](OPA2197.md), [LM334](LM334.md), [ADAU7118](ADAU7118.md), [AP6256](AP6256.md) |
 | Chips not identified | | [unknown markings](unknown-markings.md) |
 

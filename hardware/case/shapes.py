@@ -107,8 +107,54 @@ def balance(parts, metal, tell):
     return mass, moment * (1 / mass)
 
 
-def files(name, parts, far):
-    """NAME.FCStd and NAME.step beside the scripts."""
+PX, DY = 3, 1                                        # mill(): pixels a mm, slice thickness
+
+
+def mill(name, s, notes):
+    """Slices, seen from the front and from the back, and what a round cutter reaches in them; `notes` collects places too narrow."""
+    import numpy as np
+    from PIL import Image, ImageChops, ImageDraw
+    from scipy import ndimage
+    b = s.BoundBox
+    ox, oz, nx, nz = b.XMin - 12, b.ZMin - 12, int((b.XLength + 24) * PX), int((b.ZLength + 24) * PX)
+    ys = np.arange(b.YMin + DY / 2 + .01, b.YMax, DY)    # not exactly on a floor
+    free = []
+    for y in ys:
+        im = Image.new('1', (nx, nz), 1)
+        for w in s.slice(V(0, 1, 0), y):
+            one = Image.new('1', (nx, nz), 0)
+            ImageDraw.Draw(one).polygon([((p.x - ox) * PX, (p.z - oz) * PX) for p in w.discretize(Deflection=.03)], fill=1)
+            im = ImageChops.logical_xor(im, one)
+        free.append(np.array(im))
+    free = np.array(free)
+    from_front, from_back = np.logical_and.accumulate(free, 0), np.logical_and.accumulate(free[::-1], 0)[::-1]
+    def reach(d):
+        def opened(a):
+            inside = ndimage.distance_transform_edt(np.pad(a, 1, constant_values=True)) >= d / 2 * PX - .8
+            return (ndimage.distance_transform_edt(~inside) <= d / 2 * PX + .8)[1:-1, 1:-1]
+        return np.array([opened(f) | opened(k) for f, k in zip(from_front, from_back)])
+    left = free & ~(from_front | from_back)
+    under = ndimage.binary_opening(left, np.ones((1, 3, 3))).sum() / PX ** 2 * DY
+    print(f'{name}: blank {b.XLength + 4:.0f} x {b.ZLength + 4:.0f} x {b.YLength + 3:.0f} mm, {s.Volume / b.XLength / b.YLength / b.ZLength * 100:.0f} % of it stays; reached neither from the front nor the back: {under:.0f} mm3')
+    print(f'{name}: only from the front: {ndimage.binary_opening(free & ~from_back, np.ones((1, 3, 3))).sum() / PX ** 2 * DY:.0f} mm3, only from the back: {ndimage.binary_opening(free & ~from_front, np.ones((1, 3, 3))).sum() / PX ** 2 * DY:.0f} mm3')
+    todo, tools = free & (from_front | from_back), (8, 6, 4, 3, 2, 1.4)
+    for d, finer in zip(tools, tools[1:] + (0,)):
+        rest = ndimage.binary_opening(todo & ~reach(d), np.ones((1, 2, 2)))
+        lab, n = ndimage.label(rest, np.ones((3, 3, 3)))
+        for i, sl in enumerate(ndimage.find_objects(lab)):
+            deep = (sl[0].stop - sl[0].start) * DY
+            x, z = ((sl[2].start + sl[2].stop) / 2 / PX + ox, (sl[1].start + sl[1].stop) / 2 / PX + oz)
+            wx, wz = (sl[2].stop - sl[2].start) / PX, (sl[1].stop - sl[1].start) / PX
+            vol = (lab[sl] == i + 1).sum() / PX ** 2 * DY
+            if vol < 1.5:
+                continue
+            kind = 'hole' if abs(wx - wz) < .8 and (lab[sl] == i + 1).any(0).sum() / PX ** 2 > .6 * wx * wz else 'corner'
+            notes.setdefault((name, d, kind, round(ys[sl[0].start] - DY / 2, 1), round(deep, 1)), []).append((round(x), round(z), round(wx, 1)))
+        todo = rest
+
+
+def files(name, parts, far, only=None):
+    """NAME.FCStd and NAME.step beside the scripts; `only`: names of the parts for the STEP file."""
     doc = App.newDocument('whisper_cam')
     objs = []
     for n, s, c, g in parts:
@@ -116,7 +162,8 @@ def files(name, parts, far):
         o.Label, o.Shape = n, s
         o.addProperty('App::PropertyColor', 'Paint').Paint = c      # live.py shows it
         o.addProperty('App::PropertyVector', 'Far').Far = V(*far[n])       # live.py's slider goes there
-        objs.append(o)
+        if only is None or n in only:
+            objs.append(o)
     doc.recompute()
     doc.saveAs(os.path.join(HERE, f'{name}.FCStd'))
     Import.export(objs, os.path.join(HERE, f'{name}.step'))

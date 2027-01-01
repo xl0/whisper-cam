@@ -18,13 +18,11 @@ import time
 import numpy as np
 import Part
 from FreeCAD import Vector as V
-from PIL import Image, ImageChops, ImageDraw
-from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__ if '__file__' in globals() else sys.argv[-1]))
 OUT = os.environ.get('OUT', os.path.join(HERE, 'out'))
 sys.path.insert(0, HERE)
-from shapes import ALU, BLACK, DARK, GOLD, GREEN, KEY, MICS, STEEL, balance, box, carrier, collisions, cyl, files, loose, obj, oval, rim, rounded, slab
+from shapes import ALU, BLACK, DARK, GOLD, GREEN, KEY, MICS, STEEL, balance, box, carrier, collisions, cyl, files, loose, mill, obj, oval, rim, rounded, slab
 
 T0 = time.time()
 step = lambda what: print(f'  {time.time() - T0:5.1f} s  {what}', flush=True)
@@ -295,43 +293,6 @@ thumb = (GX1 - 8, 112)                               # where the thumb's base li
 print('thumb, from its base to: ' + ', '.join(f'{n} {math.dist(thumb, p):.0f}' for n, p in (('stick', SK), ('select', (SK[0], SK[1] - 23)), ('upper key', KEYS[5]), ('middle key', KEYS[7]), ('lowest key', KEYS[9]), ('knob', KNOBS[1]))) + ' mm')
 
 # ---- milling: slices, seen from the front and from the back, and what a round cutter reaches in them
-PX, DY = 3, 1                                        # pixels a mm, slice thickness
-def mill(name, s):
-    b = s.BoundBox
-    ox, oz, nx, nz = b.XMin - 12, b.ZMin - 12, int((b.XLength + 24) * PX), int((b.ZLength + 24) * PX)
-    ys = np.arange(b.YMin + DY / 2, b.YMax, DY)
-    free = []
-    for y in ys:
-        im = Image.new('1', (nx, nz), 1)
-        for w in s.slice(V(0, 1, 0), y):
-            one = Image.new('1', (nx, nz), 0)
-            ImageDraw.Draw(one).polygon([((p.x - ox) * PX, (p.z - oz) * PX) for p in w.discretize(Deflection=.03)], fill=1)
-            im = ImageChops.logical_xor(im, one)
-        free.append(np.array(im))
-    free = np.array(free)
-    from_front, from_back = np.logical_and.accumulate(free, 0), np.logical_and.accumulate(free[::-1], 0)[::-1]
-    def reach(d):
-        def opened(a):
-            inside = ndimage.distance_transform_edt(np.pad(a, 1, constant_values=True)) >= d / 2 * PX - .8
-            return (ndimage.distance_transform_edt(~inside) <= d / 2 * PX + .8)[1:-1, 1:-1]
-        return np.array([opened(f) | opened(k) for f, k in zip(from_front, from_back)])
-    left = free & ~(from_front | from_back)
-    under = ndimage.binary_opening(left, np.ones((1, 3, 3))).sum() / PX ** 2 * DY
-    print(f'{name}: blank {b.XLength + 4:.0f} x {b.ZLength + 4:.0f} x {b.YLength + 3:.0f} mm, {s.Volume / b.XLength / b.YLength / b.ZLength * 100:.0f} % of it stays; reached neither from the front nor the back: {under:.0f} mm3')
-    todo, tools = free & (from_front | from_back), (8, 6, 4, 3, 2, 1.4)
-    for d, finer in zip(tools, tools[1:] + (0,)):
-        rest = ndimage.binary_opening(todo & ~reach(d), np.ones((1, 2, 2)))
-        lab, n = ndimage.label(rest, np.ones((3, 3, 3)))
-        for i, sl in enumerate(ndimage.find_objects(lab)):
-            deep = (sl[0].stop - sl[0].start) * DY
-            x, z = ((sl[2].start + sl[2].stop) / 2 / PX + ox, (sl[1].start + sl[1].stop) / 2 / PX + oz)
-            wx, wz = (sl[2].stop - sl[2].start) / PX, (sl[1].stop - sl[1].start) / PX
-            vol = (lab[sl] == i + 1).sum() / PX ** 2 * DY
-            if vol < 1.5:
-                continue
-            kind = 'hole' if abs(wx - wz) < .8 and (lab[sl] == i + 1).any(0).sum() / PX ** 2 > .6 * wx * wz else 'corner'
-            NOTES.setdefault((name, d, kind, round(ys[sl[0].start] - DY / 2, 1), round(deep, 1)), []).append((round(x), round(z), round(wx, 1)))
-        todo = rest
 NOTES = {}
 for n in MILLED:                                     # exact: rounded inner corners
     small = {}
@@ -341,7 +302,7 @@ for n in MILLED:                                     # exact: rounded inner corn
     print(f'{n}: inner corners under {R} mm: ' + (', '.join(f'{len(v)} of {k[0]} mm, {k[1]} deep' for k, v in sorted(small.items())) or 'none'))
 if '--no-mill' not in os.environ.get('BODY', ''):
     for n in MILLED:
-        mill(n, halves[n])
+        mill(n, halves[n], NOTES)
     for (n, d, kind, y, deep), at in sorted(NOTES.items()):
         if kind == 'corner':
             print(f'  {n}: too narrow for a cutter of {d} mm: {len(at)} places, y {y}, {deep} deep, e.g. x z width {at[:3]}')
