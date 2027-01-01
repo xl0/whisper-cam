@@ -35,6 +35,9 @@ Kelvin above the air, at 10 W/m²K, with the sides of the front piece as hollow 
 - **Let the sides touch.** The air under a hollow front piece costs 4 to 7 K. If the core comes forward there, or the shell is filled with something that conducts heat,
   that is won back; bare aluminium brings less than 1 K more. Where the shape is thinnest, at the outer edge, it is easiest.
 - **Thicker aluminium doesn't help the batteries**: twice the conductivity makes them 0.6 K warmer, since the heat reaches them better.
+- **Thicker aluminium round the chip helps the computer, not the batteries**: 3 mm more over 70 x 60 mm, 35 g, take 2 K off the chip at 5 W and 5 K at
+  12 W. Carried on to the rim (66 to 126 g) they bring only 1 K more. The FPGA's place needs nothing: with 1 W it is 2 K warmer than the core round it.
+- **FPGA and computer stay apart.** Back to back on one thick spot the FPGA would be 5 K warmer at 5 W and 13 K at 12 W, the computer 2 to 3.
 - What else would help, in this order: less power (computer, brightness of the screen), batteries kept off the core by foam and left to the cooler back, or batteries for higher temperatures.
 - The program should read the temperature near the batteries, and slow the computer down or warn before 60 °C.
 
