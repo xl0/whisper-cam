@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Camera case versions</title>
+<meta name="claude:search" content="Interactive 3D viewer with every version of the case of a handheld acoustic camera: four rugged shapes and the fourteen before them. Turn, zoom and pan; pull the camera apart with a slider, cut it open, compare two shapes side by side with one view, and go through changing a battery step by step. A product configurator on a plain studio ground.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light dark; --ink: light-dark(#1d2023, #eceeef); --soft: light-dark(#50565c, #c0c5ca); --line: light-dark(#b9bdc1, #55595e);
+  --near: light-dark(#f1f2f3, #757a80); --far: light-dark(#c3c7cb, #2b2e31); --panel: light-dark(#f6f7f8e8, #2b2e31e8); --on: light-dark(#1d2023, #eceeef); --on-ink: light-dark(#fff, #17191b); --signal: #ed5408; }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0; overflow: hidden }
+body { background: var(--far); color: var(--ink); font: 15px/1.4 Barlow, "Helvetica Neue", Arial, sans-serif; -webkit-tap-highlight-color: transparent }
+main { position: fixed; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 46%, var(--near), var(--far)) }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab }
+canvas:active { cursor: grabbing }
+canvas:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px }
+#names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; font-size: 14px; font-weight: 500 }
+#names line { stroke: var(--soft); stroke-width: 1 }
+#names circle { fill: var(--signal) }
+#names text { fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--near) 75%, transparent); stroke-width: 4px; stroke-linejoin: round }
+.tag { position: absolute; left: 0; top: 0; padding: 2px 9px 3px; border-radius: 4px; background: var(--on); color: var(--on-ink); font-size: 14px; font-weight: 500; white-space: nowrap; pointer-events: none }
+#tip { background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px #0004 }
+#pick { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 12px; border-radius: 7px; background: var(--panel); box-shadow: 0 1px 6px #0005; font-weight: 500; white-space: nowrap }
+#pick span { margin-right: 6px } #pick button { padding: 0 10px; font-size: 14px }
+#parts { position: absolute; right: 104px; top: 20px; width: 330px; max-height: calc(100% - 210px); overflow-y: auto; padding: 10px 12px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 6px #0003 }
+#parts div { display: flex; gap: 6px } #parts div button { padding: 0 11px } #p-close { margin-left: auto }
+#parts p { margin: 6px 0 0; font-size: 13px; color: var(--soft) }
+#layers { list-style: none; margin: 8px 0 0; padding: 0 }
+#layers li { display: flex; align-items: center; min-height: 34px; border-top: 1px solid var(--line) } #layers span { flex: 1; font-size: 14px; line-height: 1.2 } #layers .none { opacity: .4 }
+#layers button { min-height: 28px; padding: 0 7px; font-size: 13px; background: none; border-color: transparent } #layers button[aria-pressed=true] { background: var(--on) }
+#v-parts.some { box-shadow: inset 0 -3px var(--signal) } #v-parts[aria-expanded=true] { background: var(--on); color: var(--on-ink) }
+header { position: absolute; left: 24px; top: 18px; width: 330px; pointer-events: none }
+header > * { pointer-events: auto }
+h1 { margin: 0; font-size: 14px; font-weight: 500; color: var(--soft) }
+h2 { margin: 2px 0 4px; font-size: 34px; line-height: 1.05; font-weight: 600 }
+header p { margin: 0 0 8px }
+#why { color: var(--soft); font-size: 14px }
+dl { display: flex; gap: 18px; margin: 0 0 10px }
+dt { font-size: 13px; color: var(--soft) }
+dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap }
+button { font: inherit; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; min-height: 36px; padding: 0 13px; cursor: pointer; white-space: nowrap }
+button:hover { border-color: var(--ink) }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px }
+button[aria-pressed=true] { background: var(--on); color: var(--on-ink); border-color: var(--on) }
+button:disabled { opacity: .4; cursor: default; border-color: var(--line) }
+#signal { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--soft) }
+#signal button { display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: 14px }
+#signal i { width: 14px; height: 14px; border-radius: 50%; background: var(--c) }
+[data-mode=swap] header > :not(h1, h2), [data-mode=swap] #v-parts { display: none }
+[hidden] { display: none !important }
+nav { position: absolute; right: 24px; top: 20px; display: grid; gap: 6px }
+#half { position: absolute; inset: 0; pointer-events: none }
+#half::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--line) }
+#half button { position: absolute; top: 20px; pointer-events: auto; transform: translateX(-50%); font-size: 18px }
+#half button:nth-child(1) { left: 25% } #half button:nth-child(2) { left: 75% }
+footer { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; padding: 0 24px 12px; pointer-events: none }
+footer > * { pointer-events: auto }
+#tools, #swap { justify-self: center; display: flex; align-items: center; gap: 10px 22px; background: var(--panel); border-radius: 8px; padding: 8px 14px; max-width: 100% }
+label { display: flex; align-items: center; gap: 10px; font-weight: 500 }
+input[type=range] { appearance: none; width: 190px; height: 36px; margin: 0; background: none; cursor: pointer }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--on) var(--at, 0%), var(--line) var(--at, 0%)) }
+input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--on) var(--at, 0%), var(--line) var(--at, 0%)) }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8.5px; border-radius: 50%; background: var(--on); border: 3px solid var(--panel); box-shadow: 0 0 0 1px var(--on) }
+input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--on); border: 3px solid var(--panel); box-shadow: 0 0 0 1px var(--on) }
+.pair { display: flex; gap: 8px }
+#swap { width: 760px; display: grid; grid-template-columns: 1fr auto; gap: 8px 18px; padding: 12px 16px }
+#said { margin: 0; font-size: 18px; line-height: 1.35; min-height: 2.7em }
+#s-close { justify-self: end }
+#count { align-self: center; color: var(--soft); font-variant-numeric: tabular-nums }
+#note { margin: 0; font-size: 14px; color: var(--soft); grid-column: 1 / -1 }
+#strip { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin: 0 -24px; padding: 0 24px 4px }
+#strip section { flex: none }
+#strip h3 { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--soft); white-space: nowrap }
+#strip div { display: flex; gap: 4px }
+#strip button { width: 72px; padding: 2px 0 4px; font-size: 13px; line-height: 1.2; background: none; border-color: transparent; scroll-snap-align: center }
+#strip button:hover { background: var(--panel) }
+#strip button[aria-pressed=true] { background: var(--panel); color: var(--ink); border-color: var(--on) }
+#strip img { display: block; width: 66px; height: 50px; margin: 0 auto; border-radius: 4px; object-fit: contain; background: light-dark(transparent, #6b7076) }
+#load { position: absolute; left: 50%; top: 45%; width: 220px; transform: translateX(-50%); text-align: center; pointer-events: none }
+#load i { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: linear-gradient(90deg, var(--on) var(--at, 0%), var(--line) var(--at, 0%)) }
+
+@media (max-width: 1000px) {
+  header { left: 16px; right: 16px; top: 10px; width: auto }
+  h1, #why { display: none }
+  h2 { font-size: 26px; line-height: 44px; margin: 0 }
+  header p { margin: 0 0 4px; font-size: 14px }
+  dl { gap: 14px; margin: 0 0 6px; font-size: 14px }
+  dt { font-size: 13px }
+  button { min-height: 44px }
+  #signal { position: absolute; right: 0; top: 0 }
+  #signal span, #signal b { display: none }
+  #signal button { padding: 0; width: 44px; justify-content: center }
+  nav { left: 0; right: 0; top: auto; bottom: var(--nav, 190px); display: flex; gap: 4px; padding: 0 16px }
+  nav button { flex: 1 1 auto; padding: 0 4px; font-size: 14px; min-height: 40px }
+  footer { padding: 0 16px 8px; gap: 8px }
+  #tools { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 4px 12px 10px }
+  #tools label { gap: 8px } #tools .pair { grid-column: 1 / -1 } #tools .pair button { flex: 1 }
+  input[type=range] { width: 100%; height: 44px }
+  #swap { width: 100%; padding: 6px 12px 10px; gap: 4px 12px }
+  #said, #swap .pair { grid-column: 1 / -1 }
+  #said { font-size: 16px } #swap .pair button { flex: 1; padding: 0 6px }
+  #parts { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 50%; border-radius: 12px 12px 0 0; padding: 10px 16px; z-index: 2; background: light-dark(#f6f7f8, #2b2e31) }
+  #layers li { min-height: 46px } #layers button { min-height: 44px; padding: 0 11px; font-size: 14px } #layers span { font-size: 15px }
+  #strip { margin: 0 -16px; padding: 0 16px 2px }
+  #strip img { height: 44px }
+  #half button { top: 8px; min-height: 40px; font-size: 16px }
+}
+@media (max-width: 1000px) and (orientation: portrait) {
+  #half::before { left: 0; right: 0; top: var(--split, 45%); bottom: auto; border: 0; border-top: 1px solid var(--line) }
+  #half button:nth-child(1) { left: 16px; transform: none } #half button:nth-child(2) { left: 16px; top: calc(var(--split, 45%) + 8px); transform: none }
+}
+@media (max-height: 560px) { #strip h3, #why, h1 { display: none } #strip img { height: 34px } h2 { font-size: 24px } footer { gap: 6px } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+</head>
+<body>
+<main>
+  <canvas id="view" tabindex="0" aria-label="The camera in 3D. Arrow keys turn it, plus and minus zoom, Shift with the arrows moves it, 0 resets the view."></canvas>
+  <svg id="names" aria-hidden="true"></svg>
+  <div id="tags"></div>
+  <div id="tip" class="tag" hidden></div>
+  <div id="pick" hidden><span id="p-name"></span><button id="p-one">Ghost</button><button id="p-hide">Hide</button><button id="p-only">Only this</button></div>
+  <div id="half" hidden><button id="first" aria-pressed="true"></button><button id="second" aria-pressed="false"></button></div>
+  <div id="load" role="status">Loading the camera<i></i></div>
+</main>
+<header>
+  <h1>Acoustic camera, all versions of the case</h1>
+  <h2 id="name">Shield</h2>
+  <p id="line"></p>
+  <dl id="facts"></dl>
+  <p id="why"></p>
+  <div id="signal"><span>Signal colour</span>
+    <button id="orange" aria-pressed="true" aria-label="Signal colour orange" style="--c:#ed5408"><i></i><b>Orange</b></button>
+    <button id="lime" aria-pressed="false" aria-label="Signal colour yellow-green" style="--c:#c3dc14"><i></i><b>Yellow-green</b></button></div>
+</header>
+<nav aria-label="Views">
+  <button id="v-front">Front</button><button id="v-back">Back</button><button id="v-side">Side</button><button id="v-top">Top</button>
+  <button id="v-reset">Reset</button><button id="v-turn" aria-pressed="false">Turn</button><button id="v-parts" aria-expanded="false" aria-controls="parts">Parts</button>
+</nav>
+<footer>
+  <div id="tools">
+    <label for="apart">Apart <input type="range" id="apart" min="0" max="100" step="0.5" value="0"></label>
+    <label for="cut">Cut <input type="range" id="cut" min="0" max="100" step="0.5" value="0"></label>
+    <div class="pair"><button id="battery">Change a battery</button><button id="compare" aria-pressed="false">Compare two</button></div>
+  </div>
+  <div id="swap" role="group" aria-label="Changing a battery" hidden>
+    <span id="count"></span><button id="s-close">Close</button>
+    <p id="said" aria-live="polite"></p>
+    <div class="pair"><button id="s-back">Back</button><button id="s-play">Play</button><button id="s-next">Next</button></div>
+    <p id="note"></p>
+  </div>
+  <div id="strip"></div>
+</footer>
+
+<section id="parts" aria-label="Parts" hidden>
+  <div><button id="p-case">Ghost the case</button><button id="p-solid" disabled>All solid</button><button id="p-close">Close</button></div>
+  <ul id="layers"></ul>
+  <p>Or tap a part in the picture. Keys: G ghosts what the pointer is on, H hides it, A makes all solid.</p>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---- the versions, newest first. id: its name in data/models.json (data/models.json: see pack.py)
+const GROUPS = [
+  { title: 'Rugged, now', why: 'A tool for the field: flat facets, guards at the corners. One of these four is to be chosen.', swap: 'side', items: [
+    ['shield', 'Shield', 'The front is one folded aluminium plate, from the microphones to the sides, held between two rubber brackets.'],
+    ['bevel', 'Bevel', 'Plastic in flat planes; the corners are blocks of rubber that end in the same planes.'],
+    ['exo', 'Exo', 'The aluminium shows: corners, side bars, doors and a carrying handle. Rubber only where it lands.'],
+    ['armour', 'Armour', 'A jacket of rubber all round with a few broad lugs; the core is hardly seen.']] },
+  { title: 'One surface', why: 'The microphone field no longer stands forward. Set aside: the camera is a tool for the field, and this smooth look is not.', swap: 'side', items: [
+    ['pebble', 'Pebble', 'One convex curve from the microphones to the sides.'],
+    ['facet', 'Facet', 'The same idea in flat planes, 15 degrees.'],
+    ['scoop', 'Scoop', 'A flat slab with a soft hollow for the fingers.'],
+    ['slab', 'Slab', 'One flat face, one even edge.'],
+    ['taper', 'Taper', 'Flat front; the back falls away beside the screen.'],
+    ['frame2', 'Frame', 'Pebble with a handle grown out of the core.']] },
+  { title: 'With the step', why: 'The first in three layers: front, aluminium core, back. Dropped because the microphone field looked stuck on.', swap: 'side', items: [
+    ['disc', 'Disc', 'The microphones shown as a round field with a ring.'],
+    ['mono', 'Mono', 'One silver body with a square field.'],
+    ['palm', 'Palm', 'All dark, with a thicker, rounder back.'],
+    ['slim', 'Slim', 'Corners cut at 45 degrees, light core, dark front and back.'],
+    ['rugged1', 'Rugged, old', 'Guards at the corners; the lower ones are the battery doors.'],
+    ['frame1', 'Frame, old', 'The aluminium core grows into a handle.']] },
+  { title: 'Before the layers', items: [
+    ['body', 'Milled body', 'Two milled aluminium halves with printed side grips, a battery in each.', 'grips', 'Replaced by three layers, of which only one is milled, and simply.'],
+    ['pistol', 'Pistol grip', 'The first model: plastic shells on an aluminium frame, held by one grip below.', 'hatch', 'Replaced when it was decided to hold the camera with both hands at its sides.']] }];
+const ALL = new Map(GROUPS.flatMap(g => g.items.map(([id, name, line, swap, why]) => [id, { id, name, line, swap: swap ?? g.swap, why: why ?? g.why }])));
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
+const mix = (a, b, k) => a + (b - a) * k;
+const narrow = () => innerWidth <= 1000;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+// ---- loading, with the bytes really received
+let book;                                            // models.json
+const bytes = new Map();                             // file -> promise of { number of a mesh: base64 }
+const got = new Map();                               // file -> bytes so far
+
+function file(name) {
+  if (!bytes.has(name)) bytes.set(name, (async () => {
+    const r = await fetch(`data/${name}`);
+    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    const all = new Uint8Array(book.files[name]), reader = r.body.getReader();
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      all.set(value, n); n += value.length; got.set(name, n); progress();
+    }
+    return JSON.parse(new TextDecoder().decode(all));
+  })().catch(e => { bytes.delete(name); throw e; }));
+  return bytes.get(name);
+}
+
+let waiting = null;                                  // { name, files }
+function progress() {
+  $('load').hidden = !waiting;
+  if (!waiting) return;
+  const sum = waiting.files.reduce((a, f) => a + book.files[f], 0), now = waiting.files.reduce((a, f) => a + (got.get(f) ?? 0), 0);
+  $('load').firstChild.data = `Loading ${waiting.name}, ${Math.round(now / sum * 100)} %`;
+  $('load').lastChild.style.setProperty('--at', `${now / sum * 100}%`);
+}
+
+const shapes = new Map();                            // number of a mesh -> geometry
+function geometry(number, text) {
+  if (!shapes.has(number)) {
+    const [, nv, nt] = book.meshes[number], buffer = Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer;
+    const p = new Int16Array(buffer, 0, nv * 3), t = new Uint16Array(buffer, nv * 6, nt * 3), n = new Int8Array(buffer, nv * 6 + nt * 6, nv * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(p, v => v / 100), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(n, v => v / 127), 3));
+    g.setIndex(new THREE.BufferAttribute(t, 1));
+    shapes.set(number, g);
+  }
+  return shapes.get(number);
+}
+
+// ---- materials: what a part is made of, by its name, else by its colour
+const RUBBER = /^(guards|shoes|door_guard|grip_(left|right)|port_cover|handle_sleeve|strap_pad|finger_rests|corner_pads|rubber_corners|bumpers|feet|stick)/;
+const METAL = [[.70, .71, .73, .36], [.60, .61, .62, .5], [.36, .375, .39, .46], [.74, .75, .77, .3], [.75, .75, .78, .3], [.95, .95, .96, .22], [.80, .65, .25, .4]];      // colour, roughness
+const SIGNALS = { orange: [.93, .33, .03], lime: [.765, .863, .08] };
+const isSignal = c => Math.abs(c[0] - .93) < .03 && c[2] < .11 && c[1] > .3 && c[1] < .47;
+const cutAt = new THREE.Plane(V(-1, 0, 0), 1e4);
+const paint = (m, c) => { m.color.setRGB(...c, THREE.SRGBColorSpace); m.userData.face.value.setRGB(...c.map(v => mix(v, .62, .22))); };
+
+function material(part, version) {
+  const c = part.c, metal = METAL.find(m => m.slice(0, 3).every((v, i) => Math.abs(v - c[i]) < .012));
+  let o = { roughness: .62, metalness: 0 }, color = c;
+  if (version === 'pistol' ? /^(bumpers|stick)/.test(part.n) : version === 'body' ? /^(rubber|feet|stick)/.test(part.n) : RUBBER.test(part.n) || version === 'rugged1' && /^door/.test(part.n))
+    o = { roughness: .88, metalness: 0 }, color = c.map(v => Math.max(v, .15));
+  else if (/^(mono|disc|palm)$/.test(version) && /^(front_piece|back_piece|plate|keys|door|latch|key_)/.test(part.n)) o = { roughness: .5, metalness: 0 };      // silver there is paint on plastic
+  else if (metal) o = { roughness: metal[3], metalness: .5 }, color = c.map(v => Math.min(1, v * 1.08));
+  else if (/^(screen|lens)$/.test(part.n)) o = { roughness: .16, metalness: 0 }, color = [.03, .03, .04];
+  else if (/^strap/.test(part.n)) o = { roughness: .95, metalness: 0 };
+  else if (/_board/.test(part.n)) o = { roughness: .5, metalness: 0 }, color = [.05, .33, .17];
+  const m = new THREE.MeshStandardMaterial({ ...o, envMapIntensity: 1 });
+  // cut open, one looks at the inside of the far wall: drawn in one flat colour it is the face of the cut;
+  // a little nearer than it is, for where another part lies against that wall
+  m.userData.face = { value: new THREE.Color() }; m.userData.ghost = { value: 0 };      // a ghost is denser where its surface turns away: its outline shows
+  m.onBeforeCompile = s => {
+    s.uniforms.face = m.userData.face; s.uniforms.ghost = m.userData.ghost;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 face; uniform float ghost;\nvoid main() {').replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif (ghost > 0.) gl_FragColor.a = min(1., gl_FragColor.a * (1. + ghost * 2.2 * pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.)));').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n#ifdef DOUBLE_SIDED\ngl_FragDepth = gl_FragCoord.z;\nif (!gl_FrontFacing) { gl_FragColor = vec4(face, opacity); gl_FragDepth -= 3e-5; }\n#endif');
+  };
+  paint(m, color);
+  m.userData.signal = isSignal(c);
+  return m;
+}
+
+// ---- a model: a group with its parts
+const models = new Map();
+/** As a ghost a part shows its nearest skin only: a twin without colour writes the depth of all ghosts first. */
+function skin(part) {
+  const m = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true });
+  part.skin = new THREE.Mesh(part.mesh.geometry, m); part.skin.renderOrder = 1; part.skin.raycast = () => {}; part.skin.visible = false;
+  part.node.add(part.skin);
+}
+const disc = new THREE.CircleGeometry(1, 10), brick = new THREE.BoxGeometry(2.65, 3.5, 1);
+let picture;                                         // what the screen shows
+
+function many(shape, mat, n, place) {
+  const m = new THREE.InstancedMesh(shape, mat, n), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) { place(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
+  m.raycast = () => {};
+  return m;
+}
+
+async function load(id) {
+  if (models.has(id)) return models.get(id);
+  const v = book.versions[id], files = [...new Set(v.parts.filter(p => p.m != null).map(p => book.meshes[p.m][0]))];
+  waiting = { name: ALL.get(id).name, files }; progress();
+  const buffers = Object.fromEntries(await Promise.all(files.map(async f => [f, await file(f)])));
+  if (models.has(id)) return models.get(id);
+  const group = new THREE.Group(), parts = new Map(), plated = v.parts.some(p => p.n === 'plate'), lens = v.parts.find(p => p.n === 'lens').at[1];
+  const dark = new THREE.MeshBasicMaterial({ color: 0x08090a, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
+  for (const p of v.parts) {
+    const mat = material(p, id), node = new THREE.Group(), base = V(p.at[0], p.at[1] - lens, p.at[2]);      // the lens of every version at the same place
+    const part = { name: p.n, node, base, half: V(...p.b), far: V(...p.f), mats: [mat], move: V(), alpha: 1, seenAs: 1, layer: layerOf(p.n), unit: unitOf(p.n === 'mesh' && !plated ? 'front_piece' : p.n) };      // the mesh goes with what it is glued behind
+    if (p.m != null) {
+      const mesh = new THREE.Mesh(geometry(p.m, buffers[book.meshes[p.m][0]][p.m]), mat);
+      mesh.castShadow = mesh.receiveShadow = true; mesh.userData.part = part; part.mesh = mesh;
+      node.add(mesh); skin(part);
+    } else if (p.n === 'microphones') {
+      const low = Math.min(...book.mics.map(m => m[1]));
+      node.add(many(brick, mat, book.mics.length, (o, i) => o.position.set(book.mics[i][0] - p.at[0], book.mics[i][1] - low - p.b[1] + 1.75, 0)));
+    } else {                                         // gold rings round the board's sound holes
+      node.add(many(disc, mat, book.mics.length, (o, i) => { o.position.set(book.mics[i][0] - p.at[0], book.mics[i][1] + lens - p.at[1], p.b[2] + .05); o.scale.setScalar(.95); }));
+      node.add(many(disc, dark, book.mics.length, (o, i) => { o.position.set(book.mics[i][0] - p.at[0], book.mics[i][1] + lens - p.at[1], p.b[2] + .1); o.scale.setScalar(.45); }));
+      part.mats.push(dark);
+    }
+    parts.set(p.n, part); group.add(node);
+  }
+  // the holes before the microphones, as dark discs on both faces of the plate
+  const plate = parts.get('plate') ?? parts.get('front_plate') ?? parts.get('front_piece'), holes = book.holes[v.holes], own = plate.base;
+  const ink = dark.clone(); plate.mats.push(ink);
+  const front = own.z + plate.half.z, back = parts.has('plate') || parts.has('front_plate') ? own.z - plate.half.z : front - .5;
+  plate.node.add(many(disc, ink, holes.length * 2, (o, i) => {
+    const [x, y, r] = holes[i >> 1], f = i % 2;
+    o.position.set(x - own.x, y - lens - own.y, (f ? back - .04 : front + .04) - own.z); o.scale.setScalar(r);
+  }));
+  const shown = parts.get('screen_picture');         // seen from behind: turned about its height
+  shown.mesh.visible = false;
+  const glow = new THREE.MeshBasicMaterial({ map: picture, color: 0xd8d8d8, toneMapped: false }), sheet = new THREE.Mesh(new THREE.PlaneGeometry(shown.half.x * 2, shown.half.y * 2), glow);
+  sheet.rotation.y = Math.PI; sheet.position.z = -shown.half.z - .15; shown.node.add(sheet); shown.mats.push(glow);
+  const reach = [0, 0, 0];                           // the longest way: sideways or up and down, to the front, to the back
+  for (const p of parts.values()) { reach[0] = Math.max(reach[0], Math.abs(p.far.x), Math.abs(p.far.y)); reach[1] = Math.max(reach[1], p.far.z); reach[2] = Math.max(reach[2], -p.far.z); }
+  const model = { id, ...ALL.get(id), facts: v, group, parts, reach };
+  models.set(id, model); scene.add(group);
+  colour(model);
+  return model;
+}
+
+// ---- scene
+const canvas = $('view');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch {
+  $('load').textContent = 'This browser shows no 3D graphics (WebGL is off or missing).';
+  throw new Error('no WebGL');
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.LinearToneMapping;
+renderer.toneMappingExposure = .92;
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.setScissorTest(true);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 20, 9000);
+{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture;
+  scene.environmentIntensity = .62;
+}
+const sun = new THREE.DirectionalLight(0xffffff, 1.7), fill = new THREE.DirectionalLight(0xffffff, .9);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5; sun.shadow.radius = 4;
+scene.add(sun, sun.target, fill, fill.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: .16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+const soft = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blot(), transparent: true, depthWrite: false, opacity: .5, toneMapped: false }));
+soft.rotation.x = -Math.PI / 2;
+scene.add(ground, soft);
+
+function blot() {                                    // the dark under something that stands on a table
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), d = x.createImageData(128, 128), f = v => clamp((1 - Math.abs(v / 63.5 - 1)) / .55);
+  for (let i = 0; i < 128 * 128; i++) d.data[i * 4 + 3] = 255 * (ease(f(i % 128)) * ease(f(i >> 7))) ** 1.3;
+  x.putImageData(d, 0, 0);
+  return new THREE.CanvasTexture(c);
+}
+
+const orbit = new OrbitControls(camera, canvas);
+orbit.enableDamping = true; orbit.dampingFactor = .12; orbit.autoRotateSpeed = 1.5; orbit.minDistance = 120; orbit.maxDistance = 6000; orbit.zoomSpeed = .9;
+orbit.addEventListener('change', () => { need = true; });
+
+// ---- layers, front to back: id, name, its parts, whether it is case ("Ghost the case")
+const LAYER = [
+  ['front', 'Front', /^(front_|plate|mesh|ring|bright_edge|grip_iron)/, true], ['mics', 'Microphone board', /^(array_|sound_holes|microphones)/], ['foam', 'Foam', /^foam/], ['camera', 'Camera head', /^(camera(?!_sp)|lens)/],
+  ['core', 'Core', /^(core|frame)/, true], ['carrier', 'Computer and carrier', /^(carrier|computer|heat_pad|cable_plugs|flat_cable)/], ['battery', 'Batteries and contacts', /^(battery(?!_door|_sheet)|fresh)/],
+  ['back', 'Back piece and keys', /^(back_(?!screws)|key|knobs|power_button|lights|battery_sheet)/, true], ['screen', 'Screen', /^screen/], ['guards', 'Guards, grips, doors', /^(guards|corner|shoes|side_bars|door|latch|battery_door|grip|handle|bumpers|rubber|finger)/, true],
+  ['straps', 'Straps', /^strap/, true], ['small', 'Small things', /^/]].map(([id, name, parts, outer]) => ({ id, name, parts, outer }));
+// what belongs together when one part is tapped
+const UNITS = [/^(array_|sound_holes|microphones)/, /^(carrier)/, /^(screen(?!s))/, /^(door|latch|battery_door)/, /^(key|knobs)/, /^(camera(?!_sp)|lens)/, /^(plate|ring|front_plate|mesh)/, /^strap(?!_ring)/, /^handle/];
+const layerOf = name => LAYER.find(l => l.parts.test(name));
+const unitOf = name => { const i = UNITS.findIndex(u => u.test(name)); return i < 0 ? name.replace(/_(left|right|upper|lower)$/, '') : `unit ${i}`; };
+const GHOST = .15, LOOK = { solid: 1, ghost: GHOST, hidden: 0 };
+const looks = { layers: new Map(), units: new Map() };      // what is not solid, by layer; what differs from its layer, by unit. The same for all versions
+const lookOf = p => looks.units.get(p.unit) ?? looks.layers.get(p.layer.id) ?? 'solid';
+
+// ---- state
+let need = true, stale = true;                       // draw again; parts have moved
+let now = null, other = null, side = 0;              // the model shown, the second one when comparing, which of them the strip changes
+let apart = 0, cut = 0, cutFrom = 1, signal = 'orange';
+let swap = null;                                     // { model, steps, i, playing }
+let free = true, before = null;                      // the view was turned by hand since the slider left 0; the view it came from
+const shown = () => other ? [now, other] : now ? [now] : [];
+
+function colour(model) {
+  for (const p of model.parts.values()) if (p.mats[0].userData.signal) paint(p.mats[0], signal === 'orange' ? SIGNALS.orange : SIGNALS.lime);
+}
+
+// ---- where the parts are. Pulled apart: sideways things first; then front and back as two bundles that leave their parts behind one by one
+const WIDE = 1.3;
+function way(model, far, t, out = V()) {
+  const a = ease(t / .42) * model.reach[0], b = ease((t - .22) / .78), least = (d, f) => Math.sign(f) * Math.min(d, Math.abs(f));
+  return out.set(least(a, far.x), least(a, far.y), least(b * (far.z > 0 ? model.reach[1] : model.reach[2]), far.z) * WIDE);
+}
+
+function bounds(model, t = apart) {
+  const list = [], o = V();
+  for (const p of model.parts.values()) if (!p.fresh) list.push(new THREE.Box3().setFromCenterAndSize(way(model, p.far, t, o).add(p.base), p.half.clone().multiplyScalar(2)));
+  return list;
+}
+/** A box round boxes; it remembers them: `fit` is closer with them than with the box. */
+function hull(list) { const b = list.reduce((s, q) => s.union(q), new THREE.Box3()); b.list = list; return b; }
+const around = (t = apart) => hull(shown().flatMap(m => bounds(m, t)));
+
+let lit0 = null;                                     // direction of the view when the light was last set
+function shine() {                                   // the light goes with the viewer, as if the camera were turned on a table
+  const a = Math.atan2(camera.position.x - orbit.target.x, camera.position.z - orbit.target.z);
+  if (lit0 !== null && Math.abs(Math.atan2(Math.sin(a - lit0), Math.cos(a - lit0))) < .01) return;
+  lit0 = a;
+  const up = V(0, 1, 0), at = sun.target.position;
+  sun.position.copy(at).add(V(-.5, 1, .55).normalize().multiplyScalar(1500).applyAxisAngle(up, a));
+  fill.position.copy(at).add(V(700, 120, 620).applyAxisAngle(up, a)); fill.target.position.copy(at);
+  scene.environmentRotation.y = a; renderer.shadowMap.needsUpdate = true;
+}
+
+function place() {
+  const cutting = cut > 0;
+  for (const m of shown()) for (const p of m.parts.values()) {
+    way(m, p.far, apart, p.node.position).add(p.base).add(p.move);
+    const a = p.seenAs = swap ? p.alpha : p.alpha * LOOK[lookOf(p)], clear = a < .99, planes = cutting && !p.fresh ? [cutAt] : null;
+    p.node.visible = a > .01;
+    if (p.skin) { p.skin.visible = clear; p.skin.material.clippingPlanes = planes; p.skin.material.side = planes ? THREE.DoubleSide : THREE.FrontSide; }
+    for (const q of p.mats) {
+      if (q.transparent !== clear || !!q.clippingPlanes !== !!planes) {
+        q.transparent = clear; q.depthWrite = !clear; q.clippingPlanes = planes; q.clipShadows = true;
+        if (q.isMeshStandardMaterial) q.side = planes ? THREE.DoubleSide : THREE.FrontSide;
+        q.needsUpdate = true;
+      }
+      q.opacity = a;
+      if (q.userData.ghost) q.userData.ghost.value = 1 - a;
+    }
+    for (const c of p.node.children) if (c !== p.skin) c.renderOrder = clear ? 2 : 0;
+    if (p.mesh) p.mesh.castShadow = a > .5;
+  }
+  const box = around();
+  if (swap) for (const p of swap.model.parts.values()) if (p.alpha > .5) box.expandByPoint(p.node.position.clone().sub(p.half)).expandByPoint(p.node.position.clone().add(p.half));
+  const size = box.getSize(V()), mid = box.getCenter(V()), foot = new THREE.Box3();
+  for (const m of shown()) for (const p of m.parts.values()) if ((swap ? p.seenAs > .01 && p.move.length() < 1 : p.seenAs > .5) && p.node.position.y - p.half.y < box.min.y + 12) foot.expandByPoint(p.node.position.clone().sub(p.half)).expandByPoint(p.node.position.clone().add(p.half));
+  soft.visible = !foot.isEmpty();                    // ghosts cast no shadow
+  const wide = foot.getSize(V());
+  cutAt.normal.set(-cutFrom, 0, 0);
+  cutAt.constant = cutFrom > 0 ? mix(box.max.x + 1, box.min.x, cut) : mix(1 - box.min.x, -box.max.x, cut);
+  const from = cutFrom < 0 ? Math.max(foot.min.x, -cutAt.constant) : foot.min.x, to = cutFrom > 0 ? Math.min(foot.max.x, cutAt.constant) : foot.max.x;      // what the cut leaves
+  ground.position.y = box.min.y - .3; soft.position.set((from + to) / 2, box.min.y - .2, (foot.min.z + foot.max.z) / 2);
+  soft.scale.set(Math.max(0, to - from) * 1.1 + 25, wide.z * 1.2 + 45, 1); soft.material.opacity = mix(.5, .16, ease(apart * 2));
+  const r = size.length() / 2 + 60;
+  sun.target.position.copy(mid); lit0 = null;
+  const s = sun.shadow.camera;
+  s.left = s.bottom = -r; s.right = s.top = r; s.near = 1500 - r * 1.6; s.far = 1500 + r * 2.2; s.updateProjectionMatrix();
+}
+
+// ---- the view
+const rect = () => {                                 // what the panels leave free, a list: one for each model shown
+  const W = canvas.clientWidth, H = canvas.clientHeight, foot = (!narrow() ? document.querySelector('footer') : $('parts').hidden ? document.querySelector('nav') : $('parts')).getBoundingClientRect().top;
+  const top = narrow() && !other ? document.querySelector('header').getBoundingClientRect().bottom : 24, bottom = Math.min(foot, H) - 8;
+  const x = narrow() || other ? 0 : 340, w = W - x - (!x ? 0 : $('parts').hidden ? 90 : 444);      // beside the text, before the buttons or the list of parts
+  if (!other) return [{ x, y: top, w, h: Math.max(80, bottom - top), X: 0, Y: 0, W, H }];
+  if (narrow() && H > W) {
+    const h = bottom / 2;
+    return [0, 1].map(i => ({ x: 0, y: i * h + 34, w: W, h: h - 38, X: 0, Y: i * h, W, H: h }));
+  }
+  return [0, 1].map(i => ({ x: i * W / 2, y: top + 44, w: W / 2, h: bottom - top - 44, X: i * W / 2, Y: 0, W: W / 2, H }));
+};
+
+/** Where to look and from how far, so that the things in the box, seen from direction d, fill the free place. */
+function fit(box, d, room = 1.12) {
+  const r = rect()[0], c = box.getCenter(V()), f = d.clone().normalize();
+  const right = Math.abs(f.y) > .999 ? V(1, 0, 0) : V(0, 1, 0).cross(f).normalize(), up = f.clone().cross(right);
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tx = tan * r.w / r.H / room, ty = tan * r.h / r.H / room;      // the field of view is that of the whole height
+  const pts = (box.list ?? [box]).flatMap(b => [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const p = V(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c); return [p.dot(right), p.dot(up), p.dot(f)]; }));
+  let far = 0, x = 0, y = 0;
+  for (let n = 0; n < 4; n++) {                      // the middle of the picture, then the distance, and again
+    far = Math.max(...pts.map(p => p[2] + Math.max(Math.abs(p[0] - x) / tx, Math.abs(p[1] - y) / ty)));
+    const seen = (i, m) => { const q = pts.map(p => (p[i] - m) / (far - p[2])); return (Math.max(...q) + Math.min(...q)) / 2 * far; };
+    x += seen(0, x); y += seen(1, y);
+  }
+  return { d: far, at: c.addScaledVector(right, x).addScaledVector(up, y) };
+}
+const room = () => apart > .3 ? PAD() : 1.14;
+const PAD = () => narrow() ? 1.12 : 1.22;            // pulled apart there must be room for names
+const DIRS = { start: [34, 16], front: [0, 0], back: [180, 0], side: [90, 0], top: [0, 89.9], apart: [58, 20], tall: [28, 44] };      // degrees: to the camera's right, up
+const aim = ([a, e]) => { a *= Math.PI / 180; e *= Math.PI / 180; return V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); };
+const look = () => { const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(orbit.target)); return { a: s.theta, e: Math.PI / 2 - s.phi, d: s.radius, at: orbit.target.clone() }; };
+function setLook({ a, e, d, at }) {
+  orbit.target.copy(at);
+  camera.position.copy(at).add(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(d));
+  camera.lookAt(at); need = true;
+}
+
+// ---- motion
+let flight = null, moving = null;
+const tween = (time, f, done) => ({ from: performance.now(), time: calm.matches ? 1 : time, f, done });
+function step(t, at) {
+  if (!t) return null;
+  const k = clamp((at - t.from) / t.time);
+  t.f(ease(k)); need = true;
+  if (k < 1) return t;
+  t.done?.();
+  return null;
+}
+function fly(dir, box, pad = room(), time = 700) {
+  const a = look(), d = aim(dir), b = { ...fit(box, d, pad), a: dir[0] * Math.PI / 180, e: dir[1] * Math.PI / 180 };
+  const turn = Math.atan2(Math.sin(b.a - a.a), Math.cos(b.a - a.a));
+  flight = tween(time, k => setLook({ a: a.a + turn * k, e: mix(a.e, b.e, k), d: Math.exp(mix(Math.log(a.d), Math.log(b.d), k)), at: a.at.clone().lerp(b.at, k) }));
+}
+const startDir = () => apart > .05 ? (rect()[0].h > rect()[0].w ? DIRS.tall : DIRS.apart) : DIRS.start;
+const reset = () => { free = true; before = null; if (swap) go(swap.i); else fly(startDir(), around()); };
+
+/** Keeps the thing in the same place of the picture while its size changes from box a to box b. */
+function follow(a, b, limit = 0) {
+  const l = look(), d = aim([l.a * 180 / Math.PI, l.e * 180 / Math.PI]), p = fit(a, d), q = fit(b, d), k = q.d / p.d;
+  if (Math.abs(Math.log(k)) < limit) return;
+  setLook({ ...l, d: l.d * k, at: l.at.add(q.at.sub(p.at)) });
+}
+
+// ---- pulling apart and cutting
+function setApart(t) {
+  const a = look(), old = around(), was = apart, pad = room();
+  if (was === 0 && t > 0) { before = a; free = false; }
+  apart = t; stale = true;
+  $('apart').value = t * 100; $('apart').style.setProperty('--at', `${t * 100}%`);
+  if (!now) return;
+  if (!free && before) {                             // turn to where the layers are seen side by side, and back again
+    const to = rect()[0].h > rect()[0].w ? DIRS.tall : DIRS.apart, k = ease(t / .5), s = Math.abs(before.a) > Math.PI / 2 ? 180 - to[0] : to[0];
+    const end = (before.a < 0 ? -s : s) * Math.PI / 180, turn = Math.atan2(Math.sin(end - before.a), Math.cos(end - before.a));
+    const ang = { a: before.a + turn * k, e: mix(before.e, to[1] * Math.PI / 180, k) }, dir = aim([ang.a * 180 / Math.PI, ang.e * 180 / Math.PI]), box = around();
+    const closed = fit(around(0), aim([before.a * 180 / Math.PI, before.e * 180 / Math.PI]), 1.14), open = fit(box, dir, mix(1.14, PAD(), ease(t / .5)));
+    setLook({ ...ang, d: open.d * mix(before.d / closed.d, 1, k), at: before.at.clone().sub(closed.at).multiplyScalar(1 - k).add(open.at) });
+    if (t === 0) { before = null; free = true; }
+  } else follow(old, around());
+}
+function setCut(t) {
+  if (cut === 0 && t > 0) cutFrom = look().a < 0 ? -1 : 1;      // from the side one looks from
+  cut = t; stale = true; $('cut').value = t * 100; $('cut').style.setProperty('--at', `${t * 100}%`);
+}
+
+// ---- names
+const TITLES = { array_board: 'microphone board', array_chips: 'chips of the microphone board', array_connectors: 'plugs of the microphone board', carrier_parts: 'parts of the carrier board', screen_picture: 'screen', key_freeze: 'key: freeze', key_capture: 'key: capture', mesh: 'fine mesh', camera: 'camera head', lens_ring: 'ring round the lens',
+  battery_sheet: 'insulating sheet', USB_C: 'USB-C', grip_iron: 'aluminium under the fingers', key_board: 'circuit board of the keys', back_screws: 'screws', plate: 'front plate', door: 'battery door', bumpers: 'rubber corners', strap: 'hand strap', strap_pad: 'pad of the hand strap', guards: 'rubber guard', shoes: 'rubber tip', handle: 'handle', fresh: 'new battery' };
+const title = (n, model) => {
+  const k = n.replace(/_(left|right|upper|lower)$/, '');
+  if (k === 'grip') return model.id === 'body' ? 'side grip' : 'rubber under the fingers';
+  if (k === 'handle' && model.id === 'pistol') return 'grip';
+  return TITLES[k] ?? k.replaceAll('_', ' ');
+};
+// name, its part (the first there is), above or below
+const LAYERS = [['front plate', ['plate', 'front_plate'], 1], ['front piece', ['front_piece'], -1], ['front shell', ['front_shell'], -1], ['microphone board', ['array_board'], 1], ['foam', ['foam'], -1], ['camera head', ['camera'], 1], ['core', ['core'], -1], ['body, front half', ['front_half'], -1], ['aluminium frame', ['frame'], -1],
+  ['computer and carrier', ['carrier_board'], 1], ['batteries', ['battery_left', 'battery_upper'], -1], ['back piece with keys', ['back_piece'], -1], ['body, back half', ['back_half'], -1], ['back shell', ['back_shell'], -1], ['screen', ['screen'], 1], ['handle', ['handle'], 1]];
+const pen = document.createElement('canvas').getContext('2d');
+const svg = (tag, attrs, parent) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.append(e); return e; };
+const project = p => { const r = rect()[0], q = p.clone().project(camera); return { x: r.X + (q.x + 1) / 2 * r.W, y: r.Y + (1 - q.y) / 2 * r.H }; };
+
+/** For every part that is named, the point of it that is seen and lies nearest to where its name would like to point: found in a small
+ *  picture in which each part has its own colour. The points stay with the parts while things move, and are found again when they rest. */
+const ray = new THREE.Raycaster();
+let found = 0, later = 0;                            // when they were last looked for
+const small = new THREE.WebGLRenderTarget(1, 1), plain = new Map();
+function findSeen(list) {
+  const r = rect()[0], k = Math.min(1, 480 / Math.max(r.W, r.H)), w = Math.round(r.W * k), h = Math.round(r.H * k), parts = [...now.parts.values()];
+  const look = ghosts => {                           // the picture with or without the ghosts
+    const off = [ground, soft], keep = new Map();
+    parts.forEach((p, i) => {
+      for (const c of p.node.children) if (c !== p.mesh && c.visible) off.push(c);
+      if (!p.mesh) return;
+      if (!ghosts && p.seenAs < .5 && p.mesh.visible) off.push(p.mesh);
+      if (!plain.has(i)) plain.set(i, new THREE.MeshBasicMaterial({ color: new THREE.Color((i + 1) / 255, 0, 0), side: THREE.DoubleSide }));
+      const m = plain.get(i); m.clippingPlanes = cut ? [cutAt] : null;
+      keep.set(p.mesh, p.mesh.material); p.mesh.material = m;
+    });
+    const was = off.map(o => o.visible);
+    for (const o of off) o.visible = false;
+    small.setSize(w, h); renderer.setRenderTarget(small); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear(); renderer.render(scene, camera);
+    const px = new Uint8Array(w * h * 4);
+    renderer.readRenderTargetPixels(small, 0, 0, w, h, px); renderer.setRenderTarget(null);
+    for (const [mesh, m] of keep) mesh.material = m;
+    off.forEach((o, i) => { o.visible = was[i]; });
+    return px;
+  };
+  const solid = look(false), all = parts.some(p => p.seenAs < .5) ? look(true) : solid;
+  for (const l of list) {
+    const px = l.p.seenAs < .5 ? all : solid, id = (x, y) => px[(x + y * w) * 4], n = parts.indexOf(l.p) + 1, q = project(l.like), a = (q.x - r.X) * k, b = h - (q.y - r.Y) * k;
+    let best = null, near = Infinity;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (id(x, y) === n && id(x - 1, y) === n && id(x + 1, y) === n && id(x, y - 1) === n && id(x, y + 1) === n) {
+      const d = (x - a) ** 2 + (y - b) ** 2;
+      if (d < near) { near = d; best = [x, y]; }
+    }
+    l.p.seen = null;
+    if (!best) continue;
+    ray.setFromCamera(new THREE.Vector2((best[0] + .5) / w * 2 - 1, (best[1] + .5) / h * 2 - 1), camera);
+    const hit = ray.intersectObject(l.p.mesh, false).find(h => !cut || cutAt.distanceToPoint(h.point) > 0);
+    if (hit) l.p.seen = hit.point.sub(l.p.node.position);
+  }
+}
+
+/** Spreads { at, size } along a line from lo to hi without overlap, in their order. */
+function spread(row, lo, hi) {
+  row.sort((a, b) => a.want - b.want);
+  let need = row.reduce((s, r) => s + r.size, 0);
+  while (need > hi - lo && row.length) need -= row.splice(row.length >> 1, 1)[0].size;
+  row.forEach((r, i) => { r.at = Math.max(r.want, lo + r.size / 2, i ? row[i - 1].at + (row[i - 1].size + r.size) / 2 : -1e9); });
+  for (let i = row.length - 1; i >= 0; i--) row[i].at = Math.min(row[i].at, i < row.length - 1 ? row[i + 1].at - (row[i + 1].size + row[i].size) / 2 : hi - row[i].size / 2);
+  return row;
+}
+
+function names() {
+  const g = $('names');
+  g.replaceChildren();
+  const strength = other || swap || !now ? 0 : ease((apart - .45) / .25);
+  if (!strength) return;
+  g.style.opacity = strength;
+  const list = [];
+  for (const [text, from, sign] of LAYERS) {
+    const p = from.map(n => now.parts.get(n)).find(Boolean);
+    if (p?.seenAs > .01) list.push({ text: text === 'handle' && now.id === 'pistol' ? 'grip' : text === 'front piece' && now.id === 'shield' ? 'front plate, one piece' : text, p, sign: text === 'handle' && now.id === 'pistol' ? -1 : sign });
+  }
+  const r = rect()[0], mids = list.map(l => project(l.p.node.position)), span = k => Math.max(...mids.map(m => m[k])) - Math.min(...mids.map(m => m[k]));
+  const tall = span('y') > span('x');
+  pen.font = '500 14px Barlow, "Helvetica Neue", Arial, sans-serif';
+  const box = new THREE.Box2();
+  for (const p of now.parts.values()) for (let i = 0; i < 8; i++) { const q = project(p.node.position.clone().add(V(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1).multiply(p.half))); box.expandByPoint(new THREE.Vector2(q.x, q.y)); }
+  const handed = project(now.parts.get('screen').node.position.clone().add(V(50, 0, 0))).x > project(now.parts.get('screen').node.position).x ? 1 : -1;
+  list.forEach((l, i) => {
+    if (tall) l.sign = (mids[i].x > (box.min.x + box.max.x) / 2) === (l.p.far.x !== 0) ? 1 : -1;      // on the side where there is room; what goes sideways, on its own side
+    l.like = l.p.node.position.clone().add(tall ? V(l.sign * handed * l.p.half.x * .96, 0, 0) : V(0, l.sign * l.p.half.y * .96, 0));
+  });
+  clearTimeout(later);
+  if (performance.now() - found > 350) { findSeen(list); found = performance.now(); } else later = setTimeout(() => { need = true; wake(); }, 360);
+  const rowOf = sign => list.filter(l => l.sign === sign && l.p.seen).map(l => ({ ...l, q: project(l.p.node.position.clone().add(l.p.seen)) }));
+  if (tall) {                                        // the layers lie above each other: names at both edges
+    for (const sign of [-1, 1]) {
+      const row = rowOf(sign).map(l => ({ ...l, want: l.q.y, size: 20 }));
+      for (const l of spread(row, r.y + 10, r.y + r.h - 10)) {
+        const w = pen.measureText(l.text).width, x = sign < 0 ? Math.max(10 + w, box.min.x - 24) : Math.min(canvas.clientWidth - 10 - w, box.max.x + 24);
+        svg('line', { x1: x - sign * 4, y1: l.at, x2: l.q.x, y2: l.q.y }, g); svg('circle', { cx: l.q.x, cy: l.q.y, r: 2.5 }, g);
+        svg('text', { x, y: l.at + 5, 'text-anchor': sign < 0 ? 'end' : 'start' }, g).textContent = l.text;
+      }
+    }
+    return;
+  }
+  const head = document.querySelector('header').getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect();
+  for (const sign of [1, -1]) {
+    const row = rowOf(sign).map(l => ({ ...l, want: l.q.x, size: pen.measureText(l.text).width + 18 }));
+    const y = sign > 0 ? Math.max(box.min.y - 26, r.y + 12) : Math.min(box.max.y + 34, r.y + r.h - 8);
+    const beside = !narrow() && y < head.bottom + 12 ? head.right + 16 : 8, until = !narrow() && y < nav.bottom + 12 ? nav.left - 12 : canvas.clientWidth - 8;
+    for (const l of spread(row, beside, until)) {
+      svg('line', { x1: l.at, y1: y + sign * 7 - (sign < 0 ? 7 : 0), x2: l.q.x, y2: l.q.y }, g); svg('circle', { cx: l.q.x, cy: l.q.y, r: 2.5 }, g);
+      svg('text', { x: l.at, y: y + (sign > 0 ? 0 : 7), 'text-anchor': 'middle' }, g).textContent = l.text;
+    }
+  }
+}
+
+// ---- hover or tap names a part
+let lit = null, pointer = null;                      // the part under the pointer; a place to look at in the next frame
+function light(part) {
+  if (lit === part) return;
+  lit?.mats[0].emissive?.setScalar(0);
+  part?.mats[0].emissive?.setScalar(.09);
+  lit = part; need = true;
+}
+/** What lies at this place of the page: a solid part, even behind a ghost; else the ghost. */
+function partAt(x, y) {
+  const all = rect(), i = other ? Math.max(0, all.findIndex(r => x >= r.X && x < r.X + r.W && y >= r.Y && y < r.Y + r.H)) : 0, r = all[i], model = shown()[i];
+  point(r);
+  ray.setFromCamera(new THREE.Vector2((x - r.X) / r.W * 2 - 1, 1 - (y - r.Y) / r.H * 2), camera);
+  const hits = ray.intersectObjects([...model.parts.values()].filter(p => p.mesh && p.seenAs > .01).map(p => p.mesh), false).filter(h => !cut || cutAt.distanceToPoint(h.point) > 0);
+  const hit = hits.find(h => h.object.userData.part.seenAs > .5) ?? hits[0];
+  return hit ? { part: hit.object.userData.part, model } : null;
+}
+const beside = (e, x, y) => { e.style.transform = `translate(${clamp(x + 14, 4, canvas.clientWidth - e.offsetWidth - 4)}px, ${clamp(y - e.offsetHeight - 8, 4, canvas.clientHeight)}px)`; };
+let chosen = null, last = null;                      // the part whose buttons are open; where the mouse is
+function closePick() { if (chosen) { chosen = null; $('pick').hidden = true; light(null); } }
+function pick() {
+  if (!pointer || !now) return;
+  const { x, y, tap } = pointer, hit = partAt(x, y), tip = $('tip');
+  pointer = null;
+  if (tap && !swap) {
+    tip.hidden = true;
+    if (!hit) return closePick();
+    chosen = hit.part; light(hit.part);
+    $('p-name').textContent = title(hit.part.name, hit.model); $('p-one').textContent = lookOf(hit.part) === 'ghost' ? 'Solid' : 'Ghost';
+    $('pick').hidden = false; beside($('pick'), x, y);
+    return;
+  }
+  if (chosen) return;                                // the buttons stay until they are used
+  light(hit?.part ?? null);
+  tip.hidden = !hit;
+  if (hit) { tip.textContent = title(hit.part.name, hit.model); beside(tip, x, y); }
+}
+let down = null;
+canvas.addEventListener('pointerdown', e => { down = e.isPrimary ? [e.clientX, e.clientY] : null; flight = null; free = true; before = null; canvas.focus({ preventScroll: true }); $('tip').hidden = true; });
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') last = { x: e.clientX, y: e.clientY };
+  if (e.pointerType === 'mouse' && !e.buttons) { if (!pointer?.tap) pointer = last; wake(); }
+  else if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) { down = pointer = null; closePick(); }      // that is no tap any more
+});
+canvas.addEventListener('pointerup', e => { if (down && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 6) { pointer = { x: e.clientX, y: e.clientY, tap: true }; wake(); } down = null; });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { last = null; $('tip').hidden = true; if (!chosen) light(null); } });
+canvas.addEventListener('wheel', () => { flight = null; free = true; before = null; closePick(); }, { passive: true });
+canvas.addEventListener('dblclick', () => { closePick(); reset(); });
+
+// ---- solid, ghost, hidden
+function looksChanged() {
+  for (const row of $('layers').children) {
+    const l = LAYER.find(l => l.id === row.dataset.id), here = new Set(shown().flatMap(m => [...m.parts.values()]).filter(p => p.layer === l && !p.fresh).map(lookOf));
+    row.classList.toggle('none', !here.size);
+    for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', here.size === 1 && here.has(b.dataset.look));
+  }
+  const any = looks.layers.size || looks.units.size;
+  $('p-solid').disabled = !any; $('v-parts').classList.toggle('some', !!any);
+  closePick(); if (last && !swap && !pointer?.tap) pointer = last;
+  found = 0; stale = true; wake();
+}
+function setLayer(l, look) {
+  for (const m of models.values()) for (const p of m.parts.values()) if (p.layer === l) looks.units.delete(p.unit);
+  if (look === 'solid') looks.layers.delete(l.id); else looks.layers.set(l.id, look);
+}
+function setUnit(part, look) { looks.units.set(part.unit, look); if ((looks.layers.get(part.layer.id) ?? 'solid') === look) looks.units.delete(part.unit); looksChanged(); }
+function allSolid() { looks.layers.clear(); looks.units.clear(); looksChanged(); }
+function ghostCase() { looks.layers.clear(); looks.units.clear(); for (const l of LAYER) if (l.outer) looks.layers.set(l.id, 'ghost'); looksChanged(); }
+function onlyThis(part) { looks.units.clear(); for (const l of LAYER) looks.layers.set(l.id, 'hidden'); looks.units.set(part.unit, 'solid'); looksChanged(); }
+
+$('layers').append(...LAYER.map(l => {
+  const row = document.createElement('li'), name = document.createElement('span');
+  row.dataset.id = l.id; name.textContent = l.name;
+  row.append(name, ...Object.entries({ solid: 'Solid', ghost: 'Ghost', hidden: 'Hide' }).map(([look, text]) => {
+    const b = document.createElement('button');
+    b.dataset.look = look; b.textContent = text; b.setAttribute('aria-label', `${l.name}: ${text}`); b.onclick = () => { setLayer(l, look); looksChanged(); };
+    return b;
+  }));
+  return row;
+}));
+$('p-solid').onclick = allSolid;
+$('p-case').onclick = ghostCase;
+$('p-one').onclick = () => setUnit(chosen, lookOf(chosen) === 'ghost' ? 'solid' : 'ghost');
+$('p-hide').onclick = () => setUnit(chosen, 'hidden');
+$('p-only').onclick = () => onlyThis(chosen);
+function openParts(on) {
+  const l = look(), d = aim([l.a * 180 / Math.PI, l.e * 180 / Math.PI]), was = now && fit(around(), d).d;
+  $('parts').hidden = !on; $('v-parts').setAttribute('aria-expanded', on);
+  if (now && !other) setLook({ ...l, d: l.d * fit(around(), d).d / was });      // the list takes a part of the screen: the picture goes into the rest
+  wake();
+}
+$('v-parts').onclick = () => openParts($('parts').hidden);
+$('p-close').onclick = () => openParts(false);
+
+// ---- changing a battery. A pose: move { part: [x, y, z] }, alpha { part: 0..1 }, glass: how far everything round the batteries has become transparent
+const SHELL = /^(front|core|back_piece|back_half|back_shell|plate|guards|corners|shoes|strap|grip|handle|frame|keys|bumpers|rubber|side_bars|finger|port|mesh|bright|ring)/;
+function steps(model) {
+  const has = n => model.parts.has(n), pose = (move = {}, alpha = {}, glass = 0) => ({ move, alpha, glass });
+  const along = (list, v) => Object.fromEntries(list.filter(has).map(n => [n, v]));
+  const tell = 'supplies the camera';
+  /** Everything for one battery: b its name, lid what closes it, off: ways of lid and battery. */
+  const one = (b, lid, latch, off) => {
+    const f = `fresh_${b}`, gone = { [b]: 0, [f]: 1 }, clear = along(lid, off.aside);
+    return {
+      unlatch: pose({ ...along(latch, off.latch) }, { [f]: 0 }),
+      lid: [pose(along(lid, off.lid), { [f]: 0 }), pose(clear, { [f]: 0 })],
+      out: [pose(clear, { [f]: 0 }, 1), pose({ ...clear, [b]: off.out }, { [f]: 0 }, 1)],
+      into: [pose({ ...clear, [b]: off.away, [f]: off.come }, { [b]: 0, [f]: 1 }, 1), pose({ ...clear, [b]: off.away, [f]: off.out }, gone, 1), pose(clear, gone, 1)],
+      shut: [pose(along(lid, off.lid), gone), pose(along(latch, off.latch), gone), pose({}, gone)],
+      fresh: f };
+  };
+  const merge = (p, alpha) => ({ ...p, alpha: { ...alpha, ...p.alpha } });
+  if (model.swap === 'side') {
+    const lid = s => [`door_${s}`, `door_guard_${s}`, `latch_${s}`], off = k => ({ latch: [5 * k, 0, 0], lid: [62 * k, 0, 0], aside: [72 * k, 0, -95], out: [112 * k, 0, 0], away: [190 * k, 0, 0], come: [112 * k, 62, 0] });
+    const l = one('battery_left', lid('left'), ['latch_left'], off(1)), r = one('battery_right', lid('right'), ['latch_right'], off(-1)), hidden = { [r.fresh]: 0 }, done = { battery_left: 0, [l.fresh]: 1 };
+    const latch = has('latch_left'), guard = has('door_guard_left') || model.id === 'rugged1';
+    return [
+      { say: 'The camera runs on both batteries.', keys: [pose({}, { [l.fresh]: 0, ...hidden }, 1)], view: [24, 14], tags: [['battery_left', tell], ['battery_right', tell]] },
+      ...latch ? [{ say: 'Open the latch of one battery door.', keys: [merge(l.unlatch, hidden)], view: [62, 14], tags: [] }] : [],
+      { say: guard ? 'The door comes off to the side, together with the guard on its corner.' : 'The door comes off to the side; it is the lower corner of the case.', keys: l.lid.map(p => merge(p, hidden)), view: [50, 18], tags: [] },
+      { say: 'Pull the old battery out, below the hand strap. The camera goes on running on the other one.', keys: l.out.map(p => merge(p, hidden)), view: [36, 20], tags: [['battery_right', tell], ['battery_left', 'old']] },
+      { say: 'Push the new battery in, onto its contacts.', keys: l.into.map(p => merge(p, hidden)), view: [36, 20], tags: [['battery_right', tell], [l.fresh, 'new']] },
+      { say: latch ? 'Put the door back and close the latch. The camera runs on both again.' : 'Put the door back. The camera runs on both again.', keys: l.shut.slice(0, latch ? 3 : 1).concat(latch ? [] : [l.shut[2]]).map(p => merge(p, hidden)), view: [50, 18], tags: [] },
+      { say: 'The other side works the same way.', keys: [...l === r ? [] : r.lid, ...r.out, ...r.into, ...r.shut].map(p => merge(p, done)), view: [-36, 20], tags: [[l.fresh, tell], [r.fresh, 'new']] }];
+  }
+  if (model.swap === 'grips') {
+    const off = k => ({ latch: [0, 0, 0], lid: [70 * k, 0, 0], aside: [88 * k, 0, 0], out: [0, -95, 0], away: [0, -170, 0], come: [60 * k, -95, 0] });
+    const l = one('battery_left', ['battery_door_left'], [], off(1)), r = one('battery_right', ['battery_door_right'], [], off(-1)), hidden = { [r.fresh]: 0 }, done = { battery_left: 0, [l.fresh]: 1 };
+    return [
+      { say: 'The camera runs on both batteries, one in each side grip.', keys: [pose({}, { [l.fresh]: 0, ...hidden }, 1)], view: [24, 10], tags: [['battery_left', tell], ['battery_right', tell]] },
+      { say: 'Slide the end of one grip off sideways.', keys: l.lid.map(p => merge(p, hidden)), view: [46, -8], tags: [] },
+      { say: 'Pull the old battery out downwards. The camera goes on running on the other one.', keys: l.out.map(p => merge(p, hidden)), view: [30, 4], tags: [['battery_right', tell], ['battery_left', 'old']] },
+      { say: 'Push the new battery up, onto its contacts.', keys: l.into.map(p => merge(p, hidden)), view: [30, 4], tags: [['battery_right', tell], [l.fresh, 'new']] },
+      { say: 'Slide the end of the grip back on. The camera runs on both again.', keys: l.shut.slice(0, 1).concat(l.shut[2]).map(p => merge(p, hidden)), view: [46, -8], tags: [] },
+      { say: 'The other side works the same way.', keys: [...r.lid, ...r.out, ...r.into, r.shut[0], r.shut[2]].map(p => merge(p, done)), view: [-30, 4], tags: [[l.fresh, tell], [r.fresh, 'new']] }];
+  }
+  const off = { latch: [0, 0, 0], lid: [70, 0, 0], aside: [80, 0, -110], out: [105, 0, 0], away: [190, 0, 0], come: [105, 70, 0] };
+  const u = one('battery_upper', ['battery_door'], [], off), d = one('battery_lower', ['battery_door'], [], { ...off, come: [105, -70, 0] }), hidden = { [d.fresh]: 0 }, done = { battery_upper: 0, [u.fresh]: 1 };
+  return [
+    { say: 'The camera runs on both batteries. Both lie behind one door.', keys: [pose({}, { [u.fresh]: 0, ...hidden }, 1)], view: [34, 12], tags: [['battery_upper', tell], ['battery_lower', tell]] },
+    { say: 'The door comes off to the side.', keys: u.lid.map(p => merge(p, hidden)), view: [52, 14], tags: [] },
+    { say: 'Pull one old battery out. The camera goes on running on the other one.', keys: u.out.map(p => merge(p, hidden)), view: [34, 14], tags: [['battery_lower', tell], ['battery_upper', 'old']] },
+    { say: 'Push the new one in, onto its contacts.', keys: u.into.map(p => merge(p, hidden)), view: [34, 14], tags: [['battery_lower', tell], [u.fresh, 'new']] },
+    { say: 'Change the other one the same way.', keys: [...d.out, ...d.into].map(p => merge(p, done)), view: [34, 14], tags: [[u.fresh, tell], [d.fresh, 'new']] },
+    { say: 'Put the door back. The camera runs on both again.', keys: [d.shut[0], d.shut[2]].map(p => merge(p, done)), view: [52, 14], tags: [] }];
+}
+
+let posed = { move: {}, alpha: {}, glass: 0 };
+function pose(model, p) {
+  posed = p; stale = true;
+  for (const q of model.parts.values()) {
+    q.move.set(...(p.move[q.name] ?? [0, 0, 0]));
+    const n = q.name, keep = /^(battery|fresh|door|latch)/.test(n) && !/sheet/.test(n);
+    q.alpha = (p.alpha[n] ?? 1) * (keep ? 1 : mix(1, SHELL.test(n) ? GHOST : 0, p.glass));
+  }
+}
+function between(a, b, k) {
+  const keys = (x, y) => new Set([...Object.keys(x), ...Object.keys(y)]), move = {}, alpha = {};
+  for (const n of keys(a.move, b.move)) { const p = a.move[n] ?? [0, 0, 0], q = b.move[n] ?? [0, 0, 0]; move[n] = p.map((v, i) => mix(v, q[i], k)); }
+  for (const n of keys(a.alpha, b.alpha)) { const p = a.alpha[n] ?? 1, q = b.alpha[n] ?? 1; alpha[n] = p < .01 ? q * clamp(k * 4) : q < .01 ? p * clamp(1 - k * 1.3) : mix(p, q, k); if (p < .01 && b.move[n]) move[n] = b.move[n]; }
+  return { move, alpha, glass: mix(a.glass, b.glass, k) };
+}
+
+function openSwap() {
+  if (!now.swap || swap) return;
+  if (other) closeCompare();
+  closePick(); $('parts').hidden = true; $('v-parts').setAttribute('aria-expanded', false);
+  const model = now;
+  for (const [n, p] of [...model.parts]) if (/^battery_(left|right|upper|lower)$/.test(n) && !model.parts.has(`fresh_${n}`)) {
+    const mats = [p.mats[0].clone()];                // a battery just like it, with a pale label colour so that one can tell them apart
+    mats[0].userData = { face: { value: new THREE.Color() }, ghost: { value: 0 } }; mats[0].onBeforeCompile = p.mats[0].onBeforeCompile; paint(mats[0], [.42, .45, .48]);
+    const node = new THREE.Group(), mesh = new THREE.Mesh(p.mesh.geometry, mats[0]), q = { ...p, name: `fresh_${n}`, node, mesh, mats, move: V(), alpha: 0, fresh: true };
+    mesh.castShadow = mesh.receiveShadow = true; mesh.userData.part = q; node.add(mesh); skin(q); model.group.add(node); model.parts.set(q.name, q);
+  }
+  const start = () => { swap = { model, steps: steps(model), i: 0, playing: false }; $('tools').hidden = true; $('swap').hidden = false; document.body.dataset.mode = 'swap'; layout(); go(0); };
+  setCut(0); before = null; free = true;
+  if (apart) { const from = apart; moving = tween(500, k => setApart(from * (1 - k)), start); } else start();
+}
+function closeSwap() {
+  if (!swap) return;
+  const from = posed, model = swap.model, end = { move: {}, alpha: Object.fromEntries([...model.parts.values()].filter(p => p.fresh).map(p => [p.name, 0])), glass: 0 };
+  swap = null; $('tools').hidden = false; $('swap').hidden = true; delete document.body.dataset.mode; $('tags').replaceChildren();
+  moving = tween(400, k => pose(model, between(from, end, k)), () => pose(model, end));
+  layout(); fly(startDir(), around());
+}
+function go(i, backwards = false) {
+  const s = swap, st = s.steps[i], keys = backwards ? [st.keys.at(-1)] : st.keys;
+  const began = performance.now();
+  s.i = i; s.until = Infinity;
+  $('said').textContent = st.say; $('count').textContent = `Step ${i + 1} of ${s.steps.length}`;
+  $('s-back').disabled = i === 0; $('s-next').disabled = i === s.steps.length - 1; $('s-play').textContent = s.playing ? 'Pause' : 'Play';
+  $('tags').replaceChildren(...st.tags.map(([n, text]) => Object.assign(document.createElement('span'), { className: 'tag', textContent: text, whose: s.model.parts.get(n) })));
+  const list = [];                                   // what is to be seen, where it is and where it goes in this step
+  for (const p of s.model.parts.values()) for (const k of st.keys) {
+    const v = V(...(k.move[p.name] ?? [0, 0, 0]));
+    if ((k.alpha[p.name] ?? 1) > .5) for (const at of [p.base, p.base.clone().add(v)]) list.push(new THREE.Box3().setFromCenterAndSize(at, p.half.clone().multiplyScalar(2)));
+  }
+  fly(st.view, hull(list), 1.08, 700);
+  const chain = (from, k) => {                       // one key after the other
+    if (k === keys.length) { s.until = Math.max(performance.now() + 700, began + 2500 + Math.max(0, st.say.length - 50) * 20); return; }
+    moving = tween(keys.length > 3 ? 480 : 700, q => pose(s.model, between(from, keys[k], q)), () => chain(keys[k], k + 1));
+  };
+  chain(posed, 0);
+}
+function play(on) {
+  swap.playing = on;
+  if (on && swap.i === swap.steps.length - 1) return go(0);
+  $('s-play').textContent = on ? 'Pause' : 'Play';
+  if (on && swap.until < performance.now()) swap.until = performance.now();
+  wake();
+}
+
+// ---- two beside each other
+async function openCompare() {
+  closeSwap();
+  const rest = [...ALL.keys()], second = now.id === 'shield' ? 'bevel' : 'shield';
+  const m = await load(rest.includes(second) ? second : rest[0]); waiting = null; progress();
+  other = m; side = 1; m.group.visible = true;
+  $('half').hidden = false; $('compare').setAttribute('aria-pressed', 'true'); document.body.dataset.mode = 'compare';
+  texts(); layout(); stale = true; fly(startDir(), around());
+}
+function closeCompare() {
+  if (!other) return;
+  other.group.visible = false; other = null; side = 0;
+  $('half').hidden = true; $('compare').setAttribute('aria-pressed', 'false'); delete document.body.dataset.mode;
+  now.group.visible = true; texts(); layout(); stale = true; fly(startDir(), around());
+}
+
+// ---- choosing a version
+let asked = 0;
+async function show(id) {
+  const turn = ++asked;
+  let m;
+  try { m = await load(id); } catch (e) {
+    waiting = null; progress();
+    $('load').hidden = false; $('load').firstChild.data = `${ALL.get(id).name} could not be loaded (${e.message}). Choose it again to retry.`;
+    return;
+  }
+  if (turn !== asked) return;
+  waiting = null; progress();
+  if (swap) { const s = swap; swap = null; pose(s.model, { move: {}, alpha: Object.fromEntries([...s.model.parts.values()].filter(p => p.fresh).map(p => [p.name, 0])), glass: 0 }); moving = null; $('tools').hidden = false; $('swap').hidden = true; $('tags').replaceChildren(); delete document.body.dataset.mode; }
+  const first = !now, old = first ? null : around();
+  light(null); $('tip').hidden = true;
+  if (other && side === 1) { if (m !== now) { other.group.visible = false; other = m; } } else if (m !== other) { if (now) now.group.visible = false; now = m; }
+  for (const q of shown()) q.group.visible = true;
+  stale = true; texts(); layout();
+  if (!other && !first && location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+  if (first) { camera.position.set(0, 0, 1); setLook({ a: .6, e: .28, d: 900, at: V() }); const d = aim(startDir()); setLook({ a: DIRS.start[0] * Math.PI / 180, e: DIRS.start[1] * Math.PI / 180, ...fit(around(), d) }); }
+  else follow(old, around(), .12);                   // the same view; only if it is much larger or smaller, another distance
+}
+
+function texts() {
+  const m = other && side ? other : now, f = m.facts, size = f.size.map(Math.round);
+  $('name').textContent = m.name; $('line').textContent = m.line; $('why').textContent = m.why;
+  $('facts').replaceChildren(...[['Size, mm', `${size[0]} × ${size[1]} × ${size[2]}`], ['Weight, about', `${(f.weight / 1000).toFixed(2)} kg`], ...f.thick ? [[m.id === 'body' ? 'Side grip, thick' : 'Under the fingers', `${f.thick} mm`]] : []].map(([t, d]) => {
+    const e = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = d; e.append(a, b); return e; }));
+  $('signal').hidden = !['shield', 'bevel', 'exo', 'armour'].includes(m.id) || !!other;
+  document.querySelector('header').hidden = !!other;
+  if (other) { $('first').textContent = now.name; $('second').textContent = other.name; $('first').setAttribute('aria-pressed', side === 0); $('second').setAttribute('aria-pressed', side === 1); }
+  looksChanged();
+  for (const b of document.querySelectorAll('#strip button')) { const on = b.dataset.id === m.id; b.setAttribute('aria-pressed', on); if (on) { const s = $('strip'), c = b.getBoundingClientRect(); s.scrollTo({ left: s.scrollLeft + c.left + c.width / 2 - innerWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' }); } }
+}
+
+// ---- page
+$('strip').append(...GROUPS.map(g => {
+  const s = document.createElement('section'), h = document.createElement('h3'), d = document.createElement('div');
+  h.textContent = g.title;
+  d.append(...g.items.map(([id, name]) => {
+    const b = document.createElement('button'), i = document.createElement('img');
+    b.dataset.id = id; i.alt = ''; i.src = `data/${id}.png`; i.onerror = () => { i.style.visibility = 'hidden'; };
+    b.append(i, name); b.onclick = () => show(id);
+    return b;
+  }));
+  s.append(h, d);
+  return s;
+}));
+$('apart').oninput = e => { flight = null; setApart(e.target.value / 100); };
+$('cut').oninput = e => setCut(e.target.value / 100);
+$('battery').onclick = openSwap;
+$('s-close').onclick = closeSwap;
+$('s-next').onclick = () => { swap.playing = false; go(Math.min(swap.i + 1, swap.steps.length - 1)); };
+$('s-back').onclick = () => { swap.playing = false; go(Math.max(swap.i - 1, 0), true); };
+$('s-play').onclick = () => play(!swap.playing);
+$('compare').onclick = () => other ? closeCompare() : openCompare();
+$('first').onclick = () => { side = 0; texts(); };
+$('second').onclick = () => { side = 1; texts(); };
+for (const v of ['front', 'back', 'side', 'top']) $(`v-${v}`).onclick = () => { free = true; before = null; fly(DIRS[v], around()); };
+$('v-reset').onclick = reset;
+$('v-turn').onclick = () => { orbit.autoRotate = !orbit.autoRotate; $('v-turn').setAttribute('aria-pressed', orbit.autoRotate); wake(); };
+for (const s of ['orange', 'lime']) $(s).onclick = () => { signal = s; for (const t of ['orange', 'lime']) $(t).setAttribute('aria-pressed', t === s); for (const m of models.values()) colour(m); need = true; wake(); };
+$('note').textContent = 'How doors and latches hold is not designed yet: here they simply come off.';
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (chosen) return closePick(); if (swap) return closeSwap(); if (!$('parts').hidden) return openParts(false); }
+  if (e.target !== canvas && e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
+  const letter = e.key.toLowerCase();
+  if ('gha'.includes(letter) && !swap) {
+    const part = chosen ?? (last && partAt(last.x, last.y)?.part);
+    if (letter === 'a') allSolid(); else if (part) setUnit(part, letter === 'h' ? 'hidden' : lookOf(part) === 'ghost' ? 'solid' : 'ghost');
+    return e.preventDefault();
+  }
+  const l = look(), side = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (side && e.shiftKey) {
+    const x = V().setFromMatrixColumn(camera.matrix, 0), y = V().setFromMatrixColumn(camera.matrix, 1);
+    setLook({ ...l, at: l.at.addScaledVector(x, -side[0] * l.d * .03).addScaledVector(y, -side[1] * l.d * .03) });
+  } else if (side) setLook({ ...l, a: l.a + side[0] * .12, e: clamp(l.e + side[1] * .1, -1.55, 1.55) });
+  else if (e.key === '+' || e.key === '=') setLook({ ...l, d: l.d / 1.12 });
+  else if (e.key === '-') setLook({ ...l, d: l.d * 1.12 });
+  else if (e.key === '0' || e.key === 'Home') reset();
+  else return;
+  free = true; before = null; e.preventDefault(); wake();
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (ALL.has(id) && id !== now?.id) show(id); });
+
+function layout() {
+  const f = document.querySelector('footer').getBoundingClientRect();
+  document.body.style.setProperty('--nav', `${innerHeight - f.top + 8}px`);
+  if (other) { const r = rect(); $('half').style.setProperty('--split', `${r[1].Y}px`); }
+  need = true; wake();
+}
+let size = [0, 0];
+const watch = new ResizeObserver(() => {
+  const w = canvas.clientWidth, h = canvas.clientHeight, had = size[0];
+  if (w === size[0] && h === size[1] || !w || !h) return;
+  size = [w, h]; renderer.setSize(w, h, false); layout();
+  if (had && now) { if (swap) go(swap.i); else fly(startDir(), around(), room(), 1); }
+});
+watch.observe(canvas);
+new ResizeObserver(layout).observe(document.querySelector('footer'));
+
+/** Sets the camera for one of the places: the middle of the picture is the middle of what the panels leave free. */
+function point(r) {
+  camera.aspect = r.W / r.H;
+  camera.setViewOffset(r.W, r.H, -(r.x + r.w / 2 - r.X - r.W / 2), -(r.y + r.h / 2 - r.Y - r.H / 2), r.W, r.H);
+  camera.updateMatrixWorld();
+}
+function draw() {
+  if (!now) return;
+  if (stale) { place(); stale = false; }
+  shine();
+  const all = rect(), list = shown(), H = canvas.clientHeight;
+  list.forEach((m, i) => {
+    const r = all[i];
+    for (const q of list) q.group.visible = q === m;
+    if (list.length > 1) renderer.shadowMap.needsUpdate = true;
+    point(r);
+    renderer.setViewport(r.X, H - r.Y - r.H, r.W, r.H); renderer.setScissor(r.X, H - r.Y - r.H, r.W, r.H);
+    renderer.render(scene, camera);
+  });
+  for (const q of list) q.group.visible = true;
+  names();
+  for (const t of $('tags').children) {
+    const q = project(t.whose.node.position);
+    t.hidden = t.whose.alpha < .3 || posed.glass < .5; t.style.transform = `translate(${clamp(q.x - t.offsetWidth / 2, 4, canvas.clientWidth - t.offsetWidth - 4)}px, ${q.y - t.offsetHeight / 2}px)`;
+  }
+}
+let awake = false, drawn = 0;
+function frame(at) {
+  const dt = Math.min(.1, (at - drawn) / 1000);
+  awake = false; drawn = at;
+  flight = step(flight, at);
+  const m = moving, left = step(m, at);
+  if (moving === m) moving = left;                   // its end may have begun the next
+  if (flight) { orbit.enableDamping = false; orbit.update(); orbit.enableDamping = true; } else orbit.update(dt);
+  if (swap?.playing && at > swap.until) { if (swap.i < swap.steps.length - 1) go(swap.i + 1); else { swap.playing = false; $('s-play').textContent = 'Play'; } }
+  if (pointer) pick();
+  if (need || stale) { need = false; draw(); }
+  if (document.visibilityState === 'visible') wake();
+}
+function wake() { if (!awake) { awake = true; requestAnimationFrame(frame); } }
+document.addEventListener('visibilitychange', wake);
+
+// for shots.mjs and hands.mjs
+globalThis.viewer = { ALL, view: look, partAt, lookOf, allSolid, ghostCase, openParts, setLayer(id, l) { setLayer(LAYER.find(q => q.id === id), l); looksChanged(); }, show, setApart, setCut, openSwap, closeSwap, openCompare, closeCompare, fly, around, aim, DIRS, get swap() { return swap; }, get now() { return now; }, get busy() { return !!(flight || moving || waiting || pointer || !now); }, go,
+  finish() { for (let i = 0; i < 40 && (flight || moving); i++) { flight = step(flight, 1e15); const m = moving, l = step(m, 1e15); if (moving === m) moving = l; } orbit.update(); stale = true; found = 0; draw(); },
+  thumbnail(w, h) {
+    const on = [ground.visible, soft.visible]; ground.visible = soft.visible = false;
+    const c = camera.clone(), box = around(0); c.clearViewOffset(); c.aspect = w / h; c.fov = 20; c.updateProjectionMatrix();
+    const d = aim([34, 16]); c.position.copy(box.getCenter(V())).add(d.multiplyScalar(960)); c.lookAt(box.getCenter(V())); c.updateMatrixWorld();
+    const p = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.render(scene, c);
+    const url = canvas.toDataURL('image/png');
+    renderer.setPixelRatio(p); renderer.setSize(...size, false); [ground.visible, soft.visible] = on; need = true;
+    return url;
+  } };
+
+try {
+  const r = await fetch('data/models.json');
+  if (!r.ok) throw new Error(`models.json: ${r.status}`);
+  book = await r.json();
+  picture = new THREE.Texture(await createImageBitmap(await (await fetch('data/screen.jpg')).blob(), { imageOrientation: 'flipY' }));
+  picture.flipY = false; picture.colorSpace = THREE.SRGBColorSpace; picture.anisotropy = 8; picture.generateMipmaps = true; picture.minFilter = THREE.LinearMipmapLinearFilter; picture.needsUpdate = true;
+  const id = location.hash.slice(1);
+  wake();
+  await show(ALL.has(id) ? id : 'shield');
+  document.fonts?.ready.then(() => { need = true; });
+} catch (e) {
+  $('load').hidden = false; $('load').firstChild.data = `The models could not be loaded (${e.message}). Reload the page to try again.`;
+}
+</script>
+</body>
+</html>
