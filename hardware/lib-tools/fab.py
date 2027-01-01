@@ -29,7 +29,7 @@ MIDDLE = {"Knowles_LGA-5": (0, -0.71),               # datasheet: 3.50 / 2 - 1.0
           "IDC-Header_2x15": (1.27, 17.78)}
 
 # order number: quarter turns by which their part must be turned to lie as our footprint does; their middle in our footprint
-THEIRS = {"tile": {"C22376158": (0, 0, -1.037), "C165948": (0, 0, -1.57), "C262674": (0, 0, -1.64), "C2286": (180, 0, 0), "C138714": (270, 0, 0),
+THEIRS = {"tile": {"C22376158": (0, 0, -1.037), "C2879853": (0, 0, -0.814), "C165948": (0, 0, -1.57), "C262674": (0, 0, -1.64), "C2286": (180, 0, 0), "C138714": (270, 0, 0),
                    "C32713286": (270, 0, 0), "C8545": (180, 0, 0), "C15155": (180, 0, 0), "C507595": (0, 0, 0), "C1855734": (0, 0, 0),
                    "C840111": (0, 0, 0), "C1550762": (0, 0, 0), "C97521": (270, 0, 0), "C6059": (270, 0, 0), "C2687133": (270, 0, 0),
                    "C2872563": (180, 0, 0), "C2877863": (180, 0, 0)}}     # the last as C2872563, same package
@@ -81,10 +81,11 @@ with open(out / f"{name}{build}-cpl.csv", "w", newline="") as f:
 with open(out / f"{name}{build}-jlc-bom.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["Comment", "Designator", "Footprint", "JLCPCB Part #"])
-    for row in bom:
-        refs = [r for r in re.split(r"[ ,]+", row["Reference"].strip()) if r in wanted]
-        if refs:
-            w.writerow([row["Value"], ",".join(refs), row["Footprint"].split(":")[-1], row["LCSC"]])
-print(f"{len(lines)} parts, {len(omit)} left out of this build, {moved} given by their middle, by hand: {", ".join(sorted(BY_HAND & {p[REF] for p in pos})) or "none"}")
+    kinds = {}                                        # one line a number: the small board's microphones have two footprints each
+    for ref, row in wanted.items():
+        kinds.setdefault(row["LCSC"], (row, []))[1].append(ref)
+    for number, (row, refs) in kinds.items():
+        w.writerow([row["Value"], ",".join(refs), row["Footprint"].split(":")[-1], number])
+print(f"{len(lines)} parts of {len(kinds)} numbers, {len(omit)} left out of this build, {moved} given by their middle, by hand: {", ".join(sorted(BY_HAND & {p[REF] for p in pos})) or "none"}")
 if unread:
     print("rotation is KiCad's, not compared with the fab's library:", *unread)

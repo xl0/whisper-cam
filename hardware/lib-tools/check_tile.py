@@ -55,9 +55,14 @@ for ball in sorted(parts["U20"]["pins"]):
 
 positions = [r.split(",") for r in (DOCS / "array-32.csv").read_text().splitlines() if r[0] in "-0123456789"]
 check(len(positions) == 32, "array-32.csv has not 32 positions")
-for i, (_, _, line, clock, select) in enumerate(positions, 1):                          # MK1.. in the file's order
+MICS = {"SPH0655LM4H-1": "C22376158", "SPH0641LU4H-1": "C2879853"}
+for kind, size in ((k, h) for k in MICS for h in ("0.6", "0.8")):                        # 2 x 2 groups of 8, a pair on a line alike
+    group = [p for p in positions if p[5:] == [kind, size]]
+    check(len(group) == 8 and all(len([p for p in group if p[2] == q[2]]) == 2 for q in group), f"{kind}, hole {size}: not four whole pairs")
+for i, (_, _, line, clock, select, kind, size) in enumerate(positions, 1):                          # MK1.. in the file's order
     on(f"MK{i}.1", f"PDM{line}"), on(f"MK{i}.4", f"MCLK{clock}"), on(f"MK{i}.2", f"VMIC_{clock}" if select == "1" else "GND")
-    check((parts[f"MK{i}"]["value"], parts[f"MK{i}"]["lcsc"], "port0.8" in parts[f"MK{i}"]["footprint"]) == ("SPH0655LM4H-1", "C22376158", True), f"MK{i}: type")
+    have = parts[f"MK{i}"]
+    check((have["value"], have["lcsc"], have["footprint"]) == (kind, MICS.get(kind), f"wcam:Knowles_LGA-5_port{size}_ring1.2mm"), f"MK{i}: type or hole")
 check((parts["U20"]["value"], parts["U20"]["lcsc"]) == ("LFE5U-25F-7BG256I", "C1550762"), "FPGA's order number")
 
 # ---------------------------------------------------------------- microphones: line i has 2i+1 (SELECT high) and 2i+2, four to a clock net
@@ -251,13 +256,16 @@ for rail in ("5V_SW", "5V", "2V2", "VMIC", "1V8_LOG", "1V8_USB", "3V3", "2V5", "
 
 # ---------------------------------------------------------------- the board: ports at their positions, noisy parts away from them
 board = sexp((HW / "tile/tile.kicad_pcb").read_text())
-spot = {}
+spot, holder = {}, {}
 for f in all_(board, "footprint"):
     ref = next(p[2] for p in all_(f, "property") if p[1] == "Reference")
+    holder[ref] = f
     spot[ref] = tuple(map(float, all_(all_(f, "transform")[0], "translate")[0][1:3]))
 ports = [(150 - float(x), 100 - float(y)) for x, y, *_ in positions]                                                   # seen from the parts' side
 for i, port in enumerate(ports, 1):                                                       # a microphone's origin is its port
     check(math.dist(spot[f"MK{i}"], port) < 0.002, f"MK{i}: port at {spot[f'MK{i}']}, not {port}")
+    drill = [float(one(pad, "drill")) for pad in all_(holder[f"MK{i}"], "pad") if pad[2] == "np_thru_hole"]
+    check(drill == [float(positions[i - 1][6])], f"MK{i}: hole of {drill} mm on the board")
 near_port = lambda ref: min(math.dist(spot[ref], port) for port in ports)
 cell = {r for rail in ("2V2_REG", "5V") for r, _ in two_pin(rail, "GND", kinds="C") if min(math.dist(spot[r], spot[u]) for u in ("U32", "L1")) < 8}       # the converter's own
 for ref, p in parts.items():

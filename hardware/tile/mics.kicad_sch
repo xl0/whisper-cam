@@ -1124,7 +1124,7 @@
 		)
 		(uuid "170b1445-7699-4941-aa54-5119c8785af1")
 	)
-	(text "Positions: docs/array-32.csv (MK1.. in its order), KiCad x = 150 - x, y = 100 - y.\nCamera hole 20 mm in the middle, screw and dowel holes: docs/boards/small-board.md, \"Mechanics\".\nOne of the five boards gets SPH0641LU4H-1 (LCSC_alt) on all places."
+	(text "Positions, type and hole: docs/array-32.csv (MK1.. in its order), KiCad x = 150 - x, y = 100 - y.\nCamera hole 20 mm in the middle, screw and dowel holes: docs/boards/small-board.md, \"Mechanics\".\nTwo types of microphone and two sound holes, 2 x 2 groups of eight; the two of a data line are alike."
 		(exclude_from_sim no)
 		(at 396.24 20.32 0)
 		(effects
@@ -7029,17 +7029,6 @@
 				)
 			)
 		)
-		(property "LCSC_alt" "C2879853"
-			(at 386.08 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "de22dfbf-9dbc-4944-889b-4b0bb2bde14a")
 		)
@@ -7423,7 +7412,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 116.84 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7457,17 +7446,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 116.84 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 116.84 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -7786,7 +7764,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 436.88 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7820,17 +7798,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 436.88 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 436.88 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -8035,17 +8002,6 @@
 				)
 			)
 		)
-		(property "LCSC_alt" "C2879853"
-			(at 167.64 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "1843d64c-5f5f-45d5-96da-3c6193f0c0d9")
 		)
@@ -8103,7 +8059,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 487.68 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -8137,17 +8093,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 487.68 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 487.68 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -8863,7 +8808,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 87.63 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8874,7 +8819,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 66.04 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -8885,7 +8830,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 66.04 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -8907,18 +8852,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 66.04 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 66.04 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -9982,7 +9916,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10016,17 +9950,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 487.68 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 487.68 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10216,17 +10139,6 @@
 				)
 			)
 		)
-		(property "LCSC_alt" "C2879853"
-			(at 66.04 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "8c2b050b-684c-4577-918b-f2106bc36274")
 		)
@@ -10366,7 +10278,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 189.23 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10377,7 +10289,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10388,7 +10300,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -10410,18 +10322,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 167.64 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 167.64 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -11813,7 +11714,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 189.23 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11835,7 +11736,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 167.64 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -11857,18 +11758,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 167.64 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 167.64 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -12480,17 +12370,6 @@
 				)
 			)
 		)
-		(property "LCSC_alt" "C2879853"
-			(at 335.28 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "4fd1031c-237b-452b-88db-c0c88ed50726")
 		)
@@ -12831,17 +12710,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 116.84 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -13225,7 +13093,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 458.47 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13247,7 +13115,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 436.88 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -13269,18 +13137,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 436.88 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 436.88 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -13493,7 +13350,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 356.87 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13515,7 +13372,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 335.28 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -13537,18 +13394,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 335.28 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 335.28 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -14418,7 +14264,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 356.87 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14440,7 +14286,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -14462,18 +14308,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 335.28 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 335.28 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -15535,7 +15370,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 240.03 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15557,7 +15392,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 218.44 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -15579,18 +15414,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 218.44 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 218.44 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -16144,7 +15968,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 240.03 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16155,7 +15979,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -16166,7 +15990,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -16188,18 +16012,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 218.44 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 218.44 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -16517,7 +16330,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 436.88 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -16551,17 +16364,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 436.88 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 436.88 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17356,7 +17158,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 407.67 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17367,7 +17169,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 386.08 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17378,7 +17180,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 386.08 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17400,18 +17202,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 386.08 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 386.08 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17717,7 +17508,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 138.43 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17728,7 +17519,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -17739,7 +17530,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -17761,18 +17552,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 116.84 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 116.84 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -17907,7 +17687,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 509.27 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17929,7 +17709,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 487.68 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -17951,18 +17731,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 487.68 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 487.68 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18283,7 +18052,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 189.23 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18294,7 +18063,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 167.64 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18305,7 +18074,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 167.64 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18327,18 +18096,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 167.64 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 167.64 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18486,7 +18244,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 240.03 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18497,7 +18255,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 218.44 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18508,7 +18266,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 218.44 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18530,18 +18288,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 218.44 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 218.44 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -18723,17 +18470,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 218.44 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 218.44 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -20016,7 +19752,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 407.67 53.34 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20038,7 +19774,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 386.08 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -20060,18 +19796,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 386.08 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 386.08 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -20545,7 +20270,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 436.88 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -20579,17 +20304,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 436.88 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 436.88 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -21311,17 +21025,6 @@
 				)
 			)
 		)
-		(property "LCSC_alt" "C2879853"
-			(at 116.84 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "77dbdd8a-a5a6-4634-a401-199995aec9f9")
 		)
@@ -21676,17 +21379,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 66.04 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 66.04 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -23566,7 +23258,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 407.67 205.74 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23588,7 +23280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -23610,18 +23302,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 386.08 215.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 386.08 215.9 0)
 			(hide yes)
 			(show_name no)
@@ -23845,7 +23526,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 487.68 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -23879,17 +23560,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 487.68 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 487.68 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -23946,7 +23616,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SPH0655LM4H-1"
+		(property "Value" "SPH0641LU4H-1"
 			(at 356.87 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23957,7 +23627,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 335.28 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -23968,7 +23638,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6634/SPH0655LM4H-1-8.pdf"
+		(property "Datasheet" "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/930/SPH0641LU4H-1.PDF"
 			(at 335.28 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -23990,18 +23660,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C22376158"
-			(at 335.28 165.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
+		(property "LCSC" "C2879853"
 			(at 335.28 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -24400,7 +24059,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "wcam:Knowles_LGA-5_port0.8_ring1.2mm"
+		(property "Footprint" "wcam:Knowles_LGA-5_port0.6_ring1.2mm"
 			(at 66.04 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -24434,17 +24093,6 @@
 			)
 		)
 		(property "LCSC" "C22376158"
-			(at 66.04 114.3 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC_alt" "C2879853"
 			(at 66.04 114.3 0)
 			(hide yes)
 			(show_name no)
