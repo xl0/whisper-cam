@@ -19,8 +19,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   The camera may be USB.
 - The RK3588 is settled for the carrier without waiting for a borrowed board: with Arm's closed driver on Rockchip's kernel the
   load should fit; an open driver that is fast enough is preferred, and may become a work of its own.
-- Host: Qualcomm QCS6490, subject to a test on a board. Its closed boot firmware is acceptable.
-  Ethernet from the array keeps the host replaceable, so nothing waits for the board.
+- Ethernet from the array keeps the computer replaceable, so nothing waits for it.
 - Battery inside the body, not a tool pack: at the grip's foot that one made the camera almost stand, and fall.
   Two camcorder batteries NP-F550, which ordinary shops sell nearly everywhere.
 - Case (decided 2026-12-31): **three layers**, about 232 x 151 x 43 mm: front piece (plastic, holds the microphone board), core (aluminium, one pocket
