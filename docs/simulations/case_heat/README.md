@@ -43,24 +43,21 @@ Kelvin above the air, at 10 W/m²K, with the sides of the front piece as hollow 
 
 ## Where the batteries' heat comes from
 
-`battery.py`, thin layout, computer at 5 W: 15.5 K above the air, of which
+`battery.py`, thin layout, computer at 5 W. Against the core the batteries run 15.5 K above the air: 8 by the computer, 3 by the screen, 2.5 by the
+microphone board, 1.5 by themselves, 1 by the carrier. What helps:
 
-| Computer | Microphone board | Screen | Themselves | Carrier |
-|---|---|---|---|---|
-| 8 K | 2.5 | 2.5 | 1.5 | 1 |
+| | Batteries over the air, computer 5 W | 12 W |
+|---|---|---|
+| Against the core | 15.5 K | 26.5 |
+| Foam or a plastic wall between, or the core thinned to 1 mm | 15.5 to 16: **nothing**, as the screen's side is as warm | |
+| **Plastic well, the core cut out there, 1.5 mm of air to the aluminium all round, bottom rim open too** | **11** | **16.5** |
+| The same, but the well touches the aluminium all round | 13.5 | 22.5 |
+| Well, cut out, metal door | 9 | 13.5 |
+| Well, cut out, computer slowed to 3 W and screen dimmed to 2.5 W | 8.5 | |
 
-What helps:
+The computer's chip gets 1 to 2 K warmer by the cut-out. The metal door is taken optimistically: rubber guards cover part of it.
 
-| | Batteries over the air |
-|---|---|
-| As it is | 15.5 K |
-| Foam between core and batteries, 2 or 5 mm | 15.5 to 16: **nothing**, they are as warm from the screen's side |
-| Slots in the core above them | 15 |
-| Outer metal (door, strip of the back) that touches them | 12 |
-| The same and 2 mm of foam to the core | 10.5 |
-| Computer slowed down to 3 W, screen dimmed to 2.5 W | 11.5 |
-
-The metal is taken to reach the air with half as much again as the battery's large face; rubber guards over it take part of the gain away.
+**Decided**: closed plastic wells, apart from the inside, and the core cut out round them. For batteries of 60 °C that means air up to about 49 °C in typical use.
 
 ## Where it is weak
 
