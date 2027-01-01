@@ -31,11 +31,11 @@ def draw(name, title, sub, mics, lines, clocks, nets, small):
     f.box(690, 412, 150, R["3V3"], "Temperature"), bus(840, 970, 431, "I2C", both=True)
     if small:
         f.box(690, 480, 150, R["1V8"], "USB chip", ["for the sound"], h=76)
-        bus(690, 500, 502, "60 MHz", clock=True), bus(500, 690, 536, "ULPI, 12 wires", "1.8 V", both=True, dashed=True)
-        f.box(970, 480, 110, R["USB"], "USB-C", ["Data"], h=76), bus(840, 970, 518, "480 Mbit/s", both=True, dashed=True)
+        bus(690, 500, 502, "60 MHz", clock=True), bus(500, 690, 536, "ULPI, 12 wires", "1.8 V", both=True)
+        f.box(970, 480, 110, R["USB"], "USB-C", ["Data"], h=76), bus(840, 970, 518, "480 Mbit/s", both=True)
     f.box(690, 588, 150, R["USB"], "USB chip", ["to program"], h=82, dashed=pc), f.box(970, 588, 110, R["USB"], "USB-C", ["Program"], h=82, dashed=pc)
     bus(500, 690, 606, "JTAG, 4 wires", both=True, dashed=pc), bus(500, 690, 648, "serial line", "3.3 V", both=True, dashed=pc), bus(840, 970, 629, "480 Mbit/s", both=True, dashed=pc)
-    f.legend(30, 706, [("signal", "data"), ("clock", "clock"), ("option", "logic in the FPGA not written yet" if small else "only in the build for the PC")], step=110)
+    f.legend(30, 706, [("signal", "data"), ("clock", "clock")] + [("option", "only in the build for the PC")] * pc, step=110)
     f.save(name)
 
 

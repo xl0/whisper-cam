@@ -1,7 +1,7 @@
 # The small board
 
 The small board has 32 microphones round a hole of 20 mm, through which a USB camera or the camera of a phone looks. With its own FPGA,
-network jack and two USB-C ports it is a small acoustic camera that needs only a PC or, once its USB data are written, a phone. It is also
+network jack and two USB-C ports it is a small acoustic camera that needs only a PC or, once an app is written, a phone. It is also
 the first board to be built: it tests the microphones, the hole under them and the circuits that the [array](array.md) uses too. It has the
 array's flat cable plug, so it can take the array's place in the camera.
 
@@ -13,7 +13,7 @@ array's flat cable plug, so it can take the array's place in the camera.
 
 ![Three ports through eFuses, two supplies from the carrier, two switches, a converter and the regulators](../figures/small-board-power.svg)
 
-**How do the signals go?** Everything meets in the FPGA. The sound leaves by the network, later by USB too.
+**How do the signals go?** Everything meets in the FPGA. The sound leaves by the network or by USB.
 
 ![Buses of the small board with their wires, speeds and levels](../figures/small-board-signals.svg)
 
@@ -137,7 +137,7 @@ from the parts' side**: network right, USB "Data" left, flash and JTAG below, so
 | Bank | Balls |
 |---|---|
 | 0, 1 (1.8 V), left to right | `PDM4` A2, `PDM6` A3, `PDM9` A4, `PDM7` A5, `PDM5` B5, `PDM8` A6, `PDM10` A7, `PDM11` A8, `FCLK1` A9, `PDM12` B9, `FCLK0` A10, `PDM3` A11, `PDM2` B11, `PDM14` A12, `PDM13` B12, `PDM1` A13, `PDM0` A14, `PDM15` B14 |
-| 7 (`1V8_USB`), top to bottom as at the USB3320C, turned by 180 degrees | `ULPI_D7` D1, `ULPI_D6` E2, `ULPI_D5` E1, `ULPI_D4` F2, `ULPI_D3` F1, `ULPI_D2` G2, `ULPI_D1` G1, `ULPI_D0` H2, `ULPI_NXT` J2, `ULPI_CLK` J1 (PCLKT7_1), `ULPI_DIR` K1, `ULPI_STP` K2, `ULPI_RESETB` K3. Placed and routed at speed 6: 345 MHz, 6.9 ns to the pins [C, nextpnr] |
+| 7 (`1V8_USB`), top to bottom as at the USB3320C, turned by 180 degrees | `ULPI_D7` D1, `ULPI_D6` E2, `ULPI_D5` E1, `ULPI_D4` F2, `ULPI_D3` F1, `ULPI_D2` G2, `ULPI_D1` G1, `ULPI_D0` H2, `ULPI_NXT` J2, `ULPI_CLK` J1 (PCLKT7_1), `ULPI_DIR` K1, `ULPI_STP` K2, `ULPI_RESETB` K3. Timing with the USB device: [FIT.md](../../gateware/FIT.md) |
 | 3, 8 (3.3 V) | `UART_TX` R12, `UART_RX` T13; `USB_VBUS` T6, `CAR_ON` R7 |
 
 ## Supply
@@ -219,7 +219,9 @@ What must a later change keep?
 - How fast the 3.3 V rises (U26 has no soft start; the network chip wants 0.5 ms or more): measure.
 - The behaviour of the CH347F's port and U34 while VBUS rises: measure.
 - Whether the network chip takes as little when switched off as assumed (0.03 A with the flash [E]).
-- The USB device in the gateware: [gateware/README.md](../../gateware/README.md), "USB device: what it will take".
+- USB data: the gateware's USB device and the host's side run in simulation, never on hardware. First steps: [gateware/README.md](../../gateware/README.md),
+  "USB device". It needs a vendor and product number of its own.
+- At a sleeping host the board goes on taking some 0.25 A, where USB allows 2.5 mA.
 - The start-up clock of 2.4 MHz that the SPH0641LU4H-1 needs is in the gateware; it was never tried on the part. Its first 10 ms after the
   change to 4.8 MHz may be wrong.
 

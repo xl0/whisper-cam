@@ -19,13 +19,13 @@ def draw(name, title, sub, frame, mics, buffers, small):
     f.box(600, 132, 140, R["3V3"], "Network chip", ["transformer"], h=108), f.signal([(540, 186), (600, 186)], both=True)
     f.box(600, 258, 140, R["3V3"], "Buffer", []), f.signal([(600, 277), (540, 277)], both=True)
     if small:
-        f.box(600, 320, 140, R["3V3"], "USB chip", ["for the sound"], dashed=True), f.signal([(540, 348), (600, 348)], both=True, dashed=True)
+        f.box(600, 320, 140, R["3V3"], "USB chip", ["for the sound"]), f.signal([(540, 348), (600, 348)], both=True)
     y = 406 if small else 350
     f.box(600, y, 140, R["USB"], "USB chip", ["to program"], dashed=later), f.signal([(600, y + 28), (540, y + 28)], both=True, dashed=later)
     rows = [(132, 38, "Jack", [], GREY, "PC", ["network cable"], ((151, 151, True),), later),
             (188, 114, "Flat cable", ["5 and", "2.3 V in"], R["5V"], "Carrier", ["in the camera"], ((216, 216, True), (277, 277, True)), False)]
     if small:
-        rows += [(320, 57, "USB-C", ["Data"], R["USB"], "Phone or PC", ["sound, supply"], ((348, 348, True),), "signal")]
+        rows += [(320, 57, "USB-C", ["Data"], R["USB"], "Phone or PC", ["sound, supply"], ((348, 348, True),), False)]
     rows += [(y, 57, "USB-C", ["Program"], R["USB"], "PC", ["program, supply"], ((y + 28, y + 28, True),), later)]
     if small:
         rows += [(488, 57, "Terminal", ["5 V"], R["5V"], "Laboratory", ["quiet supply"], (), False)]
@@ -42,8 +42,8 @@ def draw(name, title, sub, frame, mics, buffers, small):
     f.box(600, 488, 140, R["5V"], "Supplies", ["carrier first,", "else any port" if small else "else the USB port"])
     if small:
         f.power([(790, 516), (740, 516)], "5V")
-    f.text(24, bottom - 92, "Dashed:", weight="bold")
-    f.texts(24, bottom - 73, ["logic in the", "FPGA is not", "written yet"] if small else ["only in the", "build that runs", "at a PC"])
+    f.text(24, bottom - 92, "Sound leaves" if small else "Dashed:", weight="bold")
+    f.texts(24, bottom - 73, ["by network or", "by USB, one", "at a time"] if small else ["only in the", "build that runs", "at a PC"])
     f.save(name)
 
 

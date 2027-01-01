@@ -231,8 +231,9 @@ and filters.*
 
 Inside the camera one flat cable of 40 ways joins array and carrier. It carries gigabit Ethernet, two supplies, JTAG and the wires of a
 temperature sensor. Array and small board have the same plug with the same pins, so either fits the camera. Both have a USB-C port and a
-network jack too, and then need nothing but a PC. The small board has a second USB-C port, "Data", that is to carry supply and sound in one
-cable; the logic for it is **not written yet**.
+network jack too, and then need nothing but a PC. The small board has a second USB-C port, "Data", that carries supply and sound in one
+cable. Its logic is written and runs in simulation, with a model of a PC at the other end; it was **never tried on hardware**. The same packets go that way as by
+network, so the software is the same.
 
 Three rules hold between the boards. *Only one network way is used at a time*: jack and flat cable hang on the same transformer. *The
 carrier goes first*: when it feeds, the board's own supply steps back. *Nobody feeds backwards*: every supply enters through a switch that
@@ -470,8 +471,7 @@ In the order of what they would cost.
 
 Open decisions of the owner are listed in [REQUIREMENTS.md](REQUIREMENTS.md#14-open-questions). Open points of the design itself:
 
-- The sound over USB at the small board needs a USB device in the FPGA. The open library LUNA is recommended and waits for a yes, because it
-  brings new packages.
+- The small board at USB needs a vendor and product number of its own; now it has one that is only for tests.
 - The case was modelled for an array board 12 mm shorter than the present one, which leaves 1.5 mm below it.
 - The board for the battery contacts becomes two, one in each grip. It, the port board and the key board are not drawn.
 - What is still open on the carrier is in [boards/carrier.md](boards/carrier.md) 9.

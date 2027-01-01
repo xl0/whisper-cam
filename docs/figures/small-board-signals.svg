@@ -74,13 +74,13 @@
 <text id="t43" x="702" y="533.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">for the sound</text>
 <path d="M690,502 L502,502" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#ahe6e6e6)"/>
 <text id="t44" x="595" y="494" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">60 MHz</text>
-<path d="M502,536 L688,536" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M502,536 L688,536" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <text id="t45" x="595" y="528" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">ULPI, 12 wires</text>
 <text id="t46" x="595" y="555" text-anchor="middle" font-size="15" font-weight="normal" fill="#9aa0a6" stroke="none">1.8 V</text>
 <rect x="970" y="480" width="110" height="76" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
 <text id="t47" x="982" y="514.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB-C</text>
 <text id="t48" x="982" y="533.5" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Data</text>
-<path d="M842,518 L968,518" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M842,518 L968,518" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <text id="t49" x="905" y="510" text-anchor="middle" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">480 Mbit/s</text>
 <rect x="690" y="588" width="150" height="82" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
 <text id="t50" x="702" y="625.5" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB chip</text>
@@ -99,6 +99,4 @@
 <text id="t58" x="64" y="706" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">data</text>
 <path d="M140,701 L166,701" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1" stroke-dasharray="2.5 4"/>
 <text id="t59" x="174" y="706" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">clock</text>
-<path d="M250,701 L276,701" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-opacity="1" stroke-dasharray="8 6"/>
-<text id="t60" x="284" y="706" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">logic in the FPGA not written yet</text>
 </svg>

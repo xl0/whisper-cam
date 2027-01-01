@@ -41,10 +41,10 @@
 <rect x="600" y="258" width="140" height="38" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
 <text id="t24" x="612" y="283" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Buffer</text>
 <path d="M598,277 L542,277" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<rect x="600" y="320" width="140" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="600" y="320" width="140" height="57" rx="8" fill="#4c72b0" fill-opacity="0.34" stroke="#4c72b0" stroke-width="2"/>
 <text id="t25" x="612" y="345" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB chip</text>
 <text id="t26" x="612" y="364" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">for the sound</text>
-<path d="M542,348 L598,348" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M542,348 L598,348" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <rect x="600" y="406" width="140" height="57" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
 <text id="t27" x="612" y="431" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB chip</text>
 <text id="t28" x="612" y="450" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">to program</text>
@@ -72,8 +72,8 @@
 <rect x="950" y="320" width="130" height="57" rx="8" fill="#9aa0a6" fill-opacity="0.34" stroke="#9aa0a6" stroke-width="2"/>
 <text id="t39" x="962" y="345" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">Phone or PC</text>
 <text id="t40" x="962" y="364" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">sound, supply</text>
-<path d="M742,348 L788,348" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
-<path d="M898,348.5 L948,348.5" fill="none" stroke="#e6e6e6" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M742,348 L788,348" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
+<path d="M898,348.5 L948,348.5" fill="none" stroke="#e6e6e6" stroke-width="2" marker-end="url(#ahe6e6e6)" marker-start="url(#ahe6e6e6)"/>
 <rect x="790" y="406" width="106" height="57" rx="8" fill="#cf7fb5" fill-opacity="0.34" stroke="#cf7fb5" stroke-width="2"/>
 <text id="t41" x="802" y="431" text-anchor="start" font-size="16" font-weight="bold" fill="#e6e6e6" stroke="none">USB-C</text>
 <text id="t42" x="802" y="450" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">Program</text>
@@ -96,8 +96,8 @@
 <text id="t51" x="612" y="551" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">else any port</text>
 <path d="M740,516 L753,524 L753,508 Z" fill="#55a868" stroke="none"/>
 <path d="M790,516 L750,516" fill="none" stroke="#55a868" stroke-width="6"/>
-<text id="t52" x="24" y="514" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Dashed:</text>
-<text id="t53" x="24" y="533" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">logic in the</text>
-<text id="t54" x="24" y="552" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">FPGA is not</text>
-<text id="t55" x="24" y="571" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">written yet</text>
+<text id="t52" x="24" y="514" text-anchor="start" font-size="15" font-weight="bold" fill="#e6e6e6" stroke="none">Sound leaves</text>
+<text id="t53" x="24" y="533" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">by network or</text>
+<text id="t54" x="24" y="552" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">by USB, one</text>
+<text id="t55" x="24" y="571" text-anchor="start" font-size="15" font-weight="normal" fill="#e6e6e6" stroke="none">at a time</text>
 </svg>
