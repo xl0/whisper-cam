@@ -4,10 +4,12 @@
 
     whisper_rx.py [--fpga 192.168.77.255] [--seconds 5] [--raw] [--rate384] [--gain 0]
                   [--offset HC] [--save out.npy] [--mdio REG[=VALUE]] [--phy-address N]
+                  [--write ADDRESS=VALUE ...]
 
 Sends the control packets (the FPGA streams to whoever sent the last one), then receives, counts
 lost packets and prints the levels, the bad-microphone list and the PHY's state. --mdio reads or
-writes a register of the PHY instead. Formats: ../README.md.
+writes a register of the PHY instead. --write: control writes after the stream has begun, one after
+the other; what the small board and its USB chip answered is printed at the end. Formats: ../README.md.
 """
 import argparse
 import socket
@@ -74,6 +76,15 @@ def phy_text(status):
             f"{status.get(ST_ERRORS, 0)} idle errors")
 
 
+def board_text(status):
+    """The small board's own words."""
+    v, chip = status.get(ST_BOARD, 0), status.get(ST_ULPI, 0)
+    on = [name for i, name in enumerate(("Data plugged", "carrier feeds", "PHY told to be off", "USB chip on", None, "USB host there",
+                                         "high speed", "suspended", "stream over USB")) if name and v >> i & 1]
+    return (f"board: {', '.join(on) or 'nothing plugged'}; USB chip: {status.get(ST_CLOCK, 0) * 8 * CLOCK_HZ / 65536e6:.2f} MHz, "
+            f"register 0x{chip >> 8 & 63:02x} {'written' if chip >> 15 else 'read'}: 0x{chip & 255:02x}")
+
+
 def mdio(write, packet, reg, value=None):
     """Read, or with a value write, a register of the PHY through the gateware. write(address,
     value) sends a control packet; packet() returns the next stream packet, which must be coming.
@@ -108,6 +119,7 @@ def main():
     ap.add_argument("--save", help="write the samples to this .npy file")
     ap.add_argument("--mdio", metavar="REG[=VALUE]", help="read or write a register of the PHY")
     ap.add_argument("--phy-address", type=int, help="where the gateware shall look for the PHY")
+    ap.add_argument("--write", nargs="+", default=[], metavar="ADDRESS=VALUE", help="e.g. 0x41=3 0x42=0x96A5 0x42=0x1600")
     args = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -145,6 +157,9 @@ def main():
     ctrl = 1 | args.raw << 1 | args.rate384 << 2 | args.gain << 4
     write(REG_CTRL, 0)
     write(REG_CTRL, ctrl)
+    for pair in args.write:
+        time.sleep(0.01)            # the USB chip takes 3 ms to start
+        write(*(int(x, 0) for x in pair.split("=")))
 
     view, lengths, end = memoryview(buf), [], time.monotonic() + args.seconds
     try:
@@ -168,6 +183,8 @@ def main():
     print(f"sampling points in use: {[status[16 + g] for g in range(13) if status.get(16 + g)]}")
     print(f"bad microphones: {bad or 'none'}")
     print(phy_text(status))
+    if data.shape[1] == 32:
+        print(board_text(status))
     if not args.raw:
         level = 20 * np.log10(np.maximum(data.std(axis=0), 1e-3) / 32768)
         print(f"rms level, dBFS: median {np.median(level):.1f}, "

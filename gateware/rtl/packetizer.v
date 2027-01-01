@@ -70,7 +70,7 @@ module packetizer #(
     reg        over_flag;
 
     // header of the packet waiting for it to be written
-    reg        hdr_pending;
+    reg        hdr_pending, hdr_new;   // new: for its first clock
     reg [3:0]  hdr_idx;
     reg [SLOT_BITS-1:0] hdr_slot;
     reg [31:0] pkt_seq, hdr_seq;
@@ -124,6 +124,8 @@ module packetizer #(
         rd_s2   <= rd_s1;
         wr_gray <= wr_done ^ (wr_done >> 1);
 
+        hdr_new <= 1'b0;
+        if (hdr_new) len[hdr_slot] <= {pkt_words, 1'b0};
         if (hdr_we) begin
             hdr_idx <= hdr_idx + 4'd1;
             if (hdr_idx == HDR - 1) begin
@@ -164,7 +166,7 @@ module packetizer #(
                     hdr_rate     <= pkt_rate;
                     hdr_gain     <= pkt_gain;
                     hdr_over     <= pkt_over;
-                    len[fill[SLOT_BITS-1:0]] <= {pkt_words, 1'b0};
+                    hdr_new      <= 1'b1;
                     fill         <= fill + 1'b1;
                 end
             end

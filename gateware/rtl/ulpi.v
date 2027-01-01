@@ -72,36 +72,42 @@ module ulpi #(
     wire       cancel = broken || (is_start && some);
     assign     tx_ready = wp - rp != 3'd4;
 
-    // what the bus carries in the next clock; combined with NXT, so not before a register
-    reg  [3:0] next;
-    reg  [7:0] out_next;
+    // The next state for each of the three things the pins can say: DIR, NXT, neither. They come late, so they
+    // only choose at the end (`keep`, or synthesis mixes them in earlier), and what we put on the bus
+    // need not look at DIR: with DIR nobody sees it.
+    reg  [3:0] on_dir, on_nxt, on_none;
     always @* begin
-        next     = state;
-        out_next = 8'd0;
+        on_dir  = IDLE;
+        on_nxt  = IDLE;
+        on_none = state;
         case (state)
-            IDLE: if (!dir_d && !dir_q)            next = some && !stale ? TXCMD : armed ? CMD : IDLE;
-            CMD:  if (dir_d)                       next = IDLE;
-                  else if (nxt_d)                  next = a_write ? DATA : TURN;
-            DATA: if (dir_d)                       next = IDLE;
-                  else if (nxt_d)                  next = STOP;
+            IDLE: begin
+                if (!dir_q) on_none = some && !stale ? TXCMD : armed ? CMD : IDLE;
+                on_nxt = on_none;
+            end
+            CMD:    on_nxt = a_write ? DATA : TURN;
+            DATA:   on_nxt = STOP;
             // taken in this very clock, was it written? Again, it does no harm
-            STOP:                                  next = dir_d ? IDLE : LAST;
+            STOP:   {on_nxt, on_none} = {LAST, LAST};
             // the chip takes the bus for its answer; with NXT it is a packet instead
-            TURN:                                  next = dir_d && !nxt_d ? READ : IDLE;
-            READ:                                  next = dir_d && !nxt_d ? LAST : IDLE;
-            TXCMD, TXDATA: if (dir_d)              next = IDLE;
-                  else if (nxt_d)                  next = more ? TXDATA : TXSTOP;
-            default:                               next = IDLE;
-        endcase
-        case (next)
-            CMD:     out_next = {1'b1, !a_write, a_addr};
-            DATA:    out_next = a_wdata;
-            TXCMD:   out_next = {4'b0100, chirp ? 4'd0 : q0[3:0]};
-            TXDATA:  out_next = may_pop && nxt_d ? q1 : q0;
-            TXSTOP:  out_next = {8{chirp}};     // without bit stuffing this says "no CRC error": as LUNA does
-            default: ;
+            TURN:   {on_dir, on_none} = {READ, IDLE};
+            READ:   {on_dir, on_none} = {LAST, IDLE};
+            TXCMD, TXDATA: on_nxt = more ? TXDATA : TXSTOP;
+            default: on_none = IDLE;
         endcase
     end
+    wire [7:0] reg_cmd = {1'b1, !a_write, a_addr}, tx_cmd = {4'b0100, chirp ? 4'd0 : q0[3:0]};
+    wire [7:0] tx_end = {8{chirp}};             // without bit stuffing this says "broken off": as LUNA does
+    function [7:0] carries(input [3:0] s, input [7:0] rc, rd, tc, td, te);
+        carries = s == CMD ? rc : s == DATA ? rd : s == TXCMD ? tc : s == TXDATA ? td : s == TXSTOP ? te : 8'd0;
+    endfunction
+    (* keep *) wire [3:0] next_dir = on_dir, next_nxt = on_nxt, next_none = on_none;
+    (* keep *) wire [7:0] out_nxt  = carries(on_nxt, reg_cmd, a_wdata, tx_cmd, may_pop ? q1 : q0, tx_end);
+    (* keep *) wire [7:0] out_none = carries(on_none, reg_cmd, a_wdata, tx_cmd, q0, tx_end);
+    (* keep *) wire       stp_nxt = on_nxt == STOP || on_nxt == TXSTOP;
+    wire both_idle = dir_d && nxt_d;            // a packet begins or goes on: whatever we did is off
+    wire [3:0] next     = both_idle ? IDLE : dir_d ? next_dir : nxt_d ? next_nxt : next_none;
+    wire [7:0] out_next = nxt_d ? out_nxt : out_none;
 
     wire active = is_start || (is_rxcmd ? in[4] : active_q && !is_off);
     assign rx_data   = in;
@@ -174,7 +180,10 @@ module ulpi #(
     always @(posedge clk) if (tx_valid && tx_ready) q[wp[1:0]] <= tx_data;
 
     // off as soon as DIR rises and in reset, on one clock after DIR fell
-    wire       off = dir_d || dir_q;
+    // (a register of its own, the reverse of dir_q, so that it can lie near the pins)
+    reg        free;
+    always @(posedge clk or posedge rst) if (rst) free <= 1'b0; else free <= !dir_d;
+    wire       off = dir_d || !free;
     wire [7:0] out;
     genvar i;
     generate
@@ -186,7 +195,7 @@ module ulpi #(
             OFS1P3DX tx (.D(out_next[i]), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(out[i]));
         end
     endgenerate
-    OFS1P3DX u_stp (.D(next == STOP || next == TXSTOP), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(stp));
+    OFS1P3DX u_stp (.D(stp_nxt && nxt_d && !dir_d), .SP(1'b1), .SCLK(clk), .CD(rst), .Q(stp));
     DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_dir (.A(dir), .Z(dir_d));
     DELAYG #(.DEL_MODE("USER_DEFINED"), .DEL_VALUE(RX_DELAY)) u_nxt (.A(nxt), .Z(nxt_d));
 endmodule

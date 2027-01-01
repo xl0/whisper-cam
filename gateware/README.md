@@ -32,8 +32,10 @@ Simulated: 32, 64, 100, 128, 208.
 | Path | Contents |
 |---|---|
 | `rtl/top_ecp5.v`, `top_i5.v` | clocks of each board |
-| `rtl/top_tile.v` | the small board's: clocks, plugs, the PHY's power, the USB3320's registers |
-| `rtl/ulpi.v` | the USB3320's bus: register access, line state, I/O cells |
+| `rtl/top_tile.v` | the small board's: clocks, plugs, the PHY's power, the USB device and its chip's registers |
+| `rtl/ulpi.v` | the USB3320's bus: packets, register access, line state, I/O cells |
+| `rtl/usb_device.v` | the USB device, **made by `usb/device.py`** with LUNA: never edit it |
+| `rtl/usb_source.v` | from the packets' ring to the USB endpoint; the test counter |
 | `rtl/io_ecp5.v` | resets, I/O cells; shared by the tops |
 | `rtl/core.v` | registers, status, clock domain crossings, link speed, LED |
 | `rtl/mdio.v` | the PHY's management port: poller, the host's register access |
@@ -88,8 +90,8 @@ FPGA's pull-up on), one pair for both PHYs.
 - `DBG0` (bit 20 of the time stamps' counter: it rises every 21.8 ms, at stamps of `(2n + 1) x 2^20`) and `DBG1` (as the LED) are driven only
   while `CAR_ON` is high.
 - `UART_TX` sends back what comes in at `UART_RX`, to try the pins. Nothing else uses them.
-- The USB3320 is **in reset** until register 0x41 lets it go. Then its registers can be read and written
-  (0x42), and it tells the state of D+ and D-. It does not show itself to a USB host: its pull-up is off by default.
+- The USB3320 is **in reset** until "Data" is plugged or register 0x41 lets it go. Then its registers can be read and written
+  (0x42; for trying only: it writes 0x04 and 0x0A itself), and it tells the state of D+ and D-.
 - Its clock pin and bus are pulled down in the FPGA: high on `CLKOUT` at the end of reset would make it wait for a
   clock from us. It holds its outputs only 1.0 ns, an I/O register wants up to 3.3: all come through 3.2 ns of
   `DELAYG`. nextpnr looks at neither; `build.py` adds up both directions (`ulpi_margins`).
@@ -98,8 +100,8 @@ FPGA's pull-up on), one pair for both PHYs.
   if bits 1 and 2 are set. While it is off its 125 MHz may stand, and a network cable plugged in is
   not noticed. The LED blinks as for "no link".
 
-First steps on the board: 1. LED and network as below. 2. Register 0x41 = 1: word 59 must say 5120 (60 MHz). 3. 0x42 = 0x0000:
-word 57 must end in 0x24 (its maker's number). 4. Write 0x96A5, read 0x1600 (scratch register): 0xA5 must come back.
+First steps on the board: 1. LED and network as below. 2. The USB chip and the
+socket "Data": "First steps with USB on the board", at the end.
 
 ## Board interface, array
 
@@ -169,7 +171,7 @@ LED. A packet in the host therefore always reports gigabit.
 
 | LED | State |
 |---|---|
-| on | streaming |
+| on | streaming, by network or USB |
 | off | gigabit link, or the PHY not yet polled; not asked to stream |
 | fast blink, 6 Hz | the PHY does not answer on MDIO, and nothing streams |
 | slow blink, 0.7 Hz | the PHY says: no link |
@@ -214,9 +216,10 @@ status fields of the stream.
 | 0x30 | the data of the next MDIO write |
 | 0x31 | MDIO access: bit 15 write, bits 12:8 PHY address, bits 4:0 register |
 | 0x32 | PHY address to poll, bits 4:0 |
-| 0x40 | small board, PHY's power: bit 0 off now; bit 1 off by itself when there is no link and bit 2 is set; bit 2 the stream goes over USB (no effect yet but this). Default 0; all only while "Data" is plugged |
-| 0x41 | small board: bit 0 lets the USB3320 out of reset |
+| 0x40 | small board, PHY's power and the stream's way: bit 0 PHY off now; bit 1 off by itself when there is no link and bit 2 is set; bit 2 the stream goes over USB instead of the network; bit 3 with bit 2: over both. Default 0; all only while "Data" is plugged, and 0 again when its host is gone |
+| 0x41 | small board: bit 0 lets the USB3320 out of reset without a plug too; bit 1 hides the board from a USB host (and holds the chip in reset, without bit 0) |
 | 0x42 | small board, one access to a USB3320 register: bit 15 write, bits 13:8 address (not 0x2F), bits 7:0 data. Ignored in reset and while one runs |
+| 0x43 | small board: bit 0 sends a counter over USB while the stream does not go there |
 
 A change of rate or format restarts capture and filters.
 
@@ -251,10 +254,11 @@ A change of rate or format restarts capture and filters.
 | 50 | idle errors counted by the PHY's 1000BASE-T receiver (register 10), summed; 0x01 clears |
 | 51 | last finished MDIO access: bit 15 write, bit 14 answered (reads), bit 13 toggles with each, bits 12:8 PHY, 4:0 register |
 | 52 | what it read |
-| 56 | small board: bit 0 "Data" is plugged, bit 1 the carrier feeds, bit 2 PHY told to be off, bit 3 USB3320 out of reset, bit 4 access running |
+| 56 | small board: bit 0 "Data" is plugged, bit 1 the carrier feeds, bit 2 PHY told to be off, bit 3 USB3320 out of reset, bit 4 access running, bit 5 a USB host has configured the board, bit 6 at high speed, bit 7 suspended, bit 8 the stream goes over USB |
 | 57 | last finished USB3320 access: bit 15 write, bit 14 toggles with each, bits 13:8 address, 7:0 what was read or written |
 | 58 | USB3320: bits 7:0 its last RX CMD (1:0 D- D+, 3:2 VBUS, 3 is valid, 6 ID), bits 15:8 how many got here, modulo 256 |
 | 59 | periods of its 60 MHz / 8 in 65536 clocks: 5120 |
+| 60 | most packets of 32 that waited for the USB host, since the stream's start or 0x01 |
 
 **PCM**: a record is one sample of every channel, i16, channel 0 first; 400 ticks apart. Full-scale PDM is
 +-32768 at gain 0. Records per packet: 3 at 208 mics, 5 at 128, 11 at 64, 22 at 32.
@@ -273,7 +277,7 @@ A change of rate or format restarts capture and filters.
 | PCM, 32 mics | 10,900 | 1434 | 129 |
 | Raw, 32 mics, 4.8 MHz | 13,500 | 1446 | 164 |
 
-The FPGA sends evenly, holds 4 packets and never resends. Linux's default receive buffer (212,992
+By network the FPGA sends evenly, holds 4 packets and never resends. Linux's default receive buffer (212,992
 bytes) is one or two milliseconds of the 208 stream: a receiver stalled for longer loses packets.
 Raise `net.core.rmem_max`, or spread the stream over several sockets as `host/` does.
 
@@ -298,22 +302,65 @@ PDM period after mic `2i` (104 ns; 125 ns at 3.84): correct it in the steering w
 mic leaves the line holding the partner's bit, so **both** mics of its pair are flagged; so are both
 on a stuck or shorted line. Updated every 17 ms, valid after the first.
 
-## USB device: what it will take
+## USB device
 
-Not written; **[E]** marks estimates. Common to both ways: high speed only for data, one bulk IN endpoint (512 bytes) for the
-stream packets, one bulk OUT for control packets; a stream packet ends in a short USB packet, so it is one transfer.
+The small board's socket "Data" (`usb/device.py`, `rtl/ulpi.v`, `rtl/usb_source.v`). **Simulated against our model of a host and of the
+USB3320, never on hardware.** The device is LUNA's ([luna-usb](https://github.com/greatscottgadgets/luna), BSD-3-Clause), described in
+Amaranth; the Verilog made from it, `rtl/usb_device.v`, is in git, so building and simulating need no packages. To change it:
 
-1. **LUNA** (`luna-usb` 0.2.3, BSD) is written in Amaranth. Python packages: it, `usb-protocol`, `amaranth` 0.5 (0.5.10 is in the
-   tool suite already), and what pip pulls in beside: `pyusb`, `libusb1`, `pyserial`, `pyvcd`.
-2. Joined to Verilog: a short Amaranth file with the device, its descriptors and two stream endpoints, turned into one
-   Verilog module by `amaranth.back.verilog`; `top_tile.v` instantiates it. The generated file goes into git: builds need no packages.
-3. It talks ULPI itself, so it replaces the state machine of `ulpi.v`; the I/O cells and delays stay ours.
-4. Size: 3-4 k LUT, 2-4 block RAM **[E]**; 20 k LUT and 40 block RAM are free.
-5. **An own one**, bulk only: EP0 with fixed descriptors, bulk IN with two buffers, bulk OUT; reset, chirp to high speed, suspend, CRC5,
-   CRC16, toggles, retries, time limits. 1000-1500 lines, 1.5-2.5 k LUT **[E]**.
-6. Its tests are the larger half: a USB host in the simulator with lost and broken packets; and then real hosts, which differ.
-7. Either way: a FIFO of some 32 block RAM (72 KB, 4.5 ms of the stream) for a host that pauses **[C]**; `packetizer.v` holds 0.5 ms.
-8. Either way the host side: libusb in `host/`, and a vendor and product number.
-9. **Recommendation: LUNA**, versions pinned, output in git. Enumeration and high-speed handshake are where own devices fail on some hosts,
-   and LUNA's has run on ECP5 with a ULPI chip; an own one saves some 2 k LUT that nobody needs.
-10. An own one only if Amaranth in the tree is unwanted. The decision needs a yes to installing 1's packages.
+```
+uv sync --inexact --group usb                 # in the repository, once: luna-usb, usb-protocol, amaranth and what they need
+.venv/bin/python gateware/usb/device.py       # writes rtl/usb_device.v; --check compares, and so does `run.py usbmade`
+```
+
+**What a host sees**: 1209:0001 "Whisper Cam, small board, 32 microphones", high speed, 500 mA, one vendor interface with one endpoint.
+**The number is not ours**: it is the one [pid.codes](https://pid.codes) keeps for tests, and no board may be given away with it. Ours is still
+to be chosen: a free one from pid.codes (open hardware qualifies), the OpenMoko list, or a bought one. It stands in `usb/device.py`,
+`../host/src/engine/usb.cpp` and `../host/udev/60-whisper-cam.rules`. Windows takes its own WinUSB, without a driver of ours, by the Microsoft OS 1.0 descriptors
+(untried on a Windows).
+
+| Way | What |
+|---|---|
+| Bulk IN 0x81, 512 bytes | the stream packets above, byte for byte; each ends in a short USB packet, so **one packet is one transfer** |
+| Vendor request 0x40, number 1, `wValue` = value, `wIndex` = address, no data | a control write; same registers as by network |
+| The same endpoint after 0x43 = 1, stream off | a counter: transfers of 4095 u32, each one more than the last |
+
+- **Who streams**: the network, until bit 2 of 0x40 sends the stream to USB instead; both at once only with bit 3 too. Each way has its own sequence
+  numbers, its own count of dropped packets (status 2) and its own ring of packets. By USB the numbers begin at 0 with every start.
+- **The host's order**: 0x00 = 0; 0x40 = 5 (stream to USB, network chip off); fetch; 0x00 = 1. The first transfer may be the rest of an old packet,
+  too short: throw it away.
+- **Ring for USB**: 32 packets in 32 block RAM, **2.9 ms of PCM, 2.4 ms of raw**. A host that stays away longer loses whole packets, which are counted
+  and told as on the network. Status 60 says how full it ever was: watch it on real hosts.
+- **Plugged in**: the USB3320 comes out of reset and the board shows itself. **Pulled, deconfigured or reset by the host**: a stream that
+  went to USB stops, 0x40 becomes 0 and the network chip wakes. A program that only dies leaves things as they are; its next start sets them.
+- **Sleep of the host** (suspend): the stream stops and begins again with number 0. **The board does not save current then**: it goes on taking some
+  0.25 A where the standard allows 2.5 mA. Hosts seldom enforce that, but it is a breach.
+- **Current**: 500 mA are asked for; calculated 0.26 typical, 0.40 peak with the network chip off ([small-board.md](../docs/boards/small-board.md),
+  "Supply"). Before a program has written 0x40 the network chip is awake, and before the host has configured the board the standard allows
+  only 100 mA. A USB-C socket gives 500 from the start.
+- **At full speed** (12 Mbit/s: an old hub, a bad cable) the board answers but sends nothing: the host sees the speed and says so.
+
+Changed about LUNA, in `usb/device.py`: an endpoint hears only ACKs to its own packets (LUNA gives every ACK to all, so one for the sound
+could end a request half done); the DATA0/1 toggle and old data go at each configuration. The bus to the chip is ours: LUNA's own has no
+registers in the I/O cells, and the set-up at the chip would not hold.
+
+What the tests `usb`, `usbraw`, `usbnoise`, `usbplug`, `usbtest` show: enumeration with chirp as Linux does it and Windows' questions; answers after
+at most 9 clocks of the 14 that ULPI allows; every sample equal to the model while the host stops 12 times for 0.5 ms and once for 2.5; raw PDM; by both ways;
+one USB packet in 50 spoilt, in either direction; a stop of 5 ms (24 packets lost, all counted); suspend; the plug pulled and put in again;
+390 Mbit/s by the counter. The host model sends up to 13 packets in a microframe.
+
+### First steps with USB on the board
+
+Each step tries one thing more. Do the steps of "Board interface, small board" first, by network.
+
+| Step | Do | See | If not |
+|---|---|---|---|
+| 1 | by network, "Data" still empty: `whisper_rx.py --write 0x41=3 0x42=0` | `USB chip: 60.00 MHz, register 0x00 read: 0x24` | solder of U33, `1V8_USB`, `ULPI_RESETB`, the 24 MHz |
+| 2 | `--write 0x41=3 0x42=0x96A5 0x42=0x1600`, other values than A5 too | `register 0x16 read: 0xa5` | timing or a line of the ULPI bus |
+| 3 | `--write 0x41=0`, then plug "Data" into a PC | `sudo dmesg`: "new high-speed USB device"; `lsusb -d 1209:0001 -v`: the name | "full-speed": the chirp failed; nothing: D+ and D-, the other side of the plug |
+| 4 | `lsusb -t` | `480M` beside it | another cable, a socket at the PC itself |
+| 5 | udev rule (`../host/udev`), then `wcam usb --seconds 20` | counter above 300 Mbit/s, **0 errors** | errors: the ULPI bus or the FPGA's timing, not the microphones |
+| 6 | its last lines | sound: 5400 packets in 0.5 s, 0 lost, few of 32 waited, 0 microphones bad | |
+| 7 | `wcam live --usb --mics 32 --seconds 60`, then `wcam view --usb --mics 32` | lost 0; the map follows a source | |
+| 8 | a meter in the cable: awake, streaming, network chip off | 0.26 A, below 0.5 always | not at a phone before this is right |
+| 9 | pull and plug while it runs; the PC asleep and awake; other PCs, hubs, a phone | it goes on by itself | |

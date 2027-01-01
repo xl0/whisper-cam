@@ -269,10 +269,15 @@ module core #(
     reg send;                            // registered: the reset terms reach far
     always @(posedge clk) send <= enable && !dp_rst && rxc_fast && (!to_usb || to_both);
 
-    wire        in_valid = raw ? raw_valid : pcm_valid;
-    wire        in_first = raw ? raw_first : pcm_first;
-    wire [15:0] in_data  = raw ? raw_word : pcm_data;
-    wire [47:0] in_time  = raw ? raw_time : pcm_time;
+    reg         in_valid, in_first;
+    reg  [15:0] in_data;
+    reg  [47:0] in_time;
+    always @(posedge clk) begin
+        in_valid <= raw ? raw_valid : pcm_valid;
+        in_first <= raw ? raw_first : pcm_first;
+        in_data  <= raw ? raw_word : pcm_data;
+        in_time  <= raw ? raw_time : pcm_time;
+    end
     wire [15:0] status_word = status_is_board ? board_status : status_is_phy ? phy_status : status_data;
     wire [5:0]  net_status_addr;
     wire [15:0] net_status, net_overflows;

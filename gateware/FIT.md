@@ -74,23 +74,25 @@ buffer (LMK1C1104 at 1.8 V: 1.5-3 ns, part to part 0.9 ns), traces and FPGA in: 
 ## The small board (`hardware/tile`), 32 microphones
 
 `top_tile`, placed on the balls of the board as drawn (`gateware/scripts/check_board.py` compares them with its copper).
-3,615 LUTs (15 %), 3,831 flip-flops (16 %), 16 block RAM, 2 multipliers, 55 I/O, 1 PLL. The USB device is not in it.
+6,455 LUTs (27 %), 5,313 flip-flops (22 %), **50 of 56 block RAM** (32 of them the ring for USB), 2 multipliers, 55 I/O, 1 PLL. The USB
+device with its ring takes some 2,800 LUTs of it.
 
 | MHz, 8 seeds | needed | Speed 7 (fitted) | Speed 6 (cheaper) |
 |---|---|---|---|
-| Processing | 96 | 118-128 | 104-110 |
-| Transmit | 125 | 135-161 | **120**-133: one seed of 8 fails, two just make it |
-| Receive | 125 | 153-166 | 131-149 |
-| ULPI | 60 | 175-211 | 155-179 |
+| Processing | 96 | 118-129 | 105-110 |
+| Transmit | 125 | 148-164 | 136-147 |
+| Receive | 125 | 150-169 | 132-149 |
+| USB, ULPI | 60 | 82-86 | 68-72 |
 
 - **At speed 6 take a bitstream from a seed that meets all clocks** (`build.py` lists them). The tight way is block RAM to the register after
   it, 5.8 ns of the 8 being the block RAM itself.
 - **ULPI at the pins**, worst case **[C]** (`build.py`, `ulpi_margins`: fabric from nextpnr, the clock's way in from the ECP5 datasheet, table 3.22;
-  USB3320C table 4-3): set-up at the USB3320 2.4 ns to spare at speed 7, 1.3 at speed 6; set-up in the FPGA 3.4 and 2.6; hold 1.2 and 0.9.
+  USB3320C table 4-3): set-up at the USB3320 2.3 ns to spare at speed 7, 1.4 at speed 6; set-up in the FPGA 5.4 and 4.7; hold 1.2 and 0.9.
   **Hold holds only by the inputs' `DELAYG`** of 3.2 ns: the chip keeps its outputs for 1.0 ns, a register in the I/O cell wants 3.0 to 3.3.
 - In simulation: every sample equals the filters' model (PCM, raw); registers of a model of the USB3320 through the network; the ULPI
   block alone, 520,000 accesses while the chip takes the bus at any moment; PHY off and on; `DBG` driven only while the carrier feeds;
   a source of 40 kHz found within 0.2 degrees, from the ports as drawn to the host's positions.
+  USB: [README.md](README.md), "USB device".
 
 ## 32 microphones on a Colorlight i5
 

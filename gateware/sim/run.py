@@ -644,13 +644,21 @@ def test_usb():
 
 
 def test_usb_raw():
-    """The fuller stream: raw PDM."""
+    """The fuller stream, raw PDM, and both ways at once, which only who asks for it gets."""
     bits, _ = stimulus(32, 0.0155, 4.8e6)
-    transfers, _, _, _ = usb_host("usbraw", [USB_ON[0], usb_write(6.6, 0, 3)] + pauses((9, 0.5), (10.5, 2)), 0.015, bits)
+    transfers, packets, _, _ = usb_host("usbraw", [
+        (20e-6, rx.REG_CTRL, 3), (6.5e-3, rx.REG_POWER, 0b1100)] + pauses((9, 0.5), (10.5, 2)), 0.015, bits)
     got = [rx.parse(data) for _, data in transfers]
-    raw = stream(got)
-    assert find_rows(raw, bits) is not None and usb_said(got)[2] == 0
-    print(f"    {len(got)} packets, {len(raw)} PDM periods equal the stimulus; stops of 0.5 and 2 ms")
+    raw, net = stream(got), stream(packets)
+    assert find_rows(raw, bits) is not None and find_rows(net, bits) is not None
+    for way in got, packets:
+        said = usb_said(way)
+        assert said[1] == 32 and said[2] == 0 and said[rx.ST_BOARD] == 0b101101001, bin(said[rx.ST_BOARD])
+    assert got[0].seq == 0 and packets[-1].time - got[-1].time < 30 * 20 * 355
+    at = (got[0].time - packets[0].time) // 20
+    assert np.array_equal(net[at:at + len(raw)], raw)
+    print(f"    {len(got)} packets by USB, {len(packets)} by network, each way with its own numbers; the same"
+          f" {len(raw)} PDM periods, equal to the stimulus; the host stopped for 0.5 and 2 ms")
 
 
 def test_usb_noise():
