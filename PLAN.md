@@ -133,6 +133,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.
       The screw at (-50.6, -44), seen from the front, would pierce the flat cable: to x -39 or less, or leave it out.
       Carrier: `J8` from x = -42 to about -55 (seen from the front, from the camera's axis), to line up.
+- [ ] Case, front: as modelled it can't be made well (`shield`: 2.2 mm of aluminium milled to 0.5 mm over 150 x 150 mm; `bevel`: a plastic edge of 0.9 mm).
+      Shield: **one folded sheet of 1.0 mm, the same thickness all over**, holes 2.5 mm cut by laser, held by a frame behind it. Calculated with
+      `docs/simulations/sound_port/port.py`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up to 60 kHz; 1.5 mm would be 26 kHz, 2 mm 23. Bevel: edge 1.5 mm
+      or more, its own steel plate of 0.5 mm stays. Hear a sample of both plates on the small board.
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
       (batteries against the core: 60 °C at most), two battery contact boards, a real NP-F550 measured, a sample of the plate with its blind holes heard
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the
