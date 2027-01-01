@@ -137,6 +137,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       Shield: **one folded sheet of 1.0 mm, the same thickness all over**, holes 2.5 mm cut by laser, held by a frame behind it. Calculated with
       `docs/simulations/sound_port/port.py`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up to 60 kHz; 1.5 mm would be 26 kHz, 2 mm 23. Bevel: edge 1.5 mm
       or more, its own steel plate of 0.5 mm stays. Hear a sample of both plates on the small board.
+- [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
+      screen and slows the computer from some 50 °C and stops at the cells' limit; doors of metal that touch the battery, if the shape allows it
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
       (batteries against the core: 60 °C at most), two battery contact boards, a real NP-F550 measured, a sample of the plate with its blind holes heard
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the

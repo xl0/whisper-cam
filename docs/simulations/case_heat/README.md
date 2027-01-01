@@ -41,6 +41,27 @@ Kelvin above the air, at 10 W/m²K, with the sides of the front piece as hollow 
 - What else would help, in this order: less power (computer, brightness of the screen), batteries kept off the core by foam and left to the cooler back, or batteries for higher temperatures.
 - The program should read the temperature near the batteries, and slow the computer down or warn before 60 °C.
 
+## Where the batteries' heat comes from
+
+`battery.py`, thin layout, computer at 5 W: 15.5 K above the air, of which
+
+| Computer | Microphone board | Screen | Themselves | Carrier |
+|---|---|---|---|---|
+| 8 K | 2.5 | 2.5 | 1.5 | 1 |
+
+What helps:
+
+| | Batteries over the air |
+|---|---|
+| As it is | 15.5 K |
+| Foam between core and batteries, 2 or 5 mm | 15.5 to 16: **nothing**, they are as warm from the screen's side |
+| Slots in the core above them | 15 |
+| Outer metal (door, strip of the back) that touches them | 12 |
+| The same and 2 mm of foam to the core | 10.5 |
+| Computer slowed down to 3 W, screen dimmed to 2.5 W | 11.5 |
+
+The metal is taken to reach the air with half as much again as the battery's large face; rubber guards over it take part of the gain away.
+
 ## Where it is weak
 
 - Sources and the 10 W/m²K are estimates; sun on the case is not in it and may add 10 K and more. Hands are left out.
