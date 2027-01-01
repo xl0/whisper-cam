@@ -26,6 +26,7 @@ and a GPU.
 | `optimise.py N D_mm out.csv` | new layout: moves microphones to push the worst sidelobe down |
 | `subsets.py in.csv out.csv` | which positions to fit first (64, 96, 128), pairs and clock groups |
 | `wideband.py mixed\|faint\|fp16` | cheaper wide-band maps against the dense one, 3-10 minutes |
+| `mix.py [--search]` | the small board's two microphone types and two holes: beam and ghosts of each half and group; `--search` finds the best split (30 s) |
 | `place.py [--check]` | the array board's parts fit round the mics: finds and writes `docs/array-208-placement.csv` (10 s, no packages), or checks it. Courtyards, holes, limits: constants on top |
 
 - `layouts/`: optimised layouts of the count-and-diameter sweep (`n128_d131` = 128 mics, 131 mm) and
@@ -72,6 +73,9 @@ longest first; pads on a piece of pour without any via too. **Run after routing*
 the 208 array from a broadband source at roughly known places: phase error against places, echoes,
 signal-to-noise, resonance spread, temperature, exchanged channels. Imports `array/sim.py`. Behind
 "Array calibration" in `docs/TEST_PLAN.md`. A new case: a keyword of `World`, a `row()` in `main()`.
+
+`OPENBLAS_NUM_THREADS=1 uv run --group docs python agent-loop/calibration/datasheet_cal.py OUT.csv`: a first calibration file for the small
+board's mixed microphones, from data sheets and the model of `docs/simulations/sound_port` (`wcam ... --mics 32 --cal OUT.csv`).
 
 ## host/
 The host software's checks live with it, in `host/` (build and use: `host/README.md`).

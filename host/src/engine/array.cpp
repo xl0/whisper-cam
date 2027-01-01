@@ -40,7 +40,8 @@ Array load_array(const std::string& csv, int mics) {
         if (!column.count(name)) fail("no column " + std::string(name) + " in " + csv);
     const size_t x = column["x_mm"], y = column["y_mm"], wire = column["line"], select = column["select"];
     const bool partial = column.count("fit");
-    for (auto& r : read_csv(csv, column.size()))
+    const size_t last = std::max({x, y, wire, select, partial ? column["fit"] : 0});      // text may stand in the columns after it
+    for (auto& r : read_csv(csv, last + 1))
         if (!partial || r[column["fit"]] <= mics) fitted[{int(r[wire]), 1 - int(r[select])}] = {r[x], r[y]};
     Array a;
     for (auto& [at, p] : fitted) {

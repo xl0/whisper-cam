@@ -417,7 +417,9 @@ would take another beam pass on what is left after removing the first tone. Not 
 header, which gives its length. Sequence numbers and times are as received, so losses are kept.
 
 **Calibration**: CSV `channel,freq_hz,gain_db,phase_deg`, the microphone's measured response;
-interpolated over frequency, held beyond the ends.
+interpolated over frequency, held beyond the ends. The small board has two types of microphone, 11 dB apart
+in level, and two sound holes: it needs such a file before all 32 make one map. Until one is measured,
+`agent-loop/calibration/datasheet_cal.py` makes one from the data sheets' curves (phases from a model).
 
 **Headless output**: `PREFIX_levels.npy`, `PREFIX_functional.npy` (ny x nx, linear power), and
 `PREFIX.json` (band, span, sources, spectrum, self-check, timing).
