@@ -10,12 +10,16 @@
 // CONTROL  lines "cycle hexbytes": Ethernet frame with FCS to receive at that 96 MHz cycle;
 //          lines "cycle @what=value": the PHY changes then: phy (its address, -1: none answers),
 //          link (0, 1), speed (10, 100, 1000; RXC follows), idle (idle errors counted);
-//          top_tile: vbus, car (0, 1: the plugs), line (0 to 3: D- D+ at the USB3320), uart (0, 1)
+//          top_tile: vbus, car (0, 1: the plugs), line (0 to 3: D- D+ at the USB3320), uart (0, 1);
+//          with a USB host (option usb): polls, asleep, hs (0, 1), broken (packets in 1000), and
+//          write (register << 16 | value), a control write by USB
 // OUT      per transmitted frame: u32 length, then the bytes after the SFD (FCS included)
 // options  d=ns (clock out to data in, without the mic), drive=ns, valid=ns, jitter=ns,
 //          edges=FILE (each PDM clock edge: ns, new level), led=FILE (the LED's changes: ns, on),
 //          phy=ADDRESS at the start, power=FILE (writes to the PHY's register 0: ns, value),
-//          dbg=FILE (changes of top_tile's DBG pins: ns, driven, level, two bits each)
+//          dbg=FILE (changes of top_tile's DBG pins: ns, driven, level, two bits each),
+//          usb=FILE (a USB host at the socket; bulk transfers: u32 length, u32 us, bytes),
+//          usbctl=FILE (its control transfers: setup, ok or stall, what came back)
 //
 // Microphone model (SPH0655 datasheet, Table 7): the SELECT=VDD mic of a line (even index) drives
 // after the rising clock edge, the SELECT=GND one (odd) after the falling edge. After an edge the
@@ -32,7 +36,7 @@
 #include "Vtop.h"
 #include "verilated.h"
 #ifdef TOP_TILE
-#include "usb3320.h"
+#include "usb_host.h"
 #endif
 
 static const int LINES = N_MICS / 2;
@@ -169,6 +173,10 @@ int main(int argc, char** argv) {
     FILE* led = nullptr;
     FILE* dbg = nullptr;
     Phy phy;
+#ifdef TOP_TILE
+    Usb3320 usb;
+    UsbHost host;
+#endif
 #ifdef TOP_I5
     phy.address = 0;
 #endif
@@ -191,6 +199,13 @@ int main(int argc, char** argv) {
             dbg = fopen(eq + 1, "w");
             continue;
         }
+#ifdef TOP_TILE
+        if (k == "usb" || k == "usbctl") {
+            (k == "usb" ? host.bulk : host.control) = fopen(eq + 1, "wb");
+            usb.wire = &host;
+            continue;
+        }
+#endif
         double v = atof(eq + 1);
         if (k == "phy") {
             phy.address = v;
@@ -280,7 +295,6 @@ int main(int argc, char** argv) {
     top.rgmii_rxc = 0;
     top.phy_mdio = 1;
 #ifdef TOP_TILE
-    Usb3320 usb;
     int dbg_prev = -1;
     bool uart_same = true;
     long uart_since = 0;
@@ -331,7 +345,12 @@ int main(int argc, char** argv) {
                     half_rx = 4000.04 * 1000 / v;
                 }
 #ifdef TOP_TILE
-                else if (what == "vbus") top.usb_vbus = v;
+                else if (what == "vbus") top.usb_vbus = host.plugged = v;
+                else if (what == "polls") host.polls = v;
+                else if (what == "asleep") host.asleep = v;
+                else if (what == "hs") host.hs = v;
+                else if (what == "broken") host.broken = v / 1000.;
+                else if (what == "write") host.ask(0x40, 1, v & 0xffff, v >> 16, 0);
                 else if (what == "car") top.car_on = v;
                 else if (what == "line") usb.line = v;
                 else if (what == "uart") top.uart_rx = v;
@@ -411,5 +430,13 @@ int main(int argc, char** argv) {
     if (led) fclose(led);
     if (dbg) fclose(dbg);
     if (phy.power) fclose(phy.power);
+#ifdef TOP_TILE
+    if (host.bulk) fclose(host.bulk);
+    if (host.control) fclose(host.control);
+    if (usb.wire)
+        printf("resets %ld frames %ld transfers %ld bytes %ld most %ld naks %ld retries %ld twice %ld stalls %ld"
+               " slowest %ld highspeed %d\n", host.resets, host.frames, host.transfers, host.bytes, host.most, host.naks,
+               host.retries, host.twice, host.stalls, usb.slowest_answer, usb.high_speed());
+#endif
     return 0;
 }

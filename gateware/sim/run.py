@@ -69,7 +69,7 @@ def build(n_mics, top="top", start=0):
                *parameters,
                "-CFLAGS", cflags, "-Wno-fatal", "-Wno-WIDTH", "--Mdir", out, "-o", "sim", *sources]
         cmd = [str(c) for c in cmd]
-        inputs = sources + list((GW / "coef").glob("*.hex")) + [GW / "sim/usb3320.h"]
+        inputs = sources + list((GW / "coef").glob("*.hex")) + [GW / "sim/usb3320.h", GW / "sim/usb_host.h"]
         built = out / "command"                # the command of the simulator that is there
         if (exe.exists() and built.exists() and built.read_text() == "\n".join(cmd)
                 and exe.stat().st_mtime > max(p.stat().st_mtime for p in inputs)):
@@ -161,9 +161,10 @@ def stimulus(n_mics, seconds, fs):
     return bits, k
 
 
-def simulate(name, n_mics, bits, writes, seconds, top="top", start=0, **mic):
+def simulate(name, n_mics, bits, writes, seconds, top="top", start=0, said=False, **mic):
     """writes: [(seconds, address, value, corrupt)]; an address that is a name changes the PHY
-    model (tb.cpp) instead. mic: tb.cpp's options. Returns the packets received."""
+    model (tb.cpp) instead. mic: tb.cpp's options. Returns the packets received,
+    and with `said` also what the simulator printed."""
     exe = build(n_mics, top, start)
     out = BUILD / "run" / name
     out.mkdir(parents=True, exist_ok=True)
@@ -178,9 +179,11 @@ def simulate(name, n_mics, bits, writes, seconds, top="top", start=0, **mic):
             f = f[:-1] + bytes([f[-1] ^ 1])
         lines.append(f"{int(t * CLK)} {f.hex()}")
     (out / "control").write_text("\n".join(lines) + "\n")
-    subprocess.run([exe, out / "bits", out / "control", out / "frames", str(int(seconds * CLK)),
-                    *[f"{k}={v}" for k, v in mic.items()]], check=True)
-    return parse_frames(out / "frames")
+    done = subprocess.run([exe, out / "bits", out / "control", out / "frames", str(int(seconds * CLK)),
+                           *[f"{k}={v}" for k, v in mic.items()]], capture_output=True, text=True)
+    assert not done.returncode, done.stderr
+    packets = parse_frames(out / "frames")
+    return (packets, done.stdout) if said else packets
 
 
 def coefficients(rate):
@@ -532,13 +535,13 @@ def test_tile():
     power, usb, ulpi = rx.REG_POWER, rx.REG_USB, rx.REG_ULPI
     ms = 1e-3
     packets = simulate("tile", 32, np.zeros((1, 32), np.uint8), [
-        (20e-6, 0, 1), (1 * ms, "vbus", 1), (1 * ms, "car", 1),
-        (8.6 * ms, usb, 1), (9.0 * ms, ulpi, 0x8000 | 0x16 << 8 | 0xA0),
+        (20e-6, 0, 1), (30e-6, usb, 2), (1 * ms, "vbus", 1), (1 * ms, "car", 1),
+        (8.6 * ms, usb, 3), (9.0 * ms, ulpi, 0x8000 | 0x16 << 8 | 0xA0),
         (9.1 * ms, ulpi, 0x8000 | 0x17 << 8 | 0x0F), (9.2 * ms, ulpi, 0x16 << 8), (9.3 * ms, "line", 1),
         (17 * ms, ulpi, 0),
         (23.2 * ms, "uart", 0), (23.3 * ms, "uart", 1), (23.5 * ms, "car", 0),
         (24 * ms, power, 1), (26 * ms, "vbus", 0),                  # off by hand, on by pulling the plug
-        (34 * ms, "vbus", 1), (34 * ms, power, 6), (36 * ms, "link", 0),        # off by itself
+        (34 * ms, "vbus", 1), (35 * ms, power, 6), (36 * ms, "link", 0),        # off by itself
         (40 * ms, "link", 1), (41 * ms, "vbus", 0)], 0.044, top="top_tile", **files)
     words = lambda start, end: [phy_words(packets, start * ms, end * ms).get(a) for a in range(56, 60)]
     assert words(2, 8.5) == [0b00011, 0, 0, 0], words(2, 8.5)
@@ -565,6 +568,167 @@ def test_tile():
     edges = t[1:][np.diff(mark) != 0] / 1e6
     assert np.abs(edges - np.array([1, 2]) * 2**20 / CLK * 1e3).max() < 1e-3, edges
     print(f"    DBG driven only while the carrier feeds: {start:.2f} to {end:.5f} ms")
+
+
+def usb_host(name, writes, seconds, bits=np.zeros((1, 32), np.uint8), **how):
+    """The small board at a USB host (sim/usb_host.h), plugged in at 50 us. Returns the bulk transfers as [(ms,
+    bytes)], the packets that came by the network, the control transfers {setup: answer, None if refused}, and
+    what the host counted."""
+    files = {k: BUILD / f"run/{name}/{k}" for k in ("usb", "usbctl")}
+    packets, said = simulate(name, 32, bits, [(50e-6, "vbus", 1), *writes], seconds, top="top_tile", said=True,
+                             **files, **how)
+    data, at, transfers = files["usb"].read_bytes(), 0, []
+    while at < len(data):
+        n, us = struct.unpack_from("<II", data, at)
+        transfers.append((us / 1e3, data[at + 8:at + 8 + n]))
+        at += 8 + n
+    answers = {}
+    for line in files["usbctl"].read_text().splitlines():
+        setup, how, answer = line.split(" ")
+        answers[bytes.fromhex(setup)] = bytes.fromhex(answer) if how == "ok" else None
+    words = said.split()
+    return transfers, packets, answers, dict(zip(words[::2], map(int, words[1::2])))
+
+
+def usb_write(ms, register, value):
+    return ms * 1e-3, "write", register << 16 | value
+
+
+# the board shows itself after some 0.8 ms, is asked and configured by the host within 6
+USB_ON = [usb_write(6.5, rx.REG_POWER, 5), usb_write(6.6, rx.REG_CTRL, 1)]
+
+
+def pauses(*times):
+    """The host fetches nothing from `start` on for `length`, ms."""
+    return [(t * 1e-3, "polls", on) for start, length in times for t, on in ((start, 0), (start + length, 1))]
+
+
+def usb_said(packets):
+    return {p.status_addr: p.status_data for p in packets}
+
+
+def test_usb():
+    """From the microphones' pins through the USB3320's bus to a host: how the board presents itself, then the
+    sound at full rate while the host keeps stopping for 0.5 ms, and once for 2.5 ms. The network chip is off."""
+    bits, k = stimulus(32, 0.0325, 4.8e6)
+    power = BUILD / "run/usb/power"
+    gaps = [(t, 0.5) for t in np.arange(8, 24, 1.5)] + [(25, 2.5)]
+    transfers, packets, answers, count = usb_host("usb", USB_ON + pauses(*gaps), 0.032, bits, power=power)
+    ask = lambda *setup: answers[struct.pack("<BBHHH", *setup)]
+    device, config = ask(0x80, 6, 0x0100, 0, 18), ask(0x80, 6, 0x0200, 0, 255)
+    vid, pid = struct.unpack_from("<HH", device, 8)
+    assert device[:8] == bytes([18, 1, 0, 2, 0, 0, 0, 64]) and len(config) == config[2] == 25
+    assert config[9:] == bytes([9, 4, 0, 0, 1, 255, 255, 255, 0, 7, 5, 0x81, 2, 0, 2, 255]), config.hex()
+    name = ask(0x80, 6, 0x0302, 0x409, 255)[2:].decode("utf-16-le")
+    assert ask(0x80, 6, 0x03EE, 0, 18)[2:16].decode("utf-16-le") == "MSFT100"
+    assert b"WINUSB" in ask(0xC0, 0x20, 0, 4, 40) and ask(0x80, 6, 0x0700, 0, 9) is None
+    guid = ask(0xC1, 0x20, 0, 5, 1024)
+    assert len(guid) == guid[0] and "{8ce4c9fb".encode("utf-16-le") in guid and guid.endswith(b"}\0\0\0\0\0")
+    print(f"    {vid:04x}:{pid:04x} '{name}', {2 * config[8]} mA, high speed; answers after at most {count['slowest']}"
+          " of 14 clocks")
+    got = [rx.parse(data) for _, data in transfers]
+    assert got[0].seq == 0
+    pcm = stream(got)
+    n, _ = match_model(pcm, bits, 0, 0)
+    ms = np.array([t for t, _ in transfers])
+    status = usb_said(got)
+    assert status[2] == 0 and count["retries"] == 0 and ms[-1] > 31.8
+    assert status[rx.ST_BOARD] == 0b101101101, bin(status[rx.ST_BOARD])
+    print(f"    {len(got)} packets, {n} samples of 32 microphones equal the model; the host stopped {len(gaps)} times;"
+          f" {np.diff(ms).max():.2f} ms without a packet, at most {status[rx.ST_WAITED]} of 32 waited, none lost")
+    fast = (ms > 27.5) & (ms < 28.2)
+    print(f"    after the long stop {8e-3 * sum(len(d) for (_, d), f in zip(transfers, fast) if f) / 0.7:.0f} Mbit/s,"
+          f" at most {count['most']} packets in a microframe")
+    t, value = np.loadtxt(power, ndmin=2)[0]
+    assert not packets and value == 0x1840 and 6.5 < t / 1e6 < 7.5
+
+
+def test_usb_raw():
+    """The fuller stream: raw PDM."""
+    bits, _ = stimulus(32, 0.0155, 4.8e6)
+    transfers, _, _, _ = usb_host("usbraw", [USB_ON[0], usb_write(6.6, 0, 3)] + pauses((9, 0.5), (10.5, 2)), 0.015, bits)
+    got = [rx.parse(data) for _, data in transfers]
+    raw = stream(got)
+    assert find_rows(raw, bits) is not None and usb_said(got)[2] == 0
+    print(f"    {len(got)} packets, {len(raw)} PDM periods equal the stimulus; stops of 0.5 and 2 ms")
+
+
+def test_usb_noise():
+    """One packet in 50 is spoilt on the cable, either way, and the host goes on asking for registers."""
+    bits, _ = stimulus(32, 0.0205, 4.8e6)
+    asks = [usb_write(t, rx.REG_ULPI, 0) for t in np.arange(8, 18, 0.5)]
+    transfers, _, _, count = usb_host("usbnoise", [(6.4e-3, "broken", 20), *USB_ON, *asks], 0.020, bits)
+    got = [rx.parse(data) for _, data in transfers]
+    n, _ = match_model(stream(got), bits, 0, 0)
+    assert count["retries"] > 20 and count["twice"] > 5 and usb_said(got)[rx.ST_ULPI] & 0xff == 0x24
+    print(f"    {count['retries']} tries again, {count['twice']} packets twice: {n} samples equal the model")
+
+
+def test_usb_plug():
+    """What goes wrong in use: a host that stops for too long, sleeps, goes without a word; the plug pulled in the
+    middle and put in again."""
+    bits, _ = stimulus(32, 0.0505, 4.8e6)
+    power = BUILD / "run/usbplug/power"
+    transfers, packets, _, count = usb_host("usbplug", [
+        (1e-3, rx.REG_CTRL, 1), *USB_ON, *pauses((9, 5)),
+        (18e-3, "asleep", 1), (26e-3, "asleep", 0),
+        (30.03e-3, "vbus", 0), (34e-3, "vbus", 1), usb_write(41, rx.REG_POWER, 5), usb_write(41.1, 0, 1)],
+        0.050, bits, power=power)
+    good = []
+    for ms, data in transfers:
+        try:
+            good.append((ms, rx.parse(data)))
+        except (ValueError, struct.error):
+            good.append((ms, None))
+    bad = [ms for ms, p in good if p is None]
+    parts = []
+    for ms, p in good:
+        if p and p.seq == 0:
+            parts.append([])
+        if p:
+            parts[-1].append((ms, p))
+    assert len(parts) == 3 and count["resets"] == 2 and len(bad) <= 2, (len(parts), count, bad)
+    first = [p for _, p in parts[0]]
+    jumps = [(a, b) for a, b in zip(first, first[1:]) if b.seq != a.seq + 1]
+    assert len(jumps) == 1
+    (a, b), = jumps
+    lost = b.seq - a.seq - 1
+    assert b.overflow and b.time - a.time == 400 * 22 * (lost + 1) and usb_said(first)[2] == lost
+    print(f"    stopped for 5 ms: {lost} packets lost, all counted and told")
+    model_of = lambda part: match_model(stream([p for _, p in part]), bits, 0, 0)[0]
+    after = [x for x in parts[0] if x[1].seq >= b.seq]
+    print(f"    the samples after it ({model_of(after)}), after sleep ({model_of(parts[1])}) and after the plug"
+          f" ({model_of(parts[2])}) equal the model; transfers cut short: {len(bad)}")
+    assert parts[1][0][0] > 26 and parts[2][0][0] > 41
+    t, value = np.loadtxt(power).T
+    assert value.astype(int).tolist() == [0x1840, 0x1040, 0x1840], [hex(int(v)) for v in value]
+    assert 30 < t[1] / 1e6 < 32
+    net = np.array([p.time for p in packets]) / CLK * 1e3
+    assert net.min() < 2 and net.max() < 7, "the network streamed too"
+    print(f"    network chip off at {t[0] / 1e6:.2f} ms, back at {t[1] / 1e6:.2f}, 0.03 to 0.7 after the plug was pulled;"
+          " its stream stopped as USB's began")
+
+
+def test_usb_test():
+    """The counter by which cable and host are tried; then a host for full speed, which gets nothing."""
+    transfers, _, _, count = usb_host("usbtest", [usb_write(6.5, rx.REG_USB_TEST, 1), usb_write(9.5, rx.REG_USB_TEST, 0)],
+                                      0.011)
+    words = np.frombuffer(b"".join(data for _, data in transfers), "<u4")
+    assert (words == np.arange(len(words))).all() and len(words) % 4095 == 0
+    ms = [t for t, _ in transfers]
+    rate = 8e-3 * 16380 * (len(ms) - 1) / (ms[-1] - ms[0])
+    assert rate > 300 and count["most"] >= 11
+    print(f"    {len(words)} words count up, {rate:.0f} Mbit/s, at most {count['most']} packets in a microframe")
+    transfers, _, _, count = usb_host("usbslow", [(1e-5, "hs", 0), usb_write(7, 0x40, 5)], 0.009)
+    assert not transfers and count["resets"] == 1 and not count["highspeed"]
+
+
+def test_usb_made():
+    """rtl/usb_device.v is what usb/device.py makes. Needs the group `usb` of pyproject.toml."""
+    python = GW.parent / ".venv/bin/python"
+    said = subprocess.run([python, GW / "usb/device.py", "--check"], capture_output=True, text=True)
+    assert not said.returncode, said.stderr[-2000:]
+    print(f"    {said.stdout}", end="")
 
 
 def test_scene():
@@ -784,6 +948,10 @@ TESTS = {
     "tile": ((32, "top_tile", 0), test_tile, {}),
     "scene": ((32, "top_tile", 0), test_scene, {}),
     "ulpi": ((0, "ulpi", 0), test_ulpi, {}),
+    **{name: ((32, "top_tile", 0), func, {}) for name, func in (
+        ("usb", test_usb), ("usbraw", test_usb_raw), ("usbnoise", test_usb_noise), ("usbplug", test_usb_plug),
+        ("usbtest", test_usb_test))},
+    "usbmade": (None, test_usb_made, {}),
     "raw32": _case(test_raw, 32),
     "raw100": _case(test_raw, 100),
     "raw128": _case(test_raw, 128),                      # the fullest link at 4.8 MHz

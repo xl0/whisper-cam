@@ -2,13 +2,20 @@
 // A USB3320 as its bus sees it (DS00001792E, 5.5.4 and 6.1 to 6.3), for the testbenches: clock,
 // start-up, register accesses, RX CMDs, and with noise > 0 chip and packets taking the bus at the worst
 // moments. It ends the run when the FPGA breaks a rule: both driving, nobody driving, a command that is
-// not one, STP out of turn. No USB behind it: transmit commands are an error.
+// not one, STP out of turn. With a host (usb_host.h) packets go both ways; without, transmit commands are an error.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <vector>
+
+struct Usb3320;
+struct Usb3320Wire {                // what is at the other end of the cable
+    virtual void clock(Usb3320&) = 0;                                        // at each rising edge, first
+    virtual void sent(Usb3320&, const std::vector<uint8_t>& packet) = 0;     // by the board, PID first
+};
 
 struct Usb3320 {
     // from the bench
@@ -32,6 +39,13 @@ struct Usb3320 {
     std::vector<Cycle> queue;       // the chip's own cycles to come
     int stage = 0, command = 0, value = 0;
     bool late_stp = false;          // the bus was taken as the FPGA gave its STP
+    Usb3320Wire* wire = nullptr;
+    std::vector<uint8_t> arriving;  // a packet from the host, to be handed on now
+    std::vector<uint8_t> sending;   // one from the FPGA, so far
+    long clocks = 0, heard_at = -1000;          // the end of the last packet was on the bus then
+    long slowest_answer = 0;        // clocks from there to the FPGA's transmit command; ULPI 1.1 allows 14
+    int quiet = 0;                  // clocks until the lines are told again after sending
+    double stuffing = 0.03;         // chance per byte of a clock without one
     std::mt19937 rng{7};
 
     static void fail(const char* what) { fprintf(stderr, "ULPI: %s\n", what); exit(1); }
@@ -57,6 +71,7 @@ struct Usb3320 {
             on = true, ready = false;
             defaults();
             dir = 1, nxt = 0, bus = 0, out = {1, 0, 0};
+            heard_at = -1000, quiet = 0, arriving.clear();
             was_dir = last_dir = 1, stage = 0, wait = 20, sent = -1;
             queue.clear();
             step_ = 0, next_ns = ns + start_ns;
@@ -71,9 +86,27 @@ struct Usb3320 {
         if (on && bus >= 0 && en) fail("both drive the bus");
     }
 
+    bool high_speed() const { return (regs[4] & 0x5F) == 0x40; }
+    bool pull_up() const { return (regs[4] & 0x5F) == 0x45 && !(regs[10] & 6); }
+
     void take(bool packet) {        // the bus, for an RX CMD or a packet
         if (stage) cut++;
         stage = 0;
+        if (!arriving.empty()) {
+            if (!high_speed()) fail("a packet at high speed, and the chip is set to something else");
+            queue.push_back({1, 1, -1});
+            queue.push_back({1, 0, 0x5D});
+            for (uint8_t b : arriving) {
+                if (chance(stuffing)) queue.push_back({1, 0, 0x5D});
+                queue.push_back({1, 1, b});
+            }
+            queue.push_back({1, 0, state()});
+            sent = state();
+            queue.push_back({0, 0, -1});
+            heard_at = clocks + queue.size();
+            arriving.clear();
+            return;
+        }
         queue.push_back({1, packet, -1});
         if (packet)
             for (int i = 2 + rng() % 6; i; i--) {
@@ -103,11 +136,13 @@ struct Usb3320 {
 
     // a rising edge: judge the cycle that ends, decide on the next one
     void edge(int en, int data, int stp) {
+        clocks++;
+        if (wire) wire->clock(*this);
         const bool ours = dir || last_dir;            // the chip's cycle, or one of turning round
         if (!ours && en != 0xff) fail("nobody drives the bus");
         if (dir != last_dir && en) fail("the FPGA drives while the bus turns round");
         last_dir = dir;
-        if (stp && stage != 4 && !late_stp) fail("STP out of turn");
+        if (stp && stage != 4 && stage != 7 && !late_stp) fail("STP out of turn");
         late_stp = false;
         out = {0, 0, -1};
         if (wait) {                                   // the PLL locks
@@ -120,13 +155,40 @@ struct Usb3320 {
             return;
         }
         if (ours) return;
-        const bool wants = state() != sent || chance(noise);
+        if (quiet) quiet--;
+        const bool wants = (state() != sent && !quiet) || chance(noise) || !arriving.empty();
         const int kind = data >> 6;
         switch (stage) {
         case 0:
-            if (data && kind < 2) fail("not a register command");
+            if (data && (wire ? kind < 1 : kind < 2)) fail("not a command");
             if (wants) { stage = data != 0; take(chance(0.5) && noise > 0); break; }
-            if (data) command = data, stage = 1;
+            if (data) command = data, stage = kind == 1 ? 6 : 1;
+            if (kind == 1 && clocks - heard_at < 100 && high_speed()) {
+                slowest_answer = std::max(slowest_answer, clocks - heard_at);
+                if (clocks - heard_at > 14) fail("the answer comes too late");
+            }
+            return;
+        case 6:                                       // a packet to send; the command waits for its NXT
+            if (data != command) fail("the command changed");
+            if (wants) { take(false); break; }
+            sending.clear();
+            stage = 7;
+            out = {0, 1, -1};
+            return;
+        case 7:
+            if (stp) {
+                if (data != ((regs[4] >> 3 & 3) == 2 ? 0xFF : 0)) fail("data beside STP");
+                stage = 0, sent = -1, quiet = 6;
+                wire->sent(*this, sending);
+                return;
+            }
+            if (nxt && sending.empty()) {
+                if (data != command) fail("the command changed");
+                sending.push_back((command & 15) | (~command & 15) << 4);
+            } else if (nxt)
+                sending.push_back(data);
+            // the chip's buffer fills while it sends SYNC; then it takes as many as leave, less the stuffed bits
+            out = {0, sending.size() == 3 ? rng() % 4 == 0 : !chance(stuffing), -1};
             return;
         case 1:                                       // the command is there; NXT now or later
             if (data != command) fail("the command changed");

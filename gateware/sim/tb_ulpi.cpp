@@ -15,11 +15,13 @@ int main(int argc, char** argv) {
     std::mt19937 rng(3);
     Vtop top;
     top.rst = 1, top.start = 0, top.clk = 0, top.dir = 0, top.nxt = 0, top.data = 0;
+    top.xcvr_select = 1, top.term_select = 0, top.op_mode = 0, top.tx_valid = 0, top.tx_data = 0;    // no device
     top.eval();
     chip.reset_pin(0, 1);
     uint8_t want[64] = {};
     chip.defaults();
     for (int i = 0; i < 64; i++) want[i] = chip.regs[i];
+    want[10] = 0;                                    // by itself: the pull-downs off
     std::vector<uint8_t> heard;
     long done = 0, clocks = 0, since = 0, slowest = 0;
     bool busy = false;
