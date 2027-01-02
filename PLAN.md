@@ -151,7 +151,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       solid corner and core, of aluminium or filled nylon. Calculate with it
 - [ ] Screen (`docs/research/screen-options.md`): the 406 g counted for the present one are the shop's figure and probably too high (180 to 245 g by its parts):
       **weigh one first**, all weights of the camera hang on it. Radxa Display 8 HD by DSI, straight from the module: about 1.5 W less, 300 instead of 400 nit,
-      glass 199 x 127. Before the carrier is ordered: a DSI plug and a backlight driver (dimmed by current) beside HDMI?
+      glass 199 x 127. **In the plan, not to be drawn yet** (the owner): a DSI plug and a backlight driver, dimmed by
+      current and above 100 kHz, beside HDMI on the carrier, before it is ordered. HDMI stays for tests at a PC.
 - [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. **2 kg is too much for the owner.** To explore: the core skeletonised or ribbed (holes
       where nothing is fixed and no heat flows, thinner floor there), frame behind the sheet thinner; then back piece, guards, a lighter screen. Each try goes
       through `core_strength` (bow under 0.2 mm) and `case_heat_3d` (each watt 0.9 K)
@@ -168,6 +169,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       anywhere gives them 0.9 K; wells, air gaps, cut-outs and doors make less than 1 K, so choose those for strength
 - [ ] Heat, later, before the core is milled: simulation of the air's flow inside and outside (OpenFOAM, `chtMultiRegionFoam`, on the big machine; a download
       of 1 to 2 GB, ask the owner first). Worth it only when the heat of screen and computer has been measured
+- [ ] **The great unknown is what the computer takes** (5 W typical and 12 at most are guesses): only measuring settles it. First thing on a real module: our
+      software at 25 maps a second, 128 and 208 microphones, full band; watts at its supply. Run time, heat (0.9 K a watt) and weight of batteries follow.
+      Until then: the best within the given limits, no more fine work on heat
 - [ ] Heat, measured: first core with heating resistors (5 and 12 W at the chip's place), thermometers at the batteries' places, one hour
 - **All metal on the outside is anodised**, also shield's front and the core's edge: more than half of the heat leaves by radiation, and bare bright aluminium
   gives off half as much altogether (5 instead of 10 W/m2K). The colour hardly matters.
