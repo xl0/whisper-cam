@@ -58,10 +58,17 @@ Below, the chosen core is open: it is cut out round the battery wells. `closed_f
 | **Shield's front sheet, 1 mm, fixed to the wedges under the fingers and the top edge** | 714 g | **0.11** | 0.08 | 0.055 |
 | **The same, and fixed to a bottom rim** | 768 g | **0.08** | 0.08 | 0.02 |
 | The same and the bars | 776 g | 0.07 | 0.06 | 0.02 |
+| The floor goes on round the battery opening, 14 mm wide, 4 thick, with bottom rim and gussets | 590 g | 0.30 | 0.08 | 0.04 |
+| ... 8 mm wide | 575 g | 0.32 | 0.09 | 0.03 |
+| ... without the bottom rim | 555 g | 0.31 | 0.11 | 0.04 |
+| **Floor round the opening, bottom rim, and the front sheet** | 802 g | **0.06** | **0.05** | 0.03 |
 
 - **A bottom rim alone does nothing**: its ends hang free. With bars the loop is closed and holds.
 - **The front sheet does most.** With the core it makes a closed box, and the weak side of the open tray, twist, is gone. It and the wedges are in
   Shield anyway: the 200 g are not new weight. With it the bars are not needed.
+- **Decided: the floor goes on round the battery opening** (the owner's idea): a closed frame, milled from behind like the rest, as the battery passes behind
+  the strip at the side. Metal stands behind the rubber of the lower corners again. Strips of 8 to 9 mm do not cover the battery: it stays about 1.5 K
+  warmer than with the corners open, 12.5 K over the air instead of 11.
 - The sheet is taken as glued all along. Screws every 30 to 40 mm come near to that; five or so to a side, as drawn now, less. A plastic front (Bevel) does far less.
 
 ## Where it is weak

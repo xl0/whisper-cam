@@ -1,9 +1,10 @@
 """Is a closed frame worth it? The chosen core (floor 4, rim 3.5) with parts added to the grid of bricks: bottom rim, a bar or strip at the battery
 doors, and Shield's front sheet of 1 mm taken as a part that carries load. Three loads of core_strength.py; bow of the floor behind the microphone board.
 
-    CCX_HOST=name uv run --group docs python docs/simulations/core_strength/closed_frame.py        (two minutes there, some twenty here without CCX_HOST)
+    CCX_HOST=name uv run --group docs python docs/simulations/core_strength/closed_frame.py        [part of a name]   (two minutes there, some twenty here without CCX_HOST)
 
 The sheet is taken as one with what it lies on, as if glued all along: screws every 30 to 40 mm come near to that, not quite."""
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -36,9 +37,22 @@ def sheet(f, low=False):
 bottom = add(full, (10, 122), (0, 22.9), (0, 3.5))
 strip = add(add(bottom, (112, 122), (0, 4), (0, 52)), (10, 122), (0, 4), (0, 3.5))
 bar = lambda f: add(f, (112, 122), (19.5, 22.9), (0, 52))
+
+
+def ell(f, deep, wide=14, rim=True):
+    """The floor goes on round the battery window: `wide` at the side and below, `deep` thick, a gusset in the corner; the side wall stays open behind."""
+    f = add(add(f, (122 - wide, 122), (0, deep), (0, 52)), (10, 122), (0, deep), (0, wide))
+    for s in (1, -1):
+        for i in np.flatnonzero((s * xm > 90) & (s * xm < 110)):
+            f[np.ix_((ym > 0) & (ym < deep), (zm > wide - 1) & (zm < wide + s * xm[i] - 94), [i])] = True
+    return add(f, (10, 122), (0, 22.9), (0, 3.5)) if rim else f
+
+
 FORMS = {"as it is, open below": full, "bottom rim": bottom, "bottom rim, strip before the doors": strip, "bottom rim, bar behind the doors": bar(bottom),
          "bottom rim, strip and bar": bar(strip), "front sheet": sheet(full), "front sheet, bottom rim": sheet(bottom, True),
-         "front sheet, bottom rim, bar": sheet(bar(bottom), True)}
+         "front sheet, bottom rim, bar": sheet(bar(bottom), True),
+         "floor goes round, 4 mm": ell(full, 4), "floor goes round, 2.5 mm": ell(full, 2.5), "floor goes round, no bottom rim": ell(full, 4, rim=False),
+         "floor goes round, narrow (8 mm)": ell(full, 4, 8), "floor round, front sheet": sheet(ell(full, 4), True), "floor round 2.5, front sheet": sheet(ell(full, 2.5), True)}
 
 
 def bow(name):
@@ -47,7 +61,7 @@ def bow(name):
     at = (abs(m.node[:, 1]) < 1e-6) & (abs(m.node[:, 0]) < 75) & (m.node[:, 2] > 50) & (m.node[:, 2] < 157)
     plane = np.column_stack([m.node[at][:, 0], m.node[at][:, 2], np.ones(at.sum())])
     out = [m.volume.sum() * .0027]
-    for case, (u, _, held) in c.solve(m, cases, "frame-" + "".join(w[0] for w in name.split())).items():
+    for case, (u, _, held) in c.solve(m, cases, f"frame-{list(FORMS).index(name)}").items():
         assert abs(held).max() < 1, (name, case, held)
         out.append(abs(u[at, 1] - plane @ np.linalg.lstsq(plane, u[at, 1], rcond=None)[0]).max())
     return name, out
@@ -55,5 +69,5 @@ def bow(name):
 
 with ThreadPoolExecutor(8 if c.FAR else 2) as pool:
     print(f"{'':36}weight   twist    push  tripod (bow, mm)")
-    for name, (w, *b) in pool.map(bow, FORMS):
+    for name, (w, *b) in pool.map(bow, [n for n in FORMS if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]):
         print(f"{name:36}{w:4.0f} g " + "".join(f"{v:8.3f}" for v in b), flush=True)
