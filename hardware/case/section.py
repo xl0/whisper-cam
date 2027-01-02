@@ -94,12 +94,12 @@ def layers():
 
 def door():
     """How a battery door hooks into the core: cut from above, and seen from behind."""
-    fig, (above, behind) = plt.subplots(1, 2, figsize=(15, 6.4), dpi=130)
+    fig, (above, wedge, behind) = plt.subplots(1, 3, figsize=(21, 6.4), dpi=130)
     metal, plastic, black = '#9aa3ae', '#dfe2e6', '#3a3c40'
-    paint = dict(front_piece=metal if 'shield' in MODEL else plastic, front_frame='#b9c0c8', core=metal, back_piece=plastic, array_board='#1f7a4d', guards=black, door_guard_left=black, door_left='#8fb6e8', latch_left='#ed5408', well_left='#f2b58c', well_seal_left='#22262e',
+    paint = dict(front_piece=metal if 'shield' in MODEL else plastic, front_frame='#b9c0c8', core=metal, back_piece=plastic, array_board='#1f7a4d', guards=black, door_guard_left=black, door_left='#8fb6e8', latch_left='#ed5408', door_wedge_left='#ffffff', well_left='#f2b58c', well_seal_left='#22262e',
                  battery_left='#f3e3b0', screws='#f4f5f7')
     start = doc.getObject('core').Shape.BoundBox.YMin
-    for ax, normal, at, place in ((above, (0, 0, 1), 27.03, lambda q: (q.x, -q.y)), (behind, (0, 1, 0), start + 19.03, lambda q: (q.x, q.z))):
+    for ax, normal, at, place in ((above, (0, 0, 1), 27.03, lambda q: (q.x, -q.y)), (wedge, (0, 1, 0), start + 10.03, lambda q: (q.x, q.z)), (behind, (0, 1, 0), start + 19.03, lambda q: (q.x, q.z))):
         for n, fill in paint.items():
             for solid in doc.getObject(n).Shape.Solids if doc.getObject(n) else ():
                 b = solid.BoundBox
@@ -111,11 +111,13 @@ def door():
         ax.set_aspect('equal')
         ax.axis('off')
     above.set_xlim(78, 146); above.set_ylim(-46, 8)
-    behind.set_xlim(78, 146); behind.set_ylim(-8, 62)
+    for ax in (wedge, behind):
+        ax.set_xlim(78, 146); ax.set_ylim(-8, 62)
+    wedge.set_title('Upright, 10 mm behind the front of the core', fontsize=12)
     above.set_title('From above, through the battery (z 27), front above', fontsize=12)
     behind.set_title('Upright, 19 mm behind the front of the core', fontsize=12)
-    for ax, p, t, text in ((above, (117, -start - 1.2), (132, 3), 'strip of the core'), (above, (110, -start - 1.6), (132, -1.5), 'nose of the door, inside it'), (above, (126.5, -start - 12), (132, -start - 12), 'latch: only keeps it shut'), (above, (98, -start - 12), (98, -start - 31), 'battery'),
-                           (above, (104.6, -start - 24), (112, -start - 33), 'seal'), (behind, (109.5, 9.5), (124, 3), 'toe of the door, in a groove\nof the solid corner'), (behind, (95, 3), (85, -5), 'bottom rim, 6.5 mm'), (behind, (118, 40), (132, 50), 'door'), (behind, (102, 40), (85, 58), 'well')):
+    for ax, p, t, text in ((above, (117, -start - 1.2), (132, 3), 'strip of the core'), (above, (110, -start - 1.6), (132, -1.5), 'nose of the door, inside it'), (above, (126.5, -start - 12), (132, -start - 12), 'latch: pulls the wedge'), (above, (98, -start - 12), (98, -start - 31), 'battery'),
+                           (above, (104.6, -start - 24), (112, -start - 33), 'seal'), *([(wedge, (110, 8.6), (124, 2), 'wedge: lifts the door\nagainst the core above')] if doc.getObject('door_wedge_left') else []), (behind, (109.5, 7.5), (124, 3), 'toe of the door, in a groove\nof the solid corner'), (behind, (95, 3), (85, -5), 'bottom rim, 6.5 mm'), (behind, (118, 40), (132, 50), 'door'), (behind, (102, 40), (85, 58), 'well')):
         name(ax, p, t, text)
     fig.tight_layout()
     fig.savefig(OUT, facecolor='white')

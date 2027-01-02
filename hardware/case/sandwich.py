@@ -62,15 +62,15 @@ WALL, GAP = 2.2, .3
 SKIN = PLATE if SHIELD else 1.6                      # the front's thickness beside the microphones
 JACKET = 2. if ARMOUR else 0                         # rubber over it
 ZS = H - 67.5                                        # screen's middle
-CELL, BX, BZ, BY = (70.8, 20.6, 38.4), 104.3, 11.5, F0 + 2.7    # NP-F550 lying: size; its outer end, underside, front
-FOOT = 6.5                                           # bottom rim, thicker than the others: it carries the lower corners. 3.5 would set the batteries 3 lower and the corners bear half
-WELL, AIR = 2, 1.5                                   # the batteries' wells: wall (behind 1.5), and from there to the core
-WELL_X, WELL_Y, WELL_Z, WELL_B = 26.6, BY - .2 - WELL, BZ + 40.6, BY + 22.3       # their inner end, front, top, back: outsides
+CELL, BX, BZ, BY = (70.8, 20.6, 38.4), 104.3, 8.5, F0 + 2.7     # NP-F550 lying: size; its outer end, underside, front
+FOOT = 6.5                                           # bottom rim, thicker than the others: it carries the lower corners. with 3.5 they bear half
+WELL, AIR = 2, .3                                    # the batteries' wells: wall (above, below and behind 1.5), and from there to the core: more air keeps no heat out (docs/simulations/case_heat_3d)
+WELL_X, WELL_Y, WELL_Z, WELL_B = 26.6, BY - .2 - WELL, BZ + 40.1, BY + 22.3       # their inner end, front, top, back: outsides
 CUT_X, CUT_Z = WELL_X - AIR, WELL_Z + AIR            # the core's floor has a window before each well: beyond this x, below this z,
-STRIP, SILL, THIN = 113, FOOT + 1.5, 2.5             # inside of a strip at the side, so thick that the battery slides out behind it, and above the floor's lower edge
+STRIP, SILL, THIN = 113, FOOT, 2.5                   # inside of a strip at the side, so thick that the battery slides out behind it, and above the floor's lower edge
 SOLE = BZ - .6                                       # the core's lower corners are solid up to here, just below the battery's way
-DOOR_X, DOOR_Z, DOOR_Y = 105.2, WELL_Z + .1, WELL_B + .05      # the door: everything of the corner outside x, below z, before y, behind the strip
-POSTS = (CUT_Z + 10, H - 13.2)                             # strap posts, z
+DOOR_X, DOOR_Z, DOOR_Y = 105.2, CUT_Z - .05 if SHIELD else WELL_Z + .1, WELL_B + .05      # shield's bears on the core above; the door: everything of the corner outside x, below z, before y, behind the strip
+POSTS = (CUT_Z + 10, H - 12)                               # strap posts, z
 KEYX, KEYZ = 108, 20.5                               # column of keys beside the screen, row below it; controls are provisional
 USB_X = 24.8                                         # USB-C below, its plug just beside a tripod plate of 38 mm
 SLOT = (CUT_Z + .4, CUT_Z + 7.4)                                      # the microphone board's flat cable passes the core here, between batteries and carrier
@@ -206,7 +206,7 @@ HOLES = [(69, -69), (-69, -69), (69, 68), (-62, 62), (37.5, 19.25), (-36.25, 24.
 STANDS = [(x, ZC + z) for x, z in HOLES if (x, z) not in ((-50.6, -44), (69, -69), (-69, -69), (-35.75, -31.75), (60.4, -28.9))]      # screws from the core's back through spacers into nuts soldered to the board; not at the one in the flat cable's way; the two lower corners stand on the wells, two lie over the windows
 beside = pair(block(IRON_X, 200, -9, 30, *IRON_Z))
 frame = None
-if SHIELD:                                           # the sheet, folded round 1 mm; a frame of plastic holds it on the core
+if SHIELD:                                           # the sheet, folded round 1 mm; a frame behind it holds it on the core
     def folded(t):
         s = front_outer(t)
         folds = [e for e in s.Edges if e.BoundBox.YLength < .01 and abs(e.BoundBox.YMin - t) < .01]
@@ -214,9 +214,11 @@ if SHIELD:                                           # the sheet, folded round 1
     front = folded(0).cut(folded(SKIN)).cut(core_outer)
     # one piece of aluminium between sheet and core: wedges under the fingers, bars along the upper and lower edge, ring round the board
     frame = front_outer(SKIN + .02).common(prism(0, F0, HW, HH, SIZE)).cut(nest)
-    hollows = [(77.5, 86, a, b) for a, b in ((22, 44.5), (54.5, 77), (87, 109.5), (119.5, 142))] + [(92, 118, 142, 157)]
+    FRAME_AT = [(x, H - 4.8) for x in (20, 40, 97)] + [(x, 2.6) for x in (36, 68, 99)] + [(96, z) for z in (66, 98, 130)] + [(116, 17), (117.5, 43)]      # its screws into the core, from the front, under the sheet
+    hollows = [(77.5, 86, a, b) for a, b in ((22, 44.5), (54.5, 77), (87, 109.5), (119.5, 142))] + [(92, 118, 142, 157), (90, 112, 9, 45), (90, 111, 53, 136)]
     frame = less(frame, pair(block(CUT_X, STRIP - 1.5, F0 - 1, 30, SILL, CUT_Z)))      # air before the wells
-    frame = less(frame, [q for x0, x1, a, b in hollows for q in pair(fronts(block(x0, x1, SKIN + 2, 30, a, b), SKIN + 2))])
+    posts = [cyl(4, 0, 30, *p) for p in FRAME_AT]
+    frame = less(frame, [q for x0, x1, a, b in hollows for q in pair(fronts(block(x0, x1, SKIN + 1.5, 30, a, b), SKIN + 1.5).cut(posts))])
 else:
     nose_full = front_outer(JACKET)
     if ARMOUR:                                       # under the jacket; only round the plate it comes up to the front
@@ -249,16 +251,16 @@ LOW_SCREWS = [(0, KEYZ + 1)]                         # under the middle key of t
 BOARD_SCREWS = both([(82.5, 37.5), (82.5, -37.5), (23.5, -37.5)])
 MODULE = both([(24, 35.5), (24, 2.5)])
 GUARD_SCREWS = [(117.5, 27)]                         # lower guards, into the strip
-FRAME_SCREWS = [(x, H - 4.8) for x in (20, 40, 97)] + [(x, 2.6) for x in (36, 68, 99)] + [(96, z) for z in (66, 98, 130)] + [(116, 17), (117.5, 43)] if SHIELD else []      # shield: frame on core, from the front, under the sheet
+FRAME_SCREWS = FRAME_AT if SHIELD else []
 TOPX, TOPY = 80, (F0 + 4.5, F0 + 18.5)                            # the two keys on the top edge, 20 wide
-corner = block(101.6, 300, F0, 60, -9, SOLE).cut([cyl(SOLE - FOOT, 0, 90, 101.6, SOLE), block(108, 111.2, YC - 8, 90, SOLE - 2.4, 90)])      # solid, hollowed round inside; a groove into which the door hooks
+corner = block(103.6, 300, F0, 60, -9, SOLE).cut([cyl(5, 0, 90, 103.6, FOOT + 5), block(108, 111.2, YC - 8, 90, SOLE - 1.2, 90)])      # solid, hollowed round inside (r 5); a groove into which the door hooks
 room = prism(F1, 60, W / 2, H / 2, SIZE, t=RIM).cut([block(-200, 200, 0, 90, -1, FOOT), *pair(corner)])
 stays = [cyl(3, F0 + 1, YC, *p) for p in BACK_SCREWS] + [w.common(core_outer) for w in anchor_all('wall') + pair(block(TOPX - 17, TOPX + 14, F0 + 1, 60, H - 12.6, 300))]      # walls where a pocket breaks the rim
 room = room.cut(stays)
 core = core_outer.cut(room)
 spot = (-3, 14.5, ZB + 14, ZB + 32)                  # the computer's chip: x, z
 TOP = YB - CHIP - 1                                  # raised from the chip to the top rim and both side rims, so that the heat gets there; 2 mm clear of the module's board
-raised = [*pair(block(13.8, 17, F1 - .5, TOP, 60, 98)), block(-29, 41, F1 - .5, TOP, ZC + 15.5, H - 1), block(-HW + 1, HW - 1, F1 - .5, TOP, 104, 141)]
+raised = [*pair(block(13.8, 17, F1 - .5, TOP, 60, 98)), block(-29, 41, F1 - .5, TOP, ZC + 15.5, H - 1), block(-HW + 1, HW - 1, F1 - .5, TOP, 104, POSTS[1] - 8)]
 if RIBS:
     raised += [block(x - 1.5, x + 1.5, F1 - .5, TOP, CUT_Z, 142) for x in (-95, -70, -30, 30, 70, 95)] + [block(-HW + 1, HW - 1, F1 - .5, TOP, z - 1.5, z + 1.5) for z in (68, 86)]
     raised = [r.cut(pill(30, 48, 3, 0, 60, 0, 73)) for r in raised]
@@ -295,11 +297,12 @@ step('core')
 
 # ---- battery wells; two ears above screw them to the core
 ears = [(36, CUT_Z + 2.5), (89.5, CUT_Z + 3)]
-low = BZ - .2 - WELL + .3                            # underside
-well = block(WELL_X, DOOR_X - 1.2, WELL_Y, WELL_B, 13, WELL_Z).fuse([block(33.4 - WELL, DOOR_X - 1.2, WELL_Y, WELL_B, low, 14)] + [block(x - 4, x + 4, F1, F1 + 2.5, WELL_Z - 2, z + 3.8) for x, z in ears])
-well = well.cut([block(WELL_X + WELL, 200, BY - .2, BY + CELL[1] + .2, 13 + WELL, WELL_Z - WELL), block(33.4, 200, BY - .2, BY + CELL[1] + .2, BZ - .2, WELL_Z - WELL)] + [cyl(1.3, 0, 60, *p) for p in ears])
+low = BZ - 1.7                                      # underside
+well = block(WELL_X, DOOR_X - 1.2, WELL_Y, WELL_B, 11.5, WELL_Z).fuse([block(33.4 - WELL, DOOR_X - 1.2, WELL_Y, WELL_B, low, 12.5)] + [block(x - 4, x + 4, F1, F1 + 2.5, WELL_Z - 2, z + 3.8) for x, z in ears])
+well = well.cut([block(WELL_X + WELL, 200, BY - .2, BY + CELL[1] + .2, 13, WELL_Z - 1.5), block(33.4, 200, BY - .2, BY + CELL[1] + .2, BZ - .2, WELL_Z - 1.5)] + [cyl(1.3, 0, 60, *p) for p in ears])
+well = well.makeFillet(2.4, [e for e in well.Edges if e.BoundBox.YLength > 20 and e.BoundBox.XMax < WELL_X + .1 and e.BoundBox.ZMin > WELL_Z - .1])
 well = well.fuse(cyl(2.5, B1, WELL_Y + .1, 69, ZC - 69)).removeSplitter()
-seal = block(DOOR_X - 1.15, DOOR_X - .05, WELL_Y, WELL_B, low, WELL_Z).cut(block(0, 200, BY - .4, BY + CELL[1] + .4, BZ - .4, WELL_Z - WELL + .1))
+seal = block(DOOR_X - 1.15, DOOR_X - .05, WELL_Y, WELL_B, low, WELL_Z).cut(block(0, 200, BY - .4, BY + CELL[1] + .4, BZ - .4, WELL_Z - 1.4))
 step('wells')
 
 # ---- back piece
@@ -334,7 +337,14 @@ step('back piece')
 # ---- doors, with the corner of the case on them. Two edges hook into the core: a nose reaches forward into the window, inside the strip, a toe down
 # into the groove of the solid corner. So a battery that pushes outwards in a fall pushes on metal; the latch, above and behind, only keeps it shut
 door = body.common(door_room(0)).fuse([block(DOOR_X, STRIP - .3, WELL_Y, F0 + 4, SOLE + .3, CUT_Z - 3.5).cut(gusset(.3)),
-                                       block(108.2, 111, YC - 7.8, YC - .2, SOLE - 2.2, SOLE + 1)]).removeSplitter()
+                                       block(108.2, 111, YC - 7.8, YC - .2, SOLE - 1, SOLE + 1)]).removeSplitter()
+wedge_key = None
+if SHIELD:                                           # of aluminium, hollow; a prop between the solid corner and the core above, without play: see `wedge_key`
+    door = door.fuse(block(DOOR_X, 106.2, WELL_Y, DOOR_Y, low + .3, SOLE + 1)).cut(corner)
+    hollow = prism(F0 + THIN + 3.2, DOOR_Y - 3, HW, HH, SIZE, t=3).common(block(DOOR_X - 1, HW, 0, 60, SOLE + 4.6, DOOR_Z - 3))
+    slope = lambda g: Part.Face(Part.makePolygon([V(107.2, y, z) for y, z in ((F0 + 4.5, SOLE + .05), (F0 + 15, SOLE + .05), (F0 + 15, SOLE + 1.6 + g), (F0 + 4.5, SOLE + .8 + g), (F0 + 4.5, SOLE + .05))])).extrude(V(6, 0, 0))
+    door = door.cut([hollow, slope(.02).fuse(block(107.2, 113.2, F0 + 4.5, F0 + 15, SOLE - 1, SOLE + .1))]).common(prism(0, 60, HW, HH, SIZE)).removeSplitter()
+    wedge_key = slope(0).common(prism(0, 60, HW, HH, SIZE, t=.5))      # steel, 1:13; the latch pulls it backwards under the door and so lifts the door against the core above
 step('doors')
 
 # ---- hand straps
@@ -360,7 +370,7 @@ cushion.translate(V(0, F0 + 1, 0))
 step('straps')
 
 # ---- what protects it, grips, latches. Built for the left side, mirrored
-OUT = dict(bevel=(6, 4, 20, 5), armour=(6, 4, 22, 6), exo=(5, 4, 15, 3), shield=(6, 4, 18, 5))[STYLE[:6]]      # beyond side, beyond top, corner cut, front edge
+OUT = dict(bevel=(6, 4, 20, 5), armour=(6, 4, 22, 6), exo=(5, 4, 15, 3), shield=(6, 4, 13, 5))[STYLE[:6]]      # shield: 9 mm of rubber on the slanted corners, to give way by 6; beyond side, beyond top, corner cut, front edge
 
 
 def hull(t=0):
@@ -514,7 +524,7 @@ if EXO:                                              # metal corners with tips o
     DRESS += [('handle', handle, FRAME, None), ('handle sleeve', sleeve, RUBBER, None)]
     METALS += ['handle', 'corners', 'side bars', 'door left', 'door right']
 if SHIELD:
-    METALS += ['front piece', 'front frame']
+    METALS += ['front piece', 'front frame', 'door left', 'door right']
 if not EXO:
     DRESS += [('guards', Part.makeCompound(pair(guard)), RUBBER, None)]
 else:
@@ -525,7 +535,7 @@ if heads:
     DRESS += [('screws', Part.makeCompound([q for h in heads for q in pair(h)]), STEEL, 6)]
 DRESS += [('port cover', block(USB_X - 8.5, USB_X + 9, F0 + 6, F0 + 20, -2, -.05), RUBBER, 1)]
 for name, f in (('left', lambda s: s), ('right', other)):
-    DRESS += [(f'latch {name}', f(latch), ORANGE, 2)] + ([(f'grip iron {name}', f(iron), FRAME, None)] if iron else [])
+    DRESS += [(f'latch {name}', f(latch), ORANGE, 2)] + ([(f'door wedge {name}', f(wedge_key), STEEL, 1)] if wedge_key else []) + ([(f'grip iron {name}', f(iron), FRAME, None)] if iron else [])
     DRESS += [(f'door guard {name}', f(pad if EXO else cover), RUBBER, None)]
     if grip:
         DRESS += [(f'grip {name}', f(grip), RUBBER, None)]
@@ -577,7 +587,7 @@ P = [('front piece', front, FRONT, None), ('core', core, ALU, None), ('back piec
      ('screen electronics', screen_el, DARK, 116), ('cable plugs', Part.makeCompound(plugs), BLACK, 20),
      ('keys', Part.makeCompound(keys), CAPS, 14), ('key board', Part.makeCompound(keyboard), GREEN, 18), ('key freeze', top[0], CAPS, 2), ('key capture', top[1], ORANGE, 2)]
 for name, f in (('left', lambda s: s), ('right', other)):
-    P += [(f'door {name}', f(door), FRAME if EXO else BODY, None), (f'battery {name}', f(cell), (.16, .16, .17), 100),
+    P += [(f'door {name}', f(door), FRAME if EXO else FRONT, None), (f'battery {name}', f(cell), (.16, .16, .17), 100),
           (f'battery contacts {name}', ctc[name == 'right'], GOLD, 5), (f'well {name}', f(well), (.55, .56, .58), None), (f'well seal {name}', f(seal), RUBBER, 2), (f'strap {name}', f(web), ORANGE, 15), (f'strap pad {name}', f(cushion), RUBBER, 12)]
 P += DRESS + carrier(YB, ZB)
 step('list')
@@ -617,6 +627,7 @@ DRESSED = [n for n, *_ in DRESS]
 mass, cg = balance(solid, METALS, (*MADE, *DRESSED, 'tripod insert'))
 extra = 60                                           # cables, screws, small boards [E]
 print(f'RESULT {STYLE}: weight {mass + extra:.0f} g with {extra} g for cables and screws; centre of gravity x {cg.x:.1f} y {cg.y:.1f} z {cg.z:.1f}')
+print(f'RESULT {STYLE}: this with the screen at 406 g, as its shop says; by its parts it would weigh 180 to 245 (docs/research/screen-options.md): then {mass + extra - 226:.0f} to {mass + extra - 161:.0f} g')
 hard = Part.makeCompound([s for n, s, *_ in solid if 'strap ' not in n])
 b = hard.optimalBoundingBox(False)
 print(f'RESULT {STYLE}: overall {b.XLength:.0f} x {b.ZLength:.0f} x {b.YLength:.1f} mm without straps')
