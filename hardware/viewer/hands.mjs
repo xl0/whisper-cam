@@ -49,8 +49,8 @@ if (touch) { await press('#v-reset'); await still(); await send('Input.dispatchT
 const named = touch ? ['#pick', '#p-name'] : ['#tip', '#tip'];
 check('a part is named', await run(`return !document.querySelector('${named[0]}').hidden`), await run(`return document.querySelector('${named[1]}').textContent`));
 await press('#v-back'); await still(); b = await state(); check('Back', Math.abs(Math.abs(b.a) - Math.PI) < .02);
-a = b; await press('#strip button[data-id=bevel]'); await still(); b = await state();
-check('another version, the same view', b.now === 'bevel' && Math.abs(Math.abs(b.a) - Math.abs(a.a)) < .01 && Math.abs(b.d / a.d - 1) < .01);
+a = b; await press('#strip button[data-id=bevel37b]'); await still(); b = await state();
+check('another version, the same view', b.now === 'bevel37b' && Math.abs(Math.abs(b.a) - Math.abs(a.a)) < .01 && Math.abs(b.d / a.d - 1) < .01);
 await press('#v-reset'); await still();
 for (const s of ['apart', 'cut']) {
   const [, y, left, width] = await centre(`#${s}`), from = await state();
@@ -72,9 +72,11 @@ await run('viewer.allSolid()'); await tap(...spot); await tap(touch ? 380 : 345,
 await tap(...spot); await drag(cx, cy, cx - 60, cy); check('dragging is no tap', !await open2());
 await press('#v-parts'); await pause(300); await press('#p-case'); await pause(300);
 check('Ghost the case', await look('core') === 'ghost' && await look('front_piece') === 'ghost' && await look('carrier_board') === 'solid' && await look('screen') === 'solid');
+await press('#p-skins'); await pause(300); check('Ghost front and back', await look('front_piece') === 'ghost' && await look('back_piece') === 'ghost' && await look('screen') === 'ghost' && await look('core') === 'solid' && await look('door_left') === 'solid');
+await press('#p-case'); await pause(300);
 await press('#layers li[data-id=foam] button[data-look=hidden]'); check('a layer hidden in the list', await look('foam') === 'hidden');
-await press('#p-close'); await press('#strip button[data-id=exo]'); await still(); check('another version keeps it', await look('foam') === 'hidden' && await look('core') === 'ghost');
-await press('#strip button[data-id=bevel]'); await still();
+await press('#p-close'); await press('#strip button[data-id=exo37b]'); await still(); check('another version keeps it', await look('foam') === 'hidden' && await look('core') === 'ghost');
+await press('#strip button[data-id=bevel37b]'); await still();
 await press('#battery'); await still(); check('the battery mode has its own', await run('const p = viewer.now.parts; return p.get("battery_left").seenAs === 1 && p.get("foam").seenAs < .01 && p.get("core").seenAs > .1 && p.get("well_left").seenAs > .2'));
 await press('#s-close'); await still(); check('and gives back what was', await run('const p = viewer.now.parts; return p.get("core").seenAs < .2 && p.get("foam").seenAs === 0 && p.get("carrier_board").seenAs === 1'));
 if (!touch) {
@@ -84,12 +86,14 @@ if (!touch) {
 }
 await run('viewer.allSolid(); viewer.setLayer("foam", "ghost")'); await press('#core'); await still(); b = await state();
 check('Show the core', await look('core') === 'solid' && await look('back_piece') === 'hidden' && Math.abs(b.a) > 2);
-await press('#strip button[data-id=exo]'); await still(); check('the core view stays with another version', await look('back_piece') === 'hidden' && await run('return document.querySelector("#core").getAttribute("aria-pressed")') === 'true');
+await press('#strip button[data-id=exo37b]'); await still(); check('the core view stays with another version', await look('back_piece') === 'hidden' && await run('return document.querySelector("#core").getAttribute("aria-pressed")') === 'true');
 await press('#core'); await still(); check('and gives back what was', await look('back_piece') === 'solid' && await look('foam') === 'ghost', `${await look('back_piece')} ${await look('foam')}`);
 await press('#core'); await still(); await run('location.hash = "#pistol"'); await pause(500); await still(); check('a version without such a core: all as it was', (await state()).now === 'pistol' && await look('front_shell') === 'solid' && await look('foam') !== 'hidden');
-await run('location.hash = "#mono"'); await pause(500); await still(); check('a link opens its group', (await state()).now === 'mono' && await run('const s = document.querySelector("#strip button[data-id=mono]").closest("section"); return !s.classList.contains("shut") && document.querySelectorAll("#strip section")[2].classList.contains("shut")'));
+await run('location.hash = "#bevel"'); await pause(500); await still(); check('a plain name opens the newest of its shape', (await state()).now === 'bevel37b');
+await press('#core'); await still(); a = await state(); await press('#compare'); await still(); b = await state(); check('compare keeps the view of the core from behind', Math.abs(Math.abs(a.a) - Math.abs(b.a)) < .02 && Math.abs(b.a) > 2); await press('#compare'); await still(); await press('#core'); await still();
+await run('location.hash = "#mono"'); await pause(500); await still(); check('a link opens its group', (await state()).now === 'mono' && await run('const s = document.querySelector("#strip button[data-id=mono]").closest("section"); return !s.classList.contains("shut") && document.querySelectorAll("#strip section")[3].classList.contains("shut")'));
 await run('document.querySelector("#strip button[data-id=mono]").closest("section").querySelector("h3 button").click()'); check('a group folds up', await run('return document.querySelector("#strip button[data-id=mono]").offsetParent === null'));
-await press('#strip button[data-id=bevel]'); await still();
+await press('#strip button[data-id=bevel37b]'); await still();
 await run('viewer.allSolid()'); await press('#v-reset'); await still();
 await press('#battery'); await still(); check('battery: step 1', (await state()).step === 0);
 await press('#s-next'); await still(); await press('#s-next'); await still(); check('Next twice', (await state()).step === 2);
@@ -102,8 +106,8 @@ for (let i = 0; i < 400 && !end; i++) { await pause(200); end = await run('retur
 check('Play goes to the end and stops', end);
 await press('#s-close'); await still(); check('Close: all in its place', await run('return [...viewer.now.parts.values()].every(p => p.move.length() < .01 && p.alpha === (p.fresh ? 0 : 1))'));
 await press('#compare'); await still(); check('compare: the same shape in the other depth', await run('return !document.querySelector("#half").hidden && document.querySelector("#second").textContent') === 'Bevel, first core');
-await press('#strip button[data-id=exo]'); await still(); check('the strip changes the second one', await run('return document.querySelector("#second").textContent') === 'Exo');
-await press('#compare'); await still(); check('compare closed', await run('return document.querySelector("#half").hidden && viewer.now.id') === 'bevel');
+await press('#strip button[data-id=exo37b]'); await still(); check('the strip changes the second one', await run('return document.querySelector("#second").textContent') === 'Exo, second core');
+await press('#compare'); await still(); check('compare closed', await run('return document.querySelector("#half").hidden && viewer.now.id') === 'bevel37b');
 await press('#lime'); check('signal colour', await run('return viewer.now.parts.get("latch_left").mats[0].color.g') > .6);
 await press('#v-turn'); a = await state(); await pause(4000); b = await state(); check('Turn', Math.abs(a.a - b.a) > .02, 'slow without a graphics card'); await press('#v-turn');
 check('nothing wider than the screen', await run('return document.documentElement.scrollWidth <= innerWidth'));

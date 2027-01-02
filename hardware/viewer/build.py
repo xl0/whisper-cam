@@ -13,8 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 WORK = f'{REPO}/.local/viewer'
 # version: revision, script, its STYLE
-CORE, THIN, THICK, SURFACE, STEP = 'b4d736c', 'db3794a', 'a0c220a', 'f43da87', 'c5c5659'
-VERSIONS = {**{s: (CORE, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')}, **{f'{s}37a': (THIN, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
+CARRY, CORE, THIN, THICK, SURFACE, STEP = '89d1bd3', 'b4d736c', 'db3794a', 'a0c220a', 'f43da87', 'c5c5659'
+VERSIONS = {'shield': (CARRY, 'sandwich.py', 'shield'),
+            **{f'{s}37b': (CORE, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')}, **{f'{s}37a': (THIN, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
             **{f'{s}43': (THICK, 'sandwich.py', s) for s in ('shield', 'bevel', 'exo', 'armour')},
             **{s: (SURFACE, 'sandwich.py', s) for s in ('pebble', 'facet', 'scoop', 'slab', 'taper')}, 'frame2': (SURFACE, 'sandwich.py', 'frame'),
             **{s: (STEP, 'sandwich.py', s) for s in ('disc', 'mono', 'palm', 'slim')}, 'rugged1': (STEP, 'sandwich.py', 'rugged'), 'frame1': (STEP, 'sandwich.py', 'frame'),
@@ -57,6 +58,6 @@ if __name__ == '__main__':
     if '--pack' not in sys.argv:
         for rev in {v[0] for v in VERSIONS.values()}:
             sources(rev)
-        with ThreadPoolExecutor(2) as pool:
+        with ThreadPoolExecutor(int(os.environ.get('JOBS', 2))) as pool:
             list(pool.map(make, sys.argv[1:] or VERSIONS))
     subprocess.run([sys.executable, f'{HERE}/pack.py'], check=True)

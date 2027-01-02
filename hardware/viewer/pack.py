@@ -8,7 +8,7 @@ models.json
   holes     [x, y, radius] in the front, a list for each pattern
   meshes    [file, vertices, triangles]
   files     {file: bytes}
-  versions  {name: {size [w, h, d], bare depth without guards, weight g, core and its tripod block g, thick mm, holes which pattern, parts}}
+  versions  {name: {size [w, h, d], bare depth without guards, weight g, light (from, to) g if the screen is lighter, core and its tripod block g, thick mm, holes which pattern, parts}}
   parts     {n name, m mesh or null (microphones, sound holes: drawn by the page), c colour, f how far it goes when pulled apart, at middle, b half size}
 The other files: { number of the mesh: base64 }, a line each, of positions (int16, .01 mm, from the part's middle), corners (uint16), normals
 (int8 / 127). A mesh that several versions have is stored once: in common.json if three or more have it. JSON, as it is served to everybody
@@ -67,7 +67,7 @@ def facts(name, log):
     num = lambda pattern: (lambda m: [float(v) for v in m.groups()] if m else None)(re.search(pattern, log))
     size = num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm without') or (lambda v: v and [v[0], v[2], v[1]])(num(r'overall ([\d.]+) x ([\d.]+) x ([\d.]+) mm'))
     core = num(r'(?m)^core: (\d+) g')
-    return dict(size=size, core=core and core[0], block=(num(r'(?m)^tripod block: (\d+) g') or [0])[0], bare=(num(r'whole depth ([\d.]+)') or [43 if name.endswith('43') else None])[0], weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
+    return dict(size=size, light=num(r'by its parts it would weigh .*then (\d+) to (\d+) g'), core=core and core[0], block=(num(r'(?m)^tripod block: (\d+) g') or [0])[0], bare=(num(r'whole depth ([\d.]+)') or [43 if name.endswith('43') else None])[0], weight=num(r'weight (\d+) g')[0] + (60 if 'without cables' in log else 0))      # the others count 60 g for cables and screws
 
 
 def thickness_at(d, x, z):
@@ -93,6 +93,8 @@ for path in sorted(glob.glob(f'{WORK}/*.npz')):
     thin = 'well_left/p' in d                        # the camera head behind the core: more room there when pulled apart, or nobody sees it
     for part in json.loads(str(d['parts'])):
         k = part['name']
+        if k.startswith('door_wedge'):
+            part['far'] = [120 if k.endswith('left') else -120, 0, 0]
         if thin and part['far'][1] > 0 and not k.startswith(('well', 'battery', 'flat')):
             part['far'][1] += 70
         if f'{k}/p' in d and 'plate/p' not in d and 'core/p' in d:      # shield: its front is one piece; the rubber lies on it, the mesh behind it
