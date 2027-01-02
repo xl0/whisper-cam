@@ -13,7 +13,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
 - `docs/TEST_PLAN.md`: bring-up, measuring, calibration.
 - `docs/research/`: dated records, not kept up; each head says what became of it. `array-simulation.md` stands until the
   notebooks of `docs/acoustics/` replace it.
-- `docs/simulations/`: simulations of circuits, with their figures.
+- `docs/simulations/`: simulations of circuits, with their figures. `case_heat_3d/` cuts any committed `sandwich.py` into bricks of all parts (`cells.py`) and solves the heat on another machine (`CCX_HOST`).
 - `docs/figures/`: SVG, each drawn by a script in `src/`: `python3 docs/figures/src/all.py [NAME] [--png DIR]` draws, checks overlaps and connections; with
   `--board tile=NETLIST` circuits are compared with the board. How to draw one: head of `src/fig.py`. Look at the PNG after a change.
   `places.py` and `flat-cable.py` read the KiCad boards and `array-link.md`: run them after those change. The circuits of the simulations: `docs/simulations/circuits.py`.

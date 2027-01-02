@@ -218,7 +218,7 @@ Costs are counted at international prices, without import tax and shipping (deci
 9. Phones with the small board: if it becomes a product, a board in a box with brackets for a few popular phones. Not before the board has run.
 10. Must absolute levels in dB SPL be right, and how well? It needs a reference microphone of some USD 1,500 to 1,900 with its equipment. Cannot be
     answered yet.
-11. **How warm may the air be?** 0 to 60 °C are wished for (9.1). By calculation the batteries reach their limit of 60 °C at about 49 °C of air in typical use, with wells of their own.
+11. **How warm may the air be?** 0 to 60 °C are wished for (9.1). By calculation the batteries reach their limit of 60 °C at about 46 °C of air in typical use and 41 at full load (3D calculation).
     Accept about 0 to 40 °C, save power when it is hot, or use other batteries?
 
 ## 15. Decisions
@@ -254,4 +254,4 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2027-01-01 | The front of the case is one surface; the microphone field does not stick forward | It looked stuck on |
 | 2027-01-01 | The case is a rugged field tool: flat facets and guards, no smooth consumer look | It is used in the field, with gloves, and it falls |
 | 2027-01-01 | The camera head sits behind the core and looks through it; the microphone board lies close to the core | About 6 mm thinner, and the core's front stays flat: milled from behind alone |
-| 2027-01-01 | Each battery lies in a closed plastic well of its own, apart from the inside; the core is cut out round it | Water at a door does no harm; the batteries stay some 5 K cooler |
+| 2027-01-01 | Each battery lies in a closed plastic well of its own, apart from the inside; the core is cut out round it | Water at a door does no harm; (the 5 K cooler batteries we expected did not hold in the 3D calculation) |

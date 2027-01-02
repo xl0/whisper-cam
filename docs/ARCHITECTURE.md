@@ -370,10 +370,10 @@ Most of the heat is made by the computer module, 5 W typically and 12 W for shor
 floor of the core, a wall of aluminium between array and carrier. The core spreads it; rim, front piece and back piece give it to the air and
 the hands. There are no fins, no vents and no fan, and no more is spent on it than this.
 
-**Calculated, in still air**: the batteries set the limit, as they must not be used above 60 °C. They lie in plastic wells of their own, round which the
-core is cut out, and run about 11 K above the air with the computer at 5 W and 16 at a steady 12 W: air up to about 49 °C in typical use
-([case_heat](simulations/case_heat/README.md)). Warm air in front of the microphones would bend the sound, one more reason to give the heat off at the
-rim and the back.
+**Calculated in three dimensions, in still air**: the camera warms as one body. Each watt, wherever it arises, makes the batteries about 0.9 K warmer: 14 K above
+the air with the computer at 5 W, 19 at a steady 12 W. They must not be used above 60 °C, so the limit is about 46 °C of air in typical use
+([case_heat_3d](simulations/case_heat_3d/README.md)). All metal outside is anodised: bare, it would cost 3 K. Warm air in front of the microphones would bend
+the sound, one more reason to give the heat off at the rim and the back.
 
 The hottest single part on the array board is its 3.3 V regulator, 0.5 W typically: it needs copper around it
 ([boards/array.md](boards/array.md) 6).
