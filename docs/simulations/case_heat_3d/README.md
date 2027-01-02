@@ -49,6 +49,17 @@ Measured watts can be put in here without a new run: multiply and add. Made for 
 | The shape before (b4d736c), the core's lower corners open | 13.4 | 18.5 |
 | Doors of solid aluminium instead of plastic | 13.6 | 19.1 |
 
+## Does the rubber keep the heat in?
+
+Little. Guards and grips cover 23 % of the skin and pass 17 % of the heat (rubber of 0.2 W/mK). K above the air, 5 W / 12 W:
+
+| Rubber | Batteries | Chip |
+|---|---|---|
+| that conducts half as well | 14.0 / 19.5 | 21.5 / 39 |
+| **as it is** | 13.7 / 19.0 | 21 / 38 |
+| that conducts well, 1 W/mK (to be had) | 13.1 / 18.2 | 20.5 / 37 |
+| like aluminium, the best that could be | 12.8 / 17.6 | 20 / 36 |
+
 ## Shield or Bevel, anodised or bare
 
 | K above the air, 5 W / 12 W | Batteries | Chip | Warmest place outside |
