@@ -42,8 +42,10 @@ def grid(floor, rim, ribs):
 
 
 class Mesh:
-    def __init__(self, x, y, z, full):
+    def __init__(self, x, y, z, full, young=None):
+        """young: MPa of each cell, where it is not aluminium everywhere."""
         self.cells = np.argwhere(full)                     # y, z, x
+        self.young = np.full(len(self.cells), E) if young is None else young[full]
         ny, nz, nx = (n + 1 for n in full.shape)
         k, j, i = self.cells.T
         at = lambda a, b, c: (k + a) * nz * nx + (j + b) * nx + i + c
@@ -120,7 +122,10 @@ def solve(m, cases, name):
     path = WORK / name
     rows = ["*NODE, NSET=ALL"] + [f"{i + 1},{x:.4f},{y:.4f},{z:.4f}" for i, (x, y, z) in enumerate(m.node)]
     rows += ["*ELEMENT, TYPE=C3D8I, ELSET=CORE"] + [f"{i + 1}," + ",".join(str(n + 1) for n in b) for i, b in enumerate(m.brick)]
-    rows += ["*MATERIAL, NAME=ALU", "*ELASTIC", f"{E},{NU}", "*SOLID SECTION, ELSET=CORE, MATERIAL=ALU"]
+    for k, young in enumerate(np.unique(m.young)):
+        own = np.flatnonzero(m.young == young) + 1
+        rows += [f"*ELSET, ELSET=S{k}"] + [",".join(map(str, own[i:i + 12])) for i in range(0, len(own), 12)]
+        rows += [f"*MATERIAL, NAME=M{k}", "*ELASTIC", f"{young},{NU}", f"*SOLID SECTION, ELSET=S{k}, MATERIAL=M{k}"]
     for force, held, _ in cases.values():
         rows += ["*STEP", "*STATIC", "*BOUNDARY, OP=NEW"] + [f"{n + 1},{a + 1},{a + 1}" for n, a in sorted(set(held))]
         rows += ["*CLOAD, OP=NEW"] + [f"{n + 1},{a + 1},{force[n, a]:.6g}" for n, a in zip(*np.nonzero(force))]

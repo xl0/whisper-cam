@@ -91,6 +91,27 @@ The tables above are of the core of revision b4d736c, open below. Since then the
 - **A fall from 1 m on a lower corner is not solved.** The strip beside the battery, 9 x 2.5 mm, would bend for good: by this sum from about 0.2 m on. In truth door, well, back piece and
   guard carry a part of it, and the force is a rough guess. With a bottom rim of 3.5 mm and the batteries 3 mm lower the core alone had 1750 MPa, and the corner moved by 7 mm instead of 3.
 
+## The door as a prop, and the frame before the core (`door_carries.py`; not built yet)
+
+Fall from 1 m on a lower corner, 2.08 kg. The battery door fills the room between the solid corner and the core above; here it bears on both. Highest stress in MPa, rubber giving way by 4 mm (10.2 kN); it falls
+as the way grows, 6 mm: two thirds, 8 mm: half.
+
+| Shield | Strip | Corner, rim | Pocket above | Door | Elsewhere |
+|---|---|---|---|---|---|
+| Strip 2.5 mm alone, as built | 720 | 340 | 180 | | 540 |
+| Strip 4 mm alone | 430 | 270 | 230 | | 530 |
+| **Door of aluminium, walls of 3 mm, 21 g** | 210 | 190 | 210 | 270 | 270 |
+| Door of nylon with glass, the same shape, 11 g | 330 | 220 | 190 | 60 | 290 |
+| ... solid, 19 g | 290 | 210 | 190 | 60 | 240 |
+| Strip 4 mm and door of aluminium | 180 | 180 | 210 | 270 | 280 |
+
+- **The gap counts.** The strip yields after the corner has come 0.28 mm nearer; a gap of 0.2 mm in all is closed before, but costs: with the door of aluminium the strip then sees 330 instead of 210 (265 with 6 mm of way, 230 with 8).
+- The core without an aluminium frame before it (plastic fronts): the door of aluminium brings the strip from 1240 to 210 as well, but sees 560 itself, and other places 450.
+- Not in it: the joint is taken as glued, in truth it only presses; stresses beside the loaded corner and in the joints at the screws are left out.
+
+Between core and sheet, screws into the core (bow in mm, twist / push / tripod): aluminium frame 161 g 0.09 / 0.07 / 0.04; wedges of aluminium, the rest ABS, 110 g 0.18 / 0.08 / 0.03;
+with aluminium posts at the screws, 119 g 0.17 / 0.07 / 0.03; all of nylon with glass, 81 g 0.21 / 0.09 / 0.03.
+
 ## Where it is weak
 
 - The loads are guesses, the fall most of all: all of the mass stopped by one corner, rubber as a spring, no other part giving way. The true force may be half or double.
