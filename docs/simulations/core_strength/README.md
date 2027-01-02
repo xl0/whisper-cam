@@ -113,6 +113,22 @@ as the way grows, 6 mm: two thirds, 8 mm: half.
 Between core and sheet, screws into the core (bow in mm, twist / push / tripod): aluminium frame 161 g 0.09 / 0.07 / 0.04; wedges of aluminium, the rest ABS, 110 g 0.18 / 0.08 / 0.03;
 with aluminium posts at the screws, 119 g 0.17 / 0.07 / 0.03; all of nylon with glass, 81 g 0.21 / 0.09 / 0.03.
 
+## Are the cut-outs behind the batteries needed?
+
+No longer (the owner's question, 2027-01-02). They were made to keep the batteries cool, and the [3D calculation](../case_heat_3d/README.md) showed that
+they don't. Nor do they save depth: the battery slides out behind a strip of 2.5 mm, so aluminium of 2.5 mm fits all over, in the place of the well's front
+wall. Shape of revision 89d1bd3, bow in mm, stress in MPa:
+
+| | Weight | Twist | Push | Fall, upper corner | **Fall, lower corner** |
+|---|---|---|---|---|---|
+| Core alone, as built | 596 g | 0.35 | 0.10 | 175 | 1031 |
+| Core alone, floor closed | 643 g | 0.30 | 0.07 | 174 | 806 |
+| Shield with sheet, frame and doors, as built | 814 g | 0.09 | 0.065 | 198 | **259** |
+| **The same, floor closed** | 860 g | 0.08 | 0.06 | 197 | **149** |
+
+About 14 g of plastic fall away. The four screws of the microphone board that hang in the air get metal behind them (studs pressed in from the front: no holes
+through, water), and the FPGA its way for the heat.
+
 ## Where it is weak
 
 - The loads are guesses, the fall most of all: all of the mass stopped by one corner, rubber as a spring, no other part giving way. The true force may be half or double.
