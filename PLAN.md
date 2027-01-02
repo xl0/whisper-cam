@@ -149,7 +149,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       of aluminium. 37.7 mm deep, shield 38.2
 - [ ] Case, a fall on a lower corner: the strip beside the door bears only some 0.2 m alone. Idea: the door as a part that carries, a block that fits closely between
       solid corner and core, of aluminium or filled nylon. Calculate with it
-- [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. First: shield's frame of 161 g; then back piece, guards, screen
+- [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. **2 kg is too much for the owner.** To explore: the core skeletonised or ribbed (holes
+      where nothing is fixed and no heat flows, thinner floor there), frame behind the sheet thinner; then back piece, guards, a lighter screen. Each try goes
+      through `core_strength` (bow under 0.2 mm) and `case_heat_3d` (each watt 0.9 K)
 - [ ] Case, hand strap: posts only 87 mm apart now; try with a glove
 - [ ] Microphone board, when redrawn: four of its twelve screws have no core behind them any more
 - **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
