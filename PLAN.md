@@ -141,6 +141,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [x] Case, thin layout in all four rugged shapes: 36.5 mm deep, 43 over the guards; camera behind the core, its front flat and milled from behind alone;
       batteries in wells; shield's front one folded sheet of 1.0 mm (`docs/simulations/sound_port`: resonance 28 instead of 29 kHz, 5 dB at most elsewhere up
       to 60 kHz). The side facets got flat (11 degrees); 2.5 mm more depth changes little to the eye.
+- [ ] 3D page, with the next iteration: a button that ghosts front piece and back piece together (the owner's wish); "Compare two" keeps the view from behind
+      when the core is shown
+- **Heavy computing does not run on the laptop** (the owner, twice): renders, strength, searches, long tests go to the big machine; its name and folder are in
+  `.local/compute.md`. This goes into the brief of every helper.
+- [ ] Case, frame (`docs/simulations/core_strength/closed_frame.py`): Shield's front sheet as a part that carries, screwed to wedges, top edge and a new bottom rim
+      every 30 to 40 mm; batteries up by about 2 mm for the rim; no bars, no cut from the side. For Bevel: bottom rim and bars.
 - **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
   added in front, `#shield` and the like open the newest, older ones keep an address of their own (`hardware/viewer/README.md`). The page is public.
 - [ ] Weight: 1.89 kg (bevel) to 2.15 (exo), shield 1.95. Save in the back piece, guards and screen, not in the core (515 g, `docs/simulations/core_strength`).

@@ -45,6 +45,25 @@ Bow, and highest stress; wanted are at most 0.2 mm and 125 MPa, half of yielding
 - **The margin of 2 holds for the stress in all four everyday loads, for the bow only on the tripod and at the strap.** Under 200 N on the front it is 1.5.
 - **After a fall on an upper corner the core is just at yielding, 244 of 250 MPa, without margin:** it may stay bent a little beside the eye in the top edge, where the rim is broken. With a floor of 2.5 mm it surely would (350 to 380). Thicker rubber there helps most: the force goes down as the way it gives grows.
 
+## A closed frame, and the front sheet as a part that carries
+
+Below, the chosen core is open: it is cut out round the battery wells. `closed_frame.py` adds parts to it. Bow in mm:
+
+| | Weight | Twist | Push on the front | Tripod |
+|---|---|---|---|---|
+| As it is, open below | 514 g | 0.34 | 0.13 | 0.06 |
+| Bottom rim alone | 557 g | 0.34 | 0.13 | 0.06 |
+| Bottom rim, a bar of 10 x 3.5 mm behind each battery door | 565 g | 0.31 | 0.09 | 0.03 |
+| Bottom rim, strip before and bar behind (a window) | 574 g | 0.27 | 0.08 | 0.045 |
+| **Shield's front sheet, 1 mm, fixed to the wedges under the fingers and the top edge** | 714 g | **0.11** | 0.08 | 0.055 |
+| **The same, and fixed to a bottom rim** | 768 g | **0.08** | 0.08 | 0.02 |
+| The same and the bars | 776 g | 0.07 | 0.06 | 0.02 |
+
+- **A bottom rim alone does nothing**: its ends hang free. With bars the loop is closed and holds.
+- **The front sheet does most.** With the core it makes a closed box, and the weak side of the open tray, twist, is gone. It and the wedges are in
+  Shield anyway: the 200 g are not new weight. With it the bars are not needed.
+- The sheet is taken as glued all along. Screws every 30 to 40 mm come near to that; five or so to a side, as drawn now, less. A plastic front (Bevel) does far less.
+
 ## Where it is weak
 
 - The loads are guesses, the fall most of all: all of the mass stopped by one corner, rubber as a spring, no other part giving way. The true force may be half or double.
@@ -58,5 +77,5 @@ A straight edge and a feeler gauge across the front of the bare core, held at bo
 
 ## Run it
 
-`uv run --group docs python docs/simulations/core_strength/core_strength.py` (ten minutes; needs `freecadcmd` and CalculiX, `ccx`). It solves on one thread: on four, this version of CalculiX (2.21) now and then returned a wrong solution.
+`uv run --group docs python docs/simulations/core_strength/core_strength.py` (ten minutes; needs `freecadcmd` and CalculiX, `ccx`). `CCX_HOST=name` in front sends the solving to another machine with `ccx`, each load by itself. It solves on one thread: on four, this version of CalculiX (2.21) now and then returned a wrong solution.
 First it bends a strip of 2.5 mm and compares it with the formula: 1.79 mm against 1.83.

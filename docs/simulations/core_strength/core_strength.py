@@ -4,13 +4,14 @@ the depth), solved with CalculiX for five loads: twist, push on the front, pull 
     uv run --group docs python docs/simulations/core_strength/core_strength.py            prints the table, writes highlight.png and map.png (ten minutes)
     ... core_strength.py 4,4                                                              one core: floor, rim (and ,ribs)
 
-Needs freecadcmd and ccx. Linear: small deflections, no yielding, the core alone, without front and back piece."""
+CCX_HOST=name sends the solving to another machine. Needs freecadcmd and ccx. Linear: small deflections, no yielding, the core alone, without front and back piece."""
 import hashlib
 import os
 import pathlib
 import pickle
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -25,6 +26,7 @@ MASS, DROP, CRUSH = 1.95, 1.0, 4.0                         # the camera, kg; fal
 FALL = 2 * MASS * 9.81 * DROP / (CRUSH / 1000)             # N, rubber as a spring
 VARIANTS = [(2.5, 2.5, 0), (2.5, 3.5, 0), (2.5, 3.5, 1), (3, 3.5, 0), (4, 2.5, 0), (4, 3.5, 0)]
 LOADS = {"twist": "Twist, 10 Nm", "push": "200 N on the front", "strap": "200 N at a strap post", "tripod": "50 N at the top, on a tripod", "fall": "Fall from 1 m on a corner"}
+FAR = os.environ.get("CCX_HOST")                            # a machine with ccx, reached by ssh, that does the heavy part
 BOW = .2                                                   # mm, more would act like a wrong focus
 
 
@@ -106,6 +108,9 @@ def loads(m):
 
 def solve(m, cases, name):
     """Deflection of the nodes and von Mises stress of the bricks (the highest of the eight points inside each), for each case."""
+    if FAR and len(cases) > 1:                             # there each load by itself, all at once
+        with ThreadPoolExecutor() as pool:
+            return {c: r for one in pool.map(lambda c: solve(m, {c: cases[c]}, f"{name}-{c}"), cases) for c, r in one.items()}
     path = WORK / name
     rows = ["*NODE, NSET=ALL"] + [f"{i + 1},{x:.4f},{y:.4f},{z:.4f}" for i, (x, y, z) in enumerate(m.node)]
     rows += ["*ELEMENT, TYPE=C3D8I, ELSET=CORE"] + [f"{i + 1}," + ",".join(str(n + 1) for n in b) for i, b in enumerate(m.brick)]
@@ -116,7 +121,11 @@ def solve(m, cases, name):
         rows += ["*NODE PRINT, NSET=ALL", "U", "*EL PRINT, ELSET=CORE", "S", "*NODE PRINT, NSET=ALL, TOTALS=ONLY", "RF", "*END STEP"]
     path.with_suffix(".inp").write_text("\n".join(rows) + "\n")
     # one thread: on four, ccx 2.21 now and then returned a wrong solution (wild stress in a brick, another one in the next run)
-    subprocess.run(["ccx", name], cwd=WORK, env=os.environ | dict(OMP_NUM_THREADS="1"), check=True, stdout=open(path.with_suffix(".log"), "w"))
+    if FAR:                                                # the model goes in by ssh, the numbers come back; nothing stays there
+        there = "d=$(mktemp -d) && cd $d && cat > c.inp && OMP_NUM_THREADS=1 ccx c > log && cat c.dat && rm -r $d"
+        subprocess.run(["ssh", "-a", FAR, there], stdin=open(path.with_suffix(".inp")), stdout=open(path.with_suffix(".dat"), "w"), check=True)
+    else:
+        subprocess.run(["ccx", name], cwd=WORK, env=os.environ | dict(OMP_NUM_THREADS="1"), check=True, stdout=open(path.with_suffix(".log"), "w"))
     blocks, now = [], None
     for line in open(path.with_suffix(".dat")):
         p = line.split()
@@ -141,6 +150,7 @@ def results(m, cases, name):
     board = np.flatnonzero(front & (abs(m.node[:, 0]) <= 75) & (m.node[:, 2] >= 48))
     plane = np.column_stack([m.node[board][:, 0], m.node[board][:, 2], np.ones(len(board))])
     for case, (u, mises, held) in solve(m, cases, name).items():
+        assert abs(held).max() < 1, (case, held)              # N: RF over all nodes is loads and holds together, so nothing may be left
         v = u[board, 1]
         v = v - plane @ np.linalg.lstsq(plane, v, rcond=None)[0]       # a tilt does no harm, a bow does
         loaded = np.zeros(len(m.node), bool)
