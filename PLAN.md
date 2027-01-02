@@ -145,8 +145,13 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       when the core is shown
 - **Heavy computing does not run on the laptop** (the owner, twice): renders, strength, searches, long tests go to the big machine; its name and folder are in
   `.local/compute.md`. This goes into the brief of every helper.
-- [ ] Case, frame (`docs/simulations/core_strength/closed_frame.py`): Shield's front sheet as a part that carries, screwed to wedges, top edge and a new bottom rim
-      every 30 to 40 mm; batteries up by about 2 mm for the rim; no bars, no cut from the side. For Bevel: bottom rim and bars.
+- [x] Case, frame: the core's floor goes round the battery openings, lower corners solid, doors hook into the metal; shield's sheet carries, 18 screws into a frame
+      of aluminium. 37.7 mm deep, shield 38.2
+- [ ] Case, a fall on a lower corner: the strip beside the door bears only some 0.2 m alone. Idea: the door as a part that carries, a block that fits closely between
+      solid corner and core, of aluminium or filled nylon. Calculate with it
+- [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. First: shield's frame of 161 g; then back piece, guards, screen
+- [ ] Case, hand strap: posts only 87 mm apart now; try with a glove
+- [ ] Microphone board, when redrawn: four of its twelve screws have no core behind them any more
 - **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
   added in front, `#shield` and the like open the newest, older ones keep an address of their own (`hardware/viewer/README.md`). The page is public.
 - [ ] Weight: 1.89 kg (bevel) to 2.15 (exo), shield 1.95. Save in the back piece, guards and screen, not in the core (515 g, `docs/simulations/core_strength`).

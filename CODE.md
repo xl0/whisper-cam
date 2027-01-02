@@ -91,6 +91,7 @@ Design stage: no boards built. Gateware and host software run in simulation.
   `MILL=1` checks whether the core can be cut from behind alone. `MODEL=out/sandwich-bevel freecadcmd section.py` cuts it open (`MODEL=shapes`: all side by side), `meshes.py` and
   `studio.py --model` take the same name. Here the code itself counts X to the user's left.
   Depths are measured from the core's front `F0`, which is flat; camera head, stand-offs and the chip's raised spot are on its back, the batteries in wells of plastic (`WELL_*`, `CUT_*`).
+  The doors hook into the core (`DOOR=1` with `section.py` shows it). In `shield` the front sheet carries: screwed to the aluminium `front frame`, and that to the core.
   Floor 4 and rim 3.5 mm come from `docs/simulations/core_strength/`, which cuts other cores by `FLOOR=`, `RIM=`, `RIBS=1` and takes the core alone by `CORE=file.brep`.
 - `hardware/case/body.py`: the case before it, a milled body in two halves with side grips (first model, 1.85 kg); `case.py` is the old one with the pistol grip. Shared
   helpers in `shapes.py`; `section.py` cuts it open; `apart.py`, `live.py`, `../render/meshes.py` take `MODEL=body`, `studio.py --model body`.
