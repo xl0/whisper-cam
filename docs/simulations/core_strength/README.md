@@ -63,6 +63,10 @@ Below, the chosen core is open: it is cut out round the battery wells. `closed_f
 | ... without the bottom rim | 555 g | 0.31 | 0.11 | 0.04 |
 | **Floor round the opening, bottom rim, and the front sheet** | 802 g | **0.06** | **0.05** | 0.03 |
 
+Looked at and dropped: batteries lying flat in a bulge of the back piece, which leaves the core a whole tray: 666 g, 0.23 / 0.06 / 0.05 mm, with the front
+sheet 0.04 / 0.04 / 0.03, and batteries some 4 K cooler. The bulge, 57 mm deep instead of 37.5, is in the way of the keys and of lying flat, and with the
+front sheet the frame is stiff enough without it.
+
 - **A bottom rim alone does nothing**: its ends hang free. With bars the loop is closed and holds.
 - **The front sheet does most.** With the core it makes a closed box, and the weak side of the open tray, twist, is gone. It and the wedges are in
   Shield anyway: the 200 g are not new weight. With it the bars are not needed.

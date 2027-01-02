@@ -48,11 +48,13 @@ def ell(f, deep, wide=14, rim=True):
     return add(f, (10, 122), (0, 22.9), (0, 3.5)) if rim else f
 
 
+whole = add(add(bottom, (0, 122), (0, 4), (0, 52)), (118.5, 122), (0, 22.9), (0, 52))      # batteries elsewhere
 FORMS = {"as it is, open below": full, "bottom rim": bottom, "bottom rim, strip before the doors": strip, "bottom rim, bar behind the doors": bar(bottom),
          "bottom rim, strip and bar": bar(strip), "front sheet": sheet(full), "front sheet, bottom rim": sheet(bottom, True),
          "front sheet, bottom rim, bar": sheet(bar(bottom), True),
          "floor goes round, 4 mm": ell(full, 4), "floor goes round, 2.5 mm": ell(full, 2.5), "floor goes round, no bottom rim": ell(full, 4, rim=False),
-         "floor goes round, narrow (8 mm)": ell(full, 4, 8), "floor round, front sheet": sheet(ell(full, 4), True), "floor round 2.5, front sheet": sheet(ell(full, 2.5), True)}
+         "floor goes round, narrow (8 mm)": ell(full, 4, 8), "floor round, front sheet": sheet(ell(full, 4), True), "floor round 2.5, front sheet": sheet(ell(full, 2.5), True),
+         "whole tray, no cut-outs": whole, "whole tray, front sheet": sheet(whole, True), "whole tray, floor 3 below": add(add(ell(full, 3, 3), (20, 122), (0, 3), (0, 52)), (118.5, 122), (0, 22.9), (0, 52))}
 
 
 def bow(name):
