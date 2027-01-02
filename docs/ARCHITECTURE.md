@@ -389,9 +389,11 @@ comes off as a whole. The *core*, aluminium, is cut from behind in one pocket; i
 the anchors of a hand strap on each side, the tripod thread. The *back piece*, plastic, holds screen and keys. Two batteries lie at the bottom,
 each in a closed well of plastic in a window of the core, and come out at the sides, so they can be changed on a table or a tripod, one while the camera runs on the other.
 
-The model (`hardware/case/sandwich.py`) exists in four rugged shapes of this one layout; which one is open. With guards of rubber at the corners they measure
-256 x 172 x 44 mm. By calculation they weigh 1.95 to 2.1 kg, with a carrying handle 2.2. The centre of gravity lies in the middle between
-the hands, 20 mm behind the front. The radio leaves through the plastic.
+The model (`hardware/case/sandwich.py`) exists in four rugged shapes of this one layout; *Shield* is the one that goes on: its front is one folded sheet of
+aluminium, 1 mm, and its battery doors are of aluminium too. With guards of rubber at the corners they measure
+257 x 172 x 45 mm. By calculation Shield weighs 2.08 kg with the screen at 406 g, as its shop says, and 1.85 to 1.91 if the screen weighs what its parts
+suggest ([screen options](research/screen-options.md)). The centre of gravity lies in the middle between the hands, 21 mm behind the front. The radio leaves through
+the plastic, in Shield only backwards.
 
 In front of the microphones lie a steel plate of 0.5 mm with holes of 2.5 mm, a water-repellent mesh, and a gasket of 0.3 mm with a hole for
 each microphone, so that no shared cavity forms. They are clamped together with the board: a board that bows by 0.5 mm acts like a wrong

@@ -1,4 +1,5 @@
-"""Two questions to the case as built (core, aluminium frame, front sheet on screws, from shield_sheet.py's grids):
+"""Two questions to the case of revision 7ba5a09 (core, aluminium frame, front sheet on screws, from the grids of shield_sheet.py of that revision:
+check it out to run this; the answers are built in since):
 1. Fall from 1 m on a lower corner: what if the battery door bears between the solid corner and the core above? 2. Can the frame before the core go?
 
     CCX_HOST=name uv run --group docs python docs/simulations/core_strength/door_carries.py [corner|frame]      after shield_sheet.py

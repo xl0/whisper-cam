@@ -150,8 +150,10 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   `.local/compute.md`. This goes into the brief of every helper.
 - [x] Case, frame: the core's floor goes round the battery openings, lower corners solid, doors hook into the metal; shield's sheet carries, 18 screws into a frame
       of aluminium. 37.7 mm deep, shield 38.2
-- [ ] Case, a fall on a lower corner: the strip beside the door bears only some 0.2 m alone. Idea: the door as a part that carries, a block that fits closely between
-      solid corner and core, of aluminium or filled nylon. Calculate with it
+- **The case rests** (the owner, 2027-01-02) with `shield` as built: 257 x 172 x 45 mm over the guards, 2.08 kg (1.85 to 1.92 if the screen weighs what its parts
+  say). Who takes it up again must know: the doors carry in a fall on a lower corner (259 of 250 MPa, just at the limit), only without play and with rubber
+  that gives way by 6 mm; latch and wedge are a principle; antennas, contacts into the wells and the back piece's screws are missing. Bevel, armour
+  and exo share the core and are not proven for a fall
 - [ ] Screen (`docs/research/screen-options.md`): the 406 g counted for the present one are the shop's figure and probably too high (180 to 245 g by its parts):
       **weigh one first**, all weights of the camera hang on it. Radxa Display 8 HD by DSI, straight from the module: about 1.5 W less, 300 instead of 400 nit,
       glass 199 x 127. **In the plan, not to be drawn yet** (the owner): a DSI plug and a backlight driver, dimmed by
@@ -159,7 +161,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
 - [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. **2 kg is too much for the owner.** To explore: the core skeletonised or ribbed (holes
       where nothing is fixed and no heat flows, thinner floor there), frame behind the sheet thinner; then back piece, guards, a lighter screen. Each try goes
       through `core_strength` (bow under 0.2 mm) and `case_heat_3d` (each watt 0.9 K)
-- [ ] Case, hand strap: posts only 87 mm apart now; try with a glove
+- [ ] Case, hand strap: posts 93 mm apart; try with a glove
 - [ ] Microphone board, when redrawn: four of its twelve screws have no core behind them any more
 - **The 3D page keeps every iteration** (the owner's wish): each state that was shown stays as a version of its own, also if only the inside changed; new ones are
   added in front, `#shield` and the like open the newest, older ones keep an address of their own (`hardware/viewer/README.md`). The page is public.
@@ -180,7 +182,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
   gives off half as much altogether (5 instead of 10 W/m2K). The colour hardly matters.
   Decided by the owner for wear and looks too. It insulates: mask the places where boards, sheet and core join electrically (ground, shield), and threads
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
-      screen and slows the computer from some 50 °C and stops at the cells' limit. Wells of plastic, core cut out round them with 1.5 mm of air (in the model: in work)
+      screen and slows the computer from some 50 °C and stops at the cells' limit. Wells of plastic, closed, 0.3 mm of play to the metal
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
       (batteries against the core: 60 °C at most), two battery contact boards, a real NP-F550 measured, a sample of the plate with its blind holes heard
 - Idea, prepared for by USB data on the small board: a microphone board in front of a smartphone, its camera through the hole, its screen and GPU for the

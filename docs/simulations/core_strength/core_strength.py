@@ -100,7 +100,7 @@ def loads(m):
     out["tripod"] = f, held(seat, (0, 1, 2)), at + [seat]
     n = m.node
     centre = (n * m.share[:, None]).sum(0) / m.share.sum()
-    for name, corner in (("fall", (n[:, 0] + n[:, 2] > 122 + 164 - 16 - 2.6) & ~((n[:, 1] > 2.5) & (n[:, 2] > 143) & (n[:, 2] < 158.5))),      # not the post, the guard has a hole there
+    for name, corner in (("fall", (n[:, 0] + n[:, 2] > 122 + 164 - 16 - 2.6) & ~((n[:, 1] > 2.5) & (n[:, 2] > 143) & (n[:, 2] < 159.5))),      # not the post, the guard has a hole there
                          ("low", n[:, 0] - n[:, 2] > 122 - 16 - 2.6)):
         f, at = np.zeros_like(n), []                       # the corner is stopped, the mass, spread over the core, pushes on
         corner = np.flatnonzero(corner)

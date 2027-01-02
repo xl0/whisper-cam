@@ -75,23 +75,24 @@ front sheet the frame is stiff enough without it.
   warmer than with the corners open, 12.5 K over the air instead of 11.
 - The sheet is taken as glued all along. Screws every 30 to 40 mm come near to that; five or so to a side, as drawn now, less. A plastic front (Bevel) does far less.
 
-## As built: closed frame, aluminium frame before it, sheet on screws
+## As built: closed frame, sheet on screws, doors as props
 
-The tables above are of the core of revision b4d736c, open below. Since then the floor goes round the battery openings, the bottom rim is 6.5 mm thick and the lower corners are solid:
-594 g. In Shield an aluminium frame of 161 g lies between core and front sheet (101 g), and screws hold them every 32 to 35 mm.
-`shield_sheet.py` takes the three parts from the model; between them it joins only squares of 6 mm round the screws. Bow in mm, stress in MPa:
+The tables above are of the core of revision b4d736c, open below. Since then the floor goes round the battery openings, the bottom rim is 6.5 mm thick and the lower corners are solid: 601 g.
+In Shield, the shape that goes on, a thin aluminium frame (127 g) lies between core and front sheet (101 g), screws hold them every 32 to 35 mm, the battery doors are hollow blocks of aluminium
+that stand without play between corner and core, and 9 mm of rubber on the slanted corners give way by 6.
+`shield_sheet.py` takes the parts from the model; between sheet, frame and core it joins only squares of 6 mm round the screws. Bow in mm, highest stress in MPa; falls from 1 m, 2.08 kg, 6.8 kN:
 
 | | Twist, 10 Nm | Push on the front | Strap | Tripod | Fall, upper corner | Fall, lower corner |
 |---|---|---|---|---|---|---|
-| Core alone | 0.37, 43 | 0.11, 39 | 0.03, 44 | 0.07, 71 | 261 | 1160 |
-| **With frame and sheet, screwed** | **0.10, 70** | **0.07, 36** | **0.01, 44** | **0.04, 44** | **202** | **1310** |
-| The same as if glued | 0.07, 36 | 0.05, 16 | 0.01, 41 | 0.03, 36 | 150 | 470 |
+| Core alone | 0.35, 41 | 0.10, 49 | 0.03, 85 | 0.05, 63 | 175 | 1030 |
+| **As built** | **0.09, 62** | **0.07, 26** | **0.01, 79** | **0.04, 37** | **198** | **259** |
+| The same as if glued | 0.07, 21 | 0.05, 15 | 0.01, 72 | 0.03, 31 | 84 | 193 |
 
-- **With screws the sheet does nearly what glue would**: twist is down to a quarter, and the bow keeps a margin of 2 in all four everyday loads. This is Shield only; a plastic front does far less.
-- **A fall from 1 m on a lower corner is not solved.** The strip beside the battery, 9 x 2.5 mm, would bend for good: by this sum from about 0.2 m on. In truth door, well, back piece and
-  guard carry a part of it, and the force is a rough guess. With a bottom rim of 3.5 mm and the batteries 3 mm lower the core alone had 1750 MPa, and the corner moved by 7 mm instead of 3.
+- **Everyday loads: a margin of 2 and more**, for bow and stress. With screws the sheet does nearly what glue would. This is Shield only; a plastic front does far less.
+- **The fall on a lower corner is just at yielding** (259 of 250 MPa, at a screw that holds the frame on the strip), where the strip alone would see four times as much. It rests on two things
+  nobody has tried: the doors bear without play (the latch draws a wedge under them), and the rubber gives way by 6 mm. With a door that is open, missing or loose the strip bends.
 
-## The door as a prop, and the frame before the core (`door_carries.py`; not built yet)
+## How it came to that: the door as a prop, and the frame before the core (`door_carries.py`, for the shape of revision 7ba5a09)
 
 Fall from 1 m on a lower corner, 2.08 kg. The battery door fills the room between the solid corner and the core above; here it bears on both. Highest stress in MPa, rubber giving way by 4 mm (10.2 kN); it falls
 as the way grows, 6 mm: two thirds, 8 mm: half.
