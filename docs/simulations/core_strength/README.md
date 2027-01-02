@@ -75,6 +75,22 @@ front sheet the frame is stiff enough without it.
   warmer than with the corners open, 12.5 K over the air instead of 11.
 - The sheet is taken as glued all along. Screws every 30 to 40 mm come near to that; five or so to a side, as drawn now, less. A plastic front (Bevel) does far less.
 
+## As built: closed frame, aluminium frame before it, sheet on screws
+
+The tables above are of the core of revision b4d736c, open below. Since then the floor goes round the battery openings, the bottom rim is 6.5 mm thick and the lower corners are solid:
+594 g. In Shield an aluminium frame of 161 g lies between core and front sheet (101 g), and screws hold them every 32 to 35 mm.
+`shield_sheet.py` takes the three parts from the model; between them it joins only squares of 6 mm round the screws. Bow in mm, stress in MPa:
+
+| | Twist, 10 Nm | Push on the front | Strap | Tripod | Fall, upper corner | Fall, lower corner |
+|---|---|---|---|---|---|---|
+| Core alone | 0.37, 43 | 0.11, 39 | 0.03, 44 | 0.07, 71 | 261 | 1160 |
+| **With frame and sheet, screwed** | **0.10, 70** | **0.07, 36** | **0.01, 44** | **0.04, 44** | **202** | **1310** |
+| The same as if glued | 0.07, 36 | 0.05, 16 | 0.01, 41 | 0.03, 36 | 150 | 470 |
+
+- **With screws the sheet does nearly what glue would**: twist is down to a quarter, and the bow keeps a margin of 2 in all four everyday loads. This is Shield only; a plastic front does far less.
+- **A fall from 1 m on a lower corner is not solved.** The strip beside the battery, 9 x 2.5 mm, would bend for good: by this sum from about 0.2 m on. In truth door, well, back piece and
+  guard carry a part of it, and the force is a rough guess. With a bottom rim of 3.5 mm and the batteries 3 mm lower the core alone had 1750 MPa, and the corner moved by 7 mm instead of 3.
+
 ## Where it is weak
 
 - The loads are guesses, the fall most of all: all of the mass stopped by one corner, rubber as a spring, no other part giving way. The true force may be half or double.
@@ -88,5 +104,6 @@ A straight edge and a feeler gauge across the front of the bare core, held at bo
 
 ## Run it
 
+`uv run --group docs python docs/simulations/core_strength/shield_sheet.py` for the camera as built, and
 `uv run --group docs python docs/simulations/core_strength/core_strength.py` (ten minutes; needs `freecadcmd` and CalculiX, `ccx`). `CCX_HOST=name` in front sends the solving to another machine with `ccx`, each load by itself. It solves on one thread: on four, this version of CalculiX (2.21) now and then returned a wrong solution.
 First it bends a strip of 2.5 mm and compares it with the formula: 1.79 mm against 1.83.

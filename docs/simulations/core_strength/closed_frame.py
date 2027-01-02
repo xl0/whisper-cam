@@ -1,5 +1,6 @@
 """Is a closed frame worth it? The chosen core (floor 4, rim 3.5) with parts added to the grid of bricks: bottom rim, a bar or strip at the battery
-doors, and Shield's front sheet of 1 mm taken as a part that carries load. Three loads of core_strength.py; bow of the floor behind the microphone board.
+doors, and Shield's front sheet of 1 mm taken as a part that carries load. (Made for the core of revision b4d736c; the
+model has its frame now, see shield_sheet.py.) Three loads of core_strength.py; bow of the floor behind the microphone board.
 
     CCX_HOST=name uv run --group docs python docs/simulations/core_strength/closed_frame.py        [part of a name]   (two minutes there, some twenty here without CCX_HOST)
 

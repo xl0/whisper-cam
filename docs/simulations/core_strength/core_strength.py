@@ -1,10 +1,11 @@
 """How thick must the aluminium core be? The core as cut by hardware/case/sandwich.py on a grid of bricks (2 mm in the plane, 0.5 to 3.5 through
-the depth), solved with CalculiX for five loads: twist, push on the front, pull at a strap post, push on a tripod, fall on a corner.
+the depth), solved with CalculiX for six loads: twist, push on the front, pull at a strap post, push on a tripod, falls on an upper and a lower corner.
 
     uv run --group docs python docs/simulations/core_strength/core_strength.py            prints the table, writes highlight.png and map.png (ten minutes)
     ... core_strength.py 4,4                                                              one core: floor, rim (and ,ribs)
 
 CCX_HOST=name sends the solving to another machine. Needs freecadcmd and ccx. Linear: small deflections, no yielding, the core alone, without front and back piece."""
+import gzip
 import hashlib
 import os
 import pathlib
@@ -25,7 +26,7 @@ E, NU, YIELD = 70000., .33, 250.                           # MPa: 6082-T6
 MASS, DROP, CRUSH = 1.95, 1.0, 4.0                         # the camera, kg; fall, m; what 6 mm of rubber give way, mm
 FALL = 2 * MASS * 9.81 * DROP / (CRUSH / 1000)             # N, rubber as a spring
 VARIANTS = [(2.5, 2.5, 0), (2.5, 3.5, 0), (2.5, 3.5, 1), (3, 3.5, 0), (4, 2.5, 0), (4, 3.5, 0)]
-LOADS = {"twist": "Twist, 10 Nm", "push": "200 N on the front", "strap": "200 N at a strap post", "tripod": "50 N at the top, on a tripod", "fall": "Fall from 1 m on a corner"}
+LOADS = {"twist": "Twist, 10 Nm", "push": "200 N on the front", "strap": "200 N at a strap post", "tripod": "50 N at the top, on a tripod", "fall": "Fall from 1 m on an upper corner", "low": "Fall from 1 m on a lower corner"}
 FAR = os.environ.get("CCX_HOST")                            # a machine with ccx, reached by ssh, that does the heavy part
 BOW = .2                                                   # mm, more would act like a wrong focus
 
@@ -95,14 +96,19 @@ def loads(m):
     f, at = np.zeros_like(m.node), []
     spread(f, at, m.near(x=(-20, 20), z=(164, 164)), (0, 50, 0))
     out["tripod"] = f, held(seat, (0, 1, 2)), at + [seat]
-    f, at = np.zeros_like(m.node), []                      # the corner is stopped, the mass, spread over the core, pushes on
     n = m.node
-    corner = np.flatnonzero((n[:, 0] + n[:, 2] > 122 + 164 - 16 - 2.6) & ~((n[:, 1] > 2.5) & (n[:, 2] > 143) & (n[:, 2] < 158.5)))      # not the post, the guard has a hole there
-    centre = (m.node * m.share[:, None]).sum(0) / m.share.sum()
-    to = centre - m.node[corner].mean(0)
-    spread(f, at, corner, FALL * to / np.linalg.norm(to))
-    f -= FALL * (to / np.linalg.norm(to))[None, :] * (m.share / m.share.sum())[:, None]
-    out["fall"] = f, three, at
+    centre = (n * m.share[:, None]).sum(0) / m.share.sum()
+    for name, corner in (("fall", (n[:, 0] + n[:, 2] > 122 + 164 - 16 - 2.6) & ~((n[:, 1] > 2.5) & (n[:, 2] > 143) & (n[:, 2] < 158.5))),      # not the post, the guard has a hole there
+                         ("low", n[:, 0] - n[:, 2] > 122 - 16 - 2.6)):
+        f, at = np.zeros_like(n), []                       # the corner is stopped, the mass, spread over the core, pushes on
+        corner = np.flatnonzero(corner)
+        if not len(corner):                                # a core that is open there
+            continue
+        to = centre - n[corner].mean(0)
+        to /= np.linalg.norm(to)
+        spread(f, at, corner, FALL * to)
+        f -= FALL * to[None, :] * (m.share / m.share.sum())[:, None]
+        out[name] = f, three, at
     return out
 
 
@@ -122,8 +128,8 @@ def solve(m, cases, name):
     path.with_suffix(".inp").write_text("\n".join(rows) + "\n")
     # one thread: on four, ccx 2.21 now and then returned a wrong solution (wild stress in a brick, another one in the next run)
     if FAR:                                                # the model goes in by ssh, the numbers come back; nothing stays there
-        there = "d=$(mktemp -d) && cd $d && cat > c.inp && OMP_NUM_THREADS=1 ccx c > log && cat c.dat && rm -r $d"
-        subprocess.run(["ssh", "-a", FAR, there], stdin=open(path.with_suffix(".inp")), stdout=open(path.with_suffix(".dat"), "w"), check=True)
+        there = "d=$(mktemp -d) && cd $d && gunzip > c.inp && OMP_NUM_THREADS=1 ccx c > log && gzip -c c.dat && rm -r $d"
+        path.with_suffix(".dat").write_bytes(gzip.decompress(subprocess.run(["ssh", "-a", FAR, there], input=gzip.compress(path.with_suffix(".inp").read_bytes(), 5), stdout=subprocess.PIPE, check=True).stdout))
     else:
         subprocess.run(["ccx", name], cwd=WORK, env=os.environ | dict(OMP_NUM_THREADS="1"), check=True, stdout=open(path.with_suffix(".log"), "w"))
     blocks, now = [], None
