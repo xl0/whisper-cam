@@ -26,44 +26,7 @@ Not KiCad's own position file: the fab lays parts by the middles and angles of i
 
 - [ ] **The fab's stack** for 4 layers at 1.0 mm, on the order page: outer prepreg 0.0994 mm (3313), er 4.1; core 0.7 mm; inner copper 0.0152 mm. These
       are assumed: the public pages list only 1.6 mm. Another prepreg: `kp calc impedance`, and the widths of clocks and pairs again.
-- [ ] Stock again: `kb check --boards 2`, then the thin ones by `kb show NUMBER --live`. The check alone goes by a list months old and missed
-      two parts that had run out (replaced: 35.7 k by C2075580, U41 by C2877863).
-
-| Thin in stock | Needed | There |
-|---|---|---|
-| **U27 TLV75725 C2872563** (falls fast: 599 earlier) | 2 | 179 |
-| U26 LD39100PU33RY C155574 (another LDO in this land: none looked for) | 2 | 752 |
-| **U20 LFE5U-25F-7BG256I C1550762** ($24; the cheaper -6BG256C, C1521614, has none) | 2 | 658 |
-| Y1 C295524; U41 C2877863; U28 C2876308 | 2 each | 1161; 1188; 1213 |
-| **Microphones SPH0655LM4H-1 C22376158** | 32 | 2200 |
-| **Microphones SPH0641LU4H-1 C2879853** | 32 | 7579 |
-
-## Settings, board
-
-| | |
-|---|---|
-| Layers, thickness | 4, **1.0 mm**; order L1 F_Cu, L2 In1_Cu, L3 In2_Cu, L4 B_Cu |
-| Copper | outer 1 oz, inner 0.5 oz |
-| Impedance control | yes, +-10 %, the stack above |
-| Finish | **ENIG** (tin is uneven, the rings must seal) |
-| Vias | **plugged with solder mask** (0.25 mm holes, 0.45 mm pads; closed in the mask on both sides). Filled and capped is not needed: none lies in a small pad; U26 has 6 under its solder |
-| Holes in the microphones' rings: 16 of 0.6, 16 of 0.8 mm | **two sizes and none plated, on purpose**; ring 1.2 mm inside, 0.2 mm from the larger hole: not to be trimmed, **no mask ink in the holes** |
-| Outline | routed: disc with a tab, and the camera hole of 20 mm inside |
-| Order number | on the side with the parts, not on the sound side |
-| Colour | any; one that Economic takes: green, black, blue |
-
-## Settings, assembly
-
-| | |
-|---|---|
-| Side, number | **top only**; 2 of the 5 |
-| Not fitted | J2 (jack), J3 (terminal): not in the list, on purpose. J4 is an SMD pin row (C32713286) and is fitted |
-| Remark | "Bottom-port microphones: **no washing, no ultrasonic cleaning, no compressed air at the holes**, at most 3 reflows. J1 and J6 stand over the board's edge." |
-| Edge rails | if asked for: at the round end and beside the tab, clear of J1 and J6; to be removed by the fab, the board must lie flat |
-| Confirm placement | yes: look at the picture before they solder |
-
-## In the fab's preview
-
+- [ ] Stock again, on the day of the order: `kb check --boards 2 --live-all` asks for today's stock of every number.
 - [ ] **Every microphone's ring over its hole**, each type by itself: the fab's library counts them from different points. If one type is off alike, by 0.33 mm
       (C22376158) or 0.10 mm (C2879853), the fab counts from the body's middle: -0.71 in place of -1.037 or -0.814 in `fab.py`.
 - [ ] **Each type at its 16 places**: C2879853 at MK3, 4, 11 to 18, 25, 26, 29 to 32. The parts list names one footprint for each type; the holes come from the drill file.
