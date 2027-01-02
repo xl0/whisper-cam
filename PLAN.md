@@ -128,6 +128,9 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       - [ ] The same on the board (`gateware/README.md`, "First steps with USB"); a vendor and product number of our own; later an app for Android
 - [x] Host: the camera's own noise left out by frequency, learned while the camera is swung; lenses (pinhole, fisheye), normal and wide view
 - [ ] The same in the operator interface `app/`; press its keys in the viewer by hand once (only tried without a display)
+- [ ] **Microphone board: the places fill the square board, not a disc** (`agent-loop/array/outline.py`; the owner's question). 208 microphones, beam at 40 kHz,
+      worst ghost the same -18 dB: disc of 132 mm 3.9 degrees; 142 mm square 3.3; square with the corners kept for electronics, microphones 10 mm off
+      them, 3.4. Not looked at: the 25 mm a converter wants, screw places, pairs and clock groups (`subsets.py`), fingers nearer to the outer microphones
 - [ ] Microphone board as a rectangle: trial placement holds at **150 x 150 mm, corners cut by 6 mm**, all parts on it (`.local/trial/array`, not routed).
       Redraw after the small board has run (hole and microphone type may change too). First prove the FPGA's corner (lines a quarter denser than today)
       and the lane for the network pairs at the lower edge. To mend: regulator U26 7.6 mm from a port; the jack stands in the flat cable's zone.

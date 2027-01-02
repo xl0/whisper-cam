@@ -24,6 +24,7 @@ and a GPU.
 | `check.py` | closed-form and time-domain checks, 25 s. **Run after any change to `sim.py`** |
 | `study.py NAME...` | tables and plots of `docs/research/array-simulation.md`: `ref layouts count builds errors focus band noise methods` (a minute at most each) |
 | `optimise.py N D_mm out.csv` | new layout: moves microphones to push the worst sidelobe down |
+| `outline.py OUTDIR [--gpus 0,1,2]` | is a disc the best outline? The same count in disc, rounded square, square, with blocks kept free for electronics; each optimised (half a minute on three cards) |
 | `subsets.py in.csv out.csv` | which positions to fit first (64, 96, 128), pairs and clock groups |
 | `wideband.py mixed\|faint\|fp16` | cheaper wide-band maps against the dense one, 3-10 minutes |
 | `mix.py [--search]` | the small board's two microphone types and two holes: beam and ghosts of each half and group; `--search` finds the best split (30 s) |
