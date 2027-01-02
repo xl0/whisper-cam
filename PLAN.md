@@ -160,7 +160,7 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       current and above 100 kHz, beside HDMI on the carrier, before it is ordered. HDMI stays for tests at a PC.
 - [ ] **Case, first thing when it is taken up again: close the floor behind the batteries** with 2.5 mm of aluminium in place of the wells' front walls. No
       depth, some 30 g; a fall on a lower corner 149 MPa instead of 259 (250 is the limit), metal behind all screws of the microphone board and the FPGA
-      (`core_strength/README.md`). Studs pressed in from the front, no holes through; the well seals on the metal all round
+      (`docs/simulations/core_strength/README.md`). Studs pressed in from the front, no holes through; the well seals on the metal all round
 - [ ] Case, weight: core 594 g, bevel 1.96 kg, shield 2.08, exo 2.22. **2 kg is too much for the owner.** To explore: the core skeletonised or ribbed (holes
       where nothing is fixed and no heat flows, thinner floor there), frame behind the sheet thinner; then back piece, guards, a lighter screen. Each try goes
       through `core_strength` (bow under 0.2 mm) and `case_heat_3d` (each watt 0.9 K)
