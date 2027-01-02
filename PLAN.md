@@ -154,6 +154,12 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       The versions before counted the steel tripod block at 51 g, as if of aluminium: they would weigh some 100 g more than they say.
 - [ ] Case, next: the battery door carries a fall alone: hook it into the well's rim, ribs, a screw from the guard through the well into the core; contacts
       through the well's end wall; antennas behind the plastic back; hear a sample of the front sheet on the small board
+- [ ] Heat, checked in 3D with CalculiX on the real shape (conduction, air gaps, radiation), against the simple sum of `docs/simulations/case_heat`: in work
+- [ ] Heat, later, before the core is milled: simulation of the air's flow inside and outside (OpenFOAM, `chtMultiRegionFoam`, on the big machine; a download
+      of 1 to 2 GB, ask the owner first). Worth it only when the heat of screen and computer has been measured
+- [ ] Heat, measured: first core with heating resistors (5 and 12 W at the chip's place), thermometers at the batteries' places, one hour
+- **All metal on the outside is anodised**, also shield's front and the core's edge: more than half of the heat leaves by radiation, and bare bright aluminium
+  gives off half as much altogether (5 instead of 10 W/m2K). The colour hardly matters
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
       screen and slows the computer from some 50 °C and stops at the cells' limit. Wells of plastic, core cut out round them with 1.5 mm of air (in the model: in work)
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
