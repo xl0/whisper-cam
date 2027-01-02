@@ -255,3 +255,4 @@ Costs are counted at international prices, without import tax and shipping (deci
 | 2027-01-01 | The case is a rugged field tool: flat facets and guards, no smooth consumer look | It is used in the field, with gloves, and it falls |
 | 2027-01-01 | The camera head sits behind the core and looks through it; the microphone board lies close to the core | About 6 mm thinner, and the core's front stays flat: milled from behind alone |
 | 2027-01-01 | Each battery lies in a closed plastic well of its own, apart from the inside; the core is cut out round it | Water at a door does no harm; (the 5 K cooler batteries we expected did not hold in the 3D calculation) |
+| 2027-01-01 | All aluminium outside is anodised | Wear, looks, and 3 K cooler batteries than with bare metal |

@@ -165,7 +165,8 @@ the sound's direction drawn over the picture. The reference is the CRYSOUND CRY8
       of 1 to 2 GB, ask the owner first). Worth it only when the heat of screen and computer has been measured
 - [ ] Heat, measured: first core with heating resistors (5 and 12 W at the chip's place), thermometers at the batteries' places, one hour
 - **All metal on the outside is anodised**, also shield's front and the core's edge: more than half of the heat leaves by radiation, and bare bright aluminium
-  gives off half as much altogether (5 instead of 10 W/m2K). The colour hardly matters
+  gives off half as much altogether (5 instead of 10 W/m2K). The colour hardly matters.
+  Decided by the owner for wear and looks too. It insulates: mask the places where boards, sheet and core join electrically (ground, shield), and threads
 - [ ] Batteries' heat (`docs/simulations/case_heat`): a temperature sensor at each battery on its contact board (not drawn yet); the program dims the
       screen and slows the computer from some 50 °C and stops at the cells' limit. Wells of plastic, core cut out round them with 1.5 mm of air (in the model: in work)
 - [ ] Case: the owner chooses a style. Then: room for a 4 mm cutter behind the strap posts (2 to 3.3 mm now), door latch, places of the antennas, heat
