@@ -2,7 +2,7 @@
 """Sections with measures: body.FCStd -> OUT.  OUT=body-section.png freecadcmd section.py
 Left: through the middle, seen from the user's left. Right: seen from above, through the hands and through the batteries.
 MODEL=out/sandwich-bevel (or another style) freecadcmd section.py: the three layers; there also a cut through one battery.
-MODEL=shapes: all styles side by side, cut through the hands. SHAPES="before=OLD.FCStd,after=NEW.FCStd" with it: other files, also cut through the batteries."""
+With DOOR=1 a battery door close by. MODEL=shapes: all styles side by side, cut through the hands. SHAPES="before=OLD.FCStd,after=NEW.FCStd" with it: other files, also cut through the batteries."""
 import os
 import sys
 
@@ -92,6 +92,37 @@ def layers():
     os._exit(0)
 
 
+def door():
+    """How a battery door hooks into the core: cut from above, and seen from behind."""
+    fig, (above, behind) = plt.subplots(1, 2, figsize=(15, 6.4), dpi=130)
+    metal, plastic, black = '#9aa3ae', '#dfe2e6', '#3a3c40'
+    paint = dict(front_piece=metal if 'shield' in MODEL else plastic, front_frame='#b9c0c8', core=metal, back_piece=plastic, array_board='#1f7a4d', guards=black, door_guard_left=black, door_left='#8fb6e8', latch_left='#ed5408', well_left='#f2b58c', well_seal_left='#22262e',
+                 battery_left='#f3e3b0', screws='#f4f5f7')
+    start = doc.getObject('core').Shape.BoundBox.YMin
+    for ax, normal, at, place in ((above, (0, 0, 1), 27.03, lambda q: (q.x, -q.y)), (behind, (0, 1, 0), start + 19.03, lambda q: (q.x, q.z))):
+        for n, fill in paint.items():
+            for solid in doc.getObject(n).Shape.Solids if doc.getObject(n) else ():
+                b = solid.BoundBox
+                if not (b.ZMin < at < b.ZMax if normal[2] else b.YMin < at < b.YMax):
+                    continue
+                loops = [[place(q) for q in w.discretize(Deflection=.03)] for w in solid.slice(App.Vector(*normal), at)]
+                if loops:
+                    ax.add_patch(PathPatch(Path([q for p in loops for q in p], [c for p in loops for c in [Path.MOVETO] + [Path.LINETO] * (len(p) - 1)]), fc=fill, ec=INK, lw=.7))
+        ax.set_aspect('equal')
+        ax.axis('off')
+    above.set_xlim(78, 146); above.set_ylim(-46, 8)
+    behind.set_xlim(78, 146); behind.set_ylim(-8, 62)
+    above.set_title('From above, through the battery (z 27), front above', fontsize=12)
+    behind.set_title('Upright, 19 mm behind the front of the core', fontsize=12)
+    for ax, p, t, text in ((above, (117, -start - 1.2), (132, 3), 'strip of the core'), (above, (110, -start - 1.6), (132, -1.5), 'nose of the door, inside it'), (above, (126.5, -start - 12), (132, -start - 12), 'latch: only keeps it shut'), (above, (98, -start - 12), (98, -start - 31), 'battery'),
+                           (above, (104.6, -start - 24), (112, -start - 33), 'seal'), (behind, (109.5, 9.5), (124, 3), 'toe of the door, in a groove\nof the solid corner'), (behind, (95, 3), (85, -5), 'bottom rim, 6.5 mm'), (behind, (118, 40), (132, 50), 'door'), (behind, (102, 40), (85, 58), 'well')):
+        name(ax, p, t, text)
+    fig.tight_layout()
+    fig.savefig(OUT, facecolor='white')
+    sys.stdout.flush()
+    os._exit(0)
+
+
 def shapes():
     """The styles of sandwich.py through the hands, seen from above, the front above; files given by SHAPES through the batteries too."""
     from matplotlib.patches import Circle
@@ -146,6 +177,8 @@ def shapes():
 
 if MODEL == 'shapes':
     shapes()
+if 'DOOR' in os.environ:
+    door()
 if MODEL != 'body':
     layers()
 fig = plt.figure(figsize=(15, 8.4), dpi=130)
