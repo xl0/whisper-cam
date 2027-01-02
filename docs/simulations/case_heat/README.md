@@ -4,6 +4,10 @@
 
 ![Highest air temperature](highlight.png)
 
+**Checked in 3D on the real shape: [case_heat_3d](../case_heat_3d/README.md).** For the batteries this sum holds within 3 K, on the low side: 14 K above the air at 5 W and 19 at 12 W, not 11 and 16,
+so air up to 46 °C instead of 49 for batteries of 60 °C.
+For the computer's chip it is too high, at 12 W by 15 K. And what it says about wells and cut-outs doesn't hold: there they make less than 1 K.
+
 ## Why it matters
 
 Nothing blows air through the case, and all heat leaves through its skin. The batteries lie against the aluminium core, which is also the computer's heat sink. They are the part that gets too warm first, and the one where that is more than a nuisance.
